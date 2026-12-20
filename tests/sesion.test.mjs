@@ -20,6 +20,7 @@ test('módulo de sesión del navegador', async (t) => {
       await conModulo(page);
       assert.equal(await page.evaluate(() => window.VantsSesion.restaurar()), null);
       assert.equal(await page.evaluate(() => window.VantsSesion.token()), null);
+      assert.equal(await page.evaluate(() => window.VantsSesion.motivo()), 'sin_sesion');
     } finally {
       await browser.close();
     }
@@ -32,6 +33,7 @@ test('módulo de sesión del navegador', async (t) => {
       const s = await page.evaluate(() => window.VantsSesion.restaurar());
       assert.equal(s.user.sub, 'google-oauth2|111');
       assert.ok(s.token);
+      assert.equal(await page.evaluate(() => window.VantsSesion.motivo()), null);
       assert.equal(await page.evaluate(() => window.VantsSesion.token()), s.token);
       // El access token no se guarda en ningún almacenamiento del navegador.
       const guardado = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
@@ -83,6 +85,7 @@ test('módulo de sesión del navegador', async (t) => {
     try {
       await conModulo(page);
       assert.equal(await page.evaluate(() => window.VantsSesion.restaurar()), null);
+      assert.equal(await page.evaluate(() => window.VantsSesion.motivo()), 'error');
     } finally {
       e.int.fallarRefresh = false;
       await browser.close();

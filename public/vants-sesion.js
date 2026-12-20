@@ -15,6 +15,7 @@
   var MARGEN_MS = 60 * 1000;
 
   var actual = null; // { token, user: { sub, name, picture }, expira }
+  var ultimoMotivo = null; // por qué la última restauración dio null: "sin_sesion" | "error"
   var esperando = [];
   var canal = null;
   try {
@@ -93,10 +94,14 @@
       .then(function (r) {
         if (!r.ok) {
           if (r.status === 401) actual = null;
+          ultimoMotivo = r.status === 401 ? "sin_sesion" : "error";
           return null;
         }
         return r.json().then(function (d) {
-          if (!d || !d.ok || !d.access_token || !d.user || !d.user.sub) return null;
+          if (!d || !d.ok || !d.access_token || !d.user || !d.user.sub) {
+            ultimoMotivo = "error";
+            return null;
+          }
           // d.refresh_token se ignora a propósito: el refresh token solo vive en su cookie.
           actual = {
             token: d.access_token,
@@ -108,11 +113,13 @@
         });
       })
       .catch(function () {
+        ultimoMotivo = "error";
         return null;
       });
   }
 
   function restaurar() {
+    ultimoMotivo = null;
     var v = vigente();
     if (v) return Promise.resolve(publico(v));
     return Promise.resolve(
@@ -124,6 +131,7 @@
         });
       })
     ).catch(function () {
+      ultimoMotivo = "error";
       return null;
     });
   }
@@ -137,6 +145,7 @@
       .catch(function () {})
       .then(function () {
         actual = null;
+        ultimoMotivo = "sin_sesion";
         avisar({ tipo: "cerrada" });
       });
   }
@@ -148,5 +157,9 @@
       return v ? v.token : null;
     },
     cerrar: cerrar,
+    // Tras un restaurar() que dio null: "sin_sesion" (hay que entrar) o "error" (servidor caído).
+    motivo: function () {
+      return ultimoMotivo;
+    },
   };
 })();

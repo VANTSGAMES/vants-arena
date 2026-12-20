@@ -11,6 +11,8 @@ export async function abrir(entorno, ruta, { cookie } = {}) {
   const base = baseNavegador(entorno);
   const browser = await chromium.launch();
   const context = await browser.newContext();
+  // Las pruebas nunca salen a la red: cualquier URL fuera del servidor local se corta.
+  await context.route((u) => !u.href.startsWith(base), (r) => r.abort());
   if (cookie) {
     await context.addCookies([{ name: 'vants_rt', value: cookie, url: base, httpOnly: true, sameSite: 'Lax' }]);
   }
