@@ -78,7 +78,9 @@ Pendiente:
 - `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`) y se despliega en cada push a `main`
   que toque esa carpeta. Su `wrangler.jsonc` aún dice `VANTS_WEB` → `vants`: el PR feispla/vantscore#13 lo
   cambia a `vants-web`. Hasta que se fusione, no despliegues ese Worker desde el repo.
-- `vants-faceit-webhook` se despliega a mano (`npx wrangler deploy`); GitHub solo comprueba la sintaxis.
+- `vants-faceit-webhook` vive en `VANTSGAMES/VANTS-Bus`, carpeta `faceit-webhook/` (el repo antiguo se archiva) y se
+  despliega a mano: `cd faceit-webhook && npx wrangler deploy`. El despliegue automático de `vantsbot` ignora esa carpeta.
+- `feispla/VANTScloud` vive en `VANTSGAMES/VANTS-Clipper`, carpeta `cloud/`. `feispla/VANTSstudio` se archiva (sin Workers ni DNS).
 - Menores: HEAD da 405 en `/api/arena/*`; `/perfil` espera sin límite a `/api/arena/yo`; `/api/arena/yo`
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
