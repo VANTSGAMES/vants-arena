@@ -125,3 +125,12 @@ test('wrangler.toml: Worker vants-web y el Worker atiende todas las rutas', asyn
   assert.match(toml, /^run_worker_first = true$/m);
   assert.match(toml, /binding = "VANTS_WEB"\nservice = "vants"/);
 });
+
+test('wrangler.toml: vants.cc, www.vants.cc y arena.vants.cc son dominios de vants-web', async () => {
+  const toml = await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc']) {
+    assert.match(toml, new RegExp(`\\{ pattern = "${dominio.replace(/\./g, '\\.')}", custom_domain = true \\}`));
+  }
+  // Los subdominios de otros Workers no se tocan.
+  for (const ajeno of ['ai.vants.cc', 'gateway.vants.cc', 'track.vants.cc']) assert.doesNotMatch(toml, new RegExp(ajeno));
+});

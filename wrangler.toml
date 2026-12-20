@@ -3,9 +3,12 @@ main = "src/worker.js"
 compatibility_date = "2026-08-01"
 account_id = "8f2424e95fec4860e19257226f209fbc"
 
-# Dominios: arena.vants.cc pasa a este Worker en la Parte 2; vants.cc y www.vants.cc se añaden
-# aquí cuando también se hayan movido.
-routes = [{ pattern = "arena.vants.cc", custom_domain = true }]
+# Dominios: vants.cc, www.vants.cc (redirige a vants.cc) y arena.vants.cc apuntan a este Worker.
+routes = [
+  { pattern = "vants.cc", custom_domain = true },
+  { pattern = "www.vants.cc", custom_domain = true },
+  { pattern = "arena.vants.cc", custom_domain = true },
+]
 
 [assets]
 directory = "./public"
