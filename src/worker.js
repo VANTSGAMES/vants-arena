@@ -5,6 +5,7 @@ import { json } from "./http.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
+import { manejarYo } from "./yo.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -21,6 +22,8 @@ export default {
             return await salud(env);
           case "/api/arena/stats":
             return await stats(env);
+          case "/api/arena/yo":
+            return await manejarYo(request, env);
           default:
             return json({ ok: false, error: "no_encontrado" }, 404);
         }
