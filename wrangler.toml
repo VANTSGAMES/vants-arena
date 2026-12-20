@@ -1,6 +1,6 @@
 name = "vants-arena-preview"
 main = "src/worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-08-01"
 account_id = "8f2424e95fec4860e19257226f209fbc"
 
 # Dominio: arena.vants.cc ya está enlazado como custom domain a este Worker.
@@ -10,8 +10,9 @@ routes = [{ pattern = "arena.vants.cc", custom_domain = true }]
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"
-# El Worker solo se ejecuta para la API; el resto lo sirve la capa de assets.
-run_worker_first = ["/api/arena/*"]
+# El Worker se ejecuta para la API, el login (/auth/* va a vants-integraciones) y la portada
+# (inserta /arena-sesion.js). El resto lo sirve la capa de assets directamente.
+run_worker_first = ["/api/arena/*", "/auth/*", "/", "/index.html"]
 
 [observability]
 enabled = true
