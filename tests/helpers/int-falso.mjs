@@ -57,6 +57,7 @@ export function crearIntFalso() {
     ultimaPeticion: null,
     otp: new Map(),
     fallarRefresh: false,
+    fallarMe: false, // código de estado (p. ej. 500) para simular /auth/me caído
     usuariosEmail: new Map(), // email -> user devuelto al verificar
 
     crearSesion(user) {
@@ -92,6 +93,7 @@ export function crearIntFalso() {
       }
 
       if (p === '/auth/me' && m === 'GET') {
+        if (int.fallarMe) return json({ ok: false, error: 'fallo_forzado' }, int.fallarMe);
         const a = request.headers.get('authorization') || '';
         const user = a.startsWith('Bearer ') ? accesos.get(a.slice(7).trim()) : null;
         if (!user) return json({ ok: false, error: 'sin_sesion' }, 401);

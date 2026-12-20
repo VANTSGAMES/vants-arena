@@ -91,4 +91,23 @@ test('página /perfil', async (t) => {
       await browser.close();
     }
   });
+
+  await t.test('si la renovación de sesión no responde, a los 15 s se ve un aviso', async () => {
+    const { browser, context, page } = await abrir(e, '/ui/vants-emblema-v.png', { cookie: e.int.crearSesion(JHOAN) });
+    try {
+      await context.route('**/auth/refresh', () => {}); // la petición se queda colgada: nunca se responde
+      await page.clock.install();
+      const pedido = page.waitForRequest('**/auth/refresh');
+      await page.goto(page.url().replace('/ui/vants-emblema-v.png', '/perfil'));
+      await page.clock.runFor(1000); // pasa la espera de otras pestañas
+      await pedido;
+      await page.clock.runFor(16000);
+      const aviso = page.locator('[role="alert"]');
+      await aviso.filter({ hasText: /./ }).waitFor({ timeout: 5000 });
+      assert.match(await aviso.textContent(), /comprobar tu sesión/);
+      assert.equal(new URL(page.url()).pathname, '/perfil');
+    } finally {
+      await browser.close();
+    }
+  });
 });

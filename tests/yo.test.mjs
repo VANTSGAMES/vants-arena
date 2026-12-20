@@ -88,6 +88,18 @@ test('GET /api/arena/yo', async (t) => {
     assert.equal(fila.id, 'vants|nuevo');
   });
 
+  await t.test('si /auth/me falla (5xx) → 503 sesion_no_disponible, no 401 (evita el bucle /perfil ↔ /entrar)', async () => {
+    const token = await tokenDe(e, JHOAN);
+    e.int.fallarMe = 500;
+    try {
+      const r = await yo(e, token);
+      assert.equal(r.status, 503);
+      assert.equal((await r.json()).error, 'sesion_no_disponible');
+    } finally {
+      e.int.fallarMe = false;
+    }
+  });
+
   await t.test('sin cabeceras CORS y no-store', async () => {
     const r = await yo(e, await tokenDe(e, JHOAN));
     await r.arrayBuffer();

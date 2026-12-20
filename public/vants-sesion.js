@@ -13,6 +13,7 @@
   var CERROJO = "vants-sesion-refresh";
   var ESPERA_CANAL_MS = 200;
   var MARGEN_MS = 60 * 1000;
+  var ESPERA_RED_MS = 15 * 1000; // una renovación o un cierre que no responde cuenta como fallo
 
   var actual = null; // { token, user: { sub, name, picture }, expira }
   var ultimoMotivo = null; // por qué la última restauración dio null: "sin_sesion" | "error"
@@ -85,12 +86,21 @@
     });
   }
 
+  // fetch con tiempo límite: si el servidor no responde, la petición se aborta y cuenta como error.
+  function pedir(ruta, opciones) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, ESPERA_RED_MS) : null;
+    if (ctrl) opciones.signal = ctrl.signal;
+    return { respuesta: fetch(ruta, opciones), fin: function () { clearTimeout(t); } };
+  }
+
   function renovar() {
-    return fetch("/auth/refresh", {
+    var p = pedir("/auth/refresh", {
       method: "POST",
       credentials: "same-origin",
       headers: { Accept: "application/json" },
-    })
+    });
+    return p.respuesta
       .then(function (r) {
         if (!r.ok) {
           if (r.status === 401) actual = null;
@@ -115,6 +125,10 @@
       .catch(function () {
         ultimoMotivo = "error";
         return null;
+      })
+      .then(function (resultado) {
+        p.fin();
+        return resultado;
       });
   }
 
@@ -139,7 +153,8 @@
   function cerrar() {
     return Promise.resolve(
       enExclusiva(function () {
-        return fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(function () {});
+        var p = pedir("/auth/logout", { method: "POST", credentials: "same-origin" });
+        return p.respuesta.catch(function () {}).then(p.fin);
       })
     )
       .catch(function () {})

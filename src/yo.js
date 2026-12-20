@@ -24,12 +24,20 @@ export function subjectsDeCuenta(sub, links) {
   return subjects;
 }
 
+class SesionNoDisponible extends Error {
+  constructor(status) {
+    super("auth/me respondió " + status);
+  }
+}
+
 async function usuarioDeSesion(request, env) {
   const auth = request.headers.get("Authorization") || "";
   if (!/^Bearer \S+/.test(auth)) return null;
   const r = await env.VANTS_INT.fetch(
     new Request(new URL("/auth/me", request.url), { method: "GET", headers: { Authorization: auth } })
   );
+  // 5xx: el servicio de sesión falla; no es "sin sesión" (un 401 mandaría a /entrar, que renueva y vuelve aquí).
+  if (r.status >= 500) throw new SesionNoDisponible(r.status);
   if (r.status !== 200) return null;
   const d = await r.json().catch(() => null);
   const user = d && d.ok && d.user;
@@ -58,7 +66,13 @@ async function darDeAlta(env, user) {
 }
 
 export async function manejarYo(request, env) {
-  const user = await usuarioDeSesion(request, env);
+  let user;
+  try {
+    user = await usuarioDeSesion(request, env);
+  } catch (e) {
+    console.error("arena yo: sesión no disponible", e && e.message || e);
+    return json({ ok: false, error: "sesion_no_disponible" }, 503);
+  }
   if (!user) return json({ ok: false, error: "sin_sesion" }, 401);
 
   const nuevo = await darDeAlta(env, user);
