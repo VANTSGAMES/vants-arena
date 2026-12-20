@@ -4,6 +4,7 @@
 import { json } from "./http.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
+import { inyectarSesion } from "./inyectar.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -27,6 +28,11 @@ export default {
         console.error("arena api", url.pathname, e && e.stack || e);
         return json({ ok: false, error: "error_interno" }, 500);
       }
+    }
+
+    // Portada de la demo: se sirve con el script de sesión insertado.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      return inyectarSesion(await env.ASSETS.fetch(request));
     }
 
     // Todo lo demás: la web estática.
