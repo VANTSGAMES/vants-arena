@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0d">
+<meta name="robots" content="noindex">
+<title>Entrar · VANTS Arena</title>
+<link rel="icon" href="/ui/vants-emblema-v.png">
+<style>
+@font-face { font-family: Inter; src: url(/ui/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(/ui/inter-latin-700-normal.woff2); }
+@font-face { font-family: Ox; src: url(/ui/oxanium-latin-800-normal.woff2); }
+@font-face { font-family: Saira; src: url(/ui/saira-condensed-latin-800-normal.woff2); }
+:root {
+  --red: #ff193b;
+  --accent: #ff4159;
+  --bg: #0a0b0f;
+  --panel: #14151c;
+  --line: #282932;
+  --muted: #a5a7b6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(255, 25, 59, .18), transparent 60%),
+    radial-gradient(700px 400px at 110% 110%, rgba(255, 65, 89, .10), transparent 60%),
+    var(--bg);
+  color: #fbfbfe;
+  font: 15px/1.5 Inter, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+a, button, input { font: inherit; color: inherit; }
+.tarjeta {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px 28px 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+.marca { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; text-decoration: none; }
+.marca img { width: 40px; height: 40px; }
+.marca span { font: 800 13px/1 Ox, Inter, sans-serif; letter-spacing: .18em; color: var(--muted); }
+h1 { font: 800 34px/1.02 Saira, Inter, sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 0 0 8px; }
+h1 em { font-style: normal; color: var(--red); }
+.sub { color: var(--muted); margin: 0 0 24px; }
+.proveedores { display: grid; gap: 10px; }
+.proveedor {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: #1b1c25; font-weight: 700; text-decoration: none;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.proveedor:hover { border-color: #3b3c48; background: #20212b; }
+.proveedor:active { transform: translateY(1px); }
+.proveedor svg { width: 20px; height: 20px; flex: none; }
+.separador { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; color: var(--muted); font-size: 13px; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+form { display: grid; gap: 10px; }
+form[hidden] { display: none; }
+label { font-size: 13px; color: var(--muted); }
+input {
+  height: 48px; border-radius: 12px; border: 1px solid var(--line); background: #0f1016;
+  padding: 0 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 25, 59, .18); }
+input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-serif; text-align: center; }
+.principal {
+  height: 48px; border: 0; border-radius: 12px; background: var(--red); color: #fff;
+  font-weight: 700; cursor: pointer; transition: filter .15s, opacity .15s;
+}
+.principal:hover { filter: brightness(1.08); }
+.principal[disabled] { opacity: .55; cursor: progress; }
+.enlace { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; justify-self: start; }
+.enlace:hover { color: #fff; }
+.info { font-size: 14px; color: #d6d7e0; margin: 0; }
+.aviso {
+  margin: 0 0 18px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 25, 59, .12); border: 1px solid rgba(255, 25, 59, .45); color: #ffd5db; font-size: 14px;
+}
+.aviso:empty { display: none; }
+.pie { margin-top: 22px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+.pie a { color: var(--muted); white-space: nowrap; }
+.pie span { text-align: right; }
+.pie a:hover { color: #fff; }
+</style>
+</head>
+<body>
+<main class="tarjeta">
+  <a class="marca" href="/"><img src="/ui/vants-emblema-v.png" alt=""><span>VANTS ARENA</span></a>
+  <h1>Entra con tu <em>cuenta VANTS</em></h1>
+  <p class="sub">La misma cuenta que usas en vants.cc: tus créditos y equipos te esperan.</p>
+
+  <p class="aviso" role="alert" aria-live="assertive"></p>
+
+  <div class="proveedores">
+    <a class="proveedor" data-proveedor="google" href="/auth/google/start?returnTo=%2Fperfil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>
+      Continuar con Google
+    </a>
+    <a class="proveedor" data-proveedor="discord" href="/auth/discord/start?returnTo=%2Fperfil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.7 19.7 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
+      Continuar con Discord
+    </a>
+    <a class="proveedor" data-proveedor="steam" href="/auth/steam/start?returnTo=%2Fperfil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#c7d5e0" d="M12 0A12 12 0 0 0 .1 11l6.4 2.7a3.4 3.4 0 0 1 2.2-.6l2.9-4.1v-.1a4.5 4.5 0 1 1 4.5 4.5h-.1l-4.1 2.9a3.4 3.4 0 0 1-6.7.8L.6 15.2A12 12 0 1 0 12 0zM7.5 18.2l-1.5-.6a2.5 2.5 0 1 0 1.4-3.3l1.5.6a1.9 1.9 0 1 1-1.4 3.3zm11.1-9.3a3 3 0 1 0-6 0 3 3 0 0 0 6 0zm-5.2 0a2.2 2.2 0 1 1 4.5 0 2.2 2.2 0 0 1-4.5 0z"/></svg>
+      Continuar con Steam
+    </a>
+  </div>
+
+  <div class="separador">o con tu correo</div>
+
+  <form id="email" novalidate>
+    <label for="campo-email">Correo electrónico</label>
+    <input id="campo-email" name="email" type="email" autocomplete="email" required placeholder="tu@correo.com">
+    <button class="principal" type="submit">Enviarme un código</button>
+  </form>
+
+  <form id="codigo" hidden novalidate>
+    <p class="info" role="status"></p>
+    <label for="campo-codigo">Código de 6 cifras</label>
+    <input id="campo-codigo" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="······">
+    <button class="principal" type="submit">Entrar</button>
+    <button class="enlace" type="button" data-otro-correo>Usar otro correo o pedir otro código</button>
+  </form>
+
+  <div class="pie">
+    <a href="/">← Volver a Arena</a>
+    <span>Sin contraseñas: te enviamos un código.</span>
+  </div>
+</main>
+
+<script src="/vants-sesion.js"></script>
+<script>
+(function () {
+  "use strict";
+  var aviso = document.querySelector('[role="alert"]');
+  var formEmail = document.getElementById("email");
+  var formCodigo = document.getElementById("codigo");
+  var info = formCodigo.querySelector('[role="status"]');
+  var correo = "";
+
+  var ERRORES_LOGIN = {
+    estado_invalido: "El inicio de sesión caducó o se abrió en otra pestaña. Vuelve a intentarlo.",
+    estado_mismatch: "El inicio de sesión caducó o se abrió en otra pestaña. Vuelve a intentarlo.",
+    vants_auth_no_configurado: "El acceso no está disponible ahora mismo. Inténtalo dentro de un rato.",
+    discord_no_configurado: "El acceso con Discord no está disponible ahora mismo. Prueba con otro método.",
+    steam_no_configurado: "El acceso con Steam no está disponible ahora mismo. Prueba con otro método.",
+    intercambio_google: "Google no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    google_sin_sub: "Google no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    sin_id_token: "Google no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    intercambio_discord: "Discord no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    discord_usuario: "Discord no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    steam_invalido: "Steam no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    steam_no_verificado: "Steam no pudo confirmar tu cuenta. Vuelve a intentarlo.",
+    steam_cancelado: "Has cancelado el acceso con Steam."
+  };
+  var ERRORES_EMAIL = {
+    email_invalido: "Revisa el correo: no parece válido.",
+    email_no_configurado: "No podemos enviar códigos ahora mismo. Prueba con otro método o inténtalo más tarde.",
+    email_error: "No pudimos enviar el código. Inténtalo de nuevo en un momento.",
+    codigo_incorrecto: "Código incorrecto. Revísalo y vuelve a intentarlo.",
+    codigo_expirado: "El código ha caducado. Pide uno nuevo.",
+    demasiados_intentos: "Demasiados intentos. Pide un código nuevo dentro de unos minutos."
+  };
+
+  function mostrarAviso(texto) { aviso.textContent = texto || ""; }
+
+  var params = new URLSearchParams(location.search);
+  var errorLogin = params.get("auth_error");
+  if (errorLogin) {
+    mostrarAviso(ERRORES_LOGIN[errorLogin] || "No se pudo iniciar sesión. Vuelve a intentarlo o usa otro método.");
+    params.delete("auth_error");
+    var q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  }
+
+  if (window.VantsSesion) {
+    window.VantsSesion.restaurar().then(function (s) { if (s) location.replace("/perfil"); });
+  }
+
+  function enviar(ruta, datos) {
+    return fetch(ruta, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(datos)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        return { status: r.status, ok: r.ok && d && d.ok, error: d && d.error };
+      });
+    }, function () {
+      return { status: 0, ok: false, error: "red" };
+    });
+  }
+
+  function mensajeEmail(res) {
+    if (res.error === "red") return "No hay conexión. Comprueba tu red y vuelve a intentarlo.";
+    if (res.error === "codigo_invalido") {
+      return res.status === 400 ? "Escribe el código de 6 cifras que te enviamos." : "Ese código ya no sirve. Pide uno nuevo.";
+    }
+    return ERRORES_EMAIL[res.error] || "Algo ha fallado. Vuelve a intentarlo.";
+  }
+
+  function ocupado(form, si) {
+    form.querySelector('button[type="submit"]').disabled = si;
+  }
+
+  formEmail.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var valor = formEmail.email.value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) { mostrarAviso(ERRORES_EMAIL.email_invalido); return; }
+    mostrarAviso("");
+    ocupado(formEmail, true);
+    enviar("/auth/email/start", { email: valor }).then(function (res) {
+      ocupado(formEmail, false);
+      if (!res.ok) { mostrarAviso(mensajeEmail(res)); return; }
+      correo = valor;
+      info.textContent = "Te hemos enviado un código de 6 cifras a " + correo + ". Puede tardar un minuto.";
+      formEmail.hidden = true;
+      formCodigo.hidden = false;
+      formCodigo.code.value = "";
+      formCodigo.code.focus();
+    });
+  });
+
+  formCodigo.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var codigo = formCodigo.code.value.replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(codigo)) { mostrarAviso("Escribe el código de 6 cifras que te enviamos."); return; }
+    mostrarAviso("");
+    ocupado(formCodigo, true);
+    enviar("/auth/email/verify", { email: correo, code: codigo }).then(function (res) {
+      if (res.ok) { location.replace("/perfil"); return; }
+      ocupado(formCodigo, false);
+      mostrarAviso(mensajeEmail(res));
+      formCodigo.code.select();
+    });
+  });
+
+  formCodigo.querySelector("[data-otro-correo]").addEventListener("click", function () {
+    mostrarAviso("");
+    formCodigo.hidden = true;
+    formEmail.hidden = false;
+    formEmail.email.value = correo;
+    formEmail.email.focus();
+  });
+})();
+</script>
+</body>
+</html>
