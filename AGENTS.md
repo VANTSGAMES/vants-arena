@@ -75,9 +75,9 @@ despliegue con Workers Builds.
 
 Pendiente:
 - Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.
-- `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`) y se despliega en cada push a `main`
-  que toque esa carpeta. Su `wrangler.jsonc` aún dice `VANTS_WEB` → `vants`: el PR feispla/vantscore#13 lo
-  cambia a `vants-web`. Hasta que se fusione, no despliegues ese Worker desde el repo.
+- `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`); su `wrangler.jsonc` ya dice
+  `VANTS_WEB` → `vants-web` (feispla/vantscore#13). Los despliegues de vantscore desde GitHub fallan desde el
+  17/12 sin desplegar nada: al del gateway le falta `zod` y al de `vants-ai` la carpeta `workers/command-preview/public`.
 - `vants-faceit-webhook` vive en `VANTSGAMES/VANTS-Bus`, carpeta `faceit-webhook/` (el repo antiguo se archiva) y se
   despliega a mano: `cd faceit-webhook && npx wrangler deploy`. El despliegue automático de `vantsbot` ignora esa carpeta.
 - `feispla/VANTScloud` vive en `VANTSGAMES/VANTS-Clipper`, carpeta `cloud/`. `feispla/VANTSstudio` se archiva (sin Workers ni DNS).
