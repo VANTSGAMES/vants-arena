@@ -1,0 +1,73 @@
+name = "vants-arena-preview"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+account_id = "8f2424e95fec4860e19257226f209fbc"
+
+# Dominio: arena.vants.cc ya está enlazado como custom domain a este Worker.
+routes = [{ pattern = "arena.vants.cc", custom_domain = true }]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+# El Worker solo se ejecuta para la API; el resto lo sirve la capa de assets.
+run_worker_first = ["/api/arena/*"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+persist = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vantsgg-data-v1"
+database_id = "e9afd86f-4e43-40a4-9e47-46a65d4243e8"
+
+[[services]]
+binding = "VANTS_WEB"
+service = "vants"
+
+[[services]]
+binding = "VANTS_FN"
+service = "vants-functions"
+
+[[services]]
+binding = "VANTS_INT"
+service = "vants-integraciones"
+
+[[services]]
+binding = "VANTS_TRACK"
+service = "vants-track"
+
+[[services]]
+binding = "VANTS_RECURSOS"
+service = "vants-recursos"
+
+[[services]]
+binding = "VANTS_BUS"
+service = "vants-bus"
+
+[[services]]
+binding = "VANTS_AI"
+service = "vants-ai"
+
+[[services]]
+binding = "VANTS_GATEWAY"
+service = "vants-ai-gateway"
+
+[[services]]
+binding = "VANTS_COMMAND"
+service = "vants-command-preview"
+
+# VANTS_BOT (vantsbot) y VANTS_FACEIT (vants-faceit-webhook) se omiten a propósito:
+# son receptores de webhooks y este código no los llama.
