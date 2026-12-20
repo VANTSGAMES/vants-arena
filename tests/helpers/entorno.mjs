@@ -22,22 +22,25 @@ async function sembrar(mf) {
   return db;
 }
 
-export async function crearEntorno({ int = crearIntFalso(), puerto = 0 } = {}) {
+export async function crearEntorno({ int = crearIntFalso(), puerto = 0, web = false, bindings = {} } = {}) {
+  const config = web ? JSON.parse(await readFile(raiz('wrangler.vants-web.json'), 'utf8')) : null;
   const serviceBindings = { VANTS_INT: (request) => int.fetch(request) };
   for (const nombre of OTROS_SERVICIOS) serviceBindings[nombre] = () => new Response('ok');
 
   const mf = new Miniflare({
-    scriptPath: raiz('src/worker.js'),
+    scriptPath: raiz(config?.main ?? 'src/worker.js'),
     modules: true,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
-    compatibilityDate: '2026-08-01',
+    compatibilityDate: config?.compatibility_date ?? '2026-08-01',
     assets: {
-      directory: raiz('public'),
-      binding: 'ASSETS',
-      routerConfig: { has_user_worker: true, static_routing: { user_worker: RUN_WORKER_FIRST } },
+      directory: raiz(config?.assets.directory ?? 'public'),
+      binding: config?.assets.binding ?? 'ASSETS',
+      routerConfig: config?.assets.run_worker_first === true
+        ? { has_user_worker: true, invoke_user_worker_ahead_of_assets: true }
+        : { has_user_worker: true, static_routing: { user_worker: RUN_WORKER_FIRST } },
     },
     d1Databases: ['DB'],
-    serviceBindings,
+    serviceBindings: { ...serviceBindings, ...bindings },
     host: '127.0.0.1',
     port: puerto,
   });
