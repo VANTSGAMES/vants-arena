@@ -3,11 +3,14 @@
 // solo corre para las rutas de run_worker_first en wrangler.toml.
 import { json } from "./http.js";
 import { salud, stats } from "./salud.js";
+import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const metodo = request.method.toUpperCase();
+
+    if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
 
     if (url.pathname.startsWith("/api/arena/")) {
       if (metodo !== "GET") return json({ ok: false, error: "Solo GET" }, 405);
