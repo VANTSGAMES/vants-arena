@@ -2,8 +2,8 @@
 //
 // - Sin sesión: los botones de perfil de la demo (button.profile, button.feiss) dicen "Entrar"
 //   y llevan a /entrar.
-// - Con sesión: muestran el nick y la foto reales del jugador, llevan a /perfil y aparece un
-//   aviso fijo de que el resto de Arena es una demo.
+// - Con sesión: muestran el nick y la foto reales del jugador, abren el perfil de la propia demo
+//   (como antes) y aparece un aviso fijo de que el resto de Arena es una demo.
 // - React puede redibujar los botones: un MutationObserver vuelve a aplicar los cambios.
 // - Si algo falla o no encuentra los botones, no hace nada: la demo sigue igual.
 (function () {
@@ -100,15 +100,17 @@
     if (estado.conSesion) mostrarAviso();
   }
 
-  // Los clics en los botones de perfil se atienden antes que React (fase de captura en window).
+  // Sin sesión, el clic en un botón de perfil lleva a /entrar y se atiende antes que React (fase de
+  // captura en window). Con sesión, o mientras aún no se sabe, el clic llega a la demo, que abre su
+  // propio perfil, como antes.
   window.addEventListener(
     "click",
     function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest(BOTONES) : null;
-      if (!b) return;
+      if (!b || !estado || estado.conSesion) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
-      location.href = estado && estado.conSesion ? "/perfil" : "/entrar";
+      location.href = "/entrar";
     },
     true
   );

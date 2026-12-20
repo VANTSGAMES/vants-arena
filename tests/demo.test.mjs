@@ -25,7 +25,7 @@ test('arena-sesion.js en la demo', async (t) => {
     }
   });
 
-  await t.test('con sesión: los botones muestran el nick y la foto y llevan a /perfil', async () => {
+  await t.test('con sesión: los botones muestran el nick y la foto y abren el perfil de la demo, como antes', async () => {
     const { browser, page } = await abrir(e, '/', { cookie: e.int.crearSesion(JHOAN) });
     try {
       await lateral(page).filter({ hasText: 'Jhoan' }).waitFor();
@@ -33,7 +33,8 @@ test('arena-sesion.js en la demo', async (t) => {
       assert.equal(await page.getAttribute('button.profile', 'aria-label'), 'Jhoan');
       assert.equal(await page.getAttribute('button.feiss img', 'src'), 'https://img.test/111.png');
       await lateral(page).click();
-      await page.waitForURL('**/perfil');
+      await page.locator('dialog.drawer[open]').waitFor();
+      assert.equal(new URL(page.url()).pathname, '/');
     } finally {
       await browser.close();
     }
