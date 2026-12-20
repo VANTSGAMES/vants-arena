@@ -75,7 +75,10 @@ despliegue con Workers Builds.
 
 Pendiente:
 - Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.
-- `vants-ai-gateway`: no se ha localizado su repo. Si se redespliega, `VANTS_WEB` debe seguir apuntando a `vants-web`.
+- `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`) y se despliega en cada push a `main`
+  que toque esa carpeta. Su `wrangler.jsonc` aún dice `VANTS_WEB` → `vants`: el PR feispla/vantscore#13 lo
+  cambia a `vants-web`. Hasta que se fusione, no despliegues ese Worker desde el repo.
+- `vants-faceit-webhook` se despliega a mano (`npx wrangler deploy`); GitHub solo comprueba la sintaxis.
 - Menores: HEAD da 405 en `/api/arena/*`; `/perfil` espera sin límite a `/api/arena/yo`; `/api/arena/yo`
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
