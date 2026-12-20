@@ -1,0 +1,33 @@
+# Pruebas completas de vants-web (incluidas las de navegador) en cada push a main y en cada PR.
+# El despliegue NO se hace aquí: lo hace Cloudflare (Workers Builds, conectado a este repo) en cada
+# push a main, solo si pasa `npm run test:worker`. Así no hace falta ningún token de Cloudflare en GitHub.
+name: Pruebas arena
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pruebas-arena-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Las pruebas de navegador usan Playwright, que no es dependencia del proyecto
+      # (en el entorno de desarrollo viene preinstalado): aquí se instala sin tocar package.json.
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: npm test
