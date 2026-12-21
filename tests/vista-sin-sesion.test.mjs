@@ -36,6 +36,8 @@ async function preparar(t, { sesion = false, ruta = '/', movil = false } = {}) {
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto(baseNavegador(e) + ruta);
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  // Lo que se comprueba depende de interfaz.css: se espera a que esté cargada.
+  await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
   return { e, page, errores };
 }
 
