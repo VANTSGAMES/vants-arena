@@ -66,7 +66,8 @@ const vacio = (icono, titulo, texto, extra = '', rol = '') =>
     <p>${texto}</p>${extra}
   </div>`;
 
-function tarjeta(t) {
+// También la usa la portada (inicio.js) para los torneos con premio.
+export function tarjeta(t) {
   const [estado, clase] = ESTADO[t.estado] ?? ['', ''];
   const arte = t.logo || ARTE[t.juego];
   const meta = [
