@@ -1,22 +1,47 @@
-// VANTS Arena — Worker de la web nueva (formato ES module).
-// Los assets estáticos (public/) los sirve la capa de assets directamente; este código
-// solo corre para las rutas de run_worker_first en wrangler.toml.
+// vants-web — Worker de la web nueva de VANTS (vants.cc, www.vants.cc y arena.vants.cc).
+// Corre para todas las rutas (run_worker_first = true): atiende la web nueva y lo que esta no
+// tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { manejarYo } from "./yo.js";
+import { redireccionWww, reenviarLegado } from "./legado.js";
+
+import { leerCuenta } from "./cuenta.js";
+
+// Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
+const enlaces = new Map([
+  ["/es/settings", "configuracion"],
+  ["/es/settings/connections", "configuracion/conexiones"],
+  ["/es/settings/preferences", "configuracion/preferencias"],
+  ["/es/settings/billing", "configuracion/plan"],
+  ["/es/settings/security", "configuracion/seguridad"],
+  ["/es/cs2/clips/manage", "cs2/clips/manage"],
+]);
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const metodo = request.method.toUpperCase();
 
+    const www = redireccionWww(url);
+    if (www) return www;
+
+    const destino = enlaces.get(url.pathname.replace(/\/$/, ""));
+    if (destino && (metodo === "GET" || metodo === "HEAD")) {
+      return Response.redirect(new URL("/#" + destino, url), 302);
+    }
+
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
 
     if (url.pathname.startsWith("/api/arena/")) {
       if (metodo !== "GET") return json({ ok: false, error: "Solo GET" }, 405);
       try {
+        if (url.pathname.startsWith("/api/arena/cuenta/")) {
+          if (url.hostname.endsWith(".workers.dev")) return json({ok:false,error:"no_encontrado"},404);
+          return await leerCuenta(request, env, url.pathname.slice("/api/arena/cuenta/".length));
+        }
         switch (url.pathname) {
           case "/api/arena/salud":
             return await salud(env);
@@ -38,7 +63,11 @@ export default {
       return inyectarSesion(await env.ASSETS.fetch(request));
     }
 
-    // Todo lo demás: la web estática.
-    return env.ASSETS.fetch(request);
+    // Archivos y páginas de la web nueva (public/). Lo que no está aquí pasa al Worker antiguo.
+    if (metodo === "GET" || metodo === "HEAD") {
+      const archivo = await env.ASSETS.fetch(request);
+      if (archivo.status !== 404) return archivo;
+    }
+    return reenviarLegado(request, env);
   },
 };

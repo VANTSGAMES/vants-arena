@@ -1,0 +1,1001 @@
+/* El contenedor de la demo conserva la navegación y sus puntos de corte. */
+.va-lite *,
+.va-lite *::before,
+.va-lite *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+#root.va-open > main:not(#va-page),
+body:has(#va-rail) .utility,
+.va[hidden],
+.va [hidden] {
+  display: none !important;
+}
+.va {
+  --ink: #f7f7f7;
+  --soft: #a7a7ab;
+  --edge: #262629;
+  --card: #0e0e10;
+  --lime: #bdff50;
+  color: var(--ink);
+  font:
+    500 14px/1.5 Chakra,
+    Inter,
+    sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.va :is(button, a) {
+  font:
+    600 14px/1.35 Chakra,
+    Inter,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  text-transform: none;
+  box-shadow: none;
+  letter-spacing: 0;
+}
+.va svg,
+#va-mobile svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.va :is(a, button):hover {
+  color: var(--lime);
+}
+.va :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.va h1 {
+  font:
+    700 clamp(23px, 2.5vw, 32px) / 1.1 Chakra,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.va h2,
+.va h3 {
+  font:
+    700 18px/1.3 Chakra,
+    sans-serif;
+  text-transform: none;
+}
+.va h3 {
+  font-size: 16px;
+}
+.va p,
+.va small {
+  color: var(--soft);
+  font:
+    500 14px/1.5 Chakra,
+    sans-serif;
+}
+.va small {
+  font-size: 12px;
+  display: block;
+}
+.va i {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-style: normal;
+}
+.va button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.va .va-btn {
+  flex: none;
+  min-height: 40px;
+  border-radius: 8px;
+  background: #151517;
+  border: 1px solid #303034;
+  padding: 9px 16px;
+  box-shadow: 0 2px 4px #0003;
+}
+.va .va-btn:hover {
+  background: #202023;
+  color: white;
+  border-color: #46464c;
+}
+.va .va-accent {
+  background: var(--lime);
+  color: #101607;
+  border-color: transparent;
+  font-weight: 700;
+}
+.va .va-accent:hover {
+  color: black;
+  background: #d2ff89;
+}
+.va :is(select, input) {
+  background: #08080a;
+  color: var(--ink);
+  padding: 9px 12px;
+  border: 1px solid #313135;
+  border-radius: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font:
+    500 14px Chakra,
+    sans-serif;
+  min-height: 40px;
+}
+#va-page {
+  max-width: 1136px;
+  padding-block: 28px 96px;
+  min-height: 88vh;
+}
+.va-title,
+.va-person,
+.va-head,
+.va-row,
+.va-tabs,
+.va-actions,
+.va-contact,
+.va-filter,
+.va-games,
+.va-langs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.va-title i,
+.va-empty i {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #141416;
+  border: 1px solid var(--edge);
+}
+.va-title i svg,
+.va-empty i svg {
+  width: 23px;
+  height: 23px;
+}
+#va-page nav,
+.va-tabs {
+  display: flex;
+  position: static;
+  height: auto;
+  justify-content: start;
+  gap: 24px;
+  border-bottom: 1px solid var(--edge);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 24px 0 32px;
+  white-space: nowrap;
+}
+#va-page nav a,
+.va-tabs button {
+  position: relative;
+  flex: none;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: 49px;
+  color: #aaa;
+  padding: 0 2px 6px;
+}
+#va-page nav a:hover,
+.va-tabs button:hover,
+#va-page nav [aria-current],
+.va-tabs [aria-pressed='true'] {
+  color: white;
+}
+#va-page nav [aria-current]::after,
+.va-tabs [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  background: var(--lime);
+  border-radius: 8px;
+  bottom: 0;
+  inset-inline: 1px;
+}
+#va-page > h2 {
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+#va-page > p {
+  margin: -6px 0 14px;
+}
+#va-page section {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.va-row,
+.va-person {
+  padding: 18px 22px;
+  min-height: 65px;
+}
+.va-row + .va-row,
+.va-person + .va-row {
+  border-top: 1px solid var(--edge);
+}
+.va-row > div,
+.va-person > div {
+  min-width: 0;
+}
+.va-row > div:first-child,
+.va-person > :nth-child(2),
+.va-head > :first-child {
+  margin-right: auto;
+}
+.va-row p,
+.va-person p {
+  margin-top: 4px;
+}
+.va-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.va-avatar img {
+  height: 72px;
+  width: 72px;
+  border-radius: 50%;
+  background: #09090b;
+  object-fit: cover;
+  display: block;
+  border: 1px solid #ffffff24;
+}
+.va-avatar::after {
+  position: absolute;
+  content: '';
+  right: 0;
+  bottom: 0;
+  background: var(--lime);
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--card);
+}
+#va-page .va-profile > .va-person {
+  padding-block: 25px;
+  background:
+    linear-gradient(100deg, #111114 35%, #0e0e10cc),
+    url(/ui/arena.webp) right 48% / cover;
+}
+.va-chip {
+  border-radius: 20px;
+  padding: 4px 11px;
+  font-size: 12px;
+  color: #ccc;
+  background: #1b1b1e;
+  white-space: nowrap;
+}
+.va-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.va-service i {
+  font:
+    800 17px Ox,
+    sans-serif;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #252529;
+  color: #eee;
+}
+.va-service i.va-twitch {
+  background: #8445eb;
+}
+.va-service i.va-kick {
+  background: #51f800;
+  color: black;
+}
+.va-service i.va-discord {
+  background: #5664ec;
+}
+.va-service i.va-faceit {
+  background: #fe5500;
+}
+.va-service i.va-riot {
+  background: #e72544;
+}
+.va [role='switch'] {
+  flex: none;
+  display: block;
+  width: 37px;
+  height: 21px;
+  border-radius: 21px;
+  padding: 3px;
+  background: #39393f;
+}
+.va [role='switch']::before {
+  content: '';
+  display: block;
+  background: white;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.15s;
+}
+.va [role='switch'][aria-checked='true'] {
+  background: var(--lime);
+}
+.va [role='switch'][aria-checked='true']::before {
+  transform: translateX(16px);
+  background: #12150c;
+}
+.va-note {
+  position: sticky;
+  top: 10px;
+  z-index: 2;
+  color: #d3ff92;
+  background: #171d10;
+  border: 1px solid #394725;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-bottom: 15px;
+}
+.va .va-exit {
+  color: #ff687b;
+}
+.va-empty {
+  padding: 36px 20px;
+  text-align: center;
+  margin: auto;
+  width: min(100%, 420px);
+}
+.va-empty i {
+  margin-bottom: 16px;
+}
+.va-empty p {
+  margin-top: 8px;
+}
+dialog.va {
+  background: var(--card);
+  color: var(--ink);
+  width: min(560px, 94vw);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 0;
+  max-height: 92dvh;
+  margin: auto;
+  box-shadow: 0 18px 64px #0007;
+}
+dialog.va::backdrop {
+  background: #000b;
+  backdrop-filter: blur(4px);
+}
+dialog.va > article {
+  padding: 22px;
+  margin: 0;
+  display: block;
+}
+dialog.va [data-close]:not(.va-btn) {
+  min-width: 32px;
+  min-height: 32px;
+}
+#va-provider [data-close]:first-child {
+  float: right;
+}
+#va-provider p {
+  padding: 20px 0;
+}
+#va-account {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(310px, 94vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border: none;
+  border-radius: 0 0 18px 0;
+  background: #fff;
+  color: #101012;
+  color-scheme: light;
+  --soft: #656565;
+  --card: white;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#va-account article {
+  padding: 14px 12px 32px;
+}
+#va-account .va-person {
+  padding: 0 4px 12px;
+  gap: 10px;
+}
+#va-account .va-person img {
+  height: 40px;
+  width: 40px;
+}
+#va-account p {
+  font-size: 12px;
+  margin: 0;
+}
+#va-account .va-balance {
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid #ddd;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+#va-account .va-balance strong {
+  font-size: 18px;
+  grid-area: 1/2/3/3;
+}
+#va-account a,
+#va-account button {
+  font-size: 13px;
+  justify-content: start;
+  gap: 10px;
+}
+#va-account .va-balance a {
+  padding-top: 5px;
+}
+#va-account section {
+  margin-top: 16px;
+}
+#va-account section small {
+  text-transform: uppercase;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+#va-account section a,
+#va-account .va-exit {
+  display: flex;
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 6px;
+}
+#va-account section a svg:last-child {
+  margin-left: auto;
+  width: 14px;
+}
+#va-account a:hover,
+#va-account button:hover {
+  background: #eee;
+  color: black;
+}
+#va-account svg {
+  width: 16px;
+  height: 16px;
+}
+#va-account .va-exit {
+  color: #c51930;
+}
+#va-rail {
+  position: fixed;
+  right: 0;
+  inset-block: 0;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+  background: #0b0b0c;
+  border-left: 1px solid #202023;
+  padding: 16px 0;
+  z-index: 22;
+}
+#va-rail button,
+#va-rail a,
+#va-mobile,
+.va-shortcuts :is(button, a) {
+  width: 38px;
+  height: 38px;
+  color: #eee;
+  border-radius: 50%;
+  position: relative;
+}
+#va-rail button:nth-child(5) {
+  margin-top: auto;
+}
+#va-rail button:nth-child(3) {
+  margin-top: 21px;
+}
+#va-rail button:nth-child(3)::before {
+  content: '';
+  width: 28px;
+  position: absolute;
+  top: -18px;
+  border-top: 1px solid #282828;
+}
+#va-rail button:nth-child(3),
+#va-rail button:nth-child(4),
+#va-rail :is(button, a):hover {
+  background: #1b1b1e;
+}
+#va-rail button[aria-pressed='true']::after {
+  content: '';
+  border-left: 3px solid var(--lime);
+  height: 22px;
+  position: absolute;
+  left: -7px;
+  border-radius: 4px;
+}
+#va-mobile,
+.va-shortcuts {
+  display: none;
+}
+#va-social {
+  position: fixed;
+  z-index: 21;
+  inset: 0 72px 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  border-left: 1px solid #272727;
+  background: #0b0b0c;
+  box-shadow: -12px 0 40px #0005;
+}
+.va-head {
+  flex: none;
+  min-height: 54px;
+  padding: 8px 15px;
+  border-bottom: 1px solid var(--edge);
+  gap: 8px;
+}
+.va-head b,
+.va-tabs button {
+  text-transform: uppercase;
+}
+.va-head :is(button, a) {
+  min-width: 30px;
+  height: 32px;
+}
+.va-tabs {
+  margin: 0;
+  flex: none;
+  padding: 0 14px;
+  gap: 20px;
+}
+.va-tabs button {
+  padding: 0;
+  min-height: 46px;
+}
+.va-sidebody {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  min-height: 0;
+}
+.va .va-contact {
+  display: flex;
+  justify-content: start;
+  text-align: left;
+  min-height: 61px;
+  padding: 10px;
+  gap: 14px;
+  border-radius: 9px;
+}
+.va-contact:hover {
+  background: #161616;
+}
+.va-contact i,
+.va-contact img {
+  background: #171719;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.va-contact span {
+  min-width: 0;
+}
+.va-contact small {
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.va-stream {
+  margin: auto;
+  text-align: center;
+}
+.va-stream .va-empty {
+  padding-bottom: 16px;
+}
+.va-stream h3 {
+  text-transform: uppercase;
+  font-size: 20px;
+}
+.va-stream h3::after {
+  display: block;
+  content: '';
+  width: 40px;
+  background: var(--lime);
+  height: 3px;
+  margin: 14px auto;
+  border-radius: 4px;
+}
+.va-stream .va-btn {
+  display: flex;
+  margin: 8px auto;
+  width: 175px;
+}
+.va-streams {
+  margin: 20px;
+}
+#va-chat {
+  position: fixed;
+  right: 94px;
+  bottom: 22px;
+  width: min(440px, calc(100vw - 112px));
+  height: min(560px, 87dvh);
+  background: white;
+  color: #101010;
+  color-scheme: light;
+  --edge: #ddd;
+  --soft: #555;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 64px #0008;
+  z-index: 23;
+}
+.va-side #va-chat {
+  right: 450px;
+}
+#va-chat.va-mini {
+  height: 58px;
+}
+#va-chat.va-mini > :not(.va-head) {
+  display: none;
+}
+.va-mini [data-mini] {
+  transform: rotate(180deg);
+}
+#va-chat button:hover {
+  color: #333;
+  background: #ededed;
+}
+#va-chat .va-head {
+  height: 58px;
+  padding: 8px 10px;
+}
+.va-langs {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--edge);
+  gap: 6px;
+}
+.va-langs button {
+  font: 600 13px Chakra;
+  padding: 6px 12px;
+  background: #f7f7f7;
+  border-radius: 20px;
+}
+#va-chat .va-langs button[aria-pressed='true'] {
+  background: #080808;
+  color: white;
+}
+.va-conversation {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.va-conversation .va-empty i {
+  background: #f7f7f7;
+  border: 0;
+}
+.va-conversation > p {
+  align-self: end;
+  color: #111;
+  background: #eef9dd;
+  border-radius: 14px 14px 2px 14px;
+  padding: 9px 13px;
+  margin: 4px 0;
+  max-width: 90%;
+}
+.va-conversation > p b {
+  display: block;
+  font-size: 12px;
+}
+#va-chat form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #ddd;
+  box-shadow: 0 1px 5px #0002;
+  border-radius: 30px;
+  margin: 12px;
+  padding: 4px;
+}
+#va-chat form button,
+.va-emojis button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+#va-chat input {
+  background: transparent;
+  font-size: 14px;
+  color: #111;
+  flex: 1;
+  padding: 6px;
+  border: none;
+}
+.va-emojis {
+  padding: 0 12px;
+}
+#va-page section.va-banner {
+  padding: 32px;
+  background:
+    linear-gradient(95deg, #121214 20%, #101014d4 52%, #13080f10),
+    url(/ui/arena.webp) right 50% / cover;
+}
+.va-banner small,
+.va-library small {
+  color: var(--lime);
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.va-banner h2 {
+  font-size: clamp(23px, 2.5vw, 34px);
+  margin: 6px 0;
+}
+.va-banner p {
+  max-width: 425px;
+  margin: 6px 0 20px;
+  color: #ccc;
+}
+.va-games {
+  padding: 18px 22px;
+}
+.va-games img {
+  width: 46px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.va-games .va-btn {
+  margin-left: auto;
+}
+.va-filter {
+  justify-content: space-between;
+  margin: 32px 0 12px;
+}
+.va-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  gap: 18px;
+}
+.va-library section {
+  max-width: 520px;
+}
+.va-library section > div {
+  padding: 16px;
+}
+.va-library h3 {
+  margin: 7px 0;
+}
+.va-actions {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.va-library video,
+#va-editor video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: black;
+}
+#va-editor .va-head {
+  padding: 0 0 12px;
+}
+#va-editor form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+#va-editor label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  min-width: 0;
+}
+#va-editor video {
+  max-height: 32vh;
+}
+.va-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+.va-timeline {
+  height: 8px;
+  position: relative;
+  border-radius: 4px;
+  background: #303034;
+  overflow: hidden;
+}
+.va-timeline i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--lime);
+}
+#va-editor [data-preview] {
+  margin-right: auto;
+}
+.va-file {
+  padding: 12px;
+  text-align: center;
+  border-radius: 10px;
+  background: #17171a;
+  border: 1px dashed #4b4b50;
+  justify-items: center;
+}
+.va-file svg {
+  color: var(--lime);
+}
+@media (min-width: 1024px) {
+  .va-side #va-page {
+    width: calc(100% - 412px);
+    margin-left: 26px;
+  }
+  .va-side #va-page .va-row,
+  .va-side #va-page .va-games {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1023px) {
+  #va-rail {
+    display: none;
+  }
+  #va-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .va-shortcuts {
+    display: flex;
+    padding: 4px 12px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--edge);
+  }
+  #va-social,
+  #va-chat,
+  .va-side #va-chat {
+    inset: 0 0 0 auto;
+    width: min(100%, 430px);
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 100;
+  }
+  #va-chat.va-mini {
+    bottom: 68px;
+    top: auto;
+  }
+  #va-chat input {
+    font-size: 16px;
+  }
+  #va-page {
+    padding-top: 16px;
+  }
+  #va-page nav {
+    margin: 14px 0 18px;
+    gap: 20px;
+  }
+  #va-page h2 {
+    margin-top: 20px;
+  }
+  .va-note {
+    top: 65px;
+  }
+}
+@media (max-width: 650px) {
+  body:has(#va-mobile) header .tools .air {
+    display: none;
+  }
+  #va-page {
+    max-width: calc(100vw - 28px);
+  }
+  .va-row,
+  .va-person,
+  .va-games {
+    padding: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .va-row:has([role='switch']) {
+    flex-wrap: nowrap;
+  }
+  #va-page .va-person h2 {
+    margin-top: 0;
+  }
+  .va-avatar img {
+    width: 46px;
+    height: 46px;
+  }
+  .va-person .va-btn,
+  .va-games .va-btn {
+    width: 100%;
+  }
+  .va-games div {
+    flex: 1;
+  }
+  #va-page .va-banner {
+    padding: 20px;
+    background-image: linear-gradient(85deg, #09090be8, #09090ba8), url(/ui/arena.webp);
+  }
+  #va-page .va-filter h2 {
+    margin: 0;
+  }
+  .va-filter {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #va-editor > article {
+    padding: 13px;
+  }
+  .va-columns {
+    gap: 8px;
+  }
+  .va-actions .va-btn {
+    flex: auto;
+  }
+}
+.va-error {
+  padding: 12px 16px;
+  background: #221b12;
+  color: #ffda9a !important;
+  border-radius: 9px;
+}
+.va [data-vinculos]:empty {
+  display: none;
+}
+.va-remote h2 {
+  margin: 28px 0 12px;
+}
+body.va-speaking #vants-aviso-sesion,
+body.va-side #vants-aviso-sesion,
+body:has(dialog.va[open]) #vants-aviso-sesion {
+  display: none;
+}
+body:has(#root.va-open) #vants-aviso-sesion {
+  position: static;
+  margin: 0 auto 90px;
+}
+@media (min-width: 1024px) and (max-width: 1400px) {
+  .va-side #va-page nav {
+    gap: 14px;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+#va-account .va-rank {
+  border: 1px solid #e2e2e2;
+  padding: 3px;
+  border-radius: 14px;
+}
+.va-rank > div {
+  border-top: 1px solid #ececec;
+  padding: 9px;
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+#va-provider .va-btn {
+  margin-right: 8px;
+  margin-bottom: 6px;
+}

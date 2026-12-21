@@ -1,18 +1,22 @@
-name = "vants-arena-preview"
+name = "vants-web"
 main = "src/worker.js"
 compatibility_date = "2026-08-01"
 account_id = "8f2424e95fec4860e19257226f209fbc"
 
-# Dominio: arena.vants.cc ya está enlazado como custom domain a este Worker.
-routes = [{ pattern = "arena.vants.cc", custom_domain = true }]
+# Dominios: vants.cc, www.vants.cc (redirige a vants.cc) y arena.vants.cc apuntan a este Worker.
+routes = [
+  { pattern = "vants.cc", custom_domain = true },
+  { pattern = "www.vants.cc", custom_domain = true },
+  { pattern = "arena.vants.cc", custom_domain = true },
+]
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"
-# El Worker se ejecuta para la API, el login (/auth/* va a vants-integraciones) y la portada
-# (inserta /arena-sesion.js). El resto lo sirve la capa de assets directamente.
-run_worker_first = ["/api/arena/*", "/auth/*", "/", "/index.html"]
+# El Worker corre para todas las rutas: redirige www, atiende la web nueva y pasa al Worker
+# `vants` antiguo lo que esta no tiene (src/legado.js).
+run_worker_first = true
 
 [observability]
 enabled = true
@@ -34,6 +38,7 @@ binding = "DB"
 database_name = "vantsgg-data-v1"
 database_id = "e9afd86f-4e43-40a4-9e47-46a65d4243e8"
 
+# VANTS_WEB: el Worker `vants` antiguo. Recibe todo lo que la web nueva no atiende.
 [[services]]
 binding = "VANTS_WEB"
 service = "vants"

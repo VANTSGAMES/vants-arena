@@ -1,0 +1,87 @@
+# VANTS · vants-arena (Worker `vants-web`)
+
+Instrucciones comunes para los agentes que trabajan en este repo: ChatGPT Codex lee este archivo y
+Claude Code lo lee a través de `CLAUDE.md`. Si cambias algo de aquí, cámbialo aquí y solo aquí.
+
+## Qué es
+
+Este repo es el Worker de Cloudflare **`vants-web`**, la web nueva de VANTS. Sirve **vants.cc**,
+**www.vants.cc** (redirige a vants.cc) y **arena.vants.cc**. Sustituye poco a poco al Worker antiguo
+`vants` (repo `VANTSGAMES/VANTS-web`): lo que la web nueva todavía no tiene se le pasa a `vants`.
+
+## Cómo atiende cada petición (`src/worker.js`)
+
+1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
+2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
+3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo` → solo GET (`src/salud.js`, `src/yo.js`).
+4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
+5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
+6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
+   vants.cc y arena.vants.cc; cualquier otro pasa a vants.cc. Si `vants` falla: 502 `legado_no_disponible`.
+
+Base de datos: D1 `vantsgg-data-v1` (binding `DB`, tablas `arena_*`). Bindings de servicio: `VANTS_WEB`
+(vants), `VANTS_FN`, `VANTS_INT`, `VANTS_TRACK`, `VANTS_RECURSOS`, `VANTS_BUS`, `VANTS_AI`,
+`VANTS_GATEWAY`, `VANTS_COMMAND` (ver `wrangler.toml`).
+
+## Comandos
+
+- Preparar el entorno (dependencias y Chromium): `bash scripts/preparar-entorno.sh`
+- Todas las pruebas (Miniflare + Chromium/Playwright): `npm test`
+- Solo las pruebas sin navegador (las que corre Cloudflare antes de desplegar): `npm run test:worker`
+
+Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tiene que** ir en
+`test:worker` (lo vigila `tests/scripts.test.mjs`).
+
+## Despliegue
+
+- **`main` es producción.** Cloudflare (Workers Builds, trigger «vants-arena main») despliega cada
+  push a `main`: `npm ci && npm run test:worker` y, si pasa, `npx wrangler deploy`.
+- GitHub Actions («Pruebas arena», `.github/workflows/pruebas.yml`) corre `npm test` completo en cada
+  push y en cada PR. No despliega.
+- **Ningún agente despliega a mano** ni guarda tokens de Cloudflare en el repo o en GitHub: no hacen falta.
+
+## Reglas que no se rompen
+
+- No borrar nunca las bases D1 `vants-arena-data-v1` ni `vantsgg-data-v1`.
+- No borrar el Worker `vants` sin confirmación explícita del propietario. Además tiene que cumplirse
+  todo esto: su API está portada a vants-web, las bindings repuntadas funcionan, y `vants-db`,
+  `vants-logros-db` y `CLIPS_KV` son accesibles desde vants-web o ya no hacen falta.
+- No borrar un Worker antes de mover su dominio y comprobar el nuevo destino.
+- No tocar los demás Workers (`vants-functions`, `vants-integraciones`, `vants-recursos`, `vants-track`,
+  `vants-bus`, `vantsbot`, `vants-ai`, `vants-ai-gateway`, `vants-command-preview`,
+  `vants-faceit-webhook`) salvo que el propietario lo pida.
+- No desactivar la observability del Worker.
+- No duplicar claves de terceros (Twitch, Discord, Faceit, Stripe, Gemini, etc.): viven en
+  `vants-integraciones` y se usan a través de él.
+- Nada de los logros ni insignias antiguos (dataset `ach`, `vants-logros-db`): todo es nuevo en la web nueva.
+- Los datos personales de los jugadores y del propietario son privados: no van en commits, logs ni servicios externos.
+- Cada fase se comprueba antes de pasar a la siguiente.
+
+## Forma de trabajar
+
+- Una rama por tarea: `claude/<tema>` para Claude, `codex/<tema>` para Codex. Abre un PR contra `main`;
+  «Pruebas arena» tiene que pasar. Solo se empuja directo a `main` si el propietario lo pide.
+- Antes de empezar, mira los PR abiertos para no pisar el trabajo del otro agente.
+- Primero la prueba que falla, luego el código que la hace pasar (TDD). Pruebas en `tests/*.test.mjs`
+  con `node:test`, Miniflare (`tests/helpers/entorno.mjs`) y Chromium (`tests/helpers/navegador.mjs`).
+- Código, comentarios, commits y PR en español.
+- JavaScript de módulos ES sin dependencias en producción y sin paso de build.
+
+## Estado (20/12/2026)
+
+Hecho: login real en arena; vants-web sirve los tres dominios; `vants-integraciones` (binding `VANTS`) y
+`vants-ai-gateway` (binding `VANTS_WEB`) apuntan a vants-web; borrado el Worker `vants-arena-preview`;
+despliegue con Workers Builds.
+
+Pendiente:
+- Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.
+- `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`); su `wrangler.jsonc` ya dice
+  `VANTS_WEB` → `vants-web` (feispla/vantscore#13). Los despliegues de vantscore desde GitHub fallan desde el
+  17/12 sin desplegar nada: al del gateway le falta `zod` y al de `vants-ai` la carpeta `workers/command-preview/public`.
+- `vants-faceit-webhook` vive en `VANTSGAMES/VANTS-Bus`, carpeta `faceit-webhook/` (el repo antiguo se archiva) y se
+  despliega a mano: `cd faceit-webhook && npx wrangler deploy`. El despliegue automático de `vantsbot` ignora esa carpeta.
+- `feispla/VANTScloud` vive en `VANTSGAMES/VANTS-Clipper`, carpeta `cloud/`. `feispla/VANTSstudio` se archiva (sin Workers ni DNS).
+- Menores: HEAD da 405 en `/api/arena/*`; `/perfil` espera sin límite a `/api/arena/yo`; `/api/arena/yo`
+  escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
+  el script de sesión no lleva versión.
+- Siguientes proyectos: reconstrucción de la web (opción B) y VANTS Highlights.
