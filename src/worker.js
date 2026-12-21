@@ -9,6 +9,7 @@ import { manejarYo } from "./yo.js";
 import { redireccionWww, reenviarLegado } from "./legado.js";
 
 import { leerCuenta } from "./cuenta.js";
+import { leerRanking } from "./ranking.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
 // Las direcciones siguen la forma de la web de referencia (app.overskill.gg/es/...).
@@ -58,6 +59,8 @@ export default {
             return await stats(env);
           case "/api/arena/yo":
             return await manejarYo(request, env);
+          case "/api/arena/ranking":
+            return await leerRanking(env);
           default:
             return json({ ok: false, error: "no_encontrado" }, 404);
         }
