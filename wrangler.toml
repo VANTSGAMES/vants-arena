@@ -1,5 +1,5 @@
 name = "vants-web"
-main = "src/worker.js"
+main = "src/vants-web.js"
 compatibility_date = "2026-08-01"
 account_id = "8f2424e95fec4860e19257226f209fbc"
 
@@ -14,7 +14,8 @@ routes = [
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"
-# El Worker corre para todas las rutas: redirige www, atiende la web nueva y pasa al Worker
+# El Worker corre para todas las rutas (src/vants-web.js): redirige www, deja pasar la lista cerrada de
+# rutas antiguas, atiende la web nueva (src/worker.js) y pasa al Worker
 # `vants` antiguo lo que esta no tiene (src/legado.js).
 run_worker_first = true
 

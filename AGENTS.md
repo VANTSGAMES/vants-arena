@@ -9,7 +9,18 @@ Este repo es el Worker de Cloudflare **`vants-web`**, la web nueva de VANTS. Sir
 **www.vants.cc** (redirige a vants.cc) y **arena.vants.cc**. Sustituye poco a poco al Worker antiguo
 `vants` (repo `VANTSGAMES/VANTS-web`): lo que la web nueva todavía no tiene se le pasa a `vants`.
 
-## Cómo atiende cada petición (`src/worker.js`)
+## Cómo atiende cada petición
+
+La entrada de producción es `src/vants-web.js` (`wrangler.toml` → `main`). Primero filtra:
+
+- Hosts: vants.cc, arena.vants.cc, www.vants.cc y vants-web.vants.workers.dev; cualquier otro, 404.
+  www redirige (GET/HEAD) y da 405 a las escrituras; workers.dev solo sirve portada, estáticos y salud.
+- `/auth/*`: solo la lista `AUTENTICACION`. Descubrimiento OIDC (`/.well-known/*`) → `vants-integraciones`.
+- Rutas antiguas (`/api`, `/int`, `/fn`, `/bot`, `/clipper`, salvo `/api/arena/*`): solo la lista cerrada
+  `SERVICIOS`, en vants.cc y arena.vants.cc. El resto, 404; logros e insignias nunca pasan.
+  Detalle y origen de la lista: `docs/paso-8-vants-web.md`.
+
+Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
@@ -67,11 +78,12 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
 - Código, comentarios, commits y PR en español.
 - JavaScript de módulos ES sin dependencias en producción y sin paso de build.
 
-## Estado (20/12/2026)
+## Estado (21/12/2026)
 
 Hecho: login real en arena; vants-web sirve los tres dominios; `vants-integraciones` (binding `VANTS`) y
 `vants-ai-gateway` (binding `VANTS_WEB`) apuntan a vants-web; borrado el Worker `vants-arena-preview`;
-despliegue con Workers Builds.
+despliegue con Workers Builds; cuenta, configuración, comunidad y Highlights (Codex, #2); en producción la
+entrada `src/vants-web.js` con la lista cerrada de rutas antiguas (PR #1 de Codex ampliado con las rutas en uso).
 
 Pendiente:
 - Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.

@@ -29,8 +29,9 @@ async function sembrar(mf) {
 }
 
 // legado: doble del Worker `vants` antiguo (binding VANTS_WEB), al que pasa todo lo que la
-// web nueva no atiende.
-export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0 } = {}) {
+// web nueva no atiende. web: arranca la entrada de producción (src/vants-web.js) en vez de
+// src/worker.js, que es la Arena que esa entrada envuelve.
+export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0, web = false } = {}) {
   const serviceBindings = {
     VANTS_INT: (request) => int.fetch(request),
     VANTS_WEB: legado ? (request) => legado.fetch(request) : () => new Response('ok'),
@@ -38,7 +39,7 @@ export async function crearEntorno({ int = crearIntFalso(), legado = null, bindi
   for (const nombre of OTROS_SERVICIOS) serviceBindings[nombre] = () => new Response('ok');
 
   const mf = new Miniflare({
-    scriptPath: raiz('src/worker.js'),
+    scriptPath: raiz(web ? 'src/vants-web.js' : 'src/worker.js'),
     modules: true,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     compatibilityDate: '2026-08-01',
