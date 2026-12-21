@@ -1760,3 +1760,390 @@ footer#va-pie.wrap {
 small.endtime {
   display: none !important;
 }
+
+/* Torneos (public/arena/torneos.js): cabecera, banner para creadores, pestañas con filtro por juego
+   y tarjetas, con la distribución de la web de referencia. Reutiliza va-rk-vacio, va-rk-cta,
+   va-rk-secundario, va-rk-raya y va-rk-esqueleto de Ranking. */
+#va-page section.va-tn {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  padding: 24px 0 8px;
+}
+#va-page .va-tn-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#va-page .va-tn-insignia {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: #121214;
+}
+#va-page .va-tn-insignia svg {
+  width: 22px;
+  height: 22px;
+}
+#va-page .va-tn-cabeza p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+#va-page .va-tn-cabeza h1 {
+  margin: 2px 0 0;
+  font: 800 24px/1.15 Chakra, Inter, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#va-page .va-tn-banner {
+  margin: 28px 0 40px;
+  padding: 64px 0 56px;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, #000 18%, #0007 70%, #0002),
+    linear-gradient(0deg, #000, transparent 30%, transparent 75%, #000),
+    url(/ui/venue.webp) right center / cover no-repeat;
+}
+#va-page .va-tn-etiqueta {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+#va-page .va-tn-banner h2 {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font: 800 38px/1.12 Chakra, Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#va-page .va-tn-banner .va-rk-raya {
+  margin: 18px 0;
+}
+#va-page .va-tn-banner p:not(.va-tn-etiqueta) {
+  margin: 0;
+  max-width: 560px;
+  color: #d4d4d8;
+  line-height: 1.6;
+}
+#va-page .va-tn-proponer {
+  margin-top: 24px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffffff2a;
+  border-radius: 9px;
+  background: #0b0b0ccc;
+}
+#va-page .va-tn-proponer:hover {
+  background: #18181b;
+}
+#va-page .va-tn-proponer svg {
+  width: 18px;
+  height: 18px;
+}
+#va-page .va-tn-barra {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+#va-page .va-tn-tabs {
+  display: flex;
+  gap: 24px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#va-page .va-tn-tabs button {
+  flex: none;
+  height: 42px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid #2a2a2e;
+  background: none;
+  color: var(--soft);
+  font: 700 14px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#va-page .va-tn-tabs button:hover {
+  color: var(--ink);
+}
+#va-page .va-tn-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--lime);
+}
+#va-page .va-tn-tabs button:focus-visible,
+#va-page .va-tn-juegos button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#va-page .va-tn-tabs svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-tn-juegos {
+  display: flex;
+  gap: 6px;
+}
+#va-page .va-tn-juegos button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: none;
+  color: var(--soft);
+  font-size: 13px;
+  cursor: pointer;
+}
+#va-page .va-tn-juegos button[aria-pressed='true'] {
+  border-color: var(--lime);
+  color: var(--ink);
+  background: #bdff5014;
+}
+#va-page .va-tn-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+}
+#va-page .va-tn-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0b0b0c;
+  text-align: left;
+}
+#va-page .va-tn-tarjeta:hover {
+  border-color: #3a3a40;
+}
+#va-page .va-tn-tarjeta:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#va-page .va-tn-arte {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1b1b1f, #0d0d0f);
+}
+#va-page .va-tn-arte img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+#va-page .va-tn-estado,
+#va-page .va-tn-major {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #000000c2;
+  font-size: 12px;
+  font-weight: 700;
+}
+#va-page .va-tn-estado[data-estado='vivo'] {
+  color: var(--lime);
+}
+#va-page .va-tn-estado[data-estado='vivo']::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+#va-page .va-tn-estado[data-estado='fin'] {
+  color: var(--soft);
+}
+#va-page .va-tn-major {
+  left: auto;
+  right: 12px;
+  color: #f5c84c;
+}
+#va-page .va-tn-cuerpo {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+#va-page .va-tn-datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#va-page .va-tn-fecha,
+#va-page .va-tn-premio {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#va-page .va-tn-fecha {
+  color: #cfcfd3;
+}
+#va-page .va-tn-premio {
+  padding: 4px 10px;
+  border: 1px solid #f5c84c55;
+  border-radius: 8px;
+  background: #f5c84c14;
+  color: #f5c84c;
+}
+#va-page .va-tn-datos svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-tn-cuerpo h3 {
+  margin: 0;
+  font: 700 17px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-tn-meta {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#va-page .va-tn-esqueleto {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+}
+#va-page .va-tn-esqueleto span {
+  height: 260px;
+  border-radius: 14px;
+}
+#va-page .va-tn-panel > .va-rk-vacio {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: #0b0b0c;
+  overflow: hidden;
+}
+#va-page .va-tn-panel .va-rk-vacio .va-rk-cta {
+  margin-top: 18px;
+}
+#va-page .va-tn-panel .va-rk-vacio .va-rk-otros {
+  margin-top: 12px;
+  font-size: 13px;
+}
+#va-page .va-tn-mios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+}
+#va-page .va-tn-bloque h2 {
+  margin: 0 0 12px;
+  color: var(--soft);
+  font: 600 12px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-tn-filas {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0b0b0c;
+}
+#va-page .va-tn-mia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  text-align: left;
+}
+#va-page a.va-tn-mia:hover {
+  background: #ffffff0d;
+}
+#va-page .va-tn-mia > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+#va-page .va-tn-mia strong {
+  font-weight: 700;
+}
+#va-page .va-tn-mia small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-tn-chip {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff0f;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+#va-page .va-tn-chip:is([data-estado='confirmado'], [data-estado='upcoming'], [data-estado='ongoing']) {
+  background: #bdff5018;
+  color: var(--lime);
+}
+#va-page .va-tn-chip:is([data-estado='rechazado']) {
+  background: #ff4d4d18;
+  color: #ff8a8a;
+}
+#va-page .va-tn-nota {
+  padding: 14px;
+  color: var(--soft);
+}
+@media (max-width: 760px) {
+  #va-page .va-tn-banner {
+    margin: 20px 0 28px;
+    padding: 40px 0;
+    min-height: 0;
+    background-position: 70% center;
+  }
+  #va-page .va-tn-banner h2 {
+    font-size: 26px;
+  }
+  #va-page .va-tn-barra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #va-page .va-tn-tabs {
+    gap: 18px;
+  }
+  #va-page .va-tn-lista,
+  #va-page .va-tn-esqueleto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
