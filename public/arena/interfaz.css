@@ -2851,3 +2851,253 @@ small.endtime {
   width: 24px;
   height: 24px;
 }
+
+/* Equipos (public/arena/equipos.js): cabecera y pestañas de Torneos, cabeceras de bloque de Inicio,
+   tarjetas de equipo con arte del juego, logo, etiqueta, plantilla y países, y la fila de jugadores. */
+#va-page section.va-eq {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  padding: 24px 0 8px;
+}
+#va-page .va-eq-barra {
+  margin-top: 36px;
+  flex-wrap: wrap;
+}
+#va-page .va-eq-crear {
+  margin-bottom: 4px;
+}
+#va-page .va-eq-panel .va-in-fila:first-child {
+  margin-top: 8px;
+}
+#va-page .va-eq-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+#va-page .va-eq-lista > li {
+  min-width: 0;
+}
+#va-page .va-eq-tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0b0b0c;
+  overflow: hidden;
+}
+#va-page .va-eq-arte {
+  position: relative;
+  height: 104px;
+  background: radial-gradient(120% 120% at 80% 0%, #2a2a30, #111114 60%);
+  overflow: hidden;
+}
+#va-page .va-eq-arte img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.55;
+}
+#va-page .va-eq-arte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0b0b0c, transparent 75%);
+}
+#va-page .va-eq-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 18px 16px;
+  margin-top: -34px;
+  position: relative;
+}
+#va-page .va-eq-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  border: 1px solid #ffffff1f;
+  background: #141417;
+  object-fit: cover;
+}
+#va-page .va-eq-iniciales {
+  display: grid;
+  place-items: center;
+  font: 800 20px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  color: #e4e4e7;
+}
+#va-page .va-eq-tarjeta h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  font: 700 19px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-eq-tarjeta h3 > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#va-page .va-eq-tag {
+  flex: none;
+  padding: 3px 9px;
+  background: #f4f4f5;
+  color: #0b0b0c;
+  font: 800 11px/1.2 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+#va-page .va-eq-meta {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-eq-roster {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#va-page .va-eq-roster li {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffff0d;
+  color: #d4d4d8;
+  font-size: 12px;
+}
+#va-page .va-eq-roster b {
+  color: var(--ink);
+  font-weight: 700;
+}
+#va-page .va-eq-sin {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+  font-style: italic;
+}
+#va-page .va-eq-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  margin: 0 18px;
+  border-top: 1px solid #1c1c1f;
+}
+#va-page .va-eq-paises {
+  display: flex;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1;
+}
+#va-page .va-eq-cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-eq-cuenta svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-eq-jugadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 24px 16px;
+}
+#va-page .va-eq-jugador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: center;
+}
+#va-page .va-eq-avatar {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2px solid #3f3f46;
+  background: repeating-linear-gradient(135deg, #18181b 0 8px, #1f1f23 8px 16px);
+  overflow: hidden;
+  color: #a1a1aa;
+  font: 700 20px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-eq-jugador:first-child .va-eq-avatar {
+  border-color: var(--lime);
+}
+#va-page .va-eq-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-eq-quien {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 24px;
+}
+#va-page .va-eq-quien b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+#va-page .va-eq-quien .va-rk-nivel {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+#va-page .va-eq-jugador small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-eq-gestion {
+  margin: 14px 2px 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-eq-gestion a,
+#va-page .va-eq-panel .va-tn-nota a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+#va-page .va-eq-esqueleto {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+#va-page .va-eq-esqueleto span {
+  height: 260px;
+}
+@media (max-width: 640px) {
+  #va-page .va-eq-barra {
+    margin-top: 24px;
+  }
+  #va-page .va-eq-crear {
+    width: 100%;
+    justify-content: center;
+  }
+}
