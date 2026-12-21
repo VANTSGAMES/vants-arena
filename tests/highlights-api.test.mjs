@@ -100,6 +100,7 @@ test('los datos dudosos se descartan y la lista tiene tope', async (t) => {
     video({ id: '"><script>' }),
     video({ id: 'abcdefghijk', titulo: '#shorts #gaming', fecha: 7 }),
     video({ id: 'lmnopqrstuv', titulo: 'Clutch en CS2 contra cinco' }),
+    video({ id: 'episodio005', titulo: 'EL INICIO DEL DUELISTA EP #5  #valorant #parati' }), // «#5» no es una etiqueta
   ];
   const datos = await (await fetch(e.url + '/api/arena/highlights')).json();
   assert.deepEqual(datos.highlights, [
@@ -112,6 +113,10 @@ test('los datos dudosos se descartan y la lista tiene tope', async (t) => {
     {
       id: 'yt-lmnopqrstuv', fuente: 'youtube', titulo: 'Clutch en CS2 contra cinco', juego: 'cs2', fecha: '2026-09-01T13:19:51.000Z',
       poster: 'https://i.ytimg.com/vi/lmnopqrstuv/hqdefault.jpg', youtube: 'lmnopqrstuv', enlace: 'https://www.youtube.com/watch?v=lmnopqrstuv',
+    },
+    {
+      id: 'yt-episodio005', fuente: 'youtube', titulo: 'EL INICIO DEL DUELISTA EP #5', juego: 'valorant', fecha: '2026-09-01T13:19:51.000Z',
+      poster: 'https://i.ytimg.com/vi/episodio005/hqdefault.jpg', youtube: 'episodio005', enlace: 'https://www.youtube.com/watch?v=episodio005',
     },
   ]);
 

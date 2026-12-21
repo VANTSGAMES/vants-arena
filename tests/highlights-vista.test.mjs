@@ -29,7 +29,7 @@ const datosIniciales = () => ({
   falla: false,
 });
 
-async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', cambiar } = {}) {
+async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', cambiar, antes } = {}) {
   const datos = datosIniciales();
   cambiar?.(datos);
   const int = crearIntFalso();
@@ -64,6 +64,7 @@ async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', 
   const pedidas = [];
   page.on('request', (r) => r.url().includes('/api/arena/highlights') && pedidas.push(r.url()));
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await antes?.(page);
   await page.goto(baseNavegador(e) + '/#' + ruta);
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
   await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
@@ -179,6 +180,17 @@ test('el enlace directo abre ese highlight', async (t) => {
   await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 3 de 3'));
   assert.equal(await vista.locator('.va-hl-lista > li').nth(2).getAttribute('data-actual'), 'si');
   assert.ok(await vista.locator('.va-hl-lista > li').nth(2).isVisible());
+});
+
+test('si la portada de YouTube no carga no se ve una imagen rota', async (t) => {
+  const { page, vista } = await preparar(t, {
+    ruta: 'cs2/clips?yt-D9e9QhXmWkg',
+    antes: (p) => p.route('https://i.ytimg.com/**', (r) => r.abort()),
+  });
+  const portada = vista.locator('.va-hl-lista > li').nth(2).locator('img.va-hl-portada');
+  await portada.waitFor({ state: 'attached' });
+  await page.waitForFunction(() => document.querySelector('img.va-hl-portada')?.hidden === true);
+  assert.ok(await vista.getByRole('button', { name: 'Reproducir vídeo' }).isVisible(), 'el botón sigue');
 });
 
 test('si falla la carga ofrece reintentar y sin highlights lo dice', async (t) => {
