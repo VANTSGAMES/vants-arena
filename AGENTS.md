@@ -96,4 +96,10 @@ Pendiente:
 - Menores: HEAD da 405 en `/api/arena/*`; `/perfil` espera sin límite a `/api/arena/yo`; `/api/arena/yo`
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
-- Siguientes proyectos: reconstrucción de la web (opción B) y VANTS Highlights.
+- Siguientes proyectos:
+  - Reconstrucción de la web (opción B): tiene que quedar **igual que https://app.overskill.gg/es/cs2/play**
+    en estructura, distribución, navegación y flujos, con la marca VANTS y la imagen que indique el propietario.
+    Logos, imágenes, textos y código son propios: no se copia nada de overskill. Las rutas ya siguen su forma
+    (`/es/settings/...`, `/es/cs2/clips/manage`).
+  - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
+    VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.
