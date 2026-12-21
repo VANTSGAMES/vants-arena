@@ -1,5 +1,6 @@
 // GET /api/arena/inicio: los datos reales de la portada que no tienen ruta propia en la Arena.
-// - jugadores: cuántos jugadores públicos tiene VANTS (solo la cifra, nunca la lista ni su XP).
+// - jugadores: cuántas cuentas tiene la web nueva (arena_accounts en D1). Solo la cifra. No se usa
+//   /jugadores de vants-integraciones: tarda unos 14 s sin caché y trae XP y sellos antiguos.
 // - directos: los canales de Twitch y Kick de la comunidad, primero los que están en directo.
 // - jugadas: clips públicos de la comunidad y, detrás, los últimos vídeos del YouTube oficial.
 // El ranking y los torneos ya tienen sus rutas (/api/arena/ranking y /api/arena/torneos).
@@ -30,10 +31,6 @@ function servicios() {
   const s = {
     llamadas: [],
     fallos: new Set(),
-    jugadores: { ok: true, jugadores: [
-      { pid: 'pid-1', nick: 'Runa', avatar: null, xp: 9999, alias: 'r', elo: 1, nivel: 1, fundador: true, sello: null },
-      { pid: 'pid-2', nick: 'Nexo', avatar: null, xp: 10, alias: null, elo: 2, nivel: 2, fundador: false, sello: null },
-    ] },
     directos: { ok: true, directos: [canal(), canal({ plataforma: 'kick', canal: 'feis_vants', nombre: 'Feis', en_vivo: false,
       titulo: null, juego: null, espectadores: null, miniatura: null, url: 'https://kick.com/feis_vants', desde: null })] },
     clips: { ok: true, clips: [clip()] },
@@ -46,7 +43,8 @@ function servicios() {
     },
     int(request) {
       const ruta = new URL(request.url).pathname;
-      const clave = { '/jugadores': 'jugadores', '/directos': 'directos', '/clips/comunidad': 'clips' }[ruta];
+      const clave = { '/directos': 'directos', '/clips/comunidad': 'clips' }[ruta];
+      if (ruta === '/jugadores') s.llamadas.push('GET ' + request.url + ' (no debe pedirse)');
       return clave ? s.responder(clave, request) : Response.json({ ok: false }, { status: 404 });
     },
     web(request) {
@@ -71,13 +69,15 @@ async function entorno(t, opciones = {}) {
 
 test('la portada recibe solo la cifra de jugadores, los directos y las jugadas', async (t) => {
   const { e, s } = await entorno(t);
+  // datos.sql trae dos cuentas; con una más la cifra no puede salir de ningún otro sitio.
+  await e.db.prepare("INSERT INTO arena_accounts (id) VALUES ('vants|tercera')").run();
   const r = await fetch(e.url + '/api/arena/inicio?x=1', { headers: { cookie: 'vants_rt=privado', authorization: 'Bearer privado' } });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
   const datos = await r.json();
   assert.deepEqual(datos, {
     ok: true,
-    jugadores: 2,
+    jugadores: 3,
     directos: [
       {
         plataforma: 'twitch', canal: 'vantsgg', nombre: 'vantsgg', enVivo: true, titulo: 'Scrims de CS2',
@@ -98,11 +98,10 @@ test('la portada recibe solo la cifra de jugadores, los directos y las jugadas',
     ],
   });
   // Ni XP antigua, ni identificadores internos, ni lo que el cliente mande.
-  assert.doesNotMatch(JSON.stringify(datos), /xp|pid-|9999|privado|UC123/);
+  assert.doesNotMatch(JSON.stringify(datos), /xp|vants\||google-oauth2|privado|UC123/);
   assert.deepEqual(s.llamadas.sort(), [
     'GET https://int.vants.cc/clips/comunidad  ',
     'GET https://int.vants.cc/directos  ',
-    'GET https://int.vants.cc/jugadores  ',
     'GET https://vants.cc/api/youtube/ultimos  ',
   ]);
   assert.equal((await fetch(e.url + '/api/arena/inicio', { method: 'POST' })).status, 405);
@@ -145,7 +144,8 @@ test('los datos dudosos se descartan y las listas tienen tope', async (t) => {
 test('si falla una fuente se sirven las demás; si fallan todas, 503', async (t) => {
   const { e, s } = await entorno(t);
   s.fallos.add('youtube');
-  s.fallos.add('jugadores');
+  // Sin la tabla de cuentas la cifra no se puede contar.
+  await e.db.prepare('ALTER TABLE arena_accounts RENAME TO arena_accounts_fuera').run();
   let r = await fetch(e.url + '/api/arena/inicio');
   assert.equal(r.status, 200);
   let datos = await r.json();

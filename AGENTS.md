@@ -28,9 +28,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `/api/arena/inicio` → solo GET (`src/salud.js`, `src/yo.js`, `src/ranking.js`, `src/torneos.js`,
    `src/inicio.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
-   finalizados), sin los de demostración y solo con los campos que se pintan. La portada lee de
-   `vants-integraciones` cuántos jugadores públicos hay (solo el número), los canales de Twitch y Kick y los
-   clips de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips).
+   finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
+   la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
+   de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips).
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
