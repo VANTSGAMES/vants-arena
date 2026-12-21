@@ -19,7 +19,6 @@ const torneo = (extra) => ({
 });
 
 const datosIniciales = () => ({
-  jugadores: [{ pid: 'p1', nick: 'Runa', xp: 9 }, { pid: 'p2', nick: 'Nexo', xp: 1 }],
   directos: [
     { plataforma: 'twitch', canal: 'vantsgg', nombre: 'vantsgg', en_vivo: true, titulo: '<i>Scrims</i> de CS2',
       juego: 'Counter-Strike', espectadores: 42, miniatura: 'https://static-cdn.jtvnw.net/previews/vantsgg.jpg',
@@ -56,7 +55,6 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
   const original = int.fetch;
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
-    if (ruta === '/jugadores') return Response.json({ ok: true, jugadores: datos.jugadores });
     if (ruta === '/directos') return Response.json({ ok: true, directos: datos.directos });
     if (ruta === '/clips/comunidad') return Response.json({ ok: true, clips: datos.clips });
     if (ruta === '/ranking' || ruta === '/valorant/ranking') {
@@ -104,7 +102,7 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
 
   const cifras = bloque(vista, 'cifras');
   await listo(cifras);
-  assert.equal(await texto(cifras.locator('[data-cifra="jugadores"] b')), '2');
+  assert.equal(await texto(cifras.locator('[data-cifra="jugadores"] b')), '2', 'las dos cuentas de datos.sql');
   assert.equal(await texto(cifras.locator('[data-cifra="directos"] b')), '1');
   assert.equal(await texto(cifras.locator('[data-cifra="torneos"] b')), '2');
   assert.equal(await cifras.getByRole('link', { name: 'Ver ranking' }).getAttribute('href'), '#ranking');

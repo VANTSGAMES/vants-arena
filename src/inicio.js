@@ -1,6 +1,6 @@
 // GET /api/arena/inicio — datos reales de la portada que no tienen ruta propia en la Arena:
-// - jugadores: cuántos jugadores públicos tiene VANTS (vants-integraciones /jugadores). Solo la cifra:
-//   la lista trae XP antigua e identificadores que la web nueva no muestra.
+// - jugadores: cuántas cuentas tiene la web nueva (arena_accounts en D1). Solo la cifra. No se usa
+//   /jugadores de vants-integraciones: evalúa a cada jugador (unos 14 s sin caché) y trae XP antigua.
 // - directos: canales de Twitch y Kick de la comunidad (vants-integraciones /directos).
 // - jugadas: clips públicos de la comunidad (/clips/comunidad) y, detrás, los últimos vídeos del
 //   YouTube oficial de VANTS (Worker antiguo, /api/youtube/ultimos), como hace la web antigua.
@@ -86,14 +86,24 @@ function videoYoutube(v) {
 const lista = (items, elegir, max = MAXIMO) =>
   (Array.isArray(items) ? items : []).map(elegir).filter(Boolean).slice(0, max);
 
+// Cuántas cuentas tiene la web nueva. Es una cuenta en D1, sin datos de nadie.
+async function contarCuentas(db) {
+  try {
+    const fila = await db.prepare("SELECT count(*) AS n FROM arena_accounts").first();
+    return Number.isInteger(fila?.n) ? fila.n : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function leerInicio(env) {
   const [jugadores, directos, clips, youtube] = await Promise.all([
-    leer(env.VANTS_INT, "https://int.vants.cc/jugadores"),
+    contarCuentas(env.DB),
     leer(env.VANTS_INT, "https://int.vants.cc/directos"),
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
     leer(env.VANTS_WEB, "https://vants.cc/api/youtube/ultimos"),
   ]);
-  if (!jugadores && !directos && !clips && !youtube) {
+  if (jugadores === null && !directos && !clips && !youtube) {
     return json({ ok: false, error: "servicio_no_disponible" }, 503);
   }
   const jugadas = clips || youtube
@@ -101,7 +111,7 @@ export async function leerInicio(env) {
     : null;
   const cuerpo = {
     ok: true,
-    jugadores: Array.isArray(jugadores?.jugadores) ? jugadores.jugadores.length : null,
+    jugadores,
     directos: directos && Array.isArray(directos.directos) ? lista(directos.directos, directo) : null,
     jugadas,
   };
