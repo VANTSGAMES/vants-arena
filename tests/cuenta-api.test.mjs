@@ -33,6 +33,17 @@ test('las lecturas de cuenta validan sesión, restringen destino y seleccionan c
   assert.equal(llamadas.length, 0);
 });
 
+test('Recompensas lee con sesión los créditos y las recompensas cobradas, solo con lo que se pinta', async (t) => {
+  const { e, cookie } = await iniciar(t);
+  const login = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + cookie } });
+  const headers = { authorization: 'Bearer ' + (await login.json()).access_token };
+  const leer = async (ruta) => (await (await fetch(e.url + '/api/arena/cuenta/' + ruta, { headers })).json()).items;
+  assert.deepEqual(await leer('creditos'), [{ saldo: 120, tope: 250, racha: 4, bono_hoy: false, bono_base: 15 }]);
+  assert.deepEqual(await leer('recompensas'), [
+    { motivo: 'campeon', texto: 'Campeón de torneo', creditos: 250, creado: '2026-12-10 10:00:00' },
+  ]);
+});
+
 test('las consultas privadas están desactivadas en el dominio de prueba', async (t) => {
   const { e, llamadas } = await iniciar(t);
   for (const ruta of Object.keys(contratos)) {

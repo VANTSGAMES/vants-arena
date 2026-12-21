@@ -53,6 +53,16 @@ const recursos = new Map([
       ['titulo', 'juego', 'origen', 'creado', 'url'],
     ],
   ],
+  [
+    // Recompensas: lo que VANTS ha abonado a la cuenta (torneos y clips). Sin la referencia interna.
+    'recompensas',
+    ['VANTS_INT', 'https://int.vants.cc/recompensas', 'ganadas', ['motivo', 'texto', 'creditos', 'creado']],
+  ],
+  [
+    // Resumen de créditos (sin clave de lista): sale como un único elemento, sin plan, costes ni movimientos.
+    'creditos',
+    ['VANTS_INT', 'https://int.vants.cc/creditos', null, ['saldo', 'tope', 'racha', 'bono_hoy', 'bono_base']],
+  ],
 ]);
 
 function seleccionar(item, campos) {
@@ -89,9 +99,9 @@ export async function leerCuenta(request, env, recurso) {
     );
     if (!r.ok) return json({ ok: false, error: 'servicio_no_disponible' }, 503);
     const datos = await r.json();
-    if (!datos.ok || !Array.isArray(datos[clave]))
-      return json({ ok: false, error: 'respuesta_inesperada' }, 502);
-    const items = datos[clave]
+    const lista = clave ? datos?.[clave] : [datos];
+    if (!datos?.ok || !Array.isArray(lista)) return json({ ok: false, error: 'respuesta_inesperada' }, 502);
+    const items = lista
       .filter((item) => item && typeof item === 'object')
       .slice(0, 100)
       .map((item) => seleccionar(item, campos));
