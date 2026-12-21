@@ -220,9 +220,18 @@ test('si algo falla lo dice, deja lo demás y se puede reintentar', async (t) =>
   await panel.getByRole('button', { name: 'Reintentar' }).click();
   await items(panel).first().waitFor();
 
-  // El anuncio no llega.
+  // Si solo falla el anuncio entero, sale de la lista sin cuerpo.
   datos.articulos = datosIniciales().articulos;
   datos.fallan = new Set(['detalle']);
+  await page.evaluate(() => (location.hash = '#novedades?copa-de-invierno'));
+  await page.waitForFunction(() => document.querySelector('#va-page h1')?.textContent.trim() === 'Abrimos la Copa de Invierno');
+  assert.match(await vista.innerText(), /Inscripciones <b>hasta<\/b> el 10 de enero\./);
+  assert.equal(await vista.locator('.va-nv-texto').count(), 0);
+
+  // Si tampoco llega la lista, el anuncio no se puede cargar.
+  datos.fallan = new Set(['detalle', 'anuncios']);
+  await page.evaluate(() => (location.hash = '#novedades'));
+  await panel.getByRole('alert').waitFor();
   await page.evaluate(() => (location.hash = '#novedades?copa-de-invierno'));
   await vista.getByRole('alert').waitFor();
   assert.match(await vista.innerText(), /No se pudo cargar el anuncio/i);
