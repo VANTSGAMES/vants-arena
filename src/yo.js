@@ -30,7 +30,7 @@ class SesionNoDisponible extends Error {
   }
 }
 
-async function usuarioDeSesion(request, env) {
+export async function usuarioDeSesion(request, env) {
   const auth = request.headers.get("Authorization") || "";
   if (!/^Bearer \S+/.test(auth)) return null;
   const r = await env.VANTS_INT.fetch(
@@ -134,5 +134,5 @@ export async function manejarYo(request, env) {
     equipos.push({ slug: m.team_slug, juego: String(juegos.get(m.team_slug) || ""), rol: String(m.rol || ""), unido: String(m.unido || "") });
   }
 
-  return json({ ok: true, nuevo, jugador: { nick, foto: fotoUrl }, creditos: saldo, equipos });
+  return json({ ok: true, nuevo, jugador: { nick, foto: fotoUrl, correoVerificado: user.email_verified === true }, creditos: saldo, equipos });
 }

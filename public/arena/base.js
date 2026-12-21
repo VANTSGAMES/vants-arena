@@ -1,0 +1,84 @@
+// Solo las plantillas internas generan HTML. Escapar siempre datos de jugadores y textos libres.
+export function esc(value) {
+  return String(value ?? '').replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[c],
+  );
+}
+
+const trazos = {
+  usuario: 'M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  grupo:
+    'M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6m1 4q4 0 4 6',
+  chat: 'M3 5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H8l-5 4Z',
+  mundo: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  ajustes: 'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h3m4 0h11 M6 4h4v4H6zM14 10h4v4h-4zM6 16h4v4H6z',
+  seguridad: 'M12 2 3.5 5v6c0 5 3 9 8.5 11 5.5-2 8.5-6 8.5-11V5z M8 12l3 3 5-6',
+  pagos: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M2 9h20M6 15h4',
+  link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2',
+  clips: 'M3 7l17-5 1 4L4 11Zm1 4h17v10H4zM8 6l3 3m3-5 3 3',
+  subir: 'M12 17V3m-6 6 6-6 6 6M3 15v6h18v-6',
+  emitir:
+    'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10 M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16',
+  volver: 'M20 12H4m6-6-6 6 6 6',
+  ir: 'M4 12h16m-6-6 6 6-6 6',
+  cerrar: 'M6 6l12 12M6 18 18 6',
+  salir: 'M10 3H3v18h7M9 12h12m-5-5 5 5-5 5',
+  historia: 'M3 10a9 9 0 1 1 1 7M2 4v6h6M12 7v5l3 2',
+  datos: 'M3 3v18h18M8 16v-4m5 4V5m5 11V9',
+  regalo: 'M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C1 7 6-5 12 7c11 0 6-12 0 0',
+  mail: 'M2 5h20v14H2z M2 6l10 7L22 6',
+  mas: 'M12 4v16M4 12h16',
+  campana: 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zm6 3q2 3 4 0',
+  enviar: 'M3 3l18 9-18 9 3-9zm3 9h15',
+  bajar: 'M5 9l7 7 7-7',
+  puntos: 'M12 4v1m0 6v1m0 6v1',
+  ayuda: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+  play: 'M6 3v18l15-9z',
+  pausa: 'M8 4v16M16 4v16',
+};
+export function icono(nombre) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${trazos[nombre]}"/></svg>`;
+}
+export function tabs(rutas, actual, titulo) {
+  return `<nav aria-label="${titulo}">${rutas
+    .map(
+      ([ruta, texto, icon]) =>
+        `<a href="#${ruta}" ${actual === ruta ? 'aria-current="page"' : ''}>${icono(icon)}${texto}</a>`,
+    )
+    .join('')}</nav>`;
+}
+export const vacio = (icon, titulo, detalle) =>
+  `<div class="va-empty"><i>${icono(icon)}</i><h3>${titulo}</h3><p>${detalle}</p></div>`;
+export const fila = (nombre, detalle = '', accion = '') =>
+  `<div class="va-row"><div><strong>${nombre}</strong>${detalle ? `<p>${detalle}</p>` : ''}</div>${accion}</div>`;
+export const avatar = (usuario) =>
+  `<span class="va-avatar"><img alt="" src="${esc(usuario.foto || '/ui/vants-emblema-v.png')}"></span>`;
+export const cabecera = (icon, titulo) =>
+  `<div class="va-title"><i>${icono(icon)}</i><h1>${titulo}</h1></div>`;
+export function dialogo(id, titulo, clase = '') {
+  const d = document.createElement('dialog');
+  d.id = id;
+  d.className = 'va ' + clase;
+  d.setAttribute('aria-label', titulo);
+  d.addEventListener('close', () => d.remove(), { once: true });
+  d.addEventListener('click', (e) => {
+    if (e.target === d || e.target.closest('[data-close],a')) d.close();
+  });
+  document.body.append(d);
+  return d;
+}
+export const cerrar = `<button type="button" data-close aria-label="Cerrar">${icono('cerrar')}</button>`;
+export async function salir() {
+  if (document.body.hasAttribute('data-va-logout')) return;
+  document.body.setAttribute('data-va-logout', '');
+  await window.VantsSesion.cerrar();
+  location.replace('/entrar');
+}

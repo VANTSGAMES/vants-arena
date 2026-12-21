@@ -1,0 +1,66 @@
+import { cuenta, leerPreferencias, menu, rutasCuenta } from './cuenta.js';
+import { comunidad } from './social.js';
+import { biblioteca } from './clips.js';
+
+const estilos = document.createElement('link');
+estilos.rel = 'stylesheet';
+estilos.href = '/arena/interfaz.css';
+document.head.append(estilos);
+
+let usuario;
+export function abrirCuenta() {
+  if (usuario?.conSesion && !document.querySelector('dialog[open]')) menu(usuario);
+}
+
+export function iniciar(datos) {
+  if (usuario) return;
+  usuario = { nick: 'Invitado', ...datos };
+  const id = usuario.sub || 'invitado';
+  const prefs = leerPreferencias(id);
+  document.documentElement.classList.toggle('va-lite', !!prefs.ahorro);
+  const root = document.getElementById('root');
+  const page = document.createElement('main');
+  page.id = 'va-page';
+  page.className = 'va wrap';
+  page.hidden = true;
+  root.querySelector('main').after(page);
+  comunidad(usuario, prefs);
+
+  let anterior;
+  function rutaActual() {
+    anterior?.abort();
+    anterior = new AbortController();
+    const hash = location.hash.slice(1).split('?')[0];
+    const ruta =
+      hash === 'perfil/logros' ? 'perfil' : hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
+    const clips = ruta === 'cs2/clips/manage';
+    const propia = clips || rutasCuenta.includes(ruta);
+    page.replaceChildren();
+    page.hidden = !propia;
+    root.classList.toggle('va-open', propia);
+    page.dataset.route = hash;
+    if (!propia) return;
+    if (clips) biblioteca(page, id, anterior.signal);
+    else cuenta(page, ruta, usuario, id, prefs);
+    const proveedor = location.hash.split('?')[1];
+    if (['twitch', 'kick', 'faceit'].includes(proveedor)) {
+      const boton = [...page.querySelectorAll('[data-provider]')].find(
+        (b) => b.dataset.provider.toLowerCase() === proveedor,
+      );
+      boton?.focus();
+    }
+    document.title = 'VANTS · ' + page.querySelector('h1').textContent;
+  }
+  window.addEventListener('hashchange', rutaActual);
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && usuario.conSesion) location.reload();
+  });
+  if (usuario.conSesion && window.BroadcastChannel) {
+    const canal = new BroadcastChannel('vants-sesion');
+    canal.onmessage = (e) => {
+      if (e.data?.tipo === 'cerrada' && !document.body.hasAttribute('data-va-logout'))
+        location.replace('/entrar');
+    };
+  }
+  rutaActual();
+}

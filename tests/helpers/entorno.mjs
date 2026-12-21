@@ -30,7 +30,7 @@ async function sembrar(mf) {
 
 // legado: doble del Worker `vants` antiguo (binding VANTS_WEB), al que pasa todo lo que la
 // web nueva no atiende.
-export async function crearEntorno({ int = crearIntFalso(), legado = null, puerto = 0 } = {}) {
+export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0 } = {}) {
   const serviceBindings = {
     VANTS_INT: (request) => int.fetch(request),
     VANTS_WEB: legado ? (request) => legado.fetch(request) : () => new Response('ok'),
@@ -48,7 +48,7 @@ export async function crearEntorno({ int = crearIntFalso(), legado = null, puert
       routerConfig: ROUTER,
     },
     d1Databases: ['DB'],
-    serviceBindings,
+    serviceBindings: { ...serviceBindings, ...bindings },
     host: '127.0.0.1',
     port: puerto,
   });
