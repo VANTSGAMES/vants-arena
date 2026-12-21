@@ -145,6 +145,8 @@ export function highlights(page, usuario, signal) {
     <p class="va-hl-aviso" role="status"></p>
   </section>`;
   const panel = page.querySelector('.va-hl-panel');
+  // Si la portada de YouTube no carga, mejor el fondo oscuro con el botón que una imagen rota.
+  panel.addEventListener('error', (e) => e.target.matches?.('img.va-hl-portada') && (e.target.hidden = true), true);
   const estado = page.querySelector('.va-hl-estado');
   const aviso = page.querySelector('.va-hl-aviso');
   let lista = [];

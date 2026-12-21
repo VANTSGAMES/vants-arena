@@ -17,9 +17,9 @@ const JUEGOS = [
 ];
 
 const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
-// Las etiquetas (#shorts, #valorant...) sobran en el título que se pinta.
+// Las etiquetas (#shorts, #valorant...) sobran en el título que se pinta. «EP #5» no es una etiqueta.
 const sinEtiquetas = (v) =>
-  typeof v === "string" ? v.replace(/(^|\s)#[\p{L}\p{N}_]+/gu, " ").replace(/\s+/g, " ").trim() : null;
+  typeof v === "string" ? v.replace(/(^|\s)#\p{L}[\p{L}\p{N}_]*/gu, " ").replace(/\s+/g, " ").trim() : null;
 const fecha = (v) => {
   const ms = typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) ? Date.parse(v) : NaN;
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
