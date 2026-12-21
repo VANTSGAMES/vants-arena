@@ -1,6 +1,7 @@
 import { cuenta, leerPreferencias, menu, rutasCuenta } from './cuenta.js';
 import { comunidad } from './social.js';
 import { biblioteca } from './clips.js';
+import { jugarSinSesion, pie } from './invitado.js';
 
 const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
@@ -15,6 +16,8 @@ export function abrirCuenta() {
 export function iniciar(datos) {
   if (usuario) return;
   usuario = { nick: 'Invitado', ...datos };
+  // Sin sesión la interfaz sigue a la referencia (interfaz.css): sin columna de comunidad ni billetera.
+  document.documentElement.dataset.vaSesion = usuario.conSesion ? 'si' : 'no';
   const id = usuario.sub || 'invitado';
   const prefs = leerPreferencias(id);
   document.documentElement.classList.toggle('va-lite', !!prefs.ahorro);
@@ -24,6 +27,10 @@ export function iniciar(datos) {
   page.className = 'va wrap';
   page.hidden = true;
   root.querySelector('main').after(page);
+  const piePropio = pie();
+  const pieDemo = root.querySelector(':scope > footer');
+  if (pieDemo) pieDemo.after(piePropio);
+  else root.append(piePropio);
   comunidad(usuario, prefs);
 
   let anterior;
@@ -34,13 +41,15 @@ export function iniciar(datos) {
     const ruta =
       hash === 'perfil/logros' ? 'perfil' : hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
     const clips = ruta === 'cs2/clips/manage';
-    const propia = clips || rutasCuenta.includes(ruta);
+    const conectar = ruta === 'cs2/play' && !usuario.conSesion;
+    const propia = clips || conectar || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
     page.dataset.route = hash;
     if (!propia) return;
     if (clips) biblioteca(page, id, anterior.signal);
+    else if (conectar) jugarSinSesion(page);
     else cuenta(page, ruta, usuario, id, prefs);
     const proveedor = location.hash.split('?')[1];
     if (['twitch', 'kick', 'faceit'].includes(proveedor)) {

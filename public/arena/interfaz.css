@@ -999,3 +999,276 @@ body:has(#root.va-open) #vants-aviso-sesion {
   margin-right: 8px;
   margin-bottom: 6px;
 }
+
+/* ---- Vista sin sesión (como app.overskill.gg/es/cs2/play): la barra lateral solo ofrece
+   entrar, no hay columna de comunidad ni billetera y Jugar pide conectar Steam. ---- */
+html[data-va-sesion='no']
+  :is(.railmore, .identity .passes, .identity .purse, button.feiss .avatar, button.feiss > svg, #va-rail, #va-mobile, header .bag, header button.profile img) {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  html[data-va-sesion='no'] body {
+    padding-right: 0;
+  }
+}
+html[data-va-sesion='no'] body .rail .identity.dock {
+  margin-top: auto;
+  border-top: 0;
+  padding-bottom: 4px;
+}
+html[data-va-sesion='no'] body .rail .identity.dock button.feiss {
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  height: 44px;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #0e0e10;
+  color: #fff;
+  font: 700 14px/1 Chakra, Inter, sans-serif;
+}
+html[data-va-sesion='no'] body .rail .identity.dock button.feiss:hover {
+  background: #17171a;
+}
+html[data-va-sesion='no'] body .rail .identity.dock button.feiss::before,
+html[data-va-sesion='no'] header button.profile::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--va-usuario) center / contain no-repeat;
+  mask: var(--va-usuario) center / contain no-repeat;
+}
+html[data-va-sesion='no'] {
+  --va-usuario: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'/%3E%3C/svg%3E");
+}
+html[data-va-sesion='no'] header button.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: #bdff50;
+  color: #0b0b0c;
+  font: 700 13px/1 Chakra, Inter, sans-serif;
+}
+html[data-va-sesion='no'] header button.profile::after {
+  content: 'Entrar';
+}
+html[data-va-sesion='no'] header button.profile::before {
+  width: 15px;
+  height: 15px;
+}
+
+#va-page section.va-conecta {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  min-height: calc(100dvh - 124px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 48px 20px;
+  text-align: center;
+  background:
+    radial-gradient(60% 55% at 50% 50%, transparent, #000 92%),
+    linear-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0 / 72px 72px;
+}
+#va-page .va-conecta-icono {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #18181b;
+  border: 1px solid var(--edge);
+  color: #d6d6da;
+}
+#va-page .va-conecta-icono svg {
+  width: 30px;
+  height: 30px;
+}
+#va-page .va-conecta h1 {
+  margin: 8px 0 0;
+  font: 700 21px/1.25 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-conecta p {
+  margin: 0;
+  max-width: 400px;
+  color: var(--soft);
+  line-height: 1.6;
+}
+#va-page .va-conecta .va-steam {
+  margin-top: 12px;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 9px;
+  background: var(--lime);
+  color: #0b0b0c;
+  font-weight: 700;
+}
+#va-page .va-conecta .va-steam:hover {
+  filter: brightness(1.08);
+}
+#va-page .va-conecta .va-steam svg {
+  width: 19px;
+  height: 19px;
+}
+#va-page .va-conecta .va-conecta-otros {
+  margin-top: 6px;
+  font-size: 13px;
+}
+#va-page .va-conecta-otros a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+
+/* ---- Pie (para todos), con la forma del de la referencia. ---- */
+body:has(#va-pie) #root > footer:not(#va-pie) {
+  display: none !important;
+}
+/* footer#va-pie.wrap gana a las reglas de footer y footer.wrap de la página compilada. */
+footer#va-pie.wrap {
+  margin-top: 64px;
+  padding: 30px 0 34px;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 18px;
+  text-align: left;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-pie .va-pie-fila,
+#va-pie .va-pie-legal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+#va-pie .va-pie-marca {
+  gap: 10px;
+  color: #fff;
+  font: 700 21px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 2px;
+}
+#va-pie .va-pie-marca img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+#va-pie .va-pie-redes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#va-pie .va-pie-redes a {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: #0e0e10;
+  color: #e8e8ea;
+}
+#va-pie .va-pie-redes a:hover {
+  background: #18181b;
+}
+#va-pie .va-pie-redes svg {
+  width: 18px;
+  height: 18px;
+}
+#va-pie .va-pie-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px 0;
+}
+#va-pie .va-pie-enlaces a {
+  gap: 0;
+  color: #d8d8dc;
+  font-weight: 500;
+}
+#va-pie .va-pie-enlaces a + a::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: #5c5c62;
+}
+#va-pie .va-pie-legal {
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+#va-pie .va-pie-legal p {
+  margin: 0;
+}
+#va-pie .va-pie-legal nav {
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+}
+#va-pie :is(.va-pie-enlaces, .va-pie-legal) a:hover {
+  color: #fff;
+}
+#va-pie .va-pie-legal a {
+  font: 500 12px/1.4 Chakra, Inter, sans-serif;
+  color: var(--soft);
+}
+
+/* ---- Móvil: barra inferior flotante, como la de la referencia. ---- */
+@media (max-width: 760px) {
+  body nav.bottom {
+    left: 12px;
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    height: 58px;
+    padding: 0 6px;
+    border: 1px solid #ffffff1c;
+    border-radius: 999px;
+    background: #101013eb;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    align-items: center;
+  }
+  body nav.bottom button {
+    height: 46px;
+    border-radius: 999px;
+  }
+  body nav.bottom button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  body nav.bottom .selected {
+    background: #ffffff17;
+    color: #fff;
+  }
+  body nav.bottom .selected::after {
+    display: none;
+  }
+  footer#va-pie.wrap {
+    margin-top: 40px;
+    padding-bottom: 24px;
+  }
+}

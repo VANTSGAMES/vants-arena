@@ -1,0 +1,118 @@
+// La vista sin sesión y el pie siguen a la web de referencia (app.overskill.gg/es/cs2/play):
+// sin cuenta, Jugar pide conectar Steam, la barra lateral solo ofrece entrar y no hay columna
+// de comunidad; el pie (para todos) lleva marca, redes, enlaces y textos legales de VANTS.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { abrir, baseNavegador } from './helpers/navegador.mjs';
+
+const jugador = { sub: 'google-oauth2|111', name: 'Nombre de acceso' };
+const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const REDES = [
+  ['Discord de VANTS', 'https://discord.gg/7HdrQffZUj'],
+  ['VANTS en X', 'https://x.com/vantsgg'],
+  ['VANTS en Instagram', 'https://www.instagram.com/vantsgames'],
+  ['VANTS en TikTok', 'https://www.tiktok.com/@vantsgg'],
+  ['VANTS en YouTube', 'https://www.youtube.com/@vantsgg'],
+  ['VANTS en Twitch', 'https://www.twitch.tv/vantsgg'],
+];
+const ENLACES = [
+  ['Jugar', '/es/cs2/play'],
+  ['Ranking', '/es/cs2/rankings'],
+  ['VANTS PC', 'https://vants.cc/descargas'],
+  ['Soporte', '/soporte'],
+  ['Términos', '/terminos'],
+  ['Privacidad', '/privacidad'],
+];
+
+async function preparar(t, { sesion = false, ruta = '/', movil = false } = {}) {
+  const e = await crearEntorno();
+  t.after(() => e.dispose());
+  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  t.after(() => browser.close());
+  page.setDefaultTimeout(6500);
+  const errores = [];
+  page.on('pageerror', (err) => errores.push(err.message));
+  await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto(baseNavegador(e) + ruta);
+  await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  return { e, page, errores };
+}
+
+const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
+
+test('sin sesión, Jugar pide conectar Steam y la barra lateral solo ofrece entrar', async (t) => {
+  const { e, page, errores } = await preparar(t, { ruta: '/#cs2/play' });
+  const panel = page.locator('#va-page[data-route="cs2/play"]');
+  await panel.waitFor();
+  assert.equal((await panel.locator('h1').innerText()).trim(), 'Conecta Steam para jugar');
+  const steam = panel.getByRole('link', { name: 'Conecta con Steam', exact: true });
+  assert.equal(await steam.getAttribute('href'), STEAM);
+  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la sala de la demo no se ve sin sesión');
+
+  for (const sel of ['.railmore', '.identity .passes', '.identity .purse', '#va-rail', 'button.feiss .avatar']) {
+    assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
+  }
+  const entrar = page.locator('aside.rail button.feiss');
+  assert.ok(await entrar.isVisible());
+  assert.match(await entrar.innerText(), /^\s*Entrar\s*$/);
+
+  await page.goto(baseNavegador(e) + '/#inicio');
+  await page.locator('#root > main:not(#va-page)').waitFor();
+  assert.ok(await oculto(page.locator('#va-page')));
+  assert.deepEqual(errores, []);
+});
+
+test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en cada sección', async (t) => {
+  const { e, page, errores } = await preparar(t);
+  const pie = page.locator('footer#va-pie');
+  await pie.waitFor();
+  assert.ok(await oculto(page.locator('#root > footer:not(#va-pie)')), 'el pie de la demo no se ve');
+  for (const [nombre, href] of ENLACES) {
+    assert.equal(await pie.getByRole('link', { name: nombre, exact: true }).getAttribute('href'), href, nombre);
+  }
+  for (const [nombre, href] of REDES) {
+    const red = pie.getByRole('link', { name: nombre, exact: true });
+    assert.equal(await red.getAttribute('href'), href, nombre);
+    assert.equal(await red.getAttribute('target'), '_blank', nombre);
+    assert.match(await red.getAttribute('rel'), /noopener/, nombre);
+  }
+  const texto = await pie.innerText();
+  assert.match(texto, new RegExp('© ' + new Date().getFullYear() + ' VANTS\\. Todos los derechos reservados\\.'));
+  assert.match(texto, /datos son de ejemplo/i);
+  assert.doesNotMatch(texto, /overskill|USDC/i);
+  for (const ruta of ['cs2/play', 'configuracion', 'torneos', 'inicio']) {
+    await page.goto(baseNavegador(e) + '/#' + ruta);
+    await page.waitForTimeout(150);
+    assert.equal(await page.locator('footer#va-pie').count(), 1, ruta);
+    assert.ok(await page.locator('footer#va-pie').isVisible(), ruta);
+  }
+  assert.deepEqual(errores, []);
+});
+
+test('con sesión no se ocultan la sala, la columna de comunidad ni la billetera', async (t) => {
+  const { page, errores } = await preparar(t, { sesion: true, ruta: '/#cs2/play' });
+  assert.ok(await oculto(page.locator('#va-page[data-route="cs2/play"]')));
+  assert.ok(await page.locator('#root > main:not(#va-page)').isVisible());
+  assert.ok(await page.locator('#va-rail').isVisible());
+  assert.ok(await page.locator('.identity .purse').isVisible());
+  assert.ok(await page.locator('footer#va-pie').isVisible());
+  assert.deepEqual(errores, []);
+});
+
+test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapado', async (t) => {
+  const { page, errores } = await preparar(t, { movil: true });
+  for (const sel of ['#va-mobile', 'header .bag', 'header button.profile img']) {
+    assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
+  }
+  const entrar = page.locator('header button.profile');
+  assert.ok(await entrar.isVisible());
+  assert.equal(await entrar.getAttribute('aria-label'), 'Entrar');
+  assert.equal(await entrar.evaluate((b) => getComputedStyle(b, '::after').content), '"Entrar"');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(200);
+  const ultimo = await page.locator('footer#va-pie a').last().boundingBox();
+  const barra = await page.locator('nav.bottom').boundingBox();
+  assert.ok(ultimo.y + ultimo.height <= barra.y, 'la barra inferior no tapa el pie');
+  assert.deepEqual(errores, []);
+});
