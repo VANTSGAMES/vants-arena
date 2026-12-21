@@ -1,0 +1,208 @@
+// La sección Highlights de Arena muestra los clips reales (GET /api/arena/highlights) con la forma de
+// la web de referencia: un muro vertical con un highlight por pantalla, el título de la página oculto,
+// el reproductor, autor y juego, «Compartir», el enlace al vídeo, y las flechas arriba y abajo para
+// pasar de uno a otro. Los vídeos de YouTube no se cargan hasta que se pulsa reproducir.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Response } from 'miniflare';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { crearIntFalso } from './helpers/int-falso.mjs';
+import { abrir, baseNavegador } from './helpers/navegador.mjs';
+
+const jugador = { sub: 'google-oauth2|444', name: 'Runa' };
+const A = 'a'.repeat(32);
+const B = 'b'.repeat(32);
+
+const datosIniciales = () => ({
+  clips: [
+    {
+      id: A, plataforma: 'subido', url: 'https://vants.cc/int/clips/archivo/' + A, video: 'https://vants.cc/int/clips/archivo/' + A,
+      miniatura: 'https://vants.cc/int/clips/mini/' + A, titulo: '<b>Ace</b> en Mirage', juego: 'cs2', autor: '<i>Runa</i>',
+      creado: '2026-12-20T18:00:00.000Z', publico: true,
+    },
+    {
+      id: B, plataforma: 'subido', url: 'https://vants.cc/int/clips/archivo/' + B, video: null, miniatura: null,
+      titulo: 'Clutch 1v3', juego: 'valorant', autor: 'Kaze', creado: '2026-12-01T18:00:00.000Z', publico: true,
+    },
+  ],
+  videos: [{ id: 'D9e9QhXmWkg', titulo: 'El mejor centinela de Valorant #shorts', fecha: '2026-09-01T13:19:51+00:00' }],
+  falla: false,
+});
+
+async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', cambiar } = {}) {
+  const datos = datosIniciales();
+  cambiar?.(datos);
+  const int = crearIntFalso();
+  const original = int.fetch;
+  const archivos = [];
+  int.fetch = async (request) => {
+    const camino = new URL(request.url).pathname;
+    if (camino === '/clips/comunidad') {
+      return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.clips });
+    }
+    return original(request);
+  };
+  // En esta entrada de pruebas (worker.js), /int/... sigue el pase al Worker antiguo; en producción
+  // vants-web.js lo manda a integraciones (legado.test.mjs). Aquí basta con ver qué vídeo se pide.
+  const antiguo = (request) => {
+    const camino = new URL(request.url).pathname;
+    if (camino.startsWith('/int/clips/archivo/')) {
+      archivos.push(camino);
+      return new Response('no', { status: 404 }); // el vídeo no carga: la vista ofrece «Reintentar»
+    }
+    return camino === '/api/youtube/ultimos' && !datos.falla
+      ? Response.json({ ok: true, fuente: 'rss', videos: datos.videos })
+      : new Response('no', { status: 502 });
+  };
+  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  t.after(() => e.dispose());
+  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  t.after(() => browser.close());
+  page.setDefaultTimeout(6500);
+  const errores = [];
+  page.on('pageerror', (err) => errores.push(err.message));
+  const pedidas = [];
+  page.on('request', (r) => r.url().includes('/api/arena/highlights') && pedidas.push(r.url()));
+  await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto(baseNavegador(e) + '/#' + ruta);
+  await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
+  const vista = page.locator('#va-page[data-route="cs2/clips"]');
+  await vista.waitFor();
+  return { page, vista, datos, errores, pedidas, archivos };
+}
+
+const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
+const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
+
+test('Highlights muestra los clips reales con la forma de la referencia', async (t) => {
+  const { page, vista, errores, pedidas, archivos } = await preparar(t);
+  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los highlights de ejemplo de la demo no se ven');
+  // Como en la referencia, el título existe para los lectores de pantalla pero no se ve.
+  assert.equal(await texto(vista.locator('h1')), 'Highlights');
+  const caja = await vista.locator('h1').boundingBox();
+  assert.ok(!caja || (caja.width <= 1 && caja.height <= 1), 'el título está oculto a la vista');
+  assert.equal(await page.title(), 'VANTS · Highlights');
+  assert.equal(await vista.locator('a[href="#cs2/clips/manage"]').count(), 0, 'sin sesión no hay gestor de highlights');
+
+  const items = vista.locator('.va-hl-lista > li');
+  await items.first().waitFor();
+  assert.equal(await items.count(), 3);
+
+  const primero = items.nth(0);
+  const video = primero.locator('video');
+  assert.equal(await video.getAttribute('src'), '/int/clips/archivo/' + A);
+  assert.equal(await video.getAttribute('poster'), '/int/clips/mini/' + A);
+  assert.equal(await video.evaluate((v) => v.playsInline && v.muted), true, 'en línea y sin sonido al empezar');
+  assert.equal(await texto(primero.locator('h2')), '<b>Ace</b> en Mirage', 'el título va escapado');
+  assert.equal(await texto(primero.locator('.va-hl-autor b')), '<i>Runa</i>');
+  assert.equal(await texto(primero.locator('.va-hl-juego')), 'CS2');
+  assert.match(await texto(primero.locator('.va-hl-meta')), /^Clip de la comunidad · /);
+  const ver = primero.getByRole('link', { name: 'Ver vídeo' });
+  assert.equal(await ver.getAttribute('href'), '/int/clips/archivo/' + A);
+  assert.equal(await ver.getAttribute('target'), '_blank');
+
+  // El vídeo no carga (404): el reproductor lo dice y ofrece «Reintentar», como la referencia.
+  await primero.getByText('No se pudo cargar el vídeo').waitFor();
+  const antes = archivos.length;
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/int/clips/archivo/')),
+    primero.getByRole('button', { name: 'Reintentar' }).click(),
+  ]);
+  await primero.getByText('No se pudo cargar el vídeo').waitFor();
+  assert.ok(archivos.length > antes, 'Reintentar vuelve a pedir el vídeo');
+  assert.ok(archivos.every((a) => a === '/int/clips/archivo/' + A), 'solo se pide el vídeo del highlight actual');
+
+  // Compartir manda el enlace directo a ese highlight.
+  await page.evaluate(() => {
+    navigator.share = (d) => {
+      window.compartido = d;
+      return Promise.resolve();
+    };
+  });
+  await primero.getByRole('button', { name: 'Compartir' }).click();
+  const compartido = await page.evaluate(() => window.compartido);
+  assert.equal(compartido.url, new URL(page.url()).origin + '/#cs2/clips?clip-' + A);
+  assert.equal(compartido.title, '<b>Ace</b> en Mirage');
+
+  // Las flechas cambian de highlight y el estado lo anuncia.
+  const estado = vista.locator('.va-hl-estado');
+  assert.equal(await texto(estado), 'Highlight 1 de 3 · <b>Ace</b> en Mirage de <i>Runa</i>');
+  assert.match(await texto(vista.locator('.va-hl-ayuda')), /flechas arriba y abajo.*barra espaciadora.*con la M/);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 2 de 3'));
+  assert.equal(await items.nth(1).getAttribute('data-actual'), 'si');
+  assert.equal(new URL(page.url()).hash, '#cs2/clips?clip-' + B, 'la dirección apunta al highlight actual');
+  assert.equal(await items.nth(1).locator('video').getAttribute('poster'), null, 'sin portada si no la hay');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 3 de 3'));
+  await page.keyboard.press('ArrowDown'); // en el último no pasa nada
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 2 de 3'));
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 3 de 3'));
+
+  // YouTube: portada y botón; el reproductor de YouTube solo se carga al pulsar.
+  const yt = items.nth(2);
+  assert.equal(await yt.locator('iframe').count(), 0, 'YouTube no se carga sin pulsar');
+  assert.equal(await yt.locator('img.va-hl-portada').getAttribute('src'), 'https://i.ytimg.com/vi/D9e9QhXmWkg/hqdefault.jpg');
+  assert.equal(await texto(yt.locator('h2')), 'El mejor centinela de Valorant');
+  assert.equal(await texto(yt.locator('.va-hl-juego')), 'VALORANT');
+  assert.match(await texto(yt.locator('.va-hl-meta')), /^YouTube de VANTS · /);
+  const enlace = yt.getByRole('link', { name: 'Ver en YouTube' });
+  assert.equal(await enlace.getAttribute('href'), 'https://www.youtube.com/watch?v=D9e9QhXmWkg');
+  assert.equal(await enlace.getAttribute('rel'), 'noopener noreferrer');
+  await yt.getByRole('button', { name: 'Reproducir vídeo' }).click();
+  const marco = yt.locator('iframe');
+  assert.match(await marco.getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/D9e9QhXmWkg\?/);
+  assert.equal(await marco.getAttribute('title'), 'El mejor centinela de Valorant');
+  // Al irse del vídeo se quita el reproductor de YouTube, para que deje de sonar.
+  await page.locator('body').focus();
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 2 de 3'));
+  assert.equal(await yt.locator('iframe').count(), 0);
+
+  assert.equal(pedidas.length, 1);
+  assert.deepEqual(errores, []);
+});
+
+test('con sesión aparece el gestor de highlights', async (t) => {
+  const { vista } = await preparar(t, { sesion: true });
+  await vista.locator('.va-hl-lista > li').first().waitFor();
+  const nav = vista.getByRole('navigation', { name: 'Secciones de highlights' });
+  assert.equal(await nav.locator('a[aria-current="page"]').getAttribute('href'), '#cs2/clips');
+  assert.equal(await texto(nav.locator('a[href="#cs2/clips/manage"]')), 'Gestor de highlights');
+});
+
+test('el enlace directo abre ese highlight', async (t) => {
+  const { page, vista } = await preparar(t, { ruta: 'cs2/clips?yt-D9e9QhXmWkg' });
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 3 de 3'));
+  assert.equal(await vista.locator('.va-hl-lista > li').nth(2).getAttribute('data-actual'), 'si');
+  assert.ok(await vista.locator('.va-hl-lista > li').nth(2).isVisible());
+});
+
+test('si falla la carga ofrece reintentar y sin highlights lo dice', async (t) => {
+  const { page, vista, datos } = await preparar(t, { cambiar: (d) => (d.falla = true) });
+  const aviso = vista.getByRole('alert');
+  await aviso.waitFor();
+  assert.match(await texto(aviso), /No se pudieron cargar los highlights/);
+  datos.falla = false;
+  datos.clips = [];
+  datos.videos = [];
+  await aviso.getByRole('button', { name: 'Reintentar' }).click();
+  await vista.getByText('Todavía no hay highlights').waitFor();
+  assert.equal(await vista.locator('.va-hl-lista').count(), 0);
+  assert.equal(await page.title(), 'VANTS · Highlights');
+});
+
+test('en el móvil el vídeo ocupa el ancho y no hay desbordamiento', async (t) => {
+  const { page, vista } = await preparar(t, { movil: true });
+  const primero = vista.locator('.va-hl-lista > li').first();
+  await primero.waitFor();
+  const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(ancho <= 390, 'sin desbordamiento horizontal: ' + ancho);
+  const lista = await vista.locator('.va-hl-lista').boundingBox();
+  const reproductor = await primero.locator('.va-hl-video').boundingBox();
+  assert.ok(Math.abs(reproductor.width - lista.width) <= 1, 'el vídeo ocupa el ancho de la lista');
+  assert.ok(await primero.getByRole('button', { name: 'Compartir' }).isVisible());
+});
