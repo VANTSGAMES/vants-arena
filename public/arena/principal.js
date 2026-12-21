@@ -3,6 +3,7 @@ import { comunidad } from './social.js';
 import { biblioteca } from './clips.js';
 import { jugarSinSesion, pie } from './invitado.js';
 import { ranking } from './ranking.js';
+import { torneos } from './torneos.js';
 
 const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
@@ -44,7 +45,8 @@ export function iniciar(datos) {
     const clips = ruta === 'cs2/clips/manage';
     const conectar = ruta === 'cs2/play' && !usuario.conSesion;
     const tabla = ruta === 'ranking';
-    const propia = clips || conectar || tabla || rutasCuenta.includes(ruta);
+    const copas = ruta === 'torneos';
+    const propia = clips || conectar || tabla || copas || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -53,6 +55,7 @@ export function iniciar(datos) {
     if (clips) biblioteca(page, id, anterior.signal);
     else if (conectar) jugarSinSesion(page);
     else if (tabla) ranking(page, usuario, anterior.signal);
+    else if (copas) torneos(page, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs);
     const proveedor = location.hash.split('?')[1];
     if (['twitch', 'kick', 'faceit'].includes(proveedor)) {
