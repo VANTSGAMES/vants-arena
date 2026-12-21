@@ -25,9 +25,10 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
 3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking`, `/api/arena/torneos`,
-   `/api/arena/inicio`, `/api/arena/equipos`, `/api/arena/highlights`, `/api/arena/recompensas` → solo GET
-   (`src/salud.js`, `src/yo.js`, `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`,
-   `src/highlights.js`, `src/recompensas.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
+   `/api/arena/inicio`, `/api/arena/equipos`, `/api/arena/highlights`, `/api/arena/recompensas`,
+   `/api/arena/novedades` y `/api/arena/novedades/<slug>` → solo GET (`src/salud.js`, `src/yo.js`,
+   `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`,
+   `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
@@ -40,7 +41,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    de créditos; `vants-integraciones` solo da esa tabla con sesión, así que `REGLAS` de `src/recompensas.js`
    es una copia de la suya (`integraciones/src/recompensas.js` y `creditos.js`): si cambia allí, cambia aquí.
    Lo de cada cuenta va por `/api/arena/cuenta/<recurso>` (`src/cuenta.js`), también `creditos` (saldo,
-   tope, racha y bono de hoy) y `recompensas` (lo abonado).
+   tope, racha y bono de hoy) y `recompensas` (lo abonado). Las novedades juntan las mejoras de la web nueva
+   (`MEJORAS` de `src/novedades.js`), los anuncios de VANTS (`/api/articles` de `vants`, sin autor ni los de
+   demostración; el anuncio entero en `/api/articles/<slug>`), los torneos próximos y en curso y los eventos de
+   la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
+   que llegó a producción.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -134,7 +139,9 @@ Pendiente:
     reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
     En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
     e Historial (lo abonado y los sorteos finalizados); el canje de PASE S4 y de códigos sigue en `/recargar` de `vants`.
-    Falta: datos reales en Novedades (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
+    Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
+    Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren `/torneos/<slug>` y los eventos su enlace.
+    Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para

@@ -48,7 +48,9 @@ function sorteo(e) {
   return Object.fromEntries(Object.entries(salida).filter(([, v]) => v !== null));
 }
 
-async function leerSorteos(env) {
+// Todos los eventos de la comunidad (los últimos 200) tal como los da integraciones, o null si falla.
+// También los lee Novedades (src/novedades.js).
+export async function leerEventos(env) {
   try {
     const r = await env.VANTS_INT.fetch(
       new Request("https://int.vants.cc/eventos?todos=1", {
@@ -59,22 +61,27 @@ async function leerSorteos(env) {
     );
     if (!r.ok) return null;
     const datos = await r.json();
-    if (!datos || datos.ok !== true || !Array.isArray(datos.eventos)) return null;
-    const ahora = Date.now();
-    const proximos = [];
-    const finalizados = [];
-    for (const e of datos.eventos) {
-      if (!e || typeof e !== "object" || String(e.tipo ?? "").trim().toLowerCase() !== "sorteo") continue;
-      const s = sorteo(e);
-      if (!s) continue;
-      (Date.parse(s.termina ?? s.empieza) < ahora ? finalizados : proximos).push(s);
-    }
-    proximos.sort((a, b) => a.empieza.localeCompare(b.empieza));
-    finalizados.sort((a, b) => b.empieza.localeCompare(a.empieza));
-    return { proximos: proximos.slice(0, MAXIMO), finalizados: finalizados.slice(0, MAXIMO) };
+    return datos && datos.ok === true && Array.isArray(datos.eventos) ? datos.eventos : null;
   } catch {
     return null;
   }
+}
+
+async function leerSorteos(env) {
+  const eventos = await leerEventos(env);
+  if (!eventos) return null;
+  const ahora = Date.now();
+  const proximos = [];
+  const finalizados = [];
+  for (const e of eventos) {
+    if (!e || typeof e !== "object" || String(e.tipo ?? "").trim().toLowerCase() !== "sorteo") continue;
+    const s = sorteo(e);
+    if (!s) continue;
+    (Date.parse(s.termina ?? s.empieza) < ahora ? finalizados : proximos).push(s);
+  }
+  proximos.sort((a, b) => a.empieza.localeCompare(b.empieza));
+  finalizados.sort((a, b) => b.empieza.localeCompare(a.empieza));
+  return { proximos: proximos.slice(0, MAXIMO), finalizados: finalizados.slice(0, MAXIMO) };
 }
 
 export async function leerRecompensas(env) {

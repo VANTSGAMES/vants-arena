@@ -4033,3 +4033,293 @@ small.endtime {
     left: -8px;
   }
 }
+
+/* ── Novedades (public/arena/novedades.js): lista por meses y anuncio entero ── */
+#va-page section.va-nv,
+#va-page section.va-nv-mes {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+#va-page section.va-nv {
+  padding: 24px 0 8px;
+}
+#va-page .va-nv-tabs {
+  margin: 40px 0 28px;
+}
+#va-page .va-nv-mes + .va-nv-mes {
+  margin-top: 56px;
+}
+#va-page .va-nv-mes header {
+  position: static;
+  background: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-nv-mes h2 {
+  margin: 0;
+  font: 800 32px/1.1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+#va-page .va-nv-mes h2 span {
+  color: #6f6f76;
+}
+#va-page .va-nv-cuenta {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-nv-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#va-page .va-nv-item {
+  display: grid;
+  grid-template-columns: 96px 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-nv-dia {
+  display: grid;
+  margin: 0;
+}
+#va-page .va-nv-dia b {
+  font: 800 40px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-nv-dia small {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#va-page .va-nv-arte {
+  display: block;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1b1b1f, #0d0d0f);
+  overflow: hidden;
+}
+#va-page .va-nv-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+#va-page a.va-nv-arte:hover img {
+  transform: scale(1.04);
+}
+#va-page .va-nv-cuerpo {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+#va-page .va-nv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--lime);
+  color: #0b0b0c;
+  font: 700 11px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#va-page .va-nv-chip svg {
+  width: 12px;
+  height: 12px;
+}
+#va-page .va-nv-chip[data-tipo='anuncio'] {
+  background: #f4f4f5;
+}
+#va-page .va-nv-chip[data-tipo='torneo'] {
+  background: #f4b740;
+}
+#va-page .va-nv-chip[data-tipo='evento'] {
+  background: #c38bff;
+}
+#va-page .va-nv-cuerpo h3 {
+  margin: 0;
+  font: 700 21px/1.25 Chakra, Inter, sans-serif;
+}
+#va-page .va-nv-cuerpo h3 a {
+  display: inline;
+  font: inherit;
+}
+#va-page .va-nv-cuerpo h3 a:hover,
+#va-page .va-nv-cuerpo h3 a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#va-page .va-nv-resumen {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+#va-page .va-nv-firma {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+#va-page .va-nv-firma span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #3a3a40;
+  color: var(--soft);
+  font: 700 11px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-nv-aviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+  color: var(--soft);
+}
+#va-page .va-nv-aviso p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#va-page .va-nv-aviso svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+#va-page .va-nv-aviso .va-rk-secundario {
+  margin: 0;
+}
+#va-page .va-nv-panel > .va-rk-vacio,
+#va-page .va-nv-anuncio > .va-rk-vacio {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: #0b0b0c;
+  overflow: hidden;
+}
+#va-page .va-nv-panel .va-rk-vacio a:not(.va-rk-secundario) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+#va-page .va-nv-esqueleto span {
+  height: 150px;
+}
+#va-page .va-nv-detalle {
+  max-width: 780px;
+}
+#va-page .va-nv-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font-weight: 600;
+}
+#va-page .va-nv-volver:hover {
+  color: var(--ink);
+}
+#va-page .va-nv-volver svg {
+  width: 18px;
+  height: 18px;
+}
+#va-page .va-nv-anuncio {
+  margin-top: 28px;
+}
+#va-page .va-nv-anuncio > h1 {
+  margin: 14px 0 0;
+  font: 800 34px/1.15 Chakra, Inter, sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+#va-page .va-nv-anuncio[aria-busy='true'] > h1 {
+  color: var(--soft);
+  font-size: 20px;
+}
+#va-page .va-nv-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-nv-entradilla {
+  margin: 18px 0 0;
+  color: #d4d4d8;
+  font-size: 18px;
+  line-height: 1.55;
+}
+#va-page .va-nv-texto {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--edge);
+  color: #cfcfd4;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+#va-page .va-nv-texto p {
+  margin: 0;
+}
+#va-page .va-nv-anuncio > .va-nv-firma {
+  margin-top: 28px;
+}
+@media (max-width: 760px) {
+  #va-page .va-nv-tabs {
+    margin: 28px 0 20px;
+  }
+  #va-page .va-nv-mes h2 {
+    font-size: 24px;
+  }
+  #va-page .va-nv-item {
+    grid-template-columns: 70px minmax(0, 1fr);
+    grid-template-areas: 'arte arte' 'dia cuerpo';
+    gap: 16px 14px;
+  }
+  #va-page .va-nv-arte {
+    grid-area: arte;
+  }
+  #va-page .va-nv-dia {
+    grid-area: dia;
+  }
+  #va-page .va-nv-cuerpo {
+    grid-area: cuerpo;
+  }
+  #va-page .va-nv-dia b {
+    font-size: 28px;
+  }
+  #va-page .va-nv-dia small {
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  #va-page .va-nv-cuerpo h3 {
+    font-size: 18px;
+  }
+  #va-page .va-nv-anuncio > h1 {
+    font-size: 26px;
+  }
+}
