@@ -4,7 +4,8 @@
 // - Torneos próximos y en curso: /api/tournaments del Worker antiguo.
 // - Eventos de la comunidad: /eventos?todos=1 de vants-integraciones (binding VANTS_INT).
 // Cada fuente puede fallar sola: `fuentes` dice cuál falló y lo demás sigue.
-// GET /api/arena/novedades/<slug>: el anuncio entero (/api/articles/<slug>), sin el autor.
+// GET /api/arena/novedades/<slug>: el anuncio entero (/api/articles/<slug>), sin el autor. Si el Worker antiguo
+// no lo da (hoy esa ruta suya devuelve la página web), se busca en la lista y sale sin cuerpo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -42,7 +43,9 @@ function servicios() {
       s.llamadas.push(['web', request.method, url.pathname + url.search, request.headers.get('cookie'), request.headers.get('authorization')].join(' '));
       if (url.pathname === '/api/articles') {
         if (s.fallos.has('anuncios')) return new Response('caído', { status: 502 });
-        return Response.json({ ok: true, data: { pag: 1, items: s.articulos, total: s.articulos.length } });
+        const pag = Number(url.searchParams.get('pag') || 1);
+        const items = s.paginas ? s.paginas[pag - 1] ?? [] : s.articulos;
+        return Response.json({ ok: true, data: { pag, items, total: items.length } });
       }
       if (url.pathname === '/api/tournaments') {
         if (s.fallos.has('torneos')) return Response.json({ ok: true, data: 'no es una lista' });
@@ -51,6 +54,8 @@ function servicios() {
       }
       if (url.pathname.startsWith('/api/articles/')) {
         if (s.fallos.has('detalle')) return new Response('caído', { status: 500 });
+        // Así responde hoy el Worker antiguo: su ruta del anuncio entero no llega a ejecutarse y sale la página web.
+        if (s.fallos.has('detalle-html')) return new Response('<!doctype html><title>VANTS</title>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
         const slug = url.pathname.split('/').pop();
         if (slug === s.detalle.slug) return Response.json({ ok: true, data: s.detalle });
         if (slug === 'demo') return Response.json({ ok: true, data: { ...s.detalle, slug: 'demo', is_demo: true } });
@@ -200,12 +205,58 @@ test('el anuncio entero se lee por su slug, sin autor ni anuncios de demostraci�
   }
   assert.equal(s.llamadas.length, antes, 'un slug no válido no llega al Worker antiguo');
 
-  s.fallos = new Set(['detalle']);
+  s.fallos = new Set(['detalle', 'anuncios']);
   r = await pedir(e, '/api/arena/novedades/copa-de-invierno');
   assert.equal(r.status, 502);
   assert.deepEqual(await r.json(), { ok: false, error: 'no_disponible' });
   assert.equal((await pedir(e, '/api/arena/novedades/copa-de-invierno', { method: 'POST' })).status, 405);
   assert.ok(s.llamadas.includes('web GET /api/articles/copa-de-invierno  '));
+});
+
+test('si el Worker antiguo no da el anuncio entero, se busca en la lista y sale sin cuerpo', async (t) => {
+  const { e, s } = await entorno(t);
+  for (const fallo of ['detalle-html', 'detalle']) {
+    s.fallos = new Set([fallo]);
+    s.llamadas.length = 0;
+    const r = await pedir(e, '/api/arena/novedades/copa-de-invierno');
+    assert.equal(r.status, 200, fallo);
+    assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
+    assert.deepEqual(await r.json(), {
+      ok: true,
+      anuncio: {
+        slug: 'copa-de-invierno', titulo: 'Abrimos la Copa de Invierno', resumen: 'Inscripciones hasta el 10 de enero.',
+        fecha: '2026-12-20T18:00:00.000Z', juego: 'cs2',
+      },
+    }, fallo);
+    assert.deepEqual(s.llamadas, ['web GET /api/articles/copa-de-invierno  ', 'web GET /api/articles?pag=1  '], fallo);
+  }
+
+  s.fallos = new Set(['detalle-html']);
+  let r = await pedir(e, '/api/arena/novedades/demo');
+  assert.equal(r.status, 404, 'el de demostración tampoco sale por la lista');
+  r = await pedir(e, '/api/arena/novedades/no-existe');
+  assert.equal(r.status, 404);
+  assert.deepEqual(await r.json(), { ok: false, error: 'no_encontrado' });
+
+  // La lista va de 20 en 20: se mira página a página, hasta 5, y se para en la primera que no está llena.
+  const otros = Array.from({ length: 20 }, (_, i) => articulo({ slug: 'otro-' + i, titulo: 'Otro anuncio ' + i }));
+  s.paginas = [otros, [articulo()]];
+  s.llamadas.length = 0;
+  r = await pedir(e, '/api/arena/novedades/copa-de-invierno');
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).anuncio.titulo, 'Abrimos la Copa de Invierno');
+  assert.deepEqual(s.llamadas.slice(1), ['web GET /api/articles?pag=1  ', 'web GET /api/articles?pag=2  ']);
+
+  s.paginas = Array.from({ length: 9 }, () => otros);
+  s.llamadas.length = 0;
+  assert.equal((await pedir(e, '/api/arena/novedades/copa-de-invierno')).status, 404);
+  assert.equal(s.llamadas.length, 6, 'el detalle y 5 páginas, no más');
+
+  s.paginas = undefined;
+  s.fallos = new Set(['detalle-html', 'anuncios']);
+  r = await pedir(e, '/api/arena/novedades/copa-de-invierno');
+  assert.equal(r.status, 502);
+  assert.deepEqual(await r.json(), { ok: false, error: 'no_disponible' });
 });
 
 test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t) => {

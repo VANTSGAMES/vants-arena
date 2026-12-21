@@ -225,14 +225,36 @@ export async function leerNovedades(env) {
   });
 }
 
+// El Worker antiguo da la lista de 20 en 20. Para encontrar un anuncio en ella se miran como mucho estas páginas.
+const PAGINAS_ANUNCIOS = 5;
+
+// Un anuncio sin el cuerpo, buscado en la lista. undefined si no está, null si la lista falla.
+async function buscarEnLista(env, slug) {
+  for (let pag = 1; pag <= PAGINAS_ANUNCIOS; pag++) {
+    const r = await pedirWeb(env, "/api/articles?pag=" + pag);
+    if (!r.ok) return null;
+    const datos = await r.json().catch(() => null);
+    const items = datos && datos.ok === true && datos.data && datos.data.items;
+    if (!Array.isArray(items)) return null;
+    const hallado = items.find((a) => a && a.slug === slug);
+    if (hallado) return anuncio(hallado) ?? undefined;
+    if (items.length < 20) return undefined;
+  }
+  return undefined;
+}
+
+// El anuncio entero. Hoy la ruta /api/articles/<slug> del Worker antiguo no llega a ejecutarse (devuelve la
+// página web): en ese caso, o si falla, el anuncio se busca en la lista y sale sin cuerpo.
 export async function leerAnuncio(env, slug) {
   if (!SLUG.test(slug)) return json({ ok: false, error: "no_encontrado" }, 404);
   try {
     const r = await pedirWeb(env, "/api/articles/" + slug);
     if (r.status === 404) return json({ ok: false, error: "no_encontrado" }, 404);
-    if (!r.ok) return json({ ok: false, error: "no_disponible" }, 502);
-    const datos = await r.json();
-    const a = datos && datos.ok === true ? anuncio(datos.data, true) : null;
+    const datos = r.ok && /^application\/json\b/i.test(r.headers.get("content-type") || "") ? await r.json().catch(() => null) : null;
+    let a;
+    if (datos && datos.ok === true) a = anuncio(datos.data, true) ?? undefined;
+    else a = await buscarEnLista(env, slug);
+    if (a === null) return json({ ok: false, error: "no_disponible" }, 502);
     if (!a || a.slug !== slug) return json({ ok: false, error: "no_encontrado" }, 404);
     return new Response(JSON.stringify({ ok: true, anuncio: a }), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },

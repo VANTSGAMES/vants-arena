@@ -43,7 +43,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Lo de cada cuenta va por `/api/arena/cuenta/<recurso>` (`src/cuenta.js`), también `creditos` (saldo,
    tope, racha y bono de hoy) y `recompensas` (lo abonado). Las novedades juntan las mejoras de la web nueva
    (`MEJORAS` de `src/novedades.js`), los anuncios de VANTS (`/api/articles` de `vants`, sin autor ni los de
-   demostración; el anuncio entero en `/api/articles/<slug>`), los torneos próximos y en curso y los eventos de
+   demostración; el anuncio entero en `/api/articles/<slug>`, que hoy en `vants` no llega a ejecutarse y devuelve la
+   página web: entonces el anuncio sale de la lista, sin cuerpo), los torneos próximos y en curso y los eventos de
    la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
    que llegó a producción.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
@@ -108,6 +109,8 @@ entrada `src/vants-web.js` con la lista cerrada de rutas antiguas (PR #1 de Code
 
 Pendiente:
 - Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.
+  En `vants`, `/api/articles/<slug>` está dentro de la rama de `/api/articles` y nunca se ejecuta: el cuerpo de los
+  anuncios no se puede leer hasta que esa ruta se arregle o se porte.
 - `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`); su `wrangler.jsonc` ya dice
   `VANTS_WEB` → `vants-web` (feispla/vantscore#13). Los despliegues de vantscore desde GitHub fallan desde el
   17/12 sin desplegar nada: al del gateway le falta `zod` y al de `vants-ai` la carpeta `workers/command-preview/public`.
