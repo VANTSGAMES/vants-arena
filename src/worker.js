@@ -11,7 +11,16 @@ import { redireccionWww, reenviarLegado } from "./legado.js";
 import { leerCuenta } from "./cuenta.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
+// Las direcciones siguen la forma de la web de referencia (app.overskill.gg/es/...).
 const enlaces = new Map([
+  ["/es", "inicio"],
+  ["/es/cs2/play", "cs2/play"],
+  ["/es/cs2/rankings", "ranking"],
+  ["/es/cs2/tournaments", "torneos"],
+  ["/es/cs2/crews", "equipos"],
+  ["/es/cs2/clips", "cs2/clips"],
+  ["/es/raffles", "recompensas"],
+  ["/es/news", "novedades"],
   ["/es/settings", "configuracion"],
   ["/es/settings/connections", "configuracion/conexiones"],
   ["/es/settings/preferences", "configuracion/preferencias"],
