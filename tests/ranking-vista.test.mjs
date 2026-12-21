@@ -57,6 +57,8 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto(baseNavegador(e) + '/#ranking');
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  // Lo que se comprueba depende de interfaz.css: se espera a que esté cargada.
+  await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
   const vista = page.locator('#va-page[data-route="ranking"]');
   await vista.waitFor();
   return { e, page, vista, datos, errores, pedidas };
