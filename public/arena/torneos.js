@@ -110,7 +110,8 @@ function filaPropuesto(p) {
 }
 
 // Lecturas de cuenta con el token de la sesión (como lecturas.js). Sin reintentos automáticos.
-async function leerCuenta(recurso) {
+// También la usa Equipos (equipos.js) para «Mis equipos».
+export async function leerCuenta(recurso) {
   const token = window.VantsSesion?.token();
   if (!token) throw new Error('sin_sesion');
   const r = await fetch('/api/arena/cuenta/' + recurso, {
