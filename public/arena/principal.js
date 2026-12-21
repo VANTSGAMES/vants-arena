@@ -8,6 +8,7 @@ import { inicio } from './inicio.js';
 import { equipos } from './equipos.js';
 import { highlights } from './highlights.js';
 import { recompensas } from './recompensas.js';
+import { novedades } from './novedades.js';
 
 const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
@@ -54,8 +55,9 @@ export function iniciar(datos) {
     const plantillas = ruta === 'equipos';
     const muro = ruta === 'cs2/clips';
     const premios = ruta === 'recompensas';
+    const noticias = ruta === 'novedades';
     const propia =
-      clips || conectar || tabla || copas || portada || plantillas || muro || premios || rutasCuenta.includes(ruta);
+      clips || conectar || tabla || copas || portada || plantillas || muro || premios || noticias || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -69,6 +71,7 @@ export function iniciar(datos) {
     else if (plantillas) equipos(page, usuario, anterior.signal);
     else if (muro) highlights(page, usuario, anterior.signal);
     else if (premios) recompensas(page, usuario, anterior.signal);
+    else if (noticias) novedades(page, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs);
     const proveedor = location.hash.split('?')[1];
     if (['twitch', 'kick', 'faceit'].includes(proveedor)) {

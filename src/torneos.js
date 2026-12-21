@@ -50,7 +50,8 @@ function elegir(t) {
   return Object.fromEntries(Object.entries(salida).filter(([, v]) => v !== null));
 }
 
-async function leerLista(env, estado) {
+// Una lista de torneos ya limpia, o null si falla. También la usa Novedades (src/novedades.js).
+export async function leerLista(env, estado) {
   try {
     const r = await env.VANTS_WEB.fetch(
       new Request(`https://vants.cc/api/tournaments?estado=${estado}&porPagina=100`, {

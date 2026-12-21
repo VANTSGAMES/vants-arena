@@ -1,0 +1,243 @@
+// GET /api/arena/novedades — lo nuevo en VANTS para la Arena, de más reciente a más antiguo:
+// - Mejoras de la web nueva: MEJORAS, aquí abajo. Cada cambio que se lanza a vants.cc y se nota en la
+//   web añade aquí su entrada, con la fecha en que llegó a producción (la del PR fusionado).
+// - Anuncios que publica VANTS: /api/articles del Worker antiguo (binding VANTS_WEB; los guarda
+//   integraciones en pt_articulos). Sin los de demostración ni el autor.
+// - Torneos próximos y en curso: /api/tournaments del Worker antiguo (src/torneos.js), por su fecha de inicio.
+// - Eventos de la comunidad: /eventos?todos=1 de vants-integraciones (src/recompensas.js), por su fecha de inicio.
+// Cada fuente puede fallar sola: `fuentes` dice cuál falló y entonces la respuesta no se guarda en caché.
+// GET /api/arena/novedades/<slug> — un anuncio entero (/api/articles/<slug>), sin el autor.
+// No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
+import { json } from "./http.js";
+import { leerEventos } from "./recompensas.js";
+import { leerLista } from "./torneos.js";
+
+const MEJORAS = [
+  {
+    id: "mejora-novedades",
+    fecha: "2026-12-21T23:29:00Z",
+    titulo: "Todas las novedades de VANTS en un solo sitio",
+    resumen: "Las mejoras de la web, los anuncios de VANTS, los torneos y los eventos de la comunidad, ordenados por meses.",
+    enlace: "#novedades",
+    arte: "core",
+  },
+  {
+    id: "mejora-recompensas",
+    fecha: "2026-12-21T23:05:52Z",
+    titulo: "Recompensas con tus créditos de verdad",
+    resumen: "Mira cuántos créditos da cada torneo y cada clip, reclama el bono diario y consulta todo lo que VANTS te ha abonado.",
+    enlace: "#recompensas",
+    arte: "store",
+  },
+  {
+    id: "mejora-highlights",
+    fecha: "2026-12-21T08:39:52Z",
+    titulo: "Highlights de la comunidad, uno por pantalla",
+    resumen: "Los clips que sube la comunidad y los últimos vídeos del YouTube de VANTS, con enlace para compartir y atajos de teclado.",
+    enlace: "#cs2/clips",
+    arte: "live",
+  },
+  {
+    id: "mejora-equipos",
+    fecha: "2026-12-21T08:02:39Z",
+    titulo: "Equipos con su plantilla y su nivel de FACEIT",
+    resumen: "Cada equipo enseña sus jugadores, sus países y su nivel. Con tu cuenta ves también los equipos en los que juegas.",
+    enlace: "#equipos",
+    arte: "team",
+  },
+  {
+    id: "mejora-inicio",
+    fecha: "2026-12-21T07:37:57Z",
+    titulo: "Una portada con lo que pasa en VANTS",
+    resumen: "Cifras de la comunidad, directos de Twitch y Kick, torneos, jugadas recientes y los dos rankings nada más entrar.",
+    enlace: "#inicio",
+    arte: "arena",
+  },
+  {
+    id: "mejora-torneos",
+    fecha: "2026-12-21T04:42:50Z",
+    titulo: "Torneos próximos, en curso y finalizados",
+    resumen: "Descubre los torneos de VANTS y sigue tus inscripciones y los torneos que has propuesto desde la misma sección.",
+    enlace: "#torneos",
+    arte: "crown",
+  },
+  {
+    id: "mejora-ranking",
+    fecha: "2026-12-21T04:25:37Z",
+    titulo: "Ranking con tu nivel de FACEIT y tu rango de VALORANT",
+    resumen: "El ranking de VANTS muestra el nivel de FACEIT en CS2 y el rango de VALORANT de los jugadores de la comunidad.",
+    enlace: "#ranking",
+    arte: "vs",
+  },
+  {
+    id: "mejora-invitados",
+    fecha: "2026-12-21T03:56:33Z",
+    titulo: "Conecta Steam y empieza a jugar",
+    resumen: "Sin cuenta, Jugar te pide conectar Steam en un clic, y en el móvil tienes cabecera propia y barra inferior.",
+    enlace: "#cs2/play",
+    arte: "formats",
+  },
+  {
+    id: "mejora-cuenta",
+    fecha: "2026-12-21T00:14:38Z",
+    titulo: "Tu cuenta, tus ajustes y tus highlights",
+    resumen: "Desde el menú de tu cuenta cambias tu perfil, tus conexiones y tus preferencias, y gestionas los highlights que subes.",
+    enlace: "#configuracion",
+    arte: "player",
+  },
+  {
+    id: "mejora-web-nueva",
+    fecha: "2026-12-20T22:18:00Z",
+    titulo: "La nueva web de VANTS ya está en vants.cc",
+    resumen: "vants.cc, www.vants.cc y arena.vants.cc abren la web nueva. Lo que todavía no tiene sigue funcionando como antes.",
+    enlace: "#inicio",
+    arte: "venue",
+  },
+  {
+    id: "mejora-entrar",
+    fecha: "2026-12-20T17:48:23Z",
+    titulo: "Entra con Google, Discord, Steam o email",
+    resumen: "Una sola cuenta VANTS para toda la web, con la sesión abierta a la vez en todas tus pestañas.",
+    enlace: "/entrar",
+    arte: "duo",
+  },
+];
+
+const MAXIMO_ANUNCIOS = 40;
+const MAXIMO = 80;
+const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
+const JUEGO = /^[a-z0-9-]{1,30}$/;
+
+const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const fecha = (v) => {
+  const ms = typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) ? Date.parse(v) : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+};
+const limpio = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+const juego = (v) => (typeof v === "string" && JUEGO.test(v) ? v : null);
+
+function anuncio(a, conCuerpo = false) {
+  if (!a || typeof a !== "object" || a.is_demo !== false) return null;
+  const slug = typeof a.slug === "string" && SLUG.test(a.slug) ? a.slug : null;
+  const titulo = texto(a.titulo, 140);
+  const cuando = fecha(a.publicado_at);
+  if (!slug || !titulo || !cuando) return null;
+  return limpio({
+    slug,
+    titulo,
+    resumen: texto(a.resumen, 300),
+    cuerpo: conCuerpo ? texto(a.cuerpo, 20000) : null,
+    fecha: cuando,
+    juego: juego(a.game),
+  });
+}
+
+async function pedirWeb(env, ruta) {
+  return env.VANTS_WEB.fetch(
+    new Request("https://vants.cc" + ruta, {
+      headers: { Accept: "application/json" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
+    }),
+  );
+}
+
+async function leerAnuncios(env) {
+  try {
+    const r = await pedirWeb(env, "/api/articles?pag=1&porPagina=50");
+    if (!r.ok) return null;
+    const datos = await r.json();
+    const items = datos && datos.ok === true && datos.data && datos.data.items;
+    if (!Array.isArray(items)) return null;
+    return items
+      .map((a) => anuncio(a))
+      .filter(Boolean)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+      .slice(0, MAXIMO_ANUNCIOS)
+      .map((a) => ({ id: "anuncio-" + a.slug, tipo: "anuncio", ...a }));
+  } catch {
+    return null;
+  }
+}
+
+async function leerTorneosNuevos(env) {
+  const [proximos, enCurso] = await Promise.all([leerLista(env, "upcoming"), leerLista(env, "ongoing")]);
+  if (!proximos || !enCurso) return null;
+  return [...proximos, ...enCurso]
+    .filter((t) => t.empieza)
+    .map((t) =>
+      limpio({
+        id: "torneo-" + t.slug,
+        tipo: "torneo",
+        slug: t.slug,
+        titulo: t.nombre,
+        fecha: t.empieza,
+        estado: t.estado,
+        juego: t.juego,
+        modalidad: t.modalidad,
+        plazas: t.plazas,
+      }),
+    );
+}
+
+async function leerEventosNuevos(env) {
+  const eventos = await leerEventos(env);
+  if (!eventos) return null;
+  const salida = [];
+  for (const e of eventos) {
+    if (!e || typeof e !== "object") continue;
+    const id = typeof e.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(e.id) ? e.id : null;
+    const titulo = texto(e.titulo, 120);
+    const cuando = fecha(e.empieza);
+    if (!id || !titulo || !cuando) continue;
+    const enlace = typeof e.url === "string" && e.url.length <= 400 && /^https:\/\/[^\s"'<>]+$/.test(e.url) ? e.url : null;
+    salida.push(
+      limpio({
+        id: "evento-" + id,
+        tipo: "evento",
+        titulo,
+        resumen: texto(e.descripcion, 240),
+        fecha: cuando,
+        lugar: texto(e.lugar, 80),
+        enlace,
+        juego: juego(e.juego),
+      }),
+    );
+  }
+  return salida;
+}
+
+export async function leerNovedades(env) {
+  const [anuncios, torneos, eventos] = await Promise.all([leerAnuncios(env), leerTorneosNuevos(env), leerEventosNuevos(env)]);
+  const fuentes = { anuncios: !!anuncios, torneos: !!torneos, eventos: !!eventos };
+  const mejoras = MEJORAS.map((m) => ({ id: m.id, tipo: "mejora", titulo: m.titulo, resumen: m.resumen, fecha: new Date(m.fecha).toISOString(), enlace: m.enlace, arte: m.arte }));
+  const vistos = new Set();
+  const novedades = [...mejoras, ...(anuncios ?? []), ...(torneos ?? []), ...(eventos ?? [])]
+    .filter((n) => !vistos.has(n.id) && vistos.add(n.id))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .slice(0, MAXIMO);
+  const completo = Object.values(fuentes).every(Boolean);
+  return new Response(JSON.stringify({ ok: true, novedades, fuentes }), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": completo ? "public, max-age=60" : "no-store",
+    },
+  });
+}
+
+export async function leerAnuncio(env, slug) {
+  if (!SLUG.test(slug)) return json({ ok: false, error: "no_encontrado" }, 404);
+  try {
+    const r = await pedirWeb(env, "/api/articles/" + slug);
+    if (r.status === 404) return json({ ok: false, error: "no_encontrado" }, 404);
+    if (!r.ok) return json({ ok: false, error: "no_disponible" }, 502);
+    const datos = await r.json();
+    const a = datos && datos.ok === true ? anuncio(datos.data, true) : null;
+    if (!a || a.slug !== slug) return json({ ok: false, error: "no_encontrado" }, 404);
+    return new Response(JSON.stringify({ ok: true, anuncio: a }), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
+    });
+  } catch {
+    return json({ ok: false, error: "no_disponible" }, 502);
+  }
+}

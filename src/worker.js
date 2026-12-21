@@ -15,6 +15,7 @@ import { leerInicio } from "./inicio.js";
 import { leerEquipos } from "./equipos.js";
 import { leerHighlights } from "./highlights.js";
 import { leerRecompensas } from "./recompensas.js";
+import { leerAnuncio, leerNovedades } from "./novedades.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
 // Las direcciones siguen la forma de la web de referencia (app.overskill.gg/es/...).
@@ -57,6 +58,9 @@ export default {
           if (url.hostname.endsWith(".workers.dev")) return json({ok:false,error:"no_encontrado"},404);
           return await leerCuenta(request, env, url.pathname.slice("/api/arena/cuenta/".length));
         }
+        if (url.pathname.startsWith("/api/arena/novedades/")) {
+          return await leerAnuncio(env, url.pathname.slice("/api/arena/novedades/".length));
+        }
         switch (url.pathname) {
           case "/api/arena/salud":
             return await salud(env);
@@ -76,6 +80,8 @@ export default {
             return await leerHighlights(env);
           case "/api/arena/recompensas":
             return await leerRecompensas(env);
+          case "/api/arena/novedades":
+            return await leerNovedades(env);
           default:
             return json({ ok: false, error: "no_encontrado" }, 404);
         }
