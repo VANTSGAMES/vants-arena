@@ -24,7 +24,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
-3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo` → solo GET (`src/salud.js`, `src/yo.js`).
+3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking` → solo GET (`src/salud.js`,
+   `src/yo.js`, `src/ranking.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de
+   `vants-integraciones` y devuelve solo lo que se muestra (sin XP antigua ni identificadores internos).
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -103,8 +105,10 @@ Pendiente:
     (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
     Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
     comunidad), cabecera y barra inferior del móvil, y pie para todos (`public/arena/invitado.js`,
-    `interfaz.css`, `html[data-va-sesion]`). Falta: datos reales en cada sección (hoy son de ejemplo), la
-    dirección en la barra sin `#`, reescribir títulos que coinciden literalmente con la referencia, y ver la
-    vista con sesión de la referencia (hace falta una cuenta de Steam conectada a overskill).
+    `interfaz.css`, `html[data-va-sesion]`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
+    CS2 y rango de VALORANT; Día y Semana esperan al buscador de VANTS y lo dicen. Falta: datos reales en el
+    resto de secciones (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
+    coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
+    cuenta de Steam conectada a overskill).
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
     VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.

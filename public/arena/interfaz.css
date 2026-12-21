@@ -1272,3 +1272,491 @@ footer#va-pie.wrap {
     padding-bottom: 24px;
   }
 }
+
+/* Ranking (public/arena/ranking.js): pestañas, cabecera, fila de datos, tabla y panel lateral,
+   con la distribución de la web de referencia. */
+#va-page section.va-rk {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  padding: 24px 0 8px;
+}
+.va-rk-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+#va-page .va-rk-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #0b0b0c;
+}
+#va-page .va-rk-tabs button {
+  flex: none;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--soft);
+  font: 700 13px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#va-page .va-rk-tabs button:hover {
+  color: var(--ink);
+}
+#va-page .va-rk-tabs button[aria-selected='true'] {
+  color: var(--lime);
+  border-bottom-color: var(--lime);
+  background: #ffffff08;
+}
+#va-page .va-rk-tabs button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+#va-page .va-rk-tabs svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-rk-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 0 44px;
+}
+#va-page .va-rk-icono {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--ink);
+}
+#va-page .va-rk-icono svg {
+  width: 44px;
+  height: 44px;
+}
+#va-page .va-rk-etiqueta {
+  margin: 18px 0 6px;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+#va-page .va-rk-cabecera h1 {
+  margin: 0;
+  font: 800 44px/1.1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#va-page .va-rk-raya {
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 18px auto;
+  border-radius: 2px;
+  background: var(--lime);
+}
+#va-page .va-rk-cabecera > p:last-child {
+  margin: 0;
+  max-width: 560px;
+  color: #cfcfd3;
+  font-size: 16px;
+  line-height: 1.55;
+}
+#va-page .va-rk-datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--edge);
+}
+#va-page .va-rk-datos > div {
+  padding: 18px 16px;
+  min-width: 0;
+}
+#va-page .va-rk-datos > div + div {
+  border-left: 1px solid var(--edge);
+}
+#va-page .va-rk-datos dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-rk-datos dt svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-rk-datos dd {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 4px;
+}
+#va-page .va-rk-datos strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+#va-page .va-rk-datos dd span {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-rk-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: 56px;
+  align-items: start;
+  margin-top: 32px;
+}
+#va-page .va-rk-tabla {
+  position: relative;
+  min-height: 380px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: #0b0b0c;
+}
+#va-page .va-rk-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+#va-page .va-rk-fila {
+  display: grid;
+  grid-template-columns: 30px 36px minmax(0, 1fr) 30px auto 92px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  text-align: left;
+  justify-content: stretch;
+}
+#va-page .va-rk-lista li:nth-child(odd) .va-rk-fila {
+  background: #ffffff05;
+}
+#va-page a.va-rk-fila:hover {
+  background: #ffffff0f;
+}
+#va-page a.va-rk-fila:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+#va-page .va-rk-pos {
+  color: var(--soft);
+  font-weight: 800;
+  font-size: 15px;
+  text-align: center;
+}
+#va-page [data-pos='1'] .va-rk-pos {
+  color: #f5c84c;
+}
+#va-page [data-pos='2'] .va-rk-pos {
+  color: #d4d8de;
+}
+#va-page [data-pos='3'] .va-rk-pos {
+  color: #d99a5b;
+}
+#va-page .va-rk-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #18181b;
+}
+#va-page .va-rk-inicial {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  font-weight: 800;
+}
+#va-page .va-rk-quien {
+  display: grid;
+  min-width: 0;
+}
+#va-page .va-rk-nombre {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#va-page .va-rk-sub {
+  color: var(--soft);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#va-page .va-rk-nivel {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #eee;
+  font-size: 12px;
+  font-weight: 800;
+}
+#va-page .va-rk-nivel:is([data-nivel='2'], [data-nivel='3']) {
+  border-color: #1ce400;
+  color: #1ce400;
+}
+#va-page .va-rk-nivel:is([data-nivel='4'], [data-nivel='5'], [data-nivel='6'], [data-nivel='7']) {
+  border-color: #ffc800;
+  color: #ffc800;
+}
+#va-page .va-rk-nivel:is([data-nivel='8'], [data-nivel='9']) {
+  border-color: #ff6309;
+  color: #ff6309;
+}
+#va-page .va-rk-nivel[data-nivel='10'] {
+  border-color: #fe1f00;
+  color: #fe1f00;
+}
+#va-page .va-rk-cifras {
+  color: var(--soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#va-page .va-rk-elo {
+  font-weight: 800;
+  font-size: 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+#va-page .va-rk-elo small {
+  margin-left: 4px;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+#va-page .va-rk-lista li:has(.va-rk-rango) .va-rk-fila {
+  grid-template-columns: 30px 36px minmax(0, 1fr) auto 64px;
+}
+#va-page .va-rk-rango {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#va-page .va-rk-rango img {
+  width: 28px;
+  height: 28px;
+}
+#va-page .va-rk-region {
+  color: var(--soft);
+  font-size: 12px;
+  text-align: right;
+}
+#va-page .va-rk-esqueleto {
+  display: grid;
+  gap: 8px;
+}
+#va-page .va-rk-esqueleto span {
+  height: 60px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ffffff06, #ffffff10, #ffffff06) 0 0 / 200% 100%;
+  animation: va-rk-brillo 1.4s linear infinite;
+}
+@keyframes va-rk-brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+#va-page .va-rk-vacio {
+  position: relative;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 40px;
+  text-align: center;
+}
+#va-page .va-rk-fondo {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  gap: 8px;
+  opacity: 0.55;
+  mask: linear-gradient(#000, transparent);
+}
+#va-page .va-rk-fondo span {
+  height: 68px;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+#va-page .va-rk-vacio .va-rk-icono {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: #151517;
+}
+#va-page .va-rk-vacio .va-rk-icono svg {
+  width: 26px;
+  height: 26px;
+}
+#va-page .va-rk-vacio h2 {
+  position: relative;
+  margin: 26px 0 0;
+  font: 800 19px/1.25 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#va-page .va-rk-vacio .va-rk-raya {
+  width: 40px;
+  margin: 14px auto;
+}
+#va-page .va-rk-vacio p {
+  margin: 0;
+  max-width: 340px;
+  color: var(--soft);
+  line-height: 1.6;
+}
+#va-page .va-rk-secundario {
+  margin-top: 18px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: #151517;
+  cursor: pointer;
+}
+#va-page .va-rk-secundario:hover {
+  background: #1d1d20;
+}
+#va-page .va-rk-lado {
+  display: grid;
+  gap: 28px;
+}
+#va-page .va-rk-tarjeta {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+#va-page .va-rk-lado h2 {
+  margin: 0;
+  font: 700 17px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-rk-lado p {
+  margin: 0;
+  color: var(--soft);
+  line-height: 1.6;
+}
+#va-page .va-rk-cta {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--lime);
+  color: #0b0b0c;
+  font-weight: 700;
+}
+#va-page .va-rk-cta:hover {
+  filter: brightness(1.08);
+}
+#va-page .va-rk-cta svg {
+  width: 19px;
+  height: 19px;
+}
+#va-page .va-rk-otros {
+  font-size: 13px;
+}
+#va-page .va-rk-otros a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+#va-page .va-rk-reglas {
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-rk-reglas h2 {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-rk-reglas ul {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 1180px) {
+  #va-page .va-rk-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+@media (max-width: 760px) {
+  #va-page section.va-rk {
+    padding-top: 12px;
+  }
+  #va-page .va-rk-tabs {
+    display: flex;
+  }
+  #va-page .va-rk-tabs button {
+    padding: 0 14px;
+  }
+  #va-page .va-rk-cabecera {
+    padding: 36px 0 28px;
+  }
+  #va-page .va-rk-cabecera h1 {
+    font-size: 28px;
+  }
+  #va-page .va-rk-cabecera > p:last-child {
+    font-size: 14px;
+  }
+  #va-page .va-rk-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-rk-datos > div:nth-child(3) {
+    border-left: 0;
+  }
+  #va-page .va-rk-datos > div:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  #va-page .va-rk-tabla {
+    padding: 6px;
+  }
+  #va-page .va-rk-fila,
+  #va-page .va-rk-lista li:has(.va-rk-rango) .va-rk-fila {
+    grid-template-columns: 22px 32px minmax(0, 1fr) auto auto;
+    gap: 10px;
+    padding: 10px;
+  }
+  #va-page .va-rk-cifras {
+    display: none;
+  }
+  #va-page .va-rk-avatar {
+    width: 32px;
+    height: 32px;
+  }
+}
+/* La cuenta atrás de la barra lateral era del premio diario de ejemplo; el ranking real no cierra cada día. */
+small.endtime {
+  display: none !important;
+}

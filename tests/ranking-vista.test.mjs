@@ -1,0 +1,158 @@
+// La sección Ranking de Arena muestra el ranking real de la comunidad (GET /api/arena/ranking)
+// con la forma de la web de referencia: pestañas, cabecera, fila de datos, tabla y panel lateral.
+// Lo que todavía no existe en VANTS (puntos del día y de la semana) se dice tal cual.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Response } from 'miniflare';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { crearIntFalso } from './helpers/int-falso.mjs';
+import { abrir, baseNavegador } from './helpers/navegador.mjs';
+
+const jugador = { sub: 'google-oauth2|222', name: 'Nombre de acceso' };
+const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+
+const fuentes = () => ({
+  ranking: {
+    ok: true,
+    xp: [{ pos: 1, nick: 'NoDebeSalir', xp: 99999 }],
+    faceit: [
+      { vants: null, nick: 'kira_cs', pais: 'co', nivel: 10, elo: 2300, partidas: 812, winrate: 58, kd: 1.31,
+        url: 'https://www.faceit.com/es/players/kira_cs', avatar: 'https://distribution.faceit-cdn.net/k.jpg',
+        actualizado: '2026-12-21 04:02:51' },
+      { vants: '<b>Feis</b>', nick: 'feis_faceit', pais: 've', nivel: 4, elo: 1234, partidas: 49, winrate: 33,
+        kd: 0.26, url: 'https://www.faceit.com/es/players/feis_faceit', actualizado: '2026-12-21 04:00:00' },
+    ],
+  },
+  valo: {
+    ok: true,
+    jugadores: [
+      { nick: 'Lumen', tier: 'Ascendente', region: 'latam', tier_id: 21, actualizado: '2026-12-21T03:58:50.988Z',
+        icono: 'https://media.valorant-api.com/competitivetiers/x/21/largeicon.png' },
+    ],
+  },
+  fallan: false,
+});
+
+async function preparar(t, { sesion = false, movil = false } = {}) {
+  const datos = fuentes();
+  const int = crearIntFalso();
+  const original = int.fetch;
+  int.fetch = async (request) => {
+    const ruta = new URL(request.url).pathname;
+    if (ruta === '/ranking' || ruta === '/valorant/ranking') {
+      if (datos.fallan) return new Response('caído', { status: 500 });
+      return Response.json(ruta === '/ranking' ? datos.ranking : datos.valo);
+    }
+    return original(request);
+  };
+  const e = await crearEntorno({ int });
+  t.after(() => e.dispose());
+  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  t.after(() => browser.close());
+  page.setDefaultTimeout(6500);
+  const errores = [];
+  page.on('pageerror', (err) => errores.push(err.message));
+  const pedidas = [];
+  page.on('request', (r) => r.url().includes('/api/arena/ranking') && pedidas.push(r.url()));
+  await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto(baseNavegador(e) + '/#ranking');
+  await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  const vista = page.locator('#va-page[data-route="ranking"]');
+  await vista.waitFor();
+  return { e, page, vista, datos, errores, pedidas };
+}
+
+const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
+
+test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de la referencia', async (t) => {
+  const { page, vista, errores, pedidas } = await preparar(t);
+  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la tabla de ejemplo de la demo no se ve');
+
+  const pestanas = vista.getByRole('tab');
+  assert.deepEqual(await pestanas.allTextContents().then((x) => x.map((s) => s.trim())), [
+    'CS2 · FACEIT', 'VALORANT', 'Día', 'Semana',
+  ]);
+  assert.equal(await pestanas.first().getAttribute('aria-selected'), 'true');
+  assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking FACEIT de VANTS');
+  assert.equal(await page.title(), 'VANTS · Ranking FACEIT de VANTS');
+
+  const panel = vista.getByRole('tabpanel');
+  const filas = panel.locator('ol.va-rk-lista > li');
+  await filas.first().waitFor();
+  assert.equal(await filas.count(), 2);
+  const primera = filas.nth(0);
+  assert.match(await primera.innerText(), /1[\s\S]*kira_cs[\s\S]*CO[\s\S]*10[\s\S]*2300/);
+  const enlace = primera.locator('a');
+  assert.equal(await enlace.getAttribute('href'), 'https://www.faceit.com/es/players/kira_cs');
+  assert.equal(await enlace.getAttribute('target'), '_blank');
+  assert.match(await enlace.getAttribute('rel'), /noopener/);
+  // Los nombres de los jugadores se muestran como texto, nunca como HTML.
+  const segunda = filas.nth(1);
+  assert.match(await segunda.innerText(), /<b>Feis<\/b>[\s\S]*feis_faceit/);
+  assert.equal(await segunda.locator('b', { hasText: /^Feis$/ }).count(), 0);
+
+  const datos = panel.locator('dl.va-rk-datos');
+  assert.match(await datos.innerText(), /2\s*jugadores/i);
+  assert.match(await datos.innerText(), /kira_cs/);
+  const texto = await page.locator('#va-page').innerText();
+  assert.doesNotMatch(texto, /DEMO|NoDebeSalir|Nexo|USDC|overskill/i);
+
+  // Sin sesión: entrar con Steam para salir en la tabla.
+  const lado = panel.locator('aside');
+  assert.equal(await lado.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+
+  await pestanas.nth(1).click();
+  assert.equal(await pestanas.nth(1).getAttribute('aria-selected'), 'true');
+  assert.equal(await pestanas.first().getAttribute('aria-selected'), 'false');
+  assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking VALORANT de VANTS');
+  await panel.locator('ol.va-rk-lista > li').first().waitFor();
+  assert.equal(await panel.locator('ol.va-rk-lista > li').count(), 1);
+  assert.match(await panel.locator('ol.va-rk-lista > li').first().innerText(), /Lumen[\s\S]*Ascendente[\s\S]*LATAM/);
+
+  await pestanas.nth(2).click();
+  assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking del día');
+  assert.equal(await panel.locator('ol.va-rk-lista > li').count(), 0);
+  assert.match(await panel.innerText(), /buscador de VANTS/i);
+
+  // Las pestañas no vuelven a pedir los datos.
+  assert.equal(pedidas.length, 1);
+  assert.deepEqual(errores, []);
+});
+
+test('con sesión, el panel lateral lleva a vincular FACEIT', async (t) => {
+  const { vista, errores } = await preparar(t, { sesion: true });
+  const lado = vista.getByRole('tabpanel').locator('aside');
+  const vincular = lado.getByRole('link', { name: 'Vincular FACEIT' });
+  await vincular.waitFor();
+  assert.equal(await vincular.getAttribute('href'), '#configuracion/conexiones?faceit');
+  assert.ok(await oculto(lado.getByRole('link', { name: 'Conecta con Steam' })));
+  assert.deepEqual(errores, []);
+});
+
+test('sin jugadores se dice que la tabla está vacía; si falla, se puede reintentar', async (t) => {
+  const { page, vista, datos } = await preparar(t);
+  const panel = vista.getByRole('tabpanel');
+  await panel.locator('ol.va-rk-lista > li').first().waitFor();
+
+  datos.ranking.faceit = [];
+  datos.fallan = true;
+  await page.reload();
+  await page.locator('#va-page[data-route="ranking"]').waitFor();
+  const aviso = panel.getByRole('alert');
+  await aviso.waitFor();
+  assert.match(await aviso.innerText(), /No se pudo cargar el ranking/i);
+
+  datos.fallan = false;
+  await panel.getByRole('button', { name: 'Reintentar' }).click();
+  await panel.getByText(/Nadie en la tabla todavía/i).waitFor();
+  assert.equal(await panel.locator('ol.va-rk-lista > li').count(), 0);
+});
+
+test('en el móvil la tabla cabe sin desplazarse de lado', async (t) => {
+  const { page, vista, errores } = await preparar(t, { movil: true });
+  await vista.locator('ol.va-rk-lista > li').first().waitFor();
+  const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
+  assert.ok(ancho <= 390, 'ancho de la página: ' + ancho);
+  assert.ok(await vista.locator('ol.va-rk-lista > li').first().isVisible());
+  assert.deepEqual(errores, []);
+});

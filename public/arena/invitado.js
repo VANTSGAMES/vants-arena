@@ -4,7 +4,7 @@
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 
-const STEAM_ICONO = trazo(
+export const STEAM_ICONO = trazo(
   'M12 2a10 10 0 1 1-9.6 12.8l5.1 2.1a3 3 0 0 0 5.9-.8l3.6-2.6a4 4 0 1 0-4-4l-2.5 3.6a3 3 0 0 0-2.2.4L3 11.4A10 10 0 0 1 12 2 M16.6 10a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0',
 );
 
