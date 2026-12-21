@@ -24,11 +24,13 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
-3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking`, `/api/arena/torneos` → solo GET
-   (`src/salud.js`, `src/yo.js`, `src/ranking.js`, `src/torneos.js`). El ranking lee las tablas públicas de FACEIT
-   y VALORANT de `vants-integraciones` y devuelve solo lo que se muestra (sin XP antigua ni identificadores
-   internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
-   finalizados), sin los de demostración y solo con los campos que se pintan.
+3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking`, `/api/arena/torneos`,
+   `/api/arena/inicio` → solo GET (`src/salud.js`, `src/yo.js`, `src/ranking.js`, `src/torneos.js`,
+   `src/inicio.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
+   devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
+   finalizados), sin los de demostración y solo con los campos que se pintan. La portada lee de
+   `vants-integraciones` cuántos jugadores públicos hay (solo el número), los canales de Twitch y Kick y los
+   clips de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips).
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -111,8 +113,10 @@ Pendiente:
     CS2 y rango de VALORANT; Día y Semana esperan al buscador de VANTS y lo dicen. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (inscripciones y torneos propuestos, recursos de
     cuenta `inscripciones` y `propuestos`) y Finalizados; el detalle, la inscripción y «Proponer torneo»
-    siguen en las páginas de `vants` (`/torneos/<slug>`, `/torneos/crear`). Falta: datos reales en el
-    resto de secciones (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
+    siguen en las páginas de `vants` (`/torneos/<slug>`, `/torneos/crear`). Inicio con datos reales
+    (`public/arena/inicio.js`): cifras, modos, directos, torneos, jugadas recientes y los dos rankings; sin
+    sorteos ni rachas porque VANTS no los tiene. Falta: datos reales en Equipos, Recompensas, Novedades y
+    Highlights (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para

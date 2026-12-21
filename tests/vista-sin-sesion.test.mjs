@@ -59,9 +59,10 @@ test('sin sesión, Jugar pide conectar Steam y la barra lateral solo ofrece entr
   assert.ok(await entrar.isVisible());
   assert.match(await entrar.innerText(), /^\s*Entrar\s*$/);
 
+  // La portada es propia (datos reales): la de ejemplo de la demo tampoco se ve.
   await page.goto(baseNavegador(e) + '/#inicio');
-  await page.locator('#root > main:not(#va-page)').waitFor();
-  assert.ok(await oculto(page.locator('#va-page')));
+  await page.locator('#va-page section.va-in').waitFor();
+  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')));
   assert.deepEqual(errores, []);
 });
 
