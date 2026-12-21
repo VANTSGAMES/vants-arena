@@ -44,6 +44,20 @@ export const contratos = {
     'subidos',
     { titulo: 'Ronda final', juego: 'CS2', origen: 'subido', url: 'javascript:alert(1)' },
   ],
+  recompensas: [
+    'https://int.vants.cc/recompensas',
+    'ganadas',
+    { texto: 'Campeón de torneo', motivo: 'campeon', creditos: 250, creado: '2026-12-10 10:00:00', ref: 'interno' },
+  ],
+  // Un resumen, no una lista: sale como un único elemento. Sin el plan, los costes ni los movimientos.
+  creditos: [
+    'https://int.vants.cc/creditos',
+    null,
+    {
+      saldo: 120, tope: 250, racha: 4, bono_hoy: false, bono_base: 15,
+      plan: { id: 'pase', renueva: 'privado' }, movimientos: [{ ref: 'interno' }], costes: { subir_youtube: { base: 12 } },
+    },
+  ],
 };
 
 export async function iniciar(t) {
@@ -59,7 +73,8 @@ export async function iniciar(t) {
     const contrato = Object.values(contratos).find(([url]) => url === req.url);
     if (!contrato) return new Response('desconocido', { status: 404 });
     const [, clave, datos] = contrato;
-    return Response.json({ ok: true, [clave]: [{ ...datos, sub: 'privado', token: 'interno' }] });
+    const fila = { ...datos, sub: 'privado', token: 'interno' };
+    return Response.json(clave ? { ok: true, [clave]: [fila] } : { ok: true, ...fila });
   };
   const e = await crearEntorno({ int, bindings: { VANTS_FN: servicio, VANTS_INT: servicio } });
   t.after(() => e.dispose());

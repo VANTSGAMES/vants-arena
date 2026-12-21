@@ -25,8 +25,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
 3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking`, `/api/arena/torneos`,
-   `/api/arena/inicio`, `/api/arena/equipos`, `/api/arena/highlights` → solo GET (`src/salud.js`, `src/yo.js`,
-   `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
+   `/api/arena/inicio`, `/api/arena/equipos`, `/api/arena/highlights`, `/api/arena/recompensas` → solo GET
+   (`src/salud.js`, `src/yo.js`, `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`,
+   `src/highlights.js`, `src/recompensas.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
@@ -34,7 +35,12 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    equipos leen `/api/teams` y `/api/teams/<slug>` de `vants` y `/int/equipos/<slug>` de `vants-integraciones`
    (foto y nivel de FACEIT); el logo se sirve desde `vants.cc/int`. Los highlights son los clips públicos que
    sube la comunidad (`/clips/comunidad` de `vants-integraciones`; el vídeo y la portada se sirven desde `/int`
-   y solo si son archivos de VANTS) y, detrás, los últimos vídeos del YouTube de VANTS.
+   y solo si son archivos de VANTS) y, detrás, los últimos vídeos del YouTube de VANTS. Las recompensas son
+   los sorteos que publica VANTS (eventos de tipo `sorteo` de `/eventos` de `vants-integraciones`) y la tabla
+   de créditos; `vants-integraciones` solo da esa tabla con sesión, así que `REGLAS` de `src/recompensas.js`
+   es una copia de la suya (`integraciones/src/recompensas.js` y `creditos.js`): si cambia allí, cambia aquí.
+   Lo de cada cuenta va por `/api/arena/cuenta/<recurso>` (`src/cuenta.js`), también `creditos` (saldo,
+   tope, racha y bono de hoy) y `recompensas` (lo abonado).
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -124,8 +130,11 @@ Pendiente:
     `equipos`, sin el código de invitación); crear, unirse y gestionar siguen en `/mi-equipo` de `vants`. Highlights con datos reales
     (`public/arena/highlights.js`): un highlight por pantalla con su reproductor, Compartir (enlace
     `#cs2/clips?<id>`), el vídeo o YouTube, y flechas, espacio y M; YouTube solo se carga al pulsar
-    (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`).
-    Falta: datos reales en Recompensas y Novedades (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
+    (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos
+    reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
+    En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
+    e Historial (lo abonado y los sorteos finalizados); el canje de PASE S4 y de códigos sigue en `/recargar` de `vants`.
+    Falta: datos reales en Novedades (hoy son de ejemplo), la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para

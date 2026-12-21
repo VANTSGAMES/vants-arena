@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "test:worker": "node --test tests/auth-proxy.test.mjs tests/inyectar.test.mjs tests/legado.test.mjs tests/salud.test.mjs tests/scripts.test.mjs tests/yo.test.mjs tests/cuenta-api.test.mjs tests/vants-web.test.mjs tests/vants-web-rutas.test.mjs tests/rutas-referencia.test.mjs tests/ranking-api.test.mjs tests/torneos-api.test.mjs tests/inicio-api.test.mjs tests/equipos-api.test.mjs tests/highlights-api.test.mjs"
+    "test:worker": "node --test tests/auth-proxy.test.mjs tests/inyectar.test.mjs tests/legado.test.mjs tests/salud.test.mjs tests/scripts.test.mjs tests/yo.test.mjs tests/cuenta-api.test.mjs tests/vants-web.test.mjs tests/vants-web-rutas.test.mjs tests/rutas-referencia.test.mjs tests/ranking-api.test.mjs tests/torneos-api.test.mjs tests/inicio-api.test.mjs tests/equipos-api.test.mjs tests/highlights-api.test.mjs tests/recompensas-api.test.mjs"
   },
   "devDependencies": {
     "miniflare": "^4.20260730.0",
