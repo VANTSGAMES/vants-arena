@@ -100,6 +100,11 @@ Pendiente:
   - Reconstrucción de la web (opción B): tiene que quedar **igual que https://app.overskill.gg/es/cs2/play**
     en estructura, distribución, navegación y flujos, con la marca VANTS y la imagen que indique el propietario.
     Logos, imágenes, textos y código son propios: no se copia nada de overskill. Las rutas ya siguen su forma
-    (`/es/settings/...`, `/es/cs2/clips/manage`).
+    (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
+    Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
+    comunidad), cabecera y barra inferior del móvil, y pie para todos (`public/arena/invitado.js`,
+    `interfaz.css`, `html[data-va-sesion]`). Falta: datos reales en cada sección (hoy son de ejemplo), la
+    dirección en la barra sin `#`, reescribir títulos que coinciden literalmente con la referencia, y ver la
+    vista con sesión de la referencia (hace falta una cuenta de Steam conectada a overskill).
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
     VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.
