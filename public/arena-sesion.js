@@ -2,8 +2,8 @@
 //
 // - Sin sesión: los botones de perfil de la demo (button.profile, button.feiss) dicen "Entrar"
 //   y llevan a /entrar.
-// - Con sesión: muestran el nick y la foto reales del jugador, abren el perfil de la propia demo
-//   (como antes) y aparece un aviso fijo de que el resto de Arena es una demo.
+// - Con sesión: muestran el nick y la foto reales del jugador, abren el menú de cuenta
+//   y aparece un aviso fijo de que el resto de Arena es una demo.
 // - React puede redibujar los botones: un MutationObserver vuelve a aplicar los cambios.
 // - Si algo falla o no encuentra los botones, no hace nada: la demo sigue igual.
 (function () {
@@ -13,6 +13,7 @@
 
   var AVISO = "Has entrado con tu cuenta VANTS. El resto de Arena es una demo: aquí no se compra ni se registra nada.";
   var BOTONES = "button.profile, button.feiss";
+  var interfaz = import("/arena/principal.js").catch(function () { return null; });
   var estado = null; // null mientras no se sabe; luego { conSesion, nick, foto }
 
   function estilos() {
@@ -45,6 +46,11 @@
   function aplicar() {
     if (!estado) return;
     var etiqueta = estado.conSesion ? estado.nick : "Entrar";
+    var saludo = document.querySelector(".horizon h1");
+    if (saludo) {
+      var titulo = estado.conSesion ? "Hola, " + estado.nick : "Bienvenido a VANTS";
+      if (saludo.textContent !== titulo) saludo.textContent = titulo;
+    }
     var botones = document.querySelectorAll(BOTONES);
     for (var i = 0; i < botones.length; i++) {
       var b = botones[i];
@@ -95,22 +101,29 @@
   }
 
   function fijar(nuevo) {
+    interfaz.then(function (ui) {
+      if (ui) ui.iniciar(nuevo);
+    });
     estado = nuevo;
     aplicar();
     if (estado.conSesion) mostrarAviso();
   }
 
-  // Sin sesión, el clic en un botón de perfil lleva a /entrar y se atiende antes que React (fase de
-  // captura en window). Con sesión, o mientras aún no se sabe, el clic llega a la demo, que abre su
-  // propio perfil, como antes.
+  // Capturar el botón antes de que la demo abra su panel de ejemplo.
   window.addEventListener(
     "click",
     function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest(BOTONES) : null;
-      if (!b || !estado || estado.conSesion) return;
+      if (!b) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
-      location.href = "/entrar";
+      if (!estado) return;
+      if (estado.conSesion) {
+        interfaz.then(function (ui) {
+          if (ui) ui.abrirCuenta();
+          else location.href = "/perfil";
+        });
+      } else location.href = "/entrar";
     },
     true
   );
@@ -141,14 +154,16 @@
       if (!VS) return fijar({ conSesion: false });
       return VS.restaurar().then(function (s) {
         if (!s) return fijar({ conSesion: false });
-        var base = { conSesion: true, nick: s.user.name || "Jugador", foto: https(s.user.picture) };
+        var base = { conSesion: true, sub: s.user.sub, nick: s.user.name || "Jugador", foto: https(s.user.picture) };
         return fetch("/api/arena/yo", {
+          signal: AbortSignal.timeout(10000),
           headers: { Authorization: "Bearer " + s.token, Accept: "application/json" },
           credentials: "same-origin",
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (d && d.ok && d.jugador) {
+              base.datos = d;
               base.nick = d.jugador.nick || base.nick;
               base.foto = https(d.jugador.foto) || base.foto;
             }
@@ -156,5 +171,5 @@
           }, function () { fijar(base); });
       });
     })
-    .catch(function () {});
+    .catch(function () { fijar({ conSesion: false }); });
 })();

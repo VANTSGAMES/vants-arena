@@ -8,6 +8,18 @@ import { inyectarSesion } from "./inyectar.js";
 import { manejarYo } from "./yo.js";
 import { redireccionWww, reenviarLegado } from "./legado.js";
 
+import { leerCuenta } from "./cuenta.js";
+
+// Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
+const enlaces = new Map([
+  ["/es/settings", "configuracion"],
+  ["/es/settings/connections", "configuracion/conexiones"],
+  ["/es/settings/preferences", "configuracion/preferencias"],
+  ["/es/settings/billing", "configuracion/plan"],
+  ["/es/settings/security", "configuracion/seguridad"],
+  ["/es/cs2/clips/manage", "cs2/clips/manage"],
+]);
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -16,11 +28,20 @@ export default {
     const www = redireccionWww(url);
     if (www) return www;
 
+    const destino = enlaces.get(url.pathname.replace(/\/$/, ""));
+    if (destino && (metodo === "GET" || metodo === "HEAD")) {
+      return Response.redirect(new URL("/#" + destino, url), 302);
+    }
+
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
 
     if (url.pathname.startsWith("/api/arena/")) {
       if (metodo !== "GET") return json({ ok: false, error: "Solo GET" }, 405);
       try {
+        if (url.pathname.startsWith("/api/arena/cuenta/")) {
+          if (url.hostname.endsWith(".workers.dev")) return json({ok:false,error:"no_encontrado"},404);
+          return await leerCuenta(request, env, url.pathname.slice("/api/arena/cuenta/".length));
+        }
         switch (url.pathname) {
           case "/api/arena/salud":
             return await salud(env);
