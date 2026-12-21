@@ -134,3 +134,30 @@ test('wrangler.toml: vants.cc, www.vants.cc y arena.vants.cc son dominios de van
   // Los subdominios de otros Workers no se tocan.
   for (const ajeno of ['ai.vants.cc', 'gateway.vants.cc', 'track.vants.cc']) assert.doesNotMatch(toml, new RegExp(ajeno));
 });
+
+test('el inventario de llamadas al anterior solo registra grupo, método y estado', async t => {
+  const registros = [];
+  t.mock.method(console, 'info', (dato) => registros.push(dato));
+  t.mock.method(console, 'error', (...args) => registros.push(args));
+  const casos = [
+    ['/fn/linker/api/link/start', 'vinculos', 200],
+    ['/fn/stripe-webhook', 'pagos', 400],
+    ['/int/descargas', 'descargas', 200],
+    ['/int/clips/archivo/privado', 'clips', 206],
+    ['/api/privado', 'api', 404],
+    ['/fn/mm/historial', 'partidas', 200],
+    ['/perfil/privado', 'otros', 502],
+  ];
+  for (const [ruta, grupo, estado] of casos) {
+    const env = { VANTS_WEB: { fetch: async () => {
+      if (estado === 502) throw new Error('detalle-privado');
+      return new globalThis.Response('cuerpo-privado', { status: estado });
+    } } };
+    const r = await reenviarLegado(new Request('https://vants.cc' + ruta + '?token=privado', {
+      headers: {cookie: 'privada', authorization: 'Bearer privado'},
+    }), env);
+    assert.equal(r.status, estado);
+    assert.deepEqual(registros.shift(), { evento: 'arena_legado', grupo, metodo: 'GET', estado });
+    assert.equal(registros.length, 0);
+  }
+});

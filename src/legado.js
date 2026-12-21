@@ -20,6 +20,20 @@ export function redireccionWww(url) {
   });
 }
 
+// Clasificar solo mediante nombres fijos. Nunca incluir rutas dinámicas, parámetros,
+// identificadores, cuerpos, cabeceras o mensajes de error en este registro.
+const grupos = [
+  [/^\/int\/descargas(?:\/|$)/, 'descargas'],
+  [/^\/fn\/linker(?:\/|$)/, 'vinculos'],
+  [/^\/fn\/mm(?:\/|$)/, 'partidas'],
+  [/^\/(?:fn\/stripe-(?:webhook|checkout)|int\/pagos)(?:\/|$)/, 'pagos'],
+  [/^\/(?:int\/clips|clipper\/v1)(?:\/|$)/, 'clips'],
+  [/^\/api\//, 'api'],
+  [/^\/fn\//, 'funciones'],
+  [/^\/int\//, 'integraciones'],
+];
+const metodos = new Set(['HEAD', 'GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']);
+
 export async function reenviarLegado(request, env) {
   const url = new URL(request.url);
   let destino = request;
@@ -29,10 +43,14 @@ export async function reenviarLegado(request, env) {
     url.port = "";
     destino = new Request(url, request);
   }
+  let respuesta;
   try {
-    return await env.VANTS_WEB.fetch(destino);
-  } catch (e) {
-    console.error("legado", url.pathname, e && e.stack || e);
-    return json({ ok: false, error: "legado_no_disponible" }, 502);
+    respuesta = await env.VANTS_WEB.fetch(destino);
+  } catch {
+    respuesta = json({ ok: false, error: "legado_no_disponible" }, 502);
   }
+  const grupo = grupos.find(([patron]) => patron.test(url.pathname))?.[1] ?? 'otros';
+  const metodo = metodos.has(request.method) ? request.method : 'OTRO';
+  console.info({ evento: 'arena_legado', grupo, metodo, estado: respuesta.status });
+  return respuesta;
 }
