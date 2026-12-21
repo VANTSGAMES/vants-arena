@@ -33,6 +33,12 @@ export const contratos = {
     'torneos',
     { nombre: 'Copa de mi canal', slug: 'copa-de-mi-canal', juego: 'cs2', estado: 'pendiente' },
   ],
+  equipos: [
+    'https://int.vants.cc/mis-equipos',
+    'equipos',
+    // El código de invitación y los miembros (con sus identificadores) no salen de la Arena.
+    { nombre: 'Los Prueba', slug: 'los-prueba', tag: 'LP', juego: 'cs2', region: 'LATAM', capitan: true, codigo: 'interno', miembros: [{ id: 'privado' }] },
+  ],
   clips: [
     'https://int.vants.cc/clips/mios',
     'subidos',

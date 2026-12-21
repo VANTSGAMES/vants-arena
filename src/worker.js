@@ -12,6 +12,7 @@ import { leerCuenta } from "./cuenta.js";
 import { leerRanking } from "./ranking.js";
 import { leerTorneos } from "./torneos.js";
 import { leerInicio } from "./inicio.js";
+import { leerEquipos } from "./equipos.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
 // Las direcciones siguen la forma de la web de referencia (app.overskill.gg/es/...).
@@ -67,6 +68,8 @@ export default {
             return await leerTorneos(env);
           case "/api/arena/inicio":
             return await leerInicio(env);
+          case "/api/arena/equipos":
+            return await leerEquipos(env);
           default:
             return json({ ok: false, error: "no_encontrado" }, 404);
         }

@@ -40,6 +40,11 @@ const recursos = new Map([
     ['VANTS_INT', 'https://int.vants.cc/mis-torneos', 'torneos', ['slug', 'nombre', 'juego', 'estado', 'creado']],
   ],
   [
+    // Sin el código de invitación ni los miembros: la gestión sigue en /mi-equipo.
+    'equipos',
+    ['VANTS_INT', 'https://int.vants.cc/mis-equipos', 'equipos', ['slug', 'nombre', 'tag', 'juego', 'region', 'capitan']],
+  ],
+  [
     'clips',
     [
       'VANTS_INT',
