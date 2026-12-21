@@ -1,59 +1,48 @@
-# Preparación de vants-web
+# vants-web en producción: entrada `src/vants-web.js`
 
-El archivo independiente de Wrangler es `wrangler.vants-web.json`. No declara dominios ni rutas de zona.
-El flujo de main sigue usando wrangler.toml para desplegar vants-arena-preview.
-La entrada nueva reutiliza la web compilada y el código de sesión de Arena.
+`wrangler.toml` despliega `src/vants-web.js` (Workers Builds, en cada push a `main`). Esa entrada filtra y
+delega el resto en la Arena de `src/worker.js`. Es el único archivo de despliegue: ya no hay
+`wrangler.vants-web.json`.
 
-## Verificación local
+## Qué hace con cada host
 
-Con Node 22, ejecutar los siguientes comandos desde la raíz en un entorno limpio.
-
-```sh
-npm ci
-npm install --no-save playwright@1.63.0
-npx playwright install --with-deps chromium
-npm test
-npx wrangler deploy --dry-run --config wrangler.vants-web.json
-npx wrangler deploy --dry-run
-```
-
-Los tests simulan dominios en Miniflare con D1 sintética y servicios locales.
-El empaquetado comprueba los destinos y enlaces declarados. Las dos operaciones dejan intactos
-los recursos remotos. Para probar el router localmente hay que simular uno de los nombres
-de host admitidos, tal como hace tests/vants-web.test.mjs.
-
-## Alcance previsto por host
-
-| Host simulado | Superficie |
+| Host | Superficie |
 | --- | --- |
-| vants-web.vants.workers.dev | Portada, estáticos de lectura, salud local y descubrimiento público de identidad. Sin sesión, API de jugador ni puente. |
-| arena.vants.cc | Arena, login, descubrimiento y salud. Sin acceso a la API antigua. |
-| vants.cc | La misma Arena y la selección de contratos de compatibilidad descrita abajo. |
-| www.vants.cc | GET y HEAD redirigen a vants.cc con la consulta original. Las escrituras reciben 405. |
+| vants.cc y arena.vants.cc | Arena, login (`/auth/*` de la lista), descubrimiento OIDC, `/api/arena/*` y la lista cerrada de rutas antiguas. Las páginas que Arena no tiene pasan al Worker `vants` con su host. |
+| www.vants.cc | GET y HEAD redirigen (301) a vants.cc con la consulta. Las escrituras reciben 405. |
+| vants-web.vants.workers.dev | Portada, estáticos y salud. Sin sesión, sin API de jugador y sin rutas antiguas. |
+| Cualquier otro | 404. |
 
-Las comprobaciones locales /healthz y /api/health solo prueban que responde el Worker.
-Las cookies de sesión se mantienen en el host donde se emiten.
+arena.vants.cc tiene la misma lista que vants.cc porque las páginas de la web anterior que se abren allí
+llaman a esa API.
 
-## Compatibilidad temporal en vants.cc
+## Lista cerrada de rutas antiguas (`SERVICIOS` en `src/vants-web.js`)
 
-La lista exacta de métodos e identificadores está en src/vants-web.js.
-Cada petición se delega una vez mediante un enlace de servicio, sin solicitudes HTTP de respaldo.
+Solo se miran las rutas que empiezan por `/api`, `/int`, `/fn`, `/bot` o `/clipper` (salvo `/api/arena/*`).
+Lo que no está en la lista recibe 404; un método que la ruta no admite, 405. Nada de eso llega a otro Worker.
 
-| Destino | Contratos seleccionados |
+| Destino | Qué pasa |
 | --- | --- |
-| VANTS_WEB → vants | Catálogo, competiciones, inscripciones, salas en vivo, lecturas de canales y FACEIT, clips destacados, salud del bot y Clipper, lectura y subida de vídeos y miniaturas. |
-| VANTS_INT → vants-integraciones | Login y claves públicas, instalador de PC, IA, consultas de cuenta, equipos y clips. Se elimina el prefijo /int o /api para las rutas que lo requieren. El servicio decide si acepta cada subida y conserva el estado 410 de los enlaces desactivados. |
-| VANTS_FN → vants-functions | Vinculación de cuentas, inicio de pago y webhook de Stripe. Se conserva el prefijo /fn, la firma y el cuerpo original. |
+| VANTS_WEB → `vants` | Catálogo, torneos, inscripción y gestión de torneos, salas en vivo, equipos, artículos, Twitch, YouTube, FACEIT, clips destacados, `/api/account/perfil` y `/api/account/progreso`, salud del bot y Clipper (`/clipper/v1/*`). |
+| VANTS_INT → vants-integraciones | `/int/<prefijo>/...` para los prefijos de `PREFIJOS_INT` (sin `/int`), `/int/auth/{refresh,email/start,email/verify}` y `/api/ai/{estado,asistente}` (sin `/api`). |
+| VANTS_FN → vants-functions | Vinculación de cuentas, página e inicio de pago de Stripe y su webhook, con la ruta y el cuerpo intactos. |
 
-El nuevo Worker no declara las bases antiguas, KV ni claves de terceros.
-No sirve las páginas de la web anterior. Quedan fuera la administración, los borrados de clips,
-la gestión de resultados y los módulos antiguos de logros e insignias, incluidas las consultas
-de perfiles que los calculan. Las aplicaciones que aún los necesiten siguen dependiendo del
-servicio anterior. El receptor de FACEIT depende de su propia regla de zona.
+Fuera a propósito: logros e insignias (`/int/logros*`, `/int/insignias*`, `/api/*badges*`,
+`/api/*achievements*`), `/int/quien` (interno), `/api/webhooks/faceit` (tiene su propia regla de zona) y
+cualquier ruta con `%` o segmentos vacíos.
 
-## Antes de cualquier cambio de dominio
+## De dónde sale la lista
 
-- Acordar cómo mantener aislados los clientes antiguos que dependen de rutas excluidas. Verificar también los consumidores de matchmaking, las descargas móviles y las URL exactas de webhooks.
-- Obtener autorización para desplegar y validar primero el host workers.dev. Comprobar después en un entorno controlado las devoluciones OAuth, la firma de Stripe, las salas WebSocket y las respuestas reales de cada enlace. Los dobles locales no validan proveedores.
-- Actualizar la copia de datos de jugadores con las tablas arena_* y comprobar su integridad antes de mover dominios. Validar el enrutamiento de FACEIT y preparar la reversión.
-- Conservar vants mientras VANTS_WEB dependa de él. Apuntar ese enlace al propio vants-web produciría un ciclo. Migrar primero las dependencias de D1, KV y salas, y verificar los consumidores antes de plantear una retirada por separado con autorización explícita.
+`tests/fixtures/rutas-en-uso.json` recoge lo que se usa hoy: 7 días de registros del Worker `vants`
+(hasta el 21/12/2026), el código de la web anterior (`VANTS-web/client`), Clipper y las llamadas internas de
+vants-integraciones y vants-ai-gateway por binding. `tests/vants-web-rutas.test.mjs` comprueba que cada una
+llega a su servicio en vants.cc y en arena.vants.cc.
+
+Si la web anterior, Clipper o integraciones estrenan una ruta, hay que añadirla a `SERVICIOS` (o su prefijo a
+`PREFIJOS_INT`) y a la lista de pruebas. Para saber qué llamadas siguen dependiendo de `vants`, mira los
+registros `arena_legado` en la observability de vants-web (`src/legado.js`).
+
+## Lo que sigue dependiendo de `vants`
+
+Las rutas de VANTS_WEB y las páginas de la web anterior. `vants` no se retira hasta portar esa API (ver
+`AGENTS.md`). Apuntar `VANTS_WEB` a vants-web produciría un ciclo.

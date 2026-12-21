@@ -9,30 +9,25 @@ const arena = 'https://arena.vants.cc';
 const previo = 'https://vants-web.vants.workers.dev';
 const clip = 'a'.repeat(32);
 
-test('vants-web se prepara sin rutas, sin secretos y sin cambiar el destino por defecto', async () => {
-  const config = JSON.parse(await readFile('wrangler.vants-web.json', 'utf8'));
-  const original = await readFile('wrangler.toml', 'utf8');
-  assert.match(original, /^name = "vants-arena-preview"/);
-  assert.equal(config.name, 'vants-web');
-  assert.equal(config.main, 'src/vants-web.js');
-  assert.equal(config.workers_dev, true);
-  assert.equal(config.preview_urls, false);
-  assert.equal(config.assets.run_worker_first, true);
-  for (const campo of ['routes', 'route', 'vars', 'kv_namespaces', 'triggers']) {
-    assert.equal(config[campo], undefined);
+test('producción despliega src/vants-web.js con la misma D1, los mismos servicios y sin almacenes antiguos', async () => {
+  const toml = await readFile('wrangler.toml', 'utf8');
+  assert.match(toml, /^name = "vants-web"$/m);
+  assert.match(toml, /^main = "src\/vants-web\.js"$/m);
+  for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc']) {
+    assert.ok(toml.includes(`{ pattern = "${dominio}", custom_domain = true }`), dominio);
   }
-  for (const campo of ['account_id', 'compatibility_date']) {
-    assert.ok(original.includes(campo + ' = "' + config[campo] + '"'));
+  assert.match(toml, /^run_worker_first = true$/m);
+  assert.match(toml, /\[observability\]\nenabled = true/);
+  assert.match(toml, /\[observability\.logs\]\nenabled = true/);
+  assert.match(toml, /\[observability\.traces\]\nenabled = true/);
+  // Una sola base, la de Arena; ni KV ni las bases del Worker anterior (vants-db, vants-logros-db).
+  assert.deepEqual([...toml.matchAll(/^database_name = "([^"]+)"/gm)].map((m) => m[1]), ['vantsgg-data-v1']);
+  for (const prohibido of ['kv_namespaces', '[vars]', '[triggers]', 'vants-logros-db', 'vants-db"']) {
+    assert.ok(!toml.includes(prohibido), prohibido);
   }
-  assert.ok(config.observability.enabled && config.observability.logs.enabled && config.observability.traces.enabled);
-  assert.equal(config.d1_databases.length, 1);
-  const db = config.d1_databases[0];
-  assert.equal(db.binding, 'DB');
-  assert.equal(db.database_name, 'vantsgg-data-v1');
-  assert.ok(original.includes('database_id = "' + db.database_id + '"'));
-  const enlaces = [...original.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)];
-  assert.equal(enlaces.length, 9);
-  assert.deepEqual(config.services, enlaces.map(([, binding, service]) => ({ binding, service })));
+  assert.equal([...toml.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)].length, 9);
+  // Un solo archivo de despliegue: el que usa Workers Builds.
+  await assert.rejects(readFile('wrangler.vants-web.json', 'utf8'), { code: 'ENOENT' });
 });
 
 async function entorno(t, bindings = {}) {
@@ -117,16 +112,14 @@ test('sin proxy abierto, acceso a módulos excluidos ni reenvío de métodos inc
   const e = await entorno(t, { VANTS_WEB: contar, VANTS_INT: contar, VANTS_FN: contar });
   for (const ruta of [
     '/api/me/achievements', '/api/players/1/badges', '/api/badges', '/api/admin/achievements',
-    '/api/torneos/gestionar', '/api/webhooks/faceit', '/int/insignias', '/int/logros',
-    '/int/u/123', '/int/jugadores', '/int/codigos/canjear', '/int//admin', '/fn/privado',
-    '/api/tournaments/a%2Fb', '/api/otra', '/clipper/v1/archivo/123', '/auth/playgames/xp',
+    '/api/webhooks/faceit', '/int/insignias', '/int/logros', '/int/quien', '/int//admin', '/fn/privado',
+    '/api/tournaments/a%2Fb', '/api/otra', '/clipper/v1/archivo/123', '/auth/playgames/otro',
   ]) {
     assert.equal((await e.pedir(ruta)).status, 404, ruta);
   }
   const r = await e.pedir('/api/clips/featured', { method: 'DELETE' });
   assert.equal(r.status, 405);
   assert.match(r.headers.get('allow'), /^GET\b/);
-  assert.equal((await e.pedir('/api/tournaments', {}, arena)).status, 404);
   assert.equal((await e.pedir('/api/tournaments', {}, 'https://vants.cc.ejemplo.test')).status, 404);
   assert.equal(llamadas, 0);
 });
@@ -177,15 +170,19 @@ test('Integraciones distingue los enlaces desactivados de la subida de un archiv
 test('el instalador de PC conserva el host y el rango solo en la ruta de distribución', async (t) => {
   const ruta = '/descargas/vants-pc/1.2.3/VANTS-Setup-1.2.3.exe';
   const llamadas = [];
-  const e = await entorno(t, { VANTS_INT: (req) => {
-    llamadas.push([req.url, req.method, req.headers.get('range')]);
-    return new Response(null, { status: 206 });
-  } });
+  const e = await entorno(t, {
+    VANTS_INT: (req) => {
+      llamadas.push([req.url, req.method, req.headers.get('range')]);
+      return new Response(null, { status: 206 });
+    },
+    // Lo demás no es el instalador: va a la web anterior, como cualquier página que Arena no tiene.
+    VANTS_WEB: () => new Response('anterior', { status: 203 }),
+  });
   const r = await e.pedir(ruta, { method: 'HEAD', headers: { range: 'bytes=0-10' } });
   assert.equal(r.status, 206);
-  assert.equal((await e.pedir(ruta + '.html')).status, 404);
-  assert.equal((await e.pedir(ruta, {}, previo)).status, 404);
-  assert.equal((await e.pedir(ruta, {}, arena)).status, 404);
+  assert.equal((await e.pedir(ruta + '.html')).status, 203);
+  assert.equal((await e.pedir(ruta, {}, previo)).status, 203);
+  assert.equal((await e.pedir(ruta, {}, arena)).status, 203);
   assert.deepEqual(llamadas, [[sitio + ruta, 'HEAD', 'bytes=0-10']]);
 });
 

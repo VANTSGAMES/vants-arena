@@ -1,4 +1,6 @@
-// Entrada independiente para la futura promoción. El preview sigue usando worker.js.
+// Entrada de producción de vants-web (wrangler.toml → main). Filtra lo que no es de Arena y
+// delega el resto en la Arena de worker.js. Las rutas antiguas pasan solo si están en una
+// lista cerrada (SERVICIOS); lo que la web nueva no tiene sigue yendo al Worker `vants`.
 import arena from "./worker.js";
 import { json } from "./http.js";
 
@@ -8,7 +10,20 @@ const AUTENTICACION = [
   [/^\/auth\/(?:me|(?:google|discord|steam)\/(?:start|callback)|riot\/(?:callback|listo))$/, "GET"],
   [/^\/auth\/(?:refresh|logout|email\/(?:start|verify)|playgames\/exchange)$/, "POST"],
   [/^\/auth\/userinfo$/, "GET, POST"],
+  [/^\/auth\/playgames\/xp$/, "GET, POST, DELETE"],
 ];
+
+// Prefijos de primer nivel que sirve vants-integraciones y usan la web antigua, Clipper y el lanzador.
+// Fuera a propósito: logros e insignias (todo es nuevo en la web nueva), /quien (interno) y /auth
+// (tiene su propia lista más abajo). Integraciones valida cada ruta, método y sesión.
+const PREFIJOS_INT = [
+  "admin", "ai", "appcheck", "canales", "clips", "codigos", "community", "control", "creditos",
+  "descargas", "directos", "email", "epic", "equipos", "equipos-faceit", "eventos", "faceit", "foto",
+  "jugador", "jugadores", "marcas", "membresia", "mis-equipos", "mis-inscripciones", "mis-torneos",
+  "notificaciones", "pagerduty", "pagos", "perfil", "pro", "progreso", "ranking", "recompensas", "riot",
+  "rol", "roster-oficial", "salud", "soporte", "torneos", "u", "valorant", "yo", "youtube",
+];
+const RUTA_INT = new RegExp("^/int/(?:" + PREFIJOS_INT.join("|") + ")(?:/[A-Za-z0-9._~-]+)*/?$");
 
 // Lista cerrada por servicio y método. Los identificadores nunca determinan el destino.
 // Las validaciones de usuario, rol, firma y propiedad pertenecen al servicio original.
@@ -21,7 +36,9 @@ const SERVICIOS = [
       [/^\/api\/(?:tournaments|teams|players|articles)(?:\/[a-z0-9-]+)?$/, "GET"],
       [/^\/api\/(?:twitch\/(?:juegos|directos|creadores)|faceit\/(?:usuario|historia)|youtube\/ultimos)$/, "GET"],
       [/^\/api\/torneos-live\/sala\/[a-zA-Z0-9_-]{1,64}\/(?:ws|estado)$/, "GET"],
-      [/^\/api\/torneos\/inscribir$/, "POST"],
+      [/^\/api\/torneos\/(?:inscribir|gestionar)$/, "POST"],
+      [/^\/api\/account\/perfil$/, "GET, POST"],
+      [/^\/api\/account\/progreso$/, "GET"],
       [/^\/(?:bot|clipper)\/salud$/, "GET"],
       [/^\/clipper\/v1\/archivo\/[a-f0-9]{32}$/, "GET, HEAD"],
       [/^\/clipper\/v1\/mini\/[a-f0-9]{32}$/, "GET"],
@@ -35,7 +52,7 @@ const SERVICIOS = [
     rutas: [
       [/^\/fn\/linker\/(?:api\/link\/(?:mine|callback))?$/, "GET"],
       [/^\/fn\/linker\/api\/link\/(?:start|unlink)$/, "POST"],
-      [/^\/fn\/stripe-checkout\/$/, "GET"],
+      [/^\/fn\/stripe-checkout\/?$/, "GET"],
       [/^\/fn\/(?:stripe-checkout\/api\/checkout\/start|stripe-webhook\/?)$/, "POST"],
     ],
   },
@@ -44,13 +61,8 @@ const SERVICIOS = [
     origen: "https://int.vants.cc",
     quitar: "/int",
     rutas: [
-      [/^\/int\/(?:salud|yo|creditos|pagos\/mios|notificaciones|ranking|descargas)$/, "GET"],
-      [/^\/int\/mis-(?:equipos|torneos|inscripciones)$/, "GET"],
       [/^\/int\/auth\/(?:refresh|email\/(?:start|verify))$/, "POST"],
-      [/^\/int\/foto\/[0-9a-f]{16}$/, "GET"],
-      [/^\/int\/clips\/(?:mios|comunidad)$/, "GET"],
-      [/^\/int\/clips\/(?:archivo|mini)\/[a-f0-9]{32}$/, "GET, HEAD"],
-      [/^\/int\/clips(?:\/subir)?$/, "POST"],
+      [RUTA_INT, "GET, HEAD, POST, PUT, PATCH, DELETE"],
     ],
   },
   {
@@ -132,7 +144,8 @@ export default {
         return await arena.fetch(request, env, ctx);
       }
       if (/^\/(?:api|int|fn|bot|clipper)(?:\/|$)/.test(pathname) && !pathname.startsWith("/api/arena/")) {
-        return hostname === "vants.cc" ? await compatibilidad(request, url, env) : desconocida();
+        // arena.vants.cc también: las páginas de la web anterior que se abren allí llaman a esta API.
+        return prueba ? desconocida() : await compatibilidad(request, url, env);
       }
       return await arena.fetch(request, env, ctx);
     } catch {
