@@ -6,6 +6,7 @@
 // /api/torneos/inscribir) y las propuestas, vants-integraciones (/torneos/crear). `vants` no comprueba si el torneo existe,
 // está abierto o tiene plazas: se comprueba aquí antes de inscribir. No sale el nick de los capitanes ni ningún identificador.
 import { campo, fallo, Fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { directosDeTorneo } from "./difusiones.js";
 import { json } from "./http.js";
 import { equiposPropios, JUEGOS } from "./mis-equipos.js";
 import { elegir, fecha, texto } from "./torneos.js";
@@ -30,7 +31,7 @@ async function pedirVants(env, request, ruta) {
 }
 
 // El torneo y sus equipos confirmados. Los de ejemplo y los que no están publicados no existen para la Arena.
-async function publicado(env, request, slug) {
+export async function publicado(env, request, slug) {
   if (typeof slug !== "string" || !SLUG.test(slug)) return fallo(404, "torneo_no_existe");
   const { status, d } = await pedirVants(env, request, "/api/tournaments/" + slug).catch(() => ({ status: 0 }));
   if (status === 404) fallo(404, "torneo_no_existe");
@@ -50,7 +51,7 @@ async function publicado(env, request, slug) {
 
 const puntos = (v) => (Number.isInteger(v) && v >= 0 && v <= 999 ? v : null);
 
-async function cuadroDe(env, request, slug) {
+export async function cuadroDe(env, request, slug) {
   try {
     const { status, d } = await pedirVants(env, request, "/api/torneos/bracket?torneo=" + slug);
     if (status !== 200 || !d || !Array.isArray(d.equipos) || !Array.isArray(d.bracket)) return null;
@@ -104,8 +105,13 @@ async function partidosDe(env, request, { slug, juego }) {
 export async function leerTorneo(request, env, slug) {
   try {
     const ficha = await publicado(env, request, slug);
-    const [cuadro, partidos] = await Promise.all([cuadroDe(env, request, slug), partidosDe(env, request, ficha.torneo)]);
-    const cuerpo = { ok: true, ...ficha, pendientes: cuadro && cuadro.pendientes, cuadro: cuadro && cuadro.llaves, partidos };
+    const [cuadro, partidos, directos] = await Promise.all([
+      cuadroDe(env, request, slug),
+      partidosDe(env, request, ficha.torneo),
+      // Los de quien juega y tiene una difusión abierta. Si fallan, la ficha sale igual.
+      directosDeTorneo(env, slug).catch(() => []),
+    ]);
+    const cuerpo = { ok: true, ...ficha, pendientes: cuadro && cuadro.pendientes, cuadro: cuadro && cuadro.llaves, partidos, directos };
     return new Response(JSON.stringify(cuerpo), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cuadro && partidos ? "public, max-age=15" : "no-store" },
     });
@@ -115,7 +121,7 @@ export async function leerTorneo(request, env, slug) {
   }
 }
 
-async function inscripciones(env, request) {
+export async function inscripciones(env, request) {
   const { inscripciones: lista } = await pedirServicio(env.VANTS_INT, INT + "/mis-inscripciones", request);
   return (Array.isArray(lista) ? lista : [])
     .filter((i) => i && typeof i.slug === "string")

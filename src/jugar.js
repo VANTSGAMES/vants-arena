@@ -38,7 +38,7 @@ const TABLAS = [
 ];
 
 let tablasListas = null;
-function asegurarTablas(env) {
+export function asegurarTablas(env) {
   tablasListas ||= env.DB.batch(TABLAS.map((sql) => env.DB.prepare(sql))).catch((e) => {
     tablasListas = null;
     throw e;

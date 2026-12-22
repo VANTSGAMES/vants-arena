@@ -107,6 +107,8 @@ async function compatibilidad(request, url, env) {
 }
 
 export default {
+  scheduled: arena.scheduled,
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { hostname, pathname } = url;

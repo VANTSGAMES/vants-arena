@@ -19,6 +19,10 @@ not_found_handling = "none"
 # `vants` antiguo lo que esta no tiene (src/legado.js).
 run_worker_first = true
 
+# Pone al día las difusiones abiertas, un minuto después de que vants-integraciones mire los canales (minutos pares).
+[triggers]
+crons = ["1-59/2 * * * *"]
+
 [observability]
 enabled = true
 head_sampling_rate = 1

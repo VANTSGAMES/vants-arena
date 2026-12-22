@@ -22,9 +22,11 @@ test('producción despliega src/vants-web.js con la misma D1, los mismos servici
   assert.match(toml, /\[observability\.traces\]\nenabled = true/);
   // Una sola base, la de Arena; ni KV ni las bases del Worker anterior (vants-db, vants-logros-db).
   assert.deepEqual([...toml.matchAll(/^database_name = "([^"]+)"/gm)].map((m) => m[1]), ['vantsgg-data-v1']);
-  for (const prohibido of ['kv_namespaces', '[vars]', '[triggers]', 'vants-logros-db', 'vants-db"']) {
+  for (const prohibido of ['kv_namespaces', '[vars]', 'vants-logros-db', 'vants-db"']) {
     assert.ok(!toml.includes(prohibido), prohibido);
   }
+  // Una sola tarea programada, la de Difusión: las del Worker anterior siguen en su sitio.
+  assert.match(toml, /^\[triggers\]\ncrons = \["1-59\/2 \* \* \* \*"\]$/m);
   assert.equal([...toml.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)].length, 9);
   // Un solo archivo de despliegue: el que usa Workers Builds.
   await assert.rejects(readFile('wrangler.vants-web.json', 'utf8'), { code: 'ENOENT' });
