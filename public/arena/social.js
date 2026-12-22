@@ -1,5 +1,6 @@
 import { esc, icono, vacio } from './base.js';
 import { filaEquipo } from './cuenta.js';
+import { difusion } from './difusion.js';
 
 import { avisos } from './lecturas.js';
 
@@ -49,7 +50,8 @@ export function comunidad(u, prefs) {
   document.body.append(rail, panel, chat);
   let activo = '',
     canal = '',
-    mini = false;
+    mini = false,
+    parar; // para la sección que se actualiza sola (Difusión)
   const textos = { es: [], en: [], equipo: [] };
   const borradores = {};
   function marcar() {
@@ -65,6 +67,7 @@ export function comunidad(u, prefs) {
     document.body.classList.toggle('va-speaking', !!canal);
   }
   function cerrarPanel() {
+    parar = parar?.();
     activo = '';
     panel.hidden = true;
     panel.replaceChildren();
@@ -79,6 +82,7 @@ export function comunidad(u, prefs) {
   }
   function abrirPanel(tipo) {
     if (movil()) cerrarChat();
+    parar = parar?.();
     activo = tipo;
     panel.hidden = false;
     panel.setAttribute('aria-label', nombres[tipo]);
@@ -122,15 +126,7 @@ export function comunidad(u, prefs) {
           '</a>';
         break;
       case 'difusion':
-        body.innerHTML = `<div class="va-stream">${vacio('emitir', 'Difusión', 'Vincula tu canal de Twitch o Kick para iniciar una difusión.')}
-        <a class="va-btn" href="#configuracion/conexiones?twitch">Vincular Twitch</a>
-        <a class="va-btn" href="#configuracion/conexiones?kick">Vincular Kick</a></div>
-        <button class="va-streams">Ver mis difusiones ${icono('ir')}</button>`;
-        body.querySelector('.va-streams').onclick = () => {
-          body.innerHTML =
-            vacio('emitir', 'Mis difusiones', 'Aún no hay canales vinculados.') +
-            '<button class="va-btn" data-social="difusion">Volver a Difusión</button>';
-        };
+        parar = difusion(body);
         break;
     }
     panel.querySelector('[data-collapse]').onclick = cerrarPanel;

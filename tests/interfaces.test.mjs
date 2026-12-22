@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
+import { montarDifusion } from './helpers/difusion-falso.mjs';
+import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|111', name: 'Nombre de acceso' };
@@ -8,7 +10,9 @@ const boton = (p, name) => p.getByRole('button', { name, exact: true });
 const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 
 test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
-  const e = await crearEntorno();
+  const int = crearIntFalso();
+  montarDifusion(int, { canales: { twitch: null, kick: null } });
+  const e = await crearEntorno({ int });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: e.int.crearSesion(jugador) });
   t.after(() => browser.close());
@@ -77,7 +81,7 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
     assert.match(await chat.innerText(), /Hola/);
     await page.keyboard.press('Escape');
     await boton(page, 'Difusión').click();
-    await enlace(social, 'Vincular Twitch').click();
+    await enlace(social, 'Vincular Twitch').click(); // sin canales, Difusión lleva a Conexiones
     await panel.getByText('Twitch', { exact: true }).first().waitFor();
     await page.setViewportSize({ width: 375, height: 750 });
     await boton(page, 'Abrir comunidad').click();

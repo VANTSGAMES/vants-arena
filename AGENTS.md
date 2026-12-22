@@ -76,6 +76,13 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    tiene plan) y `POST /inscribir` y `/proponer`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o
    tiene plazas, así que se comprueba aquí. Las propuestas quedan en revisión y se aprueban en `/publicar`; si el servicio no
    puede guardar una, va al equipo como consulta de soporte (`docs/web-anterior.md`).
+   Difusión (`src/difusion.js` y `src/difusiones.js`): el jugador la abre cuando va a emitir en Twitch o Kick.
+   `GET /api/arena/difusion` y `POST /abrir`, `/cerrar` y `/overlay`, con sesión; `GET /api/arena/overlay/<clave>`, sin ella, es
+   lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
+   `arena_difusiones`, `arena_difusion_partidas` y `arena_overlays`; las difusiones se borran a los 30 días. **Es la única tarea
+   programada de este Worker** (`[triggers]` en `wrangler.toml`): cada dos minutos, un minuto después de que
+   `vants-integraciones` mire los canales, pone al día las abiertas (señal en `/directos`; ELO y partidas en
+   `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez minutos de corte, y se cierra sola.
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.

@@ -6657,3 +6657,326 @@ dialog.va.va-jg-dialogo {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Difusión (difusion.js): el panel, su diálogo y la vista previa del overlay. */
+.va .va-dif-nota,
+.va .va-dif-letra {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va :is(.va-dif-nota, .va-dif-letra) a {
+  display: inline;
+  color: var(--ink);
+  font-size: inherit;
+  text-decoration: underline;
+}
+.va-dif-nota:empty {
+  display: none;
+}
+.va-dif-aviso {
+  margin-bottom: 18px !important;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.va-dif-fallo {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  margin: auto;
+  text-align: center;
+}
+.va-sidebody:has(.va-dif-canal) {
+  gap: 12px;
+}
+.va-dif-canal,
+.va-dif-bloque {
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+}
+.va-dif-canal > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.va-dif-canal a {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+.va-dif-canal p {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-dif-canal b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.va-dif-estado {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-dif-estado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.va-dif-estado[data-estado='vivo'] {
+  color: #ff6b7f;
+}
+.va-dif-estado[data-estado='corte'] {
+  color: #ffc861;
+}
+.va-dif-bloque summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.va-dif-bloque summary::-webkit-details-marker {
+  display: none;
+}
+.va-dif-bloque summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 auto;
+  border: solid var(--soft);
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(45deg);
+}
+.va-dif-bloque[open] summary {
+  margin-bottom: 12px;
+}
+.va-dif-bloque[open] summary::after {
+  transform: rotate(-135deg);
+}
+.va-dif-bloque summary span {
+  order: 1;
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-dif-bloque summary:has(span)::after {
+  margin-left: 0;
+  order: 2;
+}
+.va-dif-bloque summary:has(span) span {
+  margin-left: auto;
+}
+.va-dif-bloque ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-dif-bloque ol b {
+  color: var(--ink);
+}
+.va-dif-modos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #1b1b1e;
+}
+.va-dif-modos label,
+.va-dif-disenos label {
+  position: relative;
+  cursor: pointer;
+}
+.va-dif-modos input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.va-dif-modos span {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: 7px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.va-dif-modos input:checked + span {
+  color: var(--ink);
+  background: #333338;
+}
+.va-dif-modos input:focus-visible + span,
+.va-dif-disenos label:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.va-dif-disenos {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+.va-dif-disenos label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.va-dif-disenos label:has(:checked) {
+  border-color: var(--edge);
+  background: #1b1b1e;
+}
+.va-dif-disenos input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.va-dif-disenos span {
+  font-weight: 600;
+}
+.va-dif-idioma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.va-dif-idioma select {
+  width: 150px;
+  height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  color: var(--ink);
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  background: #0f0f12;
+  font: 500 14px/1 Chakra, Inter, sans-serif;
+}
+.va-dif-botones {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  gap: 8px;
+}
+.va .va-dif-botones .va-btn {
+  min-height: 44px;
+}
+.va .va-dif-botones [data-cerrar] {
+  padding: 0;
+}
+.va-dif-canal ~ .va-streams {
+  margin-top: auto;
+}
+.va-dif-vista {
+  position: fixed;
+  inset: 0 432px 0 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: #000d;
+  backdrop-filter: blur(7px);
+  cursor: pointer;
+}
+.va-dif-vista > p {
+  color: var(--ink);
+  font-size: 16px;
+}
+.va-dif-sin .va-btn {
+  margin-left: auto;
+}
+#va-dif-abrir .va-jg-opcion input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+#va-dif-abrir .va-dif-letra {
+  margin-top: 14px;
+}
+.va-dif-retraso {
+  align-items: flex-start;
+}
+#va-dif-abrir .va-dif-retraso input {
+  margin-top: 2px;
+}
+.va-dif-retraso small {
+  margin-top: 6px;
+}
+.va-dif-anteriores {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.va-dif-anteriores h3 {
+  margin-top: 10px;
+}
+.va-dif-lista {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.va-dif-lista li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.va-dif-lista p {
+  margin-top: 4px;
+}
+#va-page .va-td-directos {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-td-directos a {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#va-page .va-td-directos a > small {
+  margin-left: auto;
+}
+@media (max-width: 1023px) {
+  .va-dif-vista {
+    position: static;
+    min-height: 110px;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    background: #1b1b1e;
+    backdrop-filter: none;
+    cursor: default;
+  }
+  .va-dif-vista > p {
+    font-size: 13px;
+    text-align: center;
+  }
+}
