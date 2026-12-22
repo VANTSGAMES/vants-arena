@@ -4407,6 +4407,13 @@ small.endtime {
   object-fit: cover;
   filter: brightness(0.72);
 }
+/* Reproductor de Allstar (allstar.js): un iframe no tiene tamaño propio. */
+.va-allstar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
 #va-page .va-hl-reproducir {
   position: absolute;
   top: 50%;
