@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /fn/
+Disallow: /int/
+Disallow: /kick/
+
+Sitemap: https://vants.cc/sitemap.xml

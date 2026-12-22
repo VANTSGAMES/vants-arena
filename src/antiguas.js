@@ -1,0 +1,45 @@
+// Direcciones de la web anterior que ya tienen sección en la nueva. Siguen en Google, en Discord y en los
+// avisos y correos que manda vants-integraciones, así que se conservan y llevan a su sección.
+// Las que no están aquí pasan al Worker `vants` (src/legado.js): docs/web-anterior.md dice qué les falta.
+// Son redirecciones temporales (302) porque las secciones se navegan por fragmento y eso va a cambiar.
+
+const EXACTAS = new Map(
+  Object.entries({
+    "/#cs2/play": ["/play"],
+    "/#torneos": ["/torneos", "/torneos/competir", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
+    "/#torneos?finalizados": ["/resultados"],
+    "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
+    "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
+    "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
+    "/#novedades": ["/noticias", "/eventos", "/comunidad/eventos"],
+    "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
+    "/#recompensas": ["/inventario", "/comunidad/misiones"],
+    "/#perfil": [
+      "/resumen", "/estadisticas", "/progreso", "/track", "/logros", "/insignias",
+      "/perfil/logros", "/perfil/estadisticas", "/workspace", "/nube",
+    ],
+    "/#perfil/historial": ["/perfil/partidas"],
+    "/entrar": ["/registro", "/recuperar"],
+  }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
+);
+
+// Con consulta es la vuelta de YouTube, que termina en la página anterior.
+const SIN_CONSULTA = new Map([["/perfil/creditos", "/#perfil?movimientos"]]);
+
+const FAMILIAS = [
+  [/^\/[a-z]{2}\/tournaments(?:\/|$)/, "/#torneos"],
+  [/^\/juegos\/[^/]+$/, "/#torneos"],
+  [/^\/jugadores\/[^/]+$/, "/#ranking"],
+  [/^\/equipos\/[^/]+$/, "/#equipos"],
+  [/^\/track\/[^/]+$/, "/#perfil"],
+];
+
+// Ruta de la web nueva para una dirección antigua, o null si todavía la atiende `vants`.
+export function destinoAntiguo({ pathname, search }) {
+  const ruta = pathname.replace(/\/$/, "");
+  const exacta = EXACTAS.get(ruta) ?? (search ? undefined : SIN_CONSULTA.get(ruta));
+  if (exacta) return exacta;
+  const noticia = ruta.match(/^\/noticias\/([^/]+)$/);
+  if (noticia) return "/#novedades" + (/^[a-z0-9][a-z0-9-]{0,139}$/.test(noticia[1]) ? "?" + noticia[1] : "");
+  return FAMILIAS.find(([patron]) => patron.test(ruta))?.[1] ?? null;
+}

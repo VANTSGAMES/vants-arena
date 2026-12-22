@@ -36,13 +36,13 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
   t.beforeEach(() => { legado.vistas.length = 0; });
 
   await t.test('GET de una ruta desconocida: respuesta, cabeceras y cookies intactas', async () => {
-    const r = await fetch(e.url + '/torneos?x=1');
+    const r = await fetch(e.url + '/pagina-antigua?x=1');
     assert.equal(r.status, 200);
-    assert.equal(await r.text(), 'legado GET /torneos');
+    assert.equal(await r.text(), 'legado GET /pagina-antigua');
     assert.equal(r.headers.get('x-legado'), '1');
     assert.match(r.headers.get('set-cookie'), /leg=1/);
     assert.equal(legado.vistas.length, 1);
-    assert.equal(legado.vistas[0].ruta, '/torneos?x=1');
+    assert.equal(legado.vistas[0].ruta, '/pagina-antigua?x=1');
   });
 
   await t.test('POST pasa con su método, cuerpo y cabeceras (webhooks, pagos)', async () => {
@@ -66,14 +66,14 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
   });
 
   await t.test('HEAD de una ruta desconocida también pasa', async () => {
-    const r = await fetch(e.url + '/torneos', { method: 'HEAD' });
+    const r = await fetch(e.url + '/pagina-antigua', { method: 'HEAD' });
     assert.equal(r.status, 200);
     assert.equal(legado.vistas[0].metodo, 'HEAD');
   });
 
-  await t.test('subrutas que la web nueva no tiene, como /perfil/cuentas, pasan', async () => {
-    const r = await fetch(e.url + '/perfil/cuentas');
-    assert.equal(await r.text(), 'legado GET /perfil/cuentas');
+  await t.test('subrutas que la web nueva no tiene, como /control/salas, pasan', async () => {
+    const r = await fetch(e.url + '/control/salas');
+    assert.equal(await r.text(), 'legado GET /control/salas');
   });
 
   await t.test('las páginas, archivos y API de la web nueva no pasan al antiguo', async () => {
@@ -90,7 +90,7 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
   });
 
   await t.test('www.vants.cc redirige con 301 a vants.cc conservando ruta y consulta', async () => {
-    for (const ruta of ['/', '/torneos?x=1', '/arena-sesion.js']) {
+    for (const ruta of ['/', '/pagina-antigua?x=1', '/arena-sesion.js']) {
       const r = await e.mf.dispatchFetch('https://www.vants.cc' + ruta, { redirect: 'manual' });
       assert.equal(r.status, 301, ruta);
       assert.equal(r.headers.get('location'), 'https://vants.cc' + ruta);
@@ -101,21 +101,21 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
 
   await t.test('vants.cc y arena.vants.cc llegan al antiguo con su propio host', async () => {
     for (const host of ['vants.cc', 'arena.vants.cc']) {
-      await (await e.mf.dispatchFetch(`https://${host}/torneos`)).arrayBuffer();
+      await (await e.mf.dispatchFetch(`https://${host}/pagina-antigua`)).arrayBuffer();
     }
     assert.deepEqual(legado.vistas.map((v) => v.host), ['vants.cc', 'arena.vants.cc']);
   });
 
   await t.test('cualquier otro host (workers.dev, bindings) llega al antiguo como vants.cc', async () => {
-    await (await e.mf.dispatchFetch('https://vants-web.vants.workers.dev/torneos?x=1')).arrayBuffer();
-    await (await fetch(e.url + '/torneos')).arrayBuffer();
-    assert.deepEqual(legado.vistas.map((v) => v.host + v.ruta), ['vants.cc/torneos?x=1', 'vants.cc/torneos']);
+    await (await e.mf.dispatchFetch('https://vants-web.vants.workers.dev/pagina-antigua?x=1')).arrayBuffer();
+    await (await fetch(e.url + '/pagina-antigua')).arrayBuffer();
+    assert.deepEqual(legado.vistas.map((v) => v.host + v.ruta), ['vants.cc/pagina-antigua?x=1', 'vants.cc/pagina-antigua']);
   });
 });
 
 test('si el Worker antiguo falla, 502 con un error claro', async () => {
   const env = { VANTS_WEB: { fetch: async () => { throw new Error('caído'); } } };
-  const r = await reenviarLegado(new Request('https://vants.cc/torneos'), env);
+  const r = await reenviarLegado(new Request('https://vants.cc/pagina-antigua'), env);
   assert.equal(r.status, 502);
   assert.deepEqual(await r.json(), { ok: false, error: 'legado_no_disponible' });
 });

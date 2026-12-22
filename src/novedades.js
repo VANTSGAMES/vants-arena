@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-direcciones",
+    fecha: "2026-12-22T07:00:00Z",
+    titulo: "Los enlaces de siempre ya abren la web nueva",
+    resumen: "Si tenías guardada la página de torneos, del ranking, de los equipos o de las noticias, ahora te lleva directo a su sección nueva.",
+    enlace: "#inicio",
+    arte: "arena",
+  },
+  {
     id: "mejora-jugar-cola",
     fecha: "2026-12-22T01:39:00Z",
     titulo: "Jugar ya busca partida de verdad",

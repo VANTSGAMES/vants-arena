@@ -161,3 +161,17 @@ test('en el móvil las tarjetas caben sin desplazarse de lado', async (t) => {
   assert.ok(await tarjetas(vista).first().isVisible());
   assert.deepEqual(errores, []);
 });
+
+test('la dirección puede abrir una pestaña: #torneos?mios y #torneos?finalizados', async (t) => {
+  const { page, vista } = await preparar(t);
+  const elegida = vista.getByRole('tab', { selected: true });
+  await page.goto(page.url().split('#')[0] + '#torneos?finalizados');
+  await tarjetas(vista.getByRole('tabpanel')).filter({ hasText: 'Copa pasada' }).waitFor();
+  assert.match(await elegida.innerText(), /^finalizados$/i);
+  await page.goto(page.url().split('#')[0] + '#torneos?mios');
+  await vista.getByText('Entra para ver tus torneos').waitFor();
+  assert.match(await elegida.innerText(), /^mis torneos$/i);
+  await page.goto(page.url().split('#')[0] + '#torneos?otra-cosa');
+  await vista.getByText('Copa CS2 de enero').waitFor();
+  assert.match(await elegida.innerText(), /^descubrir$/i);
+});

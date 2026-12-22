@@ -125,7 +125,9 @@ export async function leerCuenta(recurso) {
 }
 
 export function torneos(page, usuario, signal) {
-  let actual = 'descubrir';
+  // La dirección puede abrir una pestaña: #torneos?mios o #torneos?finalizados.
+  const pedida = location.hash.split('?')[1];
+  let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
   let estado = 'cargando';
   let datos = null;
