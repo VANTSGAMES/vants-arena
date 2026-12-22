@@ -261,6 +261,6 @@ Pendiente:
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
     VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.
     Hecho de Allstar: `vants-integraciones` pide el clip de una partida (`crearClip`, `integraciones/src/allstar.js` de
-    `VANTS-web`), recibe los avisos en `int.vants.cc/allstar/webhook` y guarda su estado en `integ_allstar_clips`; aquí está
+    `VANTS-web`), recibe los avisos en `vants.cc/int/allstar/webhook` y guarda su estado en `integ_allstar_clips`; aquí está
     el reproductor (`public/arena/allstar.js`), que todavía no usa ninguna vista. Cada clip gasta créditos de Allstar.
     Falta: desde dónde se pide, de qué partidas (hace falta un enlace público a la demo) y enseñarlos en Highlights.
