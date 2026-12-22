@@ -30,8 +30,8 @@ export function montarTorneos(int, inicial = {}) {
     equipos: [equipo(1), equipo(2), equipo(3, { status: 'pendiente' })],
     cuadro: [], partidos: [],
     inscripciones: [], misEquipos: [], plan: true,
-    // La tabla de producción (pt_torneos) no admite source 'comunidad' ni estado 'pendiente': el servicio responde datos_invalidos.
-    admitePropuestas: false,
+    // En false, la base no acepta la propuesta y el servicio responde datos_invalidos (pasó hasta el 22/12/2026).
+    admitePropuestas: true,
     baneado: false, cae: new Set(), pedidas: [], correos: [], propuestas: [],
     ...inicial,
   };

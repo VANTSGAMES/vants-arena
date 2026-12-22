@@ -74,8 +74,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Torneos (`src/torneo.js`): `GET /api/arena/torneos/<slug>` es la ficha pública (datos, equipos confirmados, cuadro y
    partidos, sin capitanes ni identificadores) y `/api/arena/competir` lo de cada jugador: GET (inscripciones, equipos y si
    tiene plan) y `POST /inscribir` y `/proponer`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o
-   tiene plazas, así que se comprueba aquí. Las propuestas no caben hoy en su tabla y van como consulta de soporte
-   (`docs/web-anterior.md`).
+   tiene plazas, así que se comprueba aquí. Las propuestas quedan en revisión y se aprueban en `/publicar`; si el servicio no
+   puede guardar una, va al equipo como consulta de soporte (`docs/web-anterior.md`).
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.

@@ -35,6 +35,8 @@ async function publicado(env, request, slug) {
   const { status, d } = await pedirVants(env, request, "/api/tournaments/" + slug).catch(() => ({ status: 0 }));
   if (status === 404) fallo(404, "torneo_no_existe");
   if (status !== 200 || !d || d.ok !== true || !d.data || typeof d.data !== "object") fallo(503, "servicio_no_disponible");
+  // Las propuestas avisan a la organización con un enlace a su ficha, que no existe hasta que la aprueban.
+  if (d.data.is_demo === false && d.data.estado === "pendiente") fallo(404, "torneo_en_revision");
   const torneo = d.data.is_demo === false ? elegir(d.data) : null;
   if (!torneo || !torneo.estado || torneo.slug !== slug) fallo(404, "torneo_no_existe");
   const descripcion = texto(d.data.descripcion, 4000);
@@ -177,9 +179,9 @@ const acciones = {
     } catch (e) {
       if (e.error !== "datos_invalidos") throw e;
     }
-    // Los datos son buenos: lo que falla es guardarla. La tabla pt_torneos de producción no admite source 'comunidad' ni
-    // estado 'pendiente' (docs/web-anterior.md). Mientras sea así, la propuesta le llega al equipo como consulta de soporte.
-    console.error("arena proponer: pt_torneos no admite propuestas, va por soporte");
+    // Los datos son buenos: lo que ha fallado es guardarla (el servicio contesta lo mismo si la base la rechaza). Para que no
+    // se pierda, le llega al equipo como consulta de soporte.
+    console.error("arena proponer: el servicio no ha guardado la propuesta, va por soporte");
     const datos = [
       ["Juego", p.juego.toUpperCase()], ["Formato", p.formato], ["Región", p.region], ["Equipos", p.plazas], ["Premio", p.premio ?? "Sin premio"],
       ["Inicio", inicio.slice(0, 16).replace("T", " ") + " UTC"], ...(p.reglas ? [["Reglas", p.reglas]] : []),

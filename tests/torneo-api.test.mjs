@@ -60,12 +60,14 @@ test('la ficha lleva el torneo, sus equipos, el cuadro y los partidos, sin nada 
   assert.equal(hechas(estado, 'GET /api/torneos/bracket')[0][2]['cf-connecting-ip'], '203.0.113.7');
 });
 
-test('un torneo que no existe, de ejemplo o sin aprobar da 404; si el servicio falla, 503', async (t) => {
+test('un torneo que no existe, de ejemplo o en revisión da 404; si el servicio falla, 503', async (t) => {
   const { estado, pedir } = await preparar(t);
-  for (const slug of ['no-esta', 'de-ejemplo', 'sin-aprobar', 'MAL', '..%2Fgames', 'a'.repeat(41)]) {
+  for (const slug of ['no-esta', 'de-ejemplo', 'MAL', '..%2Fgames', 'a'.repeat(41)]) {
     const r = await pedir('torneos/' + slug);
     assert.deepEqual([r.status, r.d.error], [404, 'torneo_no_existe'], slug);
   }
+  // Una propuesta que espera el visto bueno: se dice, pero sin ninguno de sus datos.
+  assert.deepEqual(await pedir('torneos/sin-aprobar').then((r) => [r.status, r.d]), [404, { ok: false, error: 'torneo_en_revision' }]);
   assert.equal(hechas(estado, 'GET /api/torneos/bracket').length, 0, 'sin torneo no se pide lo demás');
   estado.cae.add('/api/tournaments/copa-cs2-enero');
   assert.equal((await pedir('torneos/copa-cs2-enero')).status, 503);
@@ -121,7 +123,7 @@ test('no se puede inscribir en un torneo cerrado, lleno o que no existe, ni con 
   assert.deepEqual(await error({ tag: 'RU-N' }), [400, 'tag_invalido']);
   assert.deepEqual(await error({ capitan: ' ' }), [400, 'capitan_invalido']);
   assert.deepEqual(await error({ torneo: 'no-esta' }), [404, 'torneo_no_existe']);
-  assert.deepEqual(await error({ torneo: 'sin-aprobar' }), [404, 'torneo_no_existe']);
+  assert.deepEqual(await error({ torneo: 'sin-aprobar' }), [404, 'torneo_en_revision']);
   estado.torneos.push(torneo({ slug: 'en-marcha', estado: 'ongoing' }), torneo({ slug: 'lleno', max_teams: 2 }));
   assert.deepEqual(await error({ torneo: 'en-marcha' }), [409, 'inscripciones_cerradas']);
   assert.deepEqual(await error({ torneo: 'lleno' }), [409, 'torneo_lleno']);
@@ -136,7 +138,7 @@ test('no se puede inscribir en un torneo cerrado, lleno o que no existe, ni con 
 const PROPUESTA = { nombre: 'Copa de Runa', juego: 'cs2', formato: 'Doble eliminación', region: 'LATAM', plazas: 16, premio: '100 USD', inicio: '2027-02-01T20:00:00.000Z', reglas: 'BO1\nSin trampas' };
 
 test('proponer un torneo lo manda a revisión', async (t) => {
-  const { estado, pedir } = await preparar(t, { admitePropuestas: true });
+  const { estado, pedir } = await preparar(t);
   const r = await pedir('competir/proponer', { sesion: true, cuerpo: PROPUESTA });
   assert.deepEqual([r.status, r.d], [200, { ok: true, via: 'revision' }]);
   assert.deepEqual(hechas(estado, 'POST /torneos/crear')[0][1], PROPUESTA);
@@ -144,7 +146,7 @@ test('proponer un torneo lo manda a revisión', async (t) => {
 });
 
 test('si la tabla de torneos no admite propuestas, llega al equipo como consulta de soporte', async (t) => {
-  const { estado, pedir } = await preparar(t);
+  const { estado, pedir } = await preparar(t, { admitePropuestas: false });
   const r = await pedir('competir/proponer', { sesion: true, cuerpo: { ...PROPUESTA, reglas: 'x'.repeat(2000) } });
   assert.deepEqual([r.status, r.d], [200, { ok: true, via: 'soporte', id: 'VNT-100001' }]);
   const [c] = estado.soporte.enviadas;

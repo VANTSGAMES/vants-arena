@@ -102,7 +102,7 @@ test('inscribir tu equipo: se rellena solo, lo que falla se dice y queda pendien
 });
 
 test('si no se puede inscribir, se dice por qué', async (t) => {
-  const { e, page, vista, estado } = await preparar(t, { torneos: [torneo({ slug: 'en-marcha', estado: 'ongoing' }), torneo({ slug: 'lleno', max_teams: 2 }), torneo()] });
+  const { e, page, vista, estado } = await preparar(t, { torneos: [torneo({ slug: 'en-marcha', estado: 'ongoing' }), torneo({ slug: 'lleno', max_teams: 2 }), torneo({ slug: 'en-revision', estado: 'pendiente' }), torneo()] });
   const panel = vista.locator('[data-inscripcion]');
   await panel.getByText('No tienes equipo de CS2').waitFor();
   assert.equal(await panel.getByRole('link', { name: 'Crear equipo' }).getAttribute('href'), '#equipos?crear');
@@ -112,6 +112,8 @@ test('si no se puede inscribir, se dice por qué', async (t) => {
   await panel.getByText('No quedan plazas').waitFor();
   await page.goto(baseNavegador(e) + '/#torneos?no-existe');
   await vista.getByRole('heading', { name: 'Este torneo no existe' }).waitFor();
+  await page.goto(baseNavegador(e) + '/#torneos?en-revision');
+  await vista.getByRole('heading', { name: 'Este torneo está en revisión' }).waitFor();
   estado.cae.add('/api/tournaments/copa-cs2-enero');
   await page.goto(baseNavegador(e) + '/#torneos?copa-cs2-enero');
   await vista.getByRole('heading', { name: 'No se pudo cargar el torneo' }).waitFor();
@@ -134,7 +136,7 @@ const rellenar = async (vista) => {
 };
 
 test('proponer un torneo: se envía a revisión y sale en «Mis torneos»', async (t) => {
-  const { vista, estado, errores } = await preparar(t, { ruta: '/#torneos', admitePropuestas: true });
+  const { vista, estado, errores } = await preparar(t, { ruta: '/#torneos' });
   await vista.getByRole('link', { name: 'Proponer torneo' }).click();
   await vista.getByRole('heading', { level: 1, name: 'Propón un torneo' }).waitFor();
   const enviar = vista.getByRole('button', { name: 'Enviar propuesta' });
@@ -155,7 +157,7 @@ test('proponer un torneo: se envía a revisión y sale en «Mis torneos»', asyn
 });
 
 test('si la propuesta entra por soporte, se dice dónde seguirla; sin plan, cómo conseguirlo', async (t) => {
-  const { page, vista, estado } = await preparar(t, { ruta: '/#torneos?proponer' });
+  const { page, vista, estado } = await preparar(t, { ruta: '/#torneos?proponer', admitePropuestas: false });
   await rellenar(vista);
   await vista.getByRole('button', { name: 'Enviar propuesta' }).click();
   await vista.getByRole('status').filter({ hasText: 'VNT-100001' }).waitFor();
