@@ -61,12 +61,13 @@ const insignia = (clase, trazo, nombre, texto) =>
 const ROSETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 2 3.3-.3 1 3.1 2.8 1.7-1 3.1 1 3.1-2.8 1.7-1 3.1-3.3-.3-2.6 2-2.6-2-3.3.3-1-3.1-2.8-1.7 1-3.1-1-3.1 2.8-1.7 1-3.1 3.3.3z"/><path fill="#fff" d="M10 8.200v6l5-3z"/></svg>';
 const HEXAGONO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#14100a" stroke="currentColor" stroke-width="1.6" d="M12 1.8 21 7v10l-9 5.200L3 17V7z"/><path fill="currentColor" d="M7 7.5h3.2l1.800 6 1.800-6H17l-3.6 9.5h-2.8z"/></svg>';
 
-export function cabecera(j, { propia = false } = {}) {
-  const aro = j.fundador || j.plan ? 'oro' : 'lima';
-  const insignias = [
+export const insigniasDe = (j) =>
+  [
     j.creador ? insignia('creador', ROSETA, 'Creador verificado', 'Creador verificado: ha vinculado el canal en el que emite.') : '',
     j.fundador ? insignia('fundador', HEXAGONO, 'Fundador de VANTS', 'Fundador de VANTS.') : j.plan ? insignia('plan', HEXAGONO, PLANES[j.plan], `Tiene ${PLANES[j.plan]}.`) : '',
   ].join('');
+export function cabecera(j, { propia = false } = {}) {
+  const aro = j.fundador || j.plan ? 'oro' : 'lima';
   const direccion = j.alias ? `vants.cc/u/${j.alias}` : '';
   const desde = j.desde ? new Date(j.desde + 'T12:00:00Z').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '';
   const lineas = [
@@ -78,13 +79,13 @@ export function cabecera(j, { propia = false } = {}) {
     <div class="va-pf-id">
       <span class="va-pf-foto" data-aro="${aro}"><img alt="" src="${esc(j.foto || '/ui/vants-emblema-v.png')}"></span>
       <div class="va-pf-datos">
-        <div class="va-fi-nombre"><h1>${esc(j.nick)}</h1>${insignias}</div>
+        <div class="va-fi-nombre"><h1>${esc(j.nick)}</h1>${insigniasDe(j)}</div>
         ${lineas.map((l) => `<p class="va-pf-linea">${l}</p>`).join('')}
       </div>
     </div>
     <div class="va-pf-acciones">
-      ${propia ? `<a class="va-pf-editar" href="#configuracion">${icono('usuario')}Editar perfil</a>` : ''}
-      ${direccion ? `<button type="button" class="${propia ? 'va-pf-icono' : 'va-pf-editar'}" data-compartir="${esc(j.alias)}"${propia ? ' aria-label="Compartir perfil" title="Compartir perfil"' : ''}>${icono('compartir')}${propia ? '' : 'Compartir'}</button>` : ''}
+      ${propia ? `<a class="va-pf-editar" href="#configuracion">${icono('usuario')}Editar perfil</a>` : '<span class="va-pf-relacion" data-relacion></span>'}
+      ${direccion ? `<button type="button" class="va-pf-icono" data-compartir="${esc(j.alias)}" aria-label="Compartir perfil" title="Compartir perfil">${icono('compartir')}</button>` : ''}
       <span class="va-pf-redes">${redes(j.redes)}</span>
     </div>
     <p class="va-fi-aviso" role="status"></p>

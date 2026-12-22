@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-amigos",
+    fecha: "2026-12-22T22:38:00Z",
+    titulo: "Amigos, seguidores, mensajes privados y un buscador de verdad",
+    resumen: "Pasa el ratón por el nombre de un jugador para ver su tarjeta, seguirle o agregarle. Con tus amigos puedes hablar en privado, y el buscador (Ctrl K) ya encuentra jugadores, equipos y torneos.",
+    enlace: "#ranking",
+    arte: "duo",
+  },
+  {
     id: "mejora-chat",
     fecha: "2026-12-22T22:20:00Z",
     titulo: "Chat global y chat de tu equipo, en directo",

@@ -3,6 +3,7 @@
 // atiende la web nueva y lo que esta no tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
+import { atenderAmigos, buscar, leerTarjeta } from "./amigos.js";
 import { atenderCanje } from "./canje.js";
 import { atenderChat } from "./chat.js";
 import { atenderConexiones } from "./conexiones.js";
@@ -53,6 +54,7 @@ const CON_ACCIONES = [
   ["/api/arena/jugar", atenderJugar],
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
+  ["/api/arena/amigos", atenderAmigos],
   ["/api/arena/canje", atenderCanje],
   ["/api/arena/chat", atenderChat],
   ["/api/arena/competir", atenderCompetir],
@@ -108,6 +110,9 @@ export default {
         if (url.pathname.startsWith("/api/arena/jugador/")) {
           return await leerJugador(env, url.pathname.slice("/api/arena/jugador/".length));
         }
+        if (url.pathname.startsWith("/api/arena/tarjeta/")) {
+          return await leerTarjeta(request, env, url.pathname.slice("/api/arena/tarjeta/".length));
+        }
         if (url.pathname.startsWith("/api/arena/portada/")) {
           return await servirPortada(env, url.pathname.slice("/api/arena/portada/".length));
         }
@@ -124,6 +129,8 @@ export default {
             return await stats(env);
           case "/api/arena/yo":
             return await manejarYo(request, env);
+          case "/api/arena/buscar":
+            return await buscar(env, url.searchParams.get("q"));
           case "/api/arena/ranking":
             return await leerRanking(env);
           case "/api/arena/torneos":

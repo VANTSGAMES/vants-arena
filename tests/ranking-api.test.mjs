@@ -114,6 +114,9 @@ test('los datos dudosos se descartan y las posiciones se vuelven a contar', asyn
   assert.equal(datos.cs2.actualizado, '2026-12-21T04:02:51.000Z');
   assert.deepEqual(datos.valorant.jugadores, [{ pos: 1, nombre: 'Runa', rango: 'Ascendente' }]);
 
+  // El identificador público sale si lo es, para abrir su perfil.
+  s.ranking.faceit = [faceit({ pid: '4924bf0c30a8d687' })];
+  assert.equal((await (await fetch(e.url + '/api/arena/ranking')).json()).cs2.jugadores[0].pid, '4924bf0c30a8d687');
   // Como mucho 100 por juego.
   s.ranking.faceit = Array.from({ length: 150 }, (_, i) => faceit({ vants: 'J' + i }));
   const muchos = await (await fetch(e.url + '/api/arena/ranking')).json();

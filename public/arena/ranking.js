@@ -77,8 +77,9 @@ const avatar = (j) =>
     ? `<img class="va-rk-avatar" src="${esc(j.avatar)}" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-inicial="${esc([...j.nombre][0].toUpperCase())}">`
     : inicial(j.nombre);
 
-// La fila entera abre el perfil de FACEIT cuando lo hay.
+// La fila entera abre su perfil de VANTS; si no se sabe quién es, el de FACEIT.
 function contenedor(j, contenido) {
+  if (j.pid) return `<a class="va-rk-fila" href="#u/${j.pid}" data-jugador="${j.pid}">${contenido}</a>`;
   return j.url
     ? `<a class="va-rk-fila" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${contenido}</a>`
     : `<div class="va-rk-fila">${contenido}</div>`;

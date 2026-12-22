@@ -12,7 +12,7 @@
 import { LOGROS } from "../public/arena/logros-catalogo.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
-import { crearTablasChat, mudarChat } from "./chat-tablas.js";
+import { crearTablasComunidad, mudarComunidad } from "./comunidad-tablas.js";
 import { logo } from "./equipos.js";
 import { clip } from "./highlights.js";
 import { json } from "./http.js";
@@ -53,7 +53,7 @@ const TABLAS = [
 let listas = null;
 export function asegurarTablas(env) {
   listas ||= tablasDeLogros(env)
-    .then(() => env.DB.batch([...TABLAS.map((sql) => env.DB.prepare(sql)), ...crearTablasChat(env)]))
+    .then(() => env.DB.batch([...TABLAS.map((sql) => env.DB.prepare(sql)), ...crearTablasComunidad(env)]))
     .catch((e) => {
       listas = null;
       throw e;
@@ -103,7 +103,7 @@ async function reconocer(env, sub, pidActual) {
           ...["arena_fichas", "arena_portadas"].map((tabla) =>
             env.DB.prepare(`UPDATE ${tabla} SET pid = ?2 WHERE pid = ?1 AND NOT EXISTS (SELECT 1 FROM ${tabla} WHERE pid = ?2)
               AND NOT EXISTS (SELECT 1 FROM arena_accesos WHERE pid = ?1)`).bind(antes, pid)),
-          ...mudarChat(env, antes, pid),
+          ...mudarComunidad(env, antes, pid),
         ]
       : []),
   ]);
@@ -151,13 +151,20 @@ const editable = (fila) => ({
   alias: fila.alias, frase: fraseDe(fila), pais: fila.pais, portada: fila.portada?.startsWith("propia:") ? "propia" : fila.portada, oculta: fila.oculta === 1,
 });
 
-// Para /api/arena/yo: lo justo para pintar la cabecera del perfil sin esperar.
+// Para /api/arena/yo: lo justo para pintar la cabecera del perfil sin esperar, y si le esperan solicitudes de amistad.
 export async function resumenDeFicha(env, user, identidad) {
   const fila = await asegurar(env, user.sub, identidad);
   const p = publicoDe(fila);
+  const ahora = Date.now();
+  const [, cuentas] = await env.DB.batch([
+    env.DB.prepare("INSERT INTO arena_vistos (pid, visto) VALUES (?1, ?2) ON CONFLICT(pid) DO UPDATE SET visto = excluded.visto WHERE visto < ?3")
+      .bind(fila.pid, new Date(ahora).toISOString(), new Date(ahora - 300000).toISOString()),
+    env.DB.prepare(`SELECT (SELECT COUNT(*) FROM arena_amistades WHERE estado = 'amigos' AND (de = ?1 OR para = ?1)) AS amigos,
+      (SELECT COUNT(*) FROM arena_amistades WHERE estado = 'pedida' AND para = ?1 AND NOT EXISTS (SELECT 1 FROM arena_bloqueos WHERE pid = ?1 AND bloqueado = de)) AS solicitudes`).bind(fila.pid),
+  ]);
   return {
     alias: fila.alias, frase: fraseDe(fila), pais: fila.pais ?? p.pais ?? null, portada: portadaDe(fila), desde: p.desde ?? fila.creada.slice(0, 10),
-    creador: !!p.creador, fundador: fila.fundador === 1, plan: planDe(fila),
+    creador: !!p.creador, fundador: fila.fundador === 1, plan: planDe(fila), ...cuentas.results[0],
   };
 }
 
@@ -289,7 +296,7 @@ async function componer(env, pid, fila) {
   const antes = publicoDe(fila);
   // Lo que se guarda para la cabecera: si el servicio no responde, vale lo último que dijo.
   const publico = responde
-    ? limpio({ desde: /^\d{4}-\d{2}-\d{2}/.test(perfil?.desde) ? perfil.desde.slice(0, 10) : antes.desde, pais: esPais(pais) ? pais : null, creador: canal ? { red: canal.red, usuario: canal.usuario, url: canal.url } : null })
+    ? limpio({ desde: /^\d{4}-\d{2}-\d{2}/.test(perfil?.desde) ? perfil.desde.slice(0, 10) : antes.desde, pais: esPais(pais) ? pais : null, creador: canal ? { red: canal.red, usuario: canal.usuario, url: canal.url } : null, nivel: numero(perfil?.faceit?.nivel, 10) || null })
     : antes;
   if (fila && JSON.stringify(publico) !== fila.publico) {
     await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1").bind(pid, JSON.stringify(publico)).run();
@@ -309,6 +316,45 @@ async function componer(env, pid, fila) {
     copas: await copasDe(env, organizadas),
     ...(!responde && { sinRespuesta: true }),
   };
+}
+
+// La tarjeta de un jugador: lo que se ve al pasar por encima de su nombre. Si tiene el perfil oculto, solo el nombre y la foto,
+// que ya se ven donde sale; y si aún no ha entrado en la web nueva, lo que sabe vants-integraciones de él.
+export async function tarjetaDe(env, quien) {
+  const id = quien.toLowerCase();
+  const porPid = PID.test(id);
+  if (!porPid && !ALIAS.test(id)) return null;
+  await asegurarTablas(env);
+  const fila = await env.DB.prepare(`SELECT f.*, (SELECT COUNT(*) FROM arena_seguidos WHERE seguido = f.pid) AS seguidores FROM arena_fichas f WHERE f.${porPid ? "pid" : "alias"} = ?`).bind(id).first();
+  if (fila?.oculta) return porPid ? { pid: fila.pid, nick: fila.nick, foto: fila.foto, oculta: true } : null;
+  if (fila) {
+    const p = publicoDe(fila);
+    return {
+      pid: fila.pid, alias: fila.alias, nick: fila.nick, foto: fila.foto, pais: fila.pais ?? p.pais ?? null, nivel: p.nivel ?? null, fundador: fila.fundador === 1,
+      plan: planDe(fila), creador: p.creador ?? null, seguidores: fila.seguidores,
+    };
+  }
+  const perfil = porPid ? (await perfilPublico(env, id)).perfil : null;
+  if (!perfil) return null;
+  const pais = String(perfil.faceit?.pais ?? "").toUpperCase();
+  const canal = redesDe(perfil).find((r) => r.verificada && (r.red === "twitch" || r.red === "kick"));
+  return {
+    pid: id, alias: null, nick: texto(perfil.nick, 40) ?? "Jugador", foto: https(perfil.avatar), pais: esPais(pais) ? pais : null, nivel: numero(perfil.faceit?.nivel, 10) || null,
+    fundador: perfil.fundador === true, plan: null, creador: canal ? { red: canal.red, usuario: canal.usuario, url: canal.url } : null, seguidores: 0,
+  };
+}
+
+// Jugadores por su nombre o su dirección, primero los que empiezan así. Los que tienen el perfil oculto no salen.
+export async function buscarJugadores(env, q) {
+  await asegurarTablas(env);
+  const como = (v) => v.replace(/[\\%_]/g, "\\$&");
+  const alias = aAlias(q);
+  const { results } = await env.DB.prepare(
+    `SELECT pid, alias, nick, foto, pais FROM arena_fichas
+      WHERE oculta = 0 AND (nick LIKE '%' || ?1 || '%' ESCAPE '\\' OR (?2 <> '' AND alias LIKE '%' || ?2 || '%' ESCAPE '\\'))
+      ORDER BY nick LIKE ?1 || '%' ESCAPE '\\' DESC, length(nick), nick LIMIT 8`,
+  ).bind(como(q), como(alias)).all();
+  return results;
 }
 
 // ── Rutas ──

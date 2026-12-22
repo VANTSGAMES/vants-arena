@@ -1,4 +1,5 @@
 import { activarAjustes, filasPerfil, formRedes } from './ajustes.js';
+import { contactos as pintarContactos } from './amigos.js';
 import { activarConexiones, vistaConexiones } from './conexiones.js';
 import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio } from './base.js';
 
@@ -82,9 +83,8 @@ function opciones(lista, valor) {
   return lista.map((v) => `<option ${v === valor ? 'selected' : ''}>${esc(v)}</option>`).join('');
 }
 const pendiente = '<span class="va-chip">Pendiente de conexión</span>';
-const contactos = () => `<h2>URL de intercambio de Steam</h2><section>${fila('Intercambios', 'La recepción de objetos requiere la conexión con Steam.', pendiente)}</section>
-    <h2>Amigos</h2><section>${fila('Contactos y solicitudes', 'Consulta tus conversaciones desde el panel social.', '<button class="va-btn" data-social="amigos">Abrir amigos</button>')}
-    ${['Solicitudes enviadas', 'Creadores que sigues', 'Usuarios bloqueados', 'Rivales evitados'].map((x) => fila(x, 'Sin datos sincronizados')).join('')}</section>`;
+const contactos = (u) => `<h2>URL de intercambio de Steam</h2><section>${fila('Intercambios', 'La recepción de objetos requiere la conexión con Steam.', pendiente)}</section>
+    ${u.conSesion ? '<h2>Contactos</h2><section data-contactos></section>' : ''}`;
 function preferencias(prefs) {
   const sonidos = [
     'Mensaje directo',
@@ -136,7 +136,7 @@ function contenido(ruta, u, prefs) {
     case 'configuracion':
       return miPerfil(u, prefs);
     case 'configuracion/conexiones':
-      return vistaConexiones(u) + contactos();
+      return vistaConexiones(u) + contactos(u);
     case 'configuracion/preferencias':
       return preferencias(prefs);
     case 'configuracion/plan':
@@ -188,6 +188,7 @@ export function cuenta(el, pedida, u, id, prefs, signal) {
       activarFicha(el, u, signal);
     }
     if (ruta === 'configuracion/conexiones') activarConexiones(el, signal);
+    if (ruta === 'configuracion/conexiones' && u.conSesion) pintarContactos(el.querySelector('[data-contactos]'), signal);
   }
   const reintentar = el.querySelector('[data-reintentar]');
   if (reintentar) reintentar.onclick = () => location.reload();

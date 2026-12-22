@@ -202,15 +202,16 @@ const nivelesDe = (conseguidos) => {
   return niveles;
 };
 
-// Lo que ha puesto en su ficha pública y los días que ha escrito en el chat global. Las tablas son de src/fichas.js: si aún no
+// Lo que ha puesto en su ficha pública y los días que ha escrito en el chat global y sus amigos. Las tablas son de src/fichas.js: si aún no
 // existen, es que no hay nada.
 async function deFicha(env, sub) {
   const f = await env.DB.prepare(
     `SELECT f.frase, f.pais, f.portada, f.fundador, (SELECT COUNT(DISTINCT substr(datetime(m.creado, '-4 hours'), 1, 10)) FROM arena_mensajes m
-        WHERE m.autor = f.pid AND m.canal IN ('es', 'en') AND m.estado = 'visible') AS dias
+        WHERE m.autor = f.pid AND m.canal IN ('es', 'en') AND m.estado = 'visible') AS dias,
+        (SELECT COUNT(*) FROM arena_amistades WHERE estado = 'amigos' AND (de = f.pid OR para = f.pid)) AS amigos
       FROM arena_accesos a JOIN arena_fichas f ON f.pid = a.pid WHERE a.sub = ?`,
   ).bind(sub).first().catch(() => null);
-  return { frase: f ? !!(f.frase ?? f.fundador) : false, pais: !!f?.pais, portada: !!f?.portada, diasDeChat: f?.dias ?? 0 };
+  return { frase: f ? !!(f.frase ?? f.fundador) : false, pais: !!f?.pais, portada: !!f?.portada, diasDeChat: f?.dias ?? 0, amigos: f?.amigos ?? 0 };
 }
 
 async function revisar(env, request, user, antes, ahora) {

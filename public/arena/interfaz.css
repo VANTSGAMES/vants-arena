@@ -681,6 +681,7 @@ dialog.va [data-close]:not(.va-btn) {
 }
 #va-rail [data-pendiente]::before,
 .va-shortcuts [data-pendiente]::before,
+.va-tabs [data-pendiente]::before,
 #va-mobile[data-pendiente]::before {
   content: '';
   position: absolute;
@@ -978,6 +979,8 @@ dialog.va [data-close]:not(.va-btn) {
   font-size: 19px;
 }
 .va-ch-menu {
+  --soft: #66666b;
+  color: #101010;
   position: absolute;
   z-index: 3;
   width: max-content;
@@ -987,7 +990,7 @@ dialog.va [data-close]:not(.va-btn) {
   background: #fff;
   box-shadow: 0 0 0 1px #0000000f, 0 12px 36px #0003;
 }
-#va-chat .va-ch-menu > * {
+:is(#va-chat, #va-social) .va-ch-menu > * {
   display: flex;
   justify-content: flex-start;
   gap: 11px;
@@ -996,10 +999,10 @@ dialog.va [data-close]:not(.va-btn) {
   border-radius: 8px;
   text-align: left;
 }
-#va-chat .va-ch-menu > :is(:hover, :focus-visible):not(:disabled) {
+:is(#va-chat, #va-social) .va-ch-menu > :is(:hover, :focus-visible):not(:disabled) {
   background: #f2f2f4;
 }
-#va-chat .va-ch-menu > :disabled {
+:is(#va-chat, #va-social) .va-ch-menu > :disabled {
   color: #8a8a90;
   background: none;
   cursor: default;
@@ -8474,4 +8477,347 @@ dialog.va-lg-detalle .va-lg-insignia {
   #va-page .va-fi-aviso-copa {
     flex-direction: column;
   }
+}
+
+/* ── Amigos (amigos.js), la tarjeta de un jugador (tarjeta.js) y el buscador (buscador.js) ── */
+.va .va-am-titulo {
+  margin: 18px 6px 6px;
+  color: var(--soft);
+  font: 700 12px/1.3 Chakra, sans-serif;
+  text-transform: uppercase;
+}
+.va .va-am-titulo:first-of-type {
+  margin-top: 2px;
+}
+.va-am-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.va-am-lista li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 9px;
+}
+.va-am-lista li:hover {
+  background: #161616;
+}
+.va .va-am-quien {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 2px;
+  text-align: left;
+}
+.va-am-quien img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #171719;
+  object-fit: cover;
+}
+.va-am-quien span {
+  min-width: 0;
+}
+.va-am-quien :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.va-am-quien small {
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.va .va-am-lista li > button:not(.va-btn) {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+}
+.va .va-am-lista li > button:not(.va-btn):is(:hover, [aria-expanded='true']) {
+  background: #262629;
+}
+.va-am-lista em {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: #101010;
+  font: 700 12px/20px Chakra, sans-serif;
+  text-align: center;
+}
+.va .va-am-buscar {
+  align-self: center;
+  margin-top: 16px;
+}
+.va-am-error {
+  margin: 0 0 10px;
+  color: #ff8a8a;
+  font-size: 13px;
+}
+.va-am-error[hidden] {
+  display: none;
+}
+#va-page [data-contactos] .va-am-lista {
+  padding: 0 14px 10px;
+}
+
+#va-tarjeta {
+  position: fixed;
+  z-index: 40;
+  width: 320px;
+  padding: 44px 22px 12px;
+  border-radius: 14px;
+  background: linear-gradient(#ececed, #f8f8f9 72px, #fff 72px);
+  box-shadow: 0 0 0 1px #0000000f, 0 18px 60px #0009;
+  color: #101010;
+  color-scheme: light;
+  --edge: #e6e6e8;
+  --soft: #66666b;
+  --ink: #101010;
+}
+#va-tarjeta .va-tj-foto {
+  display: block;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 12px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #101012;
+  object-fit: cover;
+}
+#va-tarjeta > strong {
+  display: block;
+  overflow: hidden;
+  font: 700 19px/1.25 Chakra, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-tarjeta > p:not(.va-am-error) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: #333;
+  font-size: 14px;
+}
+.va-tj-insignias {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-top: 12px;
+}
+.va-tj-insignias > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#va-tarjeta .va-tj-insignias > a {
+  margin-left: auto;
+  padding: 7px;
+  border-radius: 8px;
+}
+#va-tarjeta .va-fi-insignia {
+  display: inline-grid;
+  color: #e6b422;
+}
+#va-tarjeta .va-fi-insignia[data-insignia='creador'] {
+  color: #6d3bd1;
+}
+#va-tarjeta .va-fi-insignia svg {
+  width: 26px;
+  height: 26px;
+}
+#va-tarjeta .va-fi-pista {
+  display: none;
+}
+.va-tj-nivel {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 27px;
+  background: #22307c;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: #fff;
+  font: 700 12px/1 Chakra, sans-serif;
+}
+.va-tj-botones {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+.va-tj-botones:empty {
+  display: none;
+}
+#va-tarjeta .va-am-error {
+  margin: 10px 0 0;
+  color: #b42318;
+}
+#va-tarjeta .va-tj-botones :is(a, button) {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  gap: 9px;
+  border-radius: 9px;
+  font: 700 14px/1 Chakra, sans-serif;
+  white-space: nowrap;
+}
+#va-tarjeta .va-rel-seguir {
+  background: #0a0a0a;
+  color: #fff;
+}
+#va-tarjeta .va-rel-seguir:hover {
+  background: #2a2a2c;
+  color: #fff;
+}
+#va-tarjeta .va-rel-puesto {
+  background: #ececee;
+  color: #101010;
+}
+#va-tarjeta .va-rel-puesto:hover {
+  background: #e0e0e3;
+  color: #101010;
+}
+#va-tarjeta :is(.va-rel-otro, .va-tj-perfil):hover {
+  background: #f2f2f4;
+  color: #101010;
+}
+#va-tarjeta svg {
+  width: 18px;
+  height: 18px;
+}
+#va-tarjeta .va-tj-perfil {
+  display: flex;
+  justify-content: flex-start;
+  gap: 13px;
+  margin: 14px -10px 0;
+  padding: 14px 12px;
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
+}
+#va-tarjeta .va-tj-perfil svg:last-child {
+  margin-left: auto;
+}
+#va-page .va-pf-relacion {
+  display: contents;
+}
+#va-page .va-pf-relacion :is(a, button) {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+#va-page .va-pf-relacion .va-rel-seguir:not(.va-rel-puesto) {
+  background: var(--lime);
+  color: #0b0b0b;
+}
+#va-page .va-pf-relacion .va-rel-seguir:not(.va-rel-puesto):hover {
+  background: #d4ff8a;
+}
+#va-page .va-pf-relacion :is(.va-rel-puesto, .va-rel-otro) {
+  background: #ffffff14;
+  color: #f4f4f5;
+}
+#va-page .va-pf-relacion :is(.va-rel-puesto, .va-rel-otro):hover {
+  background: #ffffff26;
+}
+
+dialog.va#va-buscador {
+  width: min(620px, calc(100vw - 24px));
+  margin: min(12vh, 110px) auto auto;
+  padding: 0;
+  overflow: hidden;
+}
+.va-bu-campo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.va-bu-campo > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--soft);
+}
+.va .va-bu-campo input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  line-height: 48px;
+}
+dialog.va .va-bu-campo [data-close] {
+  position: static;
+  flex: none;
+}
+#va-bu-lista {
+  max-height: min(460px, 60vh);
+  overflow: auto;
+  padding: 8px;
+}
+#va-bu-lista h3 {
+  margin: 10px 10px 4px;
+  color: var(--soft);
+  font: 700 12px/1.3 Chakra, sans-serif;
+  text-transform: uppercase;
+}
+#va-bu-lista > p {
+  margin: 0;
+  padding: 34px 16px;
+  color: var(--soft);
+  text-align: center;
+}
+#va-bu-lista [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+#va-bu-lista [aria-selected='true'] {
+  background: #1d1d20;
+}
+#va-bu-lista [role='option'] :is(img, i) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #171719;
+  object-fit: cover;
+}
+#va-bu-lista [role='option'] span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-bu-lista small {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 12px;
+  white-space: nowrap;
 }

@@ -84,13 +84,14 @@ function jugador(j) {
   const nivel = j.nivel
     ? `<span class="va-rk-nivel" data-nivel="${j.nivel}" title="Nivel ${j.nivel} de FACEIT"><span class="va-rk-oculto">Nivel </span>${j.nivel}</span>`
     : '';
+  const quien = `<b${j.pid ? ` data-jugador="${j.pid}"` : ''}>${esc(j.nombre)}</b>`;
   return `<li class="va-eq-jugador">
     <span class="va-eq-avatar">${
       j.avatar
         ? `<img src="${esc(j.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
         : `<span aria-hidden="true">${iniciales(j.nombre)}</span>`
     }</span>
-    <span class="va-eq-quien">${nivel}<b>${esc(j.nombre)}</b></span>
+    <span class="va-eq-quien">${nivel}${j.pid ? `<a href="#u/${j.pid}">${quien}</a>` : quien}</span>
     <span class="va-eq-tag">${esc(j.equipo)}</span>
     ${j.rol ? `<small>${esc(j.rol)}</small>` : ''}
   </li>`;
