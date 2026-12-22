@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-sesion-recargas",
+    fecha: "2026-12-22T08:05:00Z",
+    titulo: "Recargar la página ya no cierra tu sesión",
+    resumen: "Si recargabas o cambiabas de página mientras VANTS se abría, podía cerrarse tu sesión en todos tus dispositivos. Ya no pasa.",
+    enlace: "#inicio",
+    arte: "core",
+  },
+  {
     id: "mejora-configuracion",
     fecha: "2026-12-22T07:55:00Z",
     titulo: "Tu nombre, tu foto y tus cuentas, desde Configuración",

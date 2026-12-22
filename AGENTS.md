@@ -24,6 +24,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 
 1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
+   `POST /auth/refresh` lleva un margen de un minuto (`src/renovar.js`): si el navegador corta la respuesta al recargar,
+   repite un pase ya gastado y el servicio cerraría todas las sesiones del jugador; con el margen recibe la misma
+   renovación, que se guarda cifrada en `arena_renovaciones`. Un pase gastado nunca se reenvía dentro del margen.
 3. `/api/arena/salud`, `/api/arena/stats`, `/api/arena/yo`, `/api/arena/ranking`, `/api/arena/torneos`,
    `/api/arena/inicio`, `/api/arena/equipos`, `/api/arena/highlights`, `/api/arena/recompensas`,
    `/api/arena/novedades` y `/api/arena/novedades/<slug>` → solo GET (`src/salud.js`, `src/yo.js`,

@@ -79,6 +79,36 @@ test('módulo de sesión del navegador', async (t) => {
     }
   });
 
+  await t.test('recargar a mitad de una renovación tampoco: la página nueva recibe la misma', async () => {
+    const antes = e.int.revocaciones;
+    const { browser, page } = await abrir(e, ORIGEN, { cookie: e.int.crearSesion(JHOAN) });
+    const original = e.int.fetch;
+    // El servicio ya ha gastado el pase, y la respuesta con el nuevo tarda en llegar.
+    let gastado;
+    const alGastarlo = new Promise((f) => (gastado = f));
+    e.int.fetch = async (request) => {
+      const r = await original(request);
+      if (new URL(request.url).pathname === '/auth/refresh') {
+        gastado();
+        await new Promise((f) => setTimeout(f, 400));
+      }
+      return r;
+    };
+    try {
+      await conModulo(page);
+      await page.evaluate(() => void window.VantsSesion.restaurar());
+      await alGastarlo;
+      await page.reload(); // corta la respuesta
+      await conModulo(page);
+      const s = await page.evaluate(() => window.VantsSesion.restaurar());
+      assert.equal(s?.user.sub, 'google-oauth2|111');
+      assert.equal(e.int.revocaciones - antes, 0);
+    } finally {
+      e.int.fetch = original;
+      await browser.close();
+    }
+  });
+
   await t.test('refresh con 500 → null sin excepción', async () => {
     const { browser, page } = await abrir(e, ORIGEN, { cookie: e.int.crearSesion(JHOAN) });
     e.int.fallarRefresh = 500;
