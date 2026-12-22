@@ -89,6 +89,14 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    (`arena_accesos` junta sus accesos), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
    leen cuentas, FACEIT, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. Tablas
    `arena_fichas`, `arena_accesos` y `arena_portadas`. «Creador verificado» es quien ha vinculado su Twitch o su Kick.
+   Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
+   /enviar`, `/borrar`, `/denunciar`, `/bloquear`, `/leido`, `/moderar` y `/entrada`, con sesión. Canales: `es` y `en`, de todos,
+   y `equipo-<slug>`, solo de sus jugadores (lo dice `/mis-equipos` en cada petición). Los mensajes se guardan en D1
+   (`src/chat-tablas.js`) 90 días y se van borrando al escribir otros. `SalaChat` (`src/sala.js`), un Durable Object por canal,
+   solo avisa a quien lo tiene abierto, por WebSocket: se entra con una entrada de un solo uso, nunca con la sesión en la
+   dirección, y si falla el chat sigue. Los límites de velocidad van en la misma sentencia que el alta. Tres denuncias de
+   personas distintas ocultan un mensaje; el dueño de VANTS (`/rol`) lo restaura, borra en el global y silencia; el capitán
+   borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces no se convierten en enlaces.
    Logros (`src/logros.js`): `GET /api/arena/logros` (lo que lleva el jugador) y `POST /api/arena/logros/visto`, con sesión. Son
    un sistema nuevo y propio: el catálogo está en `public/arena/logros-catalogo.js` (lo usan el navegador y el Worker), los
    secretos solo en `src/logros-secretos.js` (no salen hasta que se consiguen) y el cálculo, sin efectos, en
@@ -225,6 +233,8 @@ Pendiente:
     frase, el país, la portada y ocultarlo se cambian en Configuración (`ficha-ajustes.js`). Las banderas son imágenes
     (`paises.js`, `public/ui/banderas`) porque Windows no pinta las de los emojis. Sin comentarios. La página suelta
     `/perfil` ya no existe y lleva allí.
+    Chat (`public/arena/chat.js`, se abre desde la columna derecha, `social.js`): una ventana con el global, por idiomas, o el
+    de tu equipo: quién hay, mensajes en directo, imágenes, emojis, y menús para borrar, denunciar y bloquear.
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.

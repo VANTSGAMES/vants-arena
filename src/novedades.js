@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-chat",
+    fecha: "2026-12-22T22:20:00Z",
+    titulo: "Chat global y chat de tu equipo, en directo",
+    resumen: "Desde la columna derecha: el globo es el chat de toda la comunidad y el escudo, el de tu equipo, con imágenes y quién está conectado. Puedes denunciar mensajes y bloquear jugadores.",
+    enlace: "#inicio",
+    arte: "team",
+  },
+  {
     id: "mejora-perfil-publico",
     fecha: "2026-12-22T13:20:00Z",
     titulo: "Tu perfil público, con portada, dirección propia y tu canal",

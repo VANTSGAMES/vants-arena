@@ -27,10 +27,19 @@ run_worker_first = ["/*", "!/arena/*", "!/ui/*", "!/arena-sesion.js", "!/vants-s
 name = "REVISOR"
 class_name = "RevisorDifusiones"
 
+# Una sala por canal del chat (src/sala.js): reparte los mensajes a quien lo tiene abierto.
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "SalaChat"
+
 # Las migraciones se aplican en orden y no se editan: una clase nueva añade otra al final.
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RevisorDifusiones"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SalaChat"]
 
 [observability]
 enabled = true

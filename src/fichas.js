@@ -12,6 +12,7 @@
 import { LOGROS } from "../public/arena/logros-catalogo.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { crearTablasChat, mudarChat } from "./chat-tablas.js";
 import { logo } from "./equipos.js";
 import { clip } from "./highlights.js";
 import { json } from "./http.js";
@@ -52,7 +53,7 @@ const TABLAS = [
 let listas = null;
 export function asegurarTablas(env) {
   listas ||= tablasDeLogros(env)
-    .then(() => env.DB.batch(TABLAS.map((sql) => env.DB.prepare(sql))))
+    .then(() => env.DB.batch([...TABLAS.map((sql) => env.DB.prepare(sql)), ...crearTablasChat(env)]))
     .catch((e) => {
       listas = null;
       throw e;
@@ -98,9 +99,12 @@ async function reconocer(env, sub, pidActual) {
   await env.DB.batch([
     env.DB.prepare("INSERT INTO arena_accesos (sub, pid) VALUES (?1, ?2) ON CONFLICT(sub) DO UPDATE SET pid = excluded.pid").bind(sub, pid),
     ...(antes
-      ? ["arena_fichas", "arena_portadas"].map((tabla) =>
-          env.DB.prepare(`UPDATE ${tabla} SET pid = ?2 WHERE pid = ?1 AND NOT EXISTS (SELECT 1 FROM ${tabla} WHERE pid = ?2)
-            AND NOT EXISTS (SELECT 1 FROM arena_accesos WHERE pid = ?1)`).bind(antes, pid))
+      ? [
+          ...["arena_fichas", "arena_portadas"].map((tabla) =>
+            env.DB.prepare(`UPDATE ${tabla} SET pid = ?2 WHERE pid = ?1 AND NOT EXISTS (SELECT 1 FROM ${tabla} WHERE pid = ?2)
+              AND NOT EXISTS (SELECT 1 FROM arena_accesos WHERE pid = ?1)`).bind(antes, pid)),
+          ...mudarChat(env, antes, pid),
+        ]
       : []),
   ]);
   return pid;
@@ -120,6 +124,17 @@ async function asegurar(env, sub, { nick, foto, pid: pidActual, fundador }) {
     fila = { ...fila, nick, foto };
   }
   return fila;
+}
+
+// La de quien hace la petición, para lo que solo necesita saber quién es (el chat). Su nombre y su foto ya se ponen al día al
+// entrar en la web (/yo).
+export async function fichaDeSesion(request, env) {
+  const user = await jugadorConSesion(request, env);
+  await asegurarTablas(env);
+  return (
+    (await env.DB.prepare("SELECT f.* FROM arena_accesos a JOIN arena_fichas f ON f.pid = a.pid WHERE a.sub = ?").bind(user.sub).first()) ??
+    asegurar(env, user.sub, await identidadVisible(env, request, user))
+  );
 }
 
 // ── Lo que se enseña ──

@@ -59,6 +59,9 @@ function plantilla(detalle, miembros) {
   return { jugadores, paises: [...paises].slice(0, 6) };
 }
 
+// La bandera de un equipo: el país del primero de su plantilla publicada que lo tenga puesto.
+export const paisDeEquipo = async (env, slug) => plantilla(await leer(env.VANTS_WEB, "https://vants.cc/api/teams/" + slug), null)?.paises[0] ?? null;
+
 async function detallar(env, e) {
   const [detalle, miembros] = await Promise.all([
     leer(env.VANTS_WEB, "https://vants.cc/api/teams/" + e.slug),
