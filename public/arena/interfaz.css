@@ -6679,6 +6679,29 @@ dialog.va.va-jg-dialogo {
   border: 1px solid var(--edge);
   border-radius: 10px;
 }
+.va-dif-ojo {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px 12px;
+  align-items: start;
+  border-color: #6b5316;
+  background: #17120a;
+  text-align: left;
+}
+.va-dif-ojo svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #e8b437;
+}
+.va-dif-ojo p {
+  margin: 0 !important;
+  color: var(--ink);
+}
+.va-dif-ojo .va-btn {
+  grid-column: 2;
+  justify-self: end;
+}
 .va-dif-fallo {
   display: grid;
   gap: 14px;

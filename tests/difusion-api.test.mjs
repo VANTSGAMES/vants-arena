@@ -1,4 +1,5 @@
-// /api/arena/difusion (abrir, cerrar, overlay e historial), /api/arena/overlay/<clave> (lo que pinta OBS) y la revisión programada.
+// /api/arena/difusion (abrir, cerrar, overlay e historial), /api/arena/overlay/<clave> (lo que pinta OBS) y la revisión de cada
+// dos minutos (src/revisor.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -9,15 +10,15 @@ import { cuadro, equipo, montarTorneos, torneo } from './helpers/torneo-falso.mj
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google' };
 const minutos = (n) => new Date(Date.now() + n * 60000).toISOString();
 
-async function preparar(t, { difusion, torneos } = {}) {
+async function preparar(t, { difusion, torneos, bindings } = {}) {
   const int = crearIntFalso();
   const copa = montarTorneos(int, torneos);
   const estado = montarDifusion(int, difusion);
-  const e = await crearEntorno({ int, legado: { fetch: copa.vants } });
+  const e = await crearEntorno({ int, legado: { fetch: copa.vants }, bindings, entrada: 'tests/helpers/revisor-prueba.js' });
   t.after(() => e.dispose());
-  async function jugador(user = JHOAN) {
+  async function jugador(user = JHOAN, cabeceras = {}) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });
-    const cab = { authorization: 'Bearer ' + (await r.json()).access_token };
+    const cab = { authorization: 'Bearer ' + (await r.json()).access_token, ...cabeceras };
     const pedir = async (accion, cuerpo) => {
       const res = await fetch(e.url + '/api/arena/difusion' + (accion ? '/' + accion : ''), {
         method: cuerpo ? 'POST' : 'GET', headers: { ...cab, 'content-type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo),
@@ -37,8 +38,10 @@ async function preparar(t, { difusion, torneos } = {}) {
     `UPDATE arena_difusiones SET revisada = '2020-01-01T00:00:00.000Z', creada = strftime('%Y-%m-%dT%H:%M:%fZ', creada, ?1),
       vivo_desde = strftime('%Y-%m-%dT%H:%M:%fZ', vivo_desde, ?1), ultima_senal = strftime('%Y-%m-%dT%H:%M:%fZ', ultima_senal, ?1) WHERE estado <> 'terminada'`,
     `-${min} minutes`);
-  const programada = async () => (await e.mf.getWorker()).scheduled({ cron: '1-59/2 * * * *' });
-  return { e, int, estado, copa: copa.estado, jugador, overlay, sql, pasan, programada };
+  // Milisegundos hasta la próxima revisión, o null si no hay ninguna puesta: la que toca ahora y la que queda tras hacerla.
+  const proxima = async () => (await fetch(e.url + '/__revisor/proxima')).json();
+  const programada = async () => (await fetch(e.url + '/__revisor/hora')).json();
+  return { e, int, estado, copa: copa.estado, jugador, overlay, sql, pasan, proxima, programada };
 }
 const abrir = { plataforma: 'kick', retraso: true };
 
@@ -137,7 +140,15 @@ test('sin señal en media hora se cierra y no ensucia el historial', async (t) =
   assert.equal(despues.difusion, null);
   assert.deepEqual(despues.historial, []);
   assert.deepEqual((await overlay(d.overlay.clave)).d, { ok: true, activa: false });
+  // Queda el aviso hasta que lo lee, o hasta que abre otra.
+  assert.equal(despues.sinSenal, true);
+  assert.equal((await yo.hacer('entendido')).d.sinSenal, false);
   assert.equal((await yo.hacer('abrir', abrir)).status, 200, 'y se puede abrir otra');
+  await pasan(31);
+  await programada();
+  assert.equal((await yo.hacer('abrir', abrir)).d.sinSenal, false);
+  // Si la cierra él antes de emitir, no hay nada que avisar.
+  assert.equal((await yo.hacer('cerrar')).d.sinSenal, false);
 });
 
 test('si no se sabe si emite (servicio caído o canal sin revisar), espera más antes de cerrarla', async (t) => {
@@ -307,7 +318,60 @@ test('un equipo sin confirmar no pone su directo en la ficha', async (t) => {
   assert.deepEqual((await (await fetch(e.url + '/api/arena/torneos/copa-cs2-enero')).json()).directos, []);
 });
 
-test('la revisión programada no llama a nadie si no hay difusiones, y borra las de hace más de 30 días', async (t) => {
+test('la revisión se pone al abrir y se repite cada dos minutos mientras haya alguna abierta', async (t) => {
+  const { jugador, estado, pasan, proxima, programada } = await preparar(t);
+  const yo = await jugador();
+  await yo.ver();
+  assert.equal(await proxima(), null, 'sin difusiones no hay nada que revisar');
+  const cerca = (ms, esperado, texto) => assert.ok(ms > esperado - 5000 && ms <= esperado, `${texto}: ${ms}`);
+  await yo.hacer('abrir', abrir);
+  cerca(await proxima(), 2 * 60000, 'dos minutos después de abrir');
+  await (await jugador({ sub: 'vants|dos', name: 'Dos' })).hacer('abrir', abrir);
+  cerca(await proxima(), 2 * 60000, 'otra que se abre no la retrasa ni la repite');
+  estado.directos = [enVivo('kick', 'feisreal')];
+  await pasan(3);
+  cerca(await programada(), 2 * 60000, 'y se vuelve a poner');
+  // Sin emitir más, se cierran solas y ya solo queda borrarlas cuando toque: se mira una vez al día.
+  estado.directos = [canal('kick', 'feisreal')];
+  await pasan(15);
+  cerca(await programada(), 86400000, 'terminadas');
+});
+
+test('si la revisión falla se vuelve a intentar, y si se había parado se reanuda al abrir el panel', async (t) => {
+  const { jugador, sql, proxima, programada } = await preparar(t);
+  const yo = await jugador();
+  await yo.hacer('abrir', abrir);
+  await sql('ALTER TABLE arena_difusiones RENAME TO apartada');
+  assert.ok((await programada()) > 0, 'un fallo no la para');
+  await sql('ALTER TABLE apartada RENAME TO arena_difusiones');
+  await sql('DELETE FROM arena_difusiones');
+  assert.equal(await programada(), null, 'sin nada guardado, se para');
+  await sql(`INSERT INTO arena_difusiones (id, sub, plataforma, canal, creada, revisada) VALUES ('sin-revisor', ?, 'kick', 'feisreal', ?, ?)`, JHOAN.sub, minutos(-9), minutos(-9));
+  await yo.ver();
+  assert.ok((await proxima()) > 0);
+});
+
+test('en cada revisión caben quince: las demás van enseguida', async (t) => {
+  const { programada, sql, e, jugador } = await preparar(t);
+  await (await jugador()).ver();
+  const poner = (n) => sql(`INSERT INTO arena_difusiones (id, sub, plataforma, canal, creada, revisada) VALUES (?1, ?1, 'kick', 'feisreal', ?2, ?3)`, 'd' + n, minutos(-3), minutos(-3 - n / 100));
+  for (let n = 1; n <= 17; n++) await poner(n);
+  const sinMirar = async () => (await e.db.prepare('SELECT id FROM arena_difusiones WHERE revisada < ? ORDER BY id').bind(minutos(-2)).all()).results.map((d) => d.id);
+  const falta = await programada();
+  assert.deepEqual(await sinMirar(), ['d1', 'd2'], 'primero las que llevan más sin mirarse');
+  assert.ok(falta > 0 && falta <= 20000, 'enseguida: ' + falta);
+  assert.ok((await programada()) <= 20000);
+  assert.deepEqual(await sinMirar(), []);
+});
+
+test('si el revisor no responde, la difusión se abre igual', async (t) => {
+  const { jugador } = await preparar(t);
+  const yo = await jugador(JHOAN, { 'x-sin-revisor': '1' });
+  const { status, d } = await yo.hacer('abrir', abrir);
+  assert.deepEqual([status, d.difusion.estado], [200, 'esperando']);
+});
+
+test('la revisión no llama a nadie si no hay difusiones, y borra las de hace más de 30 días', async (t) => {
   const { jugador, estado, programada, sql, e } = await preparar(t);
   await programada();
   assert.deepEqual(estado.pedidas, []);

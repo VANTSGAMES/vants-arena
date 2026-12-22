@@ -2,9 +2,9 @@
 // espera la señal, cuenta las partidas que se terminan mientras dura y se cierra sola. Lo que se abre y se elige está en
 // src/difusion.js.
 //
-// La revisión corre cada dos minutos (scheduled, un minuto después de que vants-integraciones mire los canales) y también
-// cuando el jugador tiene el panel abierto. Los canales salen de /directos, y el ELO y las partidas de FACEIT, de
-// /faceit/jugador: ninguna de las dos pide sesión. Se guardan 30 días.
+// La revisión corre cada dos minutos mientras haya alguna abierta (src/revisor.js) y también cuando el jugador tiene el
+// panel abierto. Los canales salen de /directos, que vants-integraciones mira cada dos minutos, y el ELO y las partidas de
+// FACEIT, de /faceit/jugador: ninguna de las dos pide sesión. Se guardan 30 días.
 import { asegurarTablas as tablasDeJugar } from "./jugar.js";
 
 const INT = "https://int.vants.cc";
@@ -14,6 +14,7 @@ const CORTE_MS = 10 * MINUTO; // sin señal antes de darla por terminada
 const SIN_SABER_MS = 30 * MINUTO; // lo mismo cuando no se sabe si el canal emite
 const RECIENTE_MS = 10 * MINUTO; // más vieja, la última revisión de un canal no dice nada
 const GUARDADAS_MS = 30 * 1440 * MINUTO;
+const POR_VUELTA = 15; // cada una son dos consultas, y el plan gratuito da 50 por ejecución
 
 const TABLAS = [
   `CREATE TABLE IF NOT EXISTS arena_difusiones (
@@ -124,7 +125,8 @@ export async function revisar(env, fila, { ahora, directos }) {
 
 export const revisarUna = async (env, fila, ahora) => revisar(env, fila, { ahora, directos: await leerDirectos(env) });
 
-// La revisión programada: primero las que llevan más tiempo sin mirarse.
+// La revisión de todas: primero las que llevan más tiempo sin mirarse. Devuelve cuántas ha encontrado abiertas, si se han
+// quedado fuera algunas y si hay guardadas que habrá que borrar.
 export async function revisarAbiertas(env) {
   await asegurarTablas(env);
   const ahora = new Date().toISOString();
@@ -133,14 +135,16 @@ export async function revisarAbiertas(env) {
     env.DB.prepare("DELETE FROM arena_difusion_partidas WHERE difusion IN (SELECT id FROM arena_difusiones WHERE creada < ?)").bind(limite),
     env.DB.prepare("DELETE FROM arena_difusiones WHERE creada < ?").bind(limite),
   ]);
-  const { results } = await env.DB.prepare("SELECT * FROM arena_difusiones WHERE estado <> 'terminada' ORDER BY revisada LIMIT 100").all();
-  if (!results.length) return;
-  const directos = await leerDirectos(env);
-  for (let i = 0; i < results.length; i += 5) {
+  const { results } = await env.DB.prepare("SELECT * FROM arena_difusiones WHERE estado <> 'terminada' ORDER BY revisada LIMIT ?").bind(POR_VUELTA + 1).all();
+  const tocan = results.slice(0, POR_VUELTA);
+  const directos = tocan.length ? await leerDirectos(env) : null;
+  for (let i = 0; i < tocan.length; i += 5) {
     await Promise.all(
-      results.slice(i, i + 5).map((fila) => revisar(env, fila, { ahora, directos }).catch((e) => console.error("arena difusión: revisión", (e && e.message) || e))),
+      tocan.slice(i, i + 5).map((fila) => revisar(env, fila, { ahora, directos }).catch((e) => console.error("arena difusión: revisión", (e && e.message) || e))),
     );
   }
+  const quedan = await env.DB.prepare("SELECT EXISTS (SELECT 1 FROM arena_difusiones WHERE estado <> 'terminada') AS abiertas, EXISTS (SELECT 1 FROM arena_difusiones) AS guardadas").first();
+  return { abiertas: quedan.abiertas === 1, faltan: results.length > POR_VUELTA, guardadas: quedan.guardadas === 1 };
 }
 
 // Los directos de los equipos confirmados en un torneo, de más a menos espectadores.

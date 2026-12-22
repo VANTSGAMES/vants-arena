@@ -89,8 +89,23 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
     assert.deepEqual(legado.vistas, []);
   });
 
+  await t.test('los archivos de la web nueva se sirven sin pasar por el Worker, y si no existen no hay nada', async () => {
+    for (const [ruta, tipo] of [['/arena/base.js', /javascript/], ['/arena/interfaz.css', /css/], ['/ui/core.webp', /webp/], ['/arena-sesion.js', /javascript/]]) {
+      const r = await fetch(e.url + ruta);
+      assert.equal(r.status, 200, ruta);
+      assert.match(r.headers.get('content-type'), tipo, ruta);
+      await r.arrayBuffer();
+    }
+    for (const ruta of ['/arena/no-existe.js', '/ui/no-existe.png']) {
+      const r = await fetch(e.url + ruta);
+      assert.equal(r.status, 404, ruta);
+      await r.arrayBuffer();
+    }
+    assert.deepEqual(legado.vistas, []);
+  });
+
   await t.test('www.vants.cc redirige con 301 a vants.cc conservando ruta y consulta', async () => {
-    for (const ruta of ['/', '/pagina-antigua?x=1', '/arena-sesion.js']) {
+    for (const ruta of ['/', '/pagina-antigua?x=1', '/entrar']) {
       const r = await e.mf.dispatchFetch('https://www.vants.cc' + ruta, { redirect: 'manual' });
       assert.equal(r.status, 301, ruta);
       assert.equal(r.headers.get('location'), 'https://vants.cc' + ruta);
@@ -120,10 +135,13 @@ test('si el Worker antiguo falla, 502 con un error claro', async () => {
   assert.deepEqual(await r.json(), { ok: false, error: 'legado_no_disponible' });
 });
 
-test('wrangler.toml: Worker vants-web y el Worker atiende todas las rutas', async () => {
+test('wrangler.toml: Worker vants-web y el Worker atiende todas las rutas menos los archivos', async () => {
   const toml = await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8');
   assert.match(toml, /^name = "vants-web"$/m);
-  assert.match(toml, /^run_worker_first = true$/m);
+  const rutas = JSON.parse(toml.match(/^run_worker_first = (.+)$/m)[1]);
+  assert.equal(rutas[0], '/*');
+  // Solo archivos con nombre propio de la web nueva: ninguna dirección que se abra en el navegador.
+  assert.ok(rutas.slice(1).every((r) => /^!\/(?:(?:arena|ui)\/\*|[a-z-]+\.js)$/.test(r)), rutas.join(' '));
   assert.match(toml, /binding = "VANTS_WEB"\nservice = "vants"/);
 });
 

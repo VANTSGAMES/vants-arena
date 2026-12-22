@@ -106,9 +106,9 @@ async function compatibilidad(request, url, env) {
   return desconocida();
 }
 
-export default {
-  scheduled: arena.scheduled,
+export { RevisorDifusiones } from "./worker.js";
 
+export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { hostname, pathname } = url;

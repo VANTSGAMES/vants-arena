@@ -1,16 +1,19 @@
 // /api/arena/difusion — con sesión. GET: tu difusión abierta, tus canales, cómo has puesto el overlay y las de los últimos
-// 30 días. POST /abrir, /cerrar y /overlay: hacen el cambio y devuelven lo mismo que el GET.
+// 30 días. POST /abrir, /cerrar, /overlay y /entendido (el aviso de que se cerró sola): hacen el cambio y devuelven lo
+// mismo que el GET.
 // GET /api/arena/overlay/<clave> — sin sesión: lo que pinta la página /overlay que se pone en OBS. La clave es del jugador
 // y no cambia, para no tener que tocar OBS en cada directo. No sale el identificador de cuenta ni el de FACEIT.
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { asegurarTablas, ESPERA_MS, revisarUna, urlCanal } from "./difusiones.js";
 import { json } from "./http.js";
+import { despertarRevisor } from "./revisor.js";
 import { cuadroDe, inscripciones, publicado } from "./torneo.js";
 import { identidadVisible, jugadorConSesion } from "./yo.js";
 
 const CANAL = /^[a-z0-9_]{2,25}$/;
 const FACEIT = /^[0-9a-f-]{36}$/i;
 const REVISION_MS = 45000; // con el panel abierto, cada cuánto se vuelve a mirar
+const PARADA_MS = 5 * 60000; // más tiempo sin mirarse es que la revisión de cada dos minutos no está corriendo
 const COPA_MS = 5 * 60000;
 const ANTES_DEL_TORNEO_MS = 30 * 60000;
 // Lo que se puede elegir en el overlay. `partidas` y `torneo` son los diseños de cada uno.
@@ -24,6 +27,9 @@ const AJUSTES = {
 const NIVELES = [100, 501, 751, 901, 1051, 1201, 1351, 1531, 1751, 2001];
 
 const primera = (env, sql, ...valores) => env.DB.prepare(sql).bind(...valores).first();
+// Las que se cerraron solas sin llegar a emitir: se avisa una vez y se borran.
+const sinSenalDe = (env, sub) => primera(env, "SELECT 1 FROM arena_difusiones WHERE sub = ? AND estado = 'terminada' AND vivo_desde IS NULL", sub);
+const olvidarSinSenal = (env, sub) => env.DB.prepare("DELETE FROM arena_difusiones WHERE sub = ? AND estado = 'terminada' AND vivo_desde IS NULL").bind(sub).run();
 const abiertaDe = (env, sub) => primera(env, "SELECT * FROM arena_difusiones WHERE sub = ? AND estado <> 'terminada'", sub);
 
 async function overlayDe(env, request, user) {
@@ -137,6 +143,7 @@ async function estado(env, request, user) {
         difusion.faceit = cuentas.faceit.id;
       }
     }
+    if (Date.parse(ahora) - Date.parse(difusion.revisada) > PARADA_MS) await despertarRevisor(env);
     await revisarUna(env, difusion, ahora);
     difusion = await abiertaDe(env, user.sub);
   }
@@ -144,10 +151,11 @@ async function estado(env, request, user) {
     await actualizarCopa(env, request, user.sub).catch((e) => console.error("arena difusión: torneo", (e && e.error) || e));
     overlay = await overlayDe(env, request, user);
   }
-  const [vista, cuentas, historial] = await Promise.all([
+  const [vista, cuentas, historial, sinSenal] = await Promise.all([
     difusion ? vistaDe(env, request, difusion, overlay) : null,
     difusion ? null : cuentasDe(env, request).catch((e) => (e.status === 401 ? Promise.reject(e) : null)),
     historialDe(env, user.sub),
+    difusion ? null : sinSenalDe(env, user.sub),
   ]);
   return {
     difusion: difusion && {
@@ -157,6 +165,7 @@ async function estado(env, request, user) {
         : { desde: difusion.vivo_desde, senal: difusion.senal === 1, espectadores: difusion.espectadores }),
     },
     canales: cuentas && cuentas.canales,
+    sinSenal: !!sinSenal,
     overlay: { clave: overlay.clave, modo: overlay.modo, partidas: overlay.partidas, torneo: overlay.torneo, idioma: overlay.idioma },
     vista,
     historial,
@@ -184,6 +193,7 @@ const acciones = {
       if (/UNIQUE/i.test(String(e && e.message))) fallo(409, "ya_abierta");
       throw e;
     }
+    await Promise.all([despertarRevisor(env), olvidarSinSenal(env, user.sub)]);
     // Cada difusión sale con el nombre que tengas al abrirla y vuelve a mirar en qué torneo estás.
     const [{ nick }] = await Promise.all([identidadVisible(env, request, user), overlayDe(env, request, user)]);
     await env.DB.prepare("UPDATE arena_overlays SET nick = ?, copa_revisada = NULL WHERE sub = ?").bind(nick, user.sub).run();
@@ -193,9 +203,14 @@ const acciones = {
     const difusion = (await abiertaDe(env, user.sub)) ?? fallo(409, "sin_difusion");
     const ahora = new Date().toISOString();
     await revisarUna(env, difusion, ahora).catch((e) => console.error("arena difusión: última revisión", (e && e.message) || e));
-    await env.DB.prepare("UPDATE arena_difusiones SET estado = 'terminada', terminada = CASE WHEN senal = 1 THEN ?1 ELSE COALESCE(ultima_senal, ?1) END WHERE id = ?2 AND estado <> 'terminada'")
-      .bind(ahora, difusion.id).run();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM arena_difusiones WHERE id = ? AND estado = 'esperando'").bind(difusion.id),
+      env.DB.prepare("UPDATE arena_difusiones SET estado = 'terminada', terminada = CASE WHEN senal = 1 THEN ?1 ELSE COALESCE(ultima_senal, ?1) END WHERE id = ?2 AND estado <> 'terminada'")
+        .bind(ahora, difusion.id),
+    ]);
   }),
+
+  entendido: conTablas((request, env, user) => olvidarSinSenal(env, user.sub)),
 
   overlay: conTablas(async (request, env, user) => {
     const c = await leerCuerpo(request);
