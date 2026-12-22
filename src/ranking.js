@@ -2,7 +2,7 @@
 // Lee las dos tablas públicas de vants-integraciones (FACEIT de CS2 y rango de VALORANT) y la carrera
 // de Jugar (src/carrera.js), y devuelve solo lo que se muestra. La XP antigua, los identificadores internos y los equipos
 // no salen. Al servicio no se le pasan cookies, cabeceras ni parámetros del cliente.
-import { leerCarrera } from "./carrera.js";
+import { leerCarrera, pagarSemana } from "./carrera.js";
 import { json } from "./http.js";
 
 const MAXIMO = 100;
@@ -84,7 +84,7 @@ async function leerFuente(env, [url, clave, elegir]) {
   }
 }
 
-export async function leerRanking(env) {
+export async function leerRanking(env, ctx) {
   const [cs2, valorant, carrera] = await Promise.all([
     leerFuente(env, FUENTES.cs2),
     leerFuente(env, FUENTES.valorant),
@@ -93,6 +93,7 @@ export async function leerRanking(env) {
       return null;
     }),
   ]);
+  if (carrera) ctx.waitUntil(pagarSemana(env).catch((e) => console.error("arena premios", (e && e.stack) || e)));
   if (!cs2 && !valorant && !carrera) return json({ ok: false, error: "servicio_no_disponible" }, 503);
   return new Response(JSON.stringify({ ok: true, cs2, valorant, carrera }), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },

@@ -125,7 +125,7 @@ function filaJugar(j) {
   return `<li data-pos="${j.pos}">${contenedor(
     j,
     `<span class="va-rk-pos">${j.pos}</span>${avatar(j)}
-    <span class="va-rk-quien"><span class="va-rk-nombre">${esc(j.nombre)}</span><span class="va-rk-sub">${veces(j.jugadas, 'partida', 'partidas')} · ${veces(j.ganadas, 'ganada', 'ganadas')}</span></span>
+    <span class="va-rk-quien"><span class="va-rk-nombre">${esc(j.nombre)}</span><span class="va-rk-sub">${veces(j.jugadas, 'partida', 'partidas')} · ${veces(j.ganadas, 'ganada', 'ganadas')}${j.premio ? ` · <b class="va-rk-premio">+${j.premio} créditos</b>` : j.faltan ? ` · le ${j.faltan === 1 ? 'falta 1 rival' : `faltan ${j.faltan} rivales`}` : ''}</span></span>
     <span class="va-rk-elo va-rk-puntos">${numero(j.puntos)}<small>${puntos(j.puntos)}</small></span>`,
   )}</li>`;
 }
@@ -207,7 +207,12 @@ function tabla(id, estado, datos) {
   return `<ol class="va-rk-lista">${fuente.jugadores.map(fila).join('')}</ol>`;
 }
 
-function lateral(id, conSesion) {
+const deLosPremios = ({ creditos: [uno, dos, tres], rivales }) => [
+  `El lunes, los tres primeros ganan ${uno}, ${dos} y ${tres} créditos VANTS. Se abonan solos.`,
+  `Para cobrar hay que haber tenido ${rivales} rivales distintos; si a alguien le faltan, cobra el siguiente.`,
+];
+
+function lateral(id, conSesion, premios) {
   let tarjeta;
   if (enJugar(id) && conSesion) {
     tarjeta = `<h2>Súmate a la carrera</h2>
@@ -230,7 +235,7 @@ function lateral(id, conSesion) {
   }
   return `<aside class="va-rk-lado" aria-label="Cómo entrar en la tabla">
     <div class="va-rk-tarjeta">${tarjeta}</div>
-    <div class="va-rk-reglas"><h2>Cómo se ordena</h2><ul>${REGLAS[id].map((r) => `<li>${r}</li>`).join('')}</ul></div>
+    <div class="va-rk-reglas"><h2>Cómo se ordena</h2><ul>${[...REGLAS[id], ...(id === 'semana' && premios ? deLosPremios(premios) : [])].map((r) => `<li>${r}</li>`).join('')}</ul></div>
   </aside>`;
 }
 
@@ -262,7 +267,7 @@ export function ranking(page, usuario, signal) {
       ${estado === 'listo' && fuente ? filaDatos(actual, fuente) : ''}
       <div class="va-rk-cuerpo">
         <div class="va-rk-tabla" aria-busy="${estado === 'cargando'}">${tabla(actual, estado, datos)}</div>
-        ${lateral(actual, !!usuario.conSesion)}
+        ${lateral(actual, !!usuario.conSesion, datos?.carrera?.premios)}
       </div>`;
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     // Si una foto no carga se ve la inicial del jugador.

@@ -34,7 +34,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos), junto con la carrera del día y de la semana
    (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar, de lunes a domingo con la hora de
-   Venezuela. La carrera no promete premios: qué se gana, y cuándo, lo decide el propietario. Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
+   Venezuela. La semana da créditos VANTS (`PREMIOS`: 150, 100 y 50; que sean créditos lo decidió el propietario, las
+   cantidades son una propuesta) a los tres primeros
+   con tres rivales distintos (`RIVALES`; el resultado lo apunta un solo jugador). Al cerrar la semana, la primera visita al
+   ranking pide el abono a `vants-integraciones` (`https://interno/premios/carrera`, solo por Service Binding), que paga cada
+   puesto una sola vez; lo pagado queda en `arena_carrera_pagos`. Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
    de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips). Los

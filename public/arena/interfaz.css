@@ -9010,6 +9010,18 @@ dialog.va .va-bu-campo [data-close] {
   color: var(--soft);
   font-weight: 500;
 }
+#va-page .va-ca-premio {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgb(190 255 77 / 0.12);
+  color: var(--lime);
+  font: 700 11px/1.4 Chakra, Inter, sans-serif;
+}
+#va-page .va-rk-premio {
+  color: var(--lime);
+  font-weight: 600;
+}
 #va-page .va-ca li > em {
   flex: none;
   margin-left: auto;

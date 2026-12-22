@@ -270,7 +270,7 @@ function ranking(id, { ranking: datos }) {
 
 function deLaSemana({ ranking: datos }) {
   if (datos === undefined) return cargando(1, 300);
-  return datos?.carrera ? carrera(datos.carrera.semana) : fallo('No se pudo cargar la carrera', 'ranking');
+  return datos?.carrera ? carrera(datos.carrera.semana, datos.carrera.premios) : fallo('No se pudo cargar la carrera', 'ranking');
 }
 
 const BLOQUES = {

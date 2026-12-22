@@ -50,6 +50,7 @@ const COBRADA = {
   finalista: ['Finalista de torneo', 'Torneos'],
   campeon: ['Campeón de torneo', 'Torneos'],
   clip: ['Clip publicado', 'Clips'],
+  carrera: ['Carrera de la semana', 'Jugar'],
 };
 const JUEGO = { cs2: 'CS2', valorant: 'VALORANT', lol: 'League of Legends', freefire: 'Free Fire', fortnite: 'Fortnite' };
 const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'Confirmada' };
@@ -225,7 +226,7 @@ export function recompensas(page, usuario, signal) {
       return vacio('aviso', 'No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
-    const { sorteos, premios, clipsDia, bono, pase } = datos;
+    const { sorteos, premios, clipsDia, carrera, bono, pase } = datos;
     let listaSorteos;
     if (!sorteos) {
       listaSorteos = `<div class="va-rc-nota" role="alert">${trazo(ICONOS.aviso)}<p>No se pudieron cargar los sorteos.</p>
@@ -249,6 +250,12 @@ export function recompensas(page, usuario, signal) {
           nota: p.motivo === 'clip' ? `Hasta ${entero(clipsDia)} al día` : detalle, accion,
         });
       });
+    const [primero, ...otros] = carrera.creditos;
+    ganar.push(boleto({
+      arte: 'duo', cinta: `+${entero(primero)} créditos`, tipo: 'Cada semana', nombre: 'Carrera de la semana', linea: 'Se abona solo cada lunes',
+      cifra: `+${entero(primero)}`, unidad: 'créditos al primero', etiqueta: 'Al segundo y al tercero', valor: otros.map((n) => `+${entero(n)}`).join(' y '),
+      nota: `Con ${carrera.rivales} rivales distintos`, accion: enlace('#ranking?semana', 'Ver la carrera'),
+    }));
     ganar.push(boleto({
       arte: 'player', cinta: 'Cada día', tono: 'ambar', tipo: 'Cada día', nombre: 'Bono diario', linea: 'Al reclamarlo cada día',
       cifra: `+${entero(bono.minimo)}`, unidad: `a ${entero(bono.maximo)} créditos`, etiqueta: 'Según tu plan',
