@@ -53,13 +53,21 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `arena_partidas`, `arena_partida_jugadores`; el propio código crea las tablas si no existen) y nunca devuelve el
    `sub` de nadie. La cola antigua de `vants-functions` (`/fn/mm`) no se usa: solo admite jugadores con fila en
    `players` de `vants-db`, y casi ninguna cuenta de la web nueva la tiene.
+   Tus equipos (`src/mis-equipos.js`): `GET /api/arena/mis-equipos` y `POST /api/arena/mis-equipos/<acción>` (`crear`,
+   `unirse`, `salir`, `expulsar`, `codigo`, `logo`). Lo hace todo `vants-integraciones` (`/mis-equipos`, `/equipos/...`);
+   aquí se filtra y nunca sale el `sub` de nadie: el capitán recibe un id propio de cada jugador. Si sale el último
+   jugador, el servicio **borra el equipo**, también su ficha pública: por eso la vista pide escribir la etiqueta.
+   Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
+   (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
+   `/api/arena/yo` lee los créditos y los equipos en vivo de `vants-integraciones`: `null` es que no respondió.
    Antes de todo eso, en GET y HEAD: las direcciones de la referencia (`/es/...`, mapa `enlaces`) y las de la web
    anterior que ya tienen sección (`/torneos`, `/ranking`, `/equipos`, `/noticias`, `/registro`..., `src/antiguas.js`)
    redirigen con 302 a su sección. Lo que falta por portar, y desde dónde se abre, está en `docs/web-anterior.md`:
    al portar algo se quita de esa lista y su dirección pasa a `src/antiguas.js`.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
-   `arena-sesion.js`, `ui/...`) en GET/HEAD.
+   `arena-sesion.js`, `ui/...`) en GET/HEAD. `/entrar?volver=/#seccion` vuelve a esa sección al terminar (solo
+   secciones de Arena): lo usan los enlaces de invitación a un equipo (`#equipos?codigo=`) y a una sala (`#cs2/play?sala=`).
    `robots.txt` y `sitemap.xml` son de la web nueva: en el mapa del sitio solo van páginas que responden 200.
    `sw.js` y `registerSW.js` retiran del navegador el service worker de la web anterior; no se instala ninguno.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -147,8 +155,10 @@ Pendiente:
     siguen en las páginas de `vants` (`/torneos/<slug>`, `/torneos/crear`). Inicio con datos reales
     (`public/arena/inicio.js`): cifras, modos, directos, torneos, jugadas recientes y los dos rankings; sin
     sorteos ni rachas porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
-    tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (recurso de cuenta
-    `equipos`, sin el código de invitación); crear, unirse y gestionar siguen en `/mi-equipo` de `vants`. Highlights con datos reales
+    tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
+    crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
+    sesión a través de `pedirArena` (`public/arena/api.js`, que renueva el acceso) y preguntan con `dialogoForm`
+    (`base.js`). Highlights con datos reales
     (`public/arena/highlights.js`): un highlight por pantalla con su reproductor, Compartir (enlace
     `#cs2/clips?<id>`), el vídeo o YouTube, y flechas, espacio y M; YouTube solo se carga al pulsar
     (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos

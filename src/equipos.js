@@ -31,7 +31,7 @@ async function leer(binding, url) {
 }
 
 // Solo el logo propio del equipo, servido por vants-integraciones a través de vants.cc/int.
-function logo(url, slug) {
+export function logo(url, slug) {
   if (typeof url !== "string") return null;
   const m = url.match(/^https:\/\/(?:int\.vants\.cc|vants\.cc\/int)\/equipos\/logo\/([a-z0-9-]{1,80})(\?v=[A-Za-z0-9]{1,24})?$/);
   return m && m[1] === slug ? `/int/equipos/logo/${slug}${m[2] ?? ""}` : null;

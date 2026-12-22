@@ -176,6 +176,22 @@ input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-seri
 
   var params = new URLSearchParams(location.search);
   var errorLogin = params.get("auth_error");
+
+  // ?volver=/#seccion: al terminar se vuelve a esa sección de Arena. Solo secciones, nunca otra web ni otra ruta.
+  // Si un proveedor falla, trae aquí sin ese dato (?auth_error): se recupera del intento anterior.
+  var SECCION = /^\/#[a-z][a-z0-9\/?=&_-]{0,150}$/i;
+  var volver = params.get("volver");
+  try {
+    if (!volver && errorLogin) volver = sessionStorage.getItem("vants:volver");
+    if (SECCION.test(volver || "")) sessionStorage.setItem("vants:volver", volver);
+    else sessionStorage.removeItem("vants:volver");
+  } catch (e) {}
+  var destino = SECCION.test(volver || "") ? volver : "/#perfil";
+  if (destino === volver) {
+    document.querySelectorAll("a[data-proveedor]").forEach(function (a) {
+      a.setAttribute("href", "/auth/" + a.getAttribute("data-proveedor") + "/start?returnTo=" + encodeURIComponent(destino));
+    });
+  }
   if (errorLogin) {
     mostrarAviso(ERRORES_LOGIN[errorLogin] || "No se pudo iniciar sesión. Vuelve a intentarlo o usa otro método.");
     params.delete("auth_error");
@@ -183,9 +199,10 @@ input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-seri
     history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
   }
 
-  if (window.VantsSesion) {
-    window.VantsSesion.restaurar().then(function (s) { if (s) location.replace("/#perfil"); });
-  }
+  // Antes de validar un código se espera a saber si ya había sesión: esa respuesta, si es que no, borra la cookie.
+  var comprobada = window.VantsSesion
+    ? window.VantsSesion.restaurar().then(function (s) { if (s) location.replace(destino); })
+    : Promise.resolve();
 
   function enviar(ruta, datos) {
     return fetch(ruta, {
@@ -238,8 +255,8 @@ input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-seri
     if (!/^\d{6}$/.test(codigo)) { mostrarAviso("Escribe el código de 6 cifras que te enviamos."); return; }
     mostrarAviso("");
     ocupado(formCodigo, true);
-    enviar("/auth/email/verify", { email: correo, code: codigo }).then(function (res) {
-      if (res.ok) { location.replace("/#perfil"); return; }
+    comprobada.then(function () { return enviar("/auth/email/verify", { email: correo, code: codigo }); }).then(function (res) {
+      if (res.ok) { location.replace(destino); return; }
       ocupado(formCodigo, false);
       mostrarAviso(mensajeEmail(res));
       formCodigo.code.select();

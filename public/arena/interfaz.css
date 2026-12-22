@@ -972,12 +972,8 @@ body.va-side #vants-aviso-sesion,
 body:has(dialog.va[open]) #vants-aviso-sesion {
   display: none;
 }
+/* El aviso es de las secciones que aún son una demostración. En las propias (va-open) lo que se hace es real. */
 body:has(#root.va-open) #vants-aviso-sesion {
-  position: static;
-  margin: 0 auto 90px;
-}
-/* Jugar es real (la cola de VANTS): ahí no vale el aviso de que el resto de Arena es una demo. */
-body:has(#va-page[data-route="cs2/play"]:not([hidden])) #vants-aviso-sesion {
   display: none;
 }
 @media (min-width: 1024px) and (max-width: 1400px) {
@@ -3080,16 +3076,6 @@ small.endtime {
   color: var(--soft);
   font-size: 12px;
 }
-#va-page .va-eq-gestion {
-  margin: 14px 2px 0;
-  color: var(--soft);
-  font-size: 13px;
-}
-#va-page .va-eq-gestion a,
-#va-page .va-eq-panel .va-tn-nota a {
-  color: var(--ink);
-  text-decoration: underline;
-}
 #va-page .va-eq-esqueleto {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
@@ -3101,6 +3087,359 @@ small.endtime {
     margin-top: 24px;
   }
   #va-page .va-eq-crear {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mis equipos (mis-equipos.js): una ficha por equipo con su código, su plantilla y sus acciones. */
+#va-page .va-me-invitacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0 8px;
+  padding: 18px 20px;
+  border: 1px solid #bdff5040;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #bdff5014, #0b0b0c 70%);
+}
+#va-page .va-me-invitacion strong {
+  font: 700 18px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-me-invitacion p {
+  margin: 4px 0 0;
+  color: var(--soft);
+}
+#va-page .va-me-invitacion b {
+  color: var(--lime);
+  letter-spacing: 0.08em;
+}
+#va-page .va-me-invitacion .va-rk-cta {
+  display: inline-flex;
+  align-items: center;
+}
+#va-page .va-me-equipos {
+  list-style: none;
+  display: grid;
+  gap: 20px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+#va-page .va-me-equipo {
+  display: grid;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0b0b0c;
+}
+#va-page .va-me-equipo:focus {
+  outline: none;
+}
+#va-page .va-me-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#va-page .va-me-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 1px solid #ffffff1f;
+  border-radius: 14px;
+  background: #141417;
+  overflow: hidden;
+  font: 800 22px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+}
+#va-page .va-me-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-me-nombre {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-me-nombre h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 6px;
+  font: 700 22px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-me-nombre h3 > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#va-page .va-me-equipo h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font: 700 15px/1.3 Chakra, Inter, sans-serif;
+}
+#va-page .va-me-equipo h4 small {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+#va-page .va-me-invitar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #121214;
+}
+#va-page .va-me-invitar p {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-me-codigo {
+  color: var(--lime);
+  font: 800 28px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.16em;
+}
+#va-page .va-me-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#va-page .va-me-invitar .va-me-botones {
+  grid-column: 1 / -1;
+}
+#va-page .va-me-plantilla {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+#va-page .va-me-plantilla li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #121214;
+}
+#va-page .va-me-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1d1d21;
+  color: var(--soft);
+  overflow: hidden;
+}
+#va-page .va-me-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-me-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+#va-page .va-me-quien {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+#va-page .va-me-quien b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-me-quien b:first-child {
+  grid-column: 1 / 3;
+}
+#va-page .va-me-quien em {
+  color: var(--lime);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+#va-page .va-me-quien small {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-me-quien .va-rk-nivel {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+#va-page .va-me-retirar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+#va-page .va-me-retirar:hover {
+  background: #ff4d4d18;
+  color: #ff8a8a;
+}
+#va-page .va-me-retirar svg {
+  width: 14px;
+  height: 14px;
+}
+#va-page .va-me-aviso,
+#va-page .va-me-error {
+  margin: 0;
+  color: var(--lime);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#va-page .va-me-error {
+  color: #ff8a8a;
+}
+#va-page :is(.va-me-aviso, .va-me-error):empty {
+  display: none;
+}
+#va-page .va-me-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #1c1c1f;
+}
+#va-page .va-me-archivo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+#va-page .va-me-archivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#va-page .va-me-archivo:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#va-page .va-me-salir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: #ff8a8a;
+}
+#va-page .va-me-salir svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-me-otro {
+  margin: 18px 2px 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-me-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 56px 16px;
+  text-align: center;
+}
+#va-page .va-me-vacio h2 {
+  margin: 0;
+  font: 700 22px/1.2 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-me-vacio p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--soft);
+}
+#va-page .va-me-vacio .va-me-botones {
+  justify-content: center;
+  margin-top: 10px;
+}
+#va-page .va-me-vacio .va-me-botones > button {
+  margin: 0;
+  height: 42px;
+}
+#va-page .va-me-esqueleto {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 16px;
+}
+#va-page .va-me-esqueleto span {
+  height: 320px;
+}
+.va-dialogo-botones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.va .va-peligro {
+  background: #e5383b;
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.va .va-peligro:hover {
+  background: #f04a4d;
+}
+.va .va-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 640px) {
+  #va-page .va-me-equipo {
+    padding: 16px;
+  }
+  #va-page .va-me-cabeza {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  #va-page .va-me-logo {
+    width: 56px;
+    height: 56px;
+  }
+  #va-page .va-me-nombre h3 {
+    font-size: 19px;
+  }
+  #va-page .va-me-invitar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #va-page .va-me-invitar .va-btn {
+    flex: 1 1 130px;
+  }
+  #va-page .va-me-plantilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #va-page .va-me-salir {
+    margin-left: 0;
+  }
+  #va-page .va-me-invitacion .va-rk-cta {
     width: 100%;
     justify-content: center;
   }
@@ -5014,6 +5353,12 @@ small.endtime {
   background: #1a1a1d;
   color: var(--lime);
   font: 800 20px/1 Chakra, Inter, sans-serif;
+  overflow: hidden;
+}
+#va-page .va-pf-escudo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 #va-page .va-pf-equipos li > div {
   flex: 1;
@@ -5638,6 +5983,8 @@ dialog.va.va-jg-dialogo {
 }
 .va-jg-dialogo h2 {
   margin: 0;
+  padding: 0;
+  transform: none;
   font: 700 20px/1.2 Chakra, Inter, sans-serif;
 }
 .va-jg-dialogo p {
@@ -5652,7 +5999,7 @@ dialog.va.va-jg-dialogo {
   font-size: 13px;
   color: var(--soft);
 }
-.va-jg-campo input {
+.va-jg-campo :is(input, select) {
   height: 42px;
   padding: 0 12px;
   border: 1px solid #ffffff1f;
@@ -5660,6 +6007,9 @@ dialog.va.va-jg-dialogo {
   background: #0f0f12;
   color: var(--ink);
   font: 500 14px/1 Inter, sans-serif;
+}
+.va-jg-campo select {
+  margin: 0;
 }
 .va-jg-codigo-titulo {
   margin: 18px 0 4px;

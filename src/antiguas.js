@@ -11,6 +11,7 @@ const EXACTAS = new Map(
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
     "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
+    "/#equipos?mios": ["/mi-equipo", "/mi-equipo/plantilla"],
     "/#novedades": ["/noticias", "/eventos", "/comunidad/eventos"],
     "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
     "/#recompensas": ["/inventario", "/comunidad/misiones"],

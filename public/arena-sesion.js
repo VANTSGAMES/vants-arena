@@ -3,7 +3,8 @@
 // - Sin sesión: los botones de perfil de la demo (button.profile, button.feiss) dicen "Entrar"
 //   y llevan a /entrar.
 // - Con sesión: muestran el nick y la foto reales del jugador, abren el menú de cuenta
-//   y aparece un aviso fijo de que el resto de Arena es una demo.
+//   y, en las secciones que aún son de la demo, aparece un aviso fijo que lo dice (interfaz.css lo
+//   oculta en las secciones propias).
 // - React puede redibujar los botones: un MutationObserver vuelve a aplicar los cambios.
 // - Si algo falla o no encuentra los botones, no hace nada: la demo sigue igual.
 (function () {
@@ -11,7 +12,7 @@
   if (window.__vantsArenaSesion) return;
   window.__vantsArenaSesion = true;
 
-  var AVISO = "Has entrado con tu cuenta VANTS. El resto de Arena es una demo: aquí no se compra ni se registra nada.";
+  var AVISO = "Esta sección todavía es una demostración: aquí no se compra ni se registra nada.";
   var BOTONES = "button.profile, button.feiss";
   var interfaz = import("/arena/principal.js").catch(function () { return null; });
   var estado = null; // null mientras no se sabe; luego { conSesion, nick, foto }

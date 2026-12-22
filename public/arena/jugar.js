@@ -2,6 +2,7 @@
 // pantalla de la web de referencia. Textos, marca y código propios.
 // Tu sala (tú en el centro, invitados y huecos que se completan solos), modo, región, Buscar y, al
 // emparejar, la partida con mapa, equipos y el resultado. La vista se actualiza sola cada pocos segundos.
+import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, icono } from './base.js';
 
 const MODOS = { duelo: ['1V1', 'Duelo'], pareja: ['2V2', 'Pareja'], equipo: ['5V5', 'Escuadra'] };
@@ -50,27 +51,8 @@ export function jugar(page, usuario, signal) {
   let firma = '';
   let ocupado = false;
 
-  async function pedir(accion, cuerpo) {
-    const plazo = AbortSignal.timeout(12000);
-    const r = await fetch('/api/arena/jugar' + (accion ? '/' + accion : ''), {
-      method: accion ? 'POST' : 'GET',
-      headers: {
-        Authorization: 'Bearer ' + (window.VantsSesion?.token() || ''),
-        Accept: 'application/json',
-        ...(accion ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: accion ? JSON.stringify(cuerpo || {}) : undefined,
-      cache: 'no-store',
-      signal: AbortSignal.any ? AbortSignal.any([signal, plazo]) : signal,
-    });
-    const d = await r.json().catch(() => null);
-    if (!r.ok || !d?.ok) {
-      const error = new Error('jugar');
-      error.codigo = d?.error || (r.status === 401 ? 'sin_sesion' : 'fallo');
-      throw error;
-    }
-    return d;
-  }
+  const pedir = (accion, cuerpo) =>
+    pedirArena('jugar' + (accion ? '/' + accion : ''), { cuerpo: accion ? cuerpo || {} : undefined, signal });
 
   function avisar(texto) {
     const caja = raiz.querySelector('.va-jg-error');

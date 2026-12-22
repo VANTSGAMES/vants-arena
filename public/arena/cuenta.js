@@ -1,6 +1,7 @@
 import { vincular } from './vinculos.js';
 import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio } from './base.js';
 
+import { nombreJuego } from './juegos.js';
 import { listarCuenta } from './lecturas.js';
 import { cargarPerfil, portada, resumen } from './perfil.js';
 
@@ -136,6 +137,13 @@ function miPerfil(u, prefs) {
     ${control(prefs, 'highlights', 'Highlights', 'Permitir la selección de jugadas de tus partidas cuando esté disponible.')}
     ${fila('Overlay de stream', 'Configura tu canal de Twitch o Kick.', '<button class="va-btn" data-social="difusion">Abrir Difusión</button>')}</section>`;
 }
+// Fila de un equipo de la cuenta. También la usa el panel de comunidad (social.js).
+export const filaEquipo = (e) =>
+  fila(
+    esc(e.nombre || e.slug),
+    [e.tag, e.juego && nombreJuego(e.juego), e.region].filter(Boolean).map(esc).join(' · '),
+    `<span class="va-chip">${e.rol === 'capitan' ? 'Capitán' : 'Jugador'}</span>`,
+  );
 function contenido(ruta, u, prefs) {
   const saldo = u.datos?.creditos?.saldo;
   const equipos = u.datos?.equipos;
@@ -156,7 +164,13 @@ function contenido(ruta, u, prefs) {
       <h2>Privacidad y datos</h2><section>${fila('Preferencias locales', 'Puedes restablecer las opciones de este navegador sin borrar los vídeos.', '<button class="va-btn" data-reset>Restablecer</button>')}
       ${fila('Datos de tu cuenta', 'Para consultas sobre privacidad, visita el centro de ayuda.', '<a href="#soporte" class="va-btn">Soporte</a>')}</section>`;
     case 'equipos/mios':
-      return `<h2>Mis equipos</h2><section>${equipos?.length ? equipos.map((e) => fila(esc(e.slug), esc(e.juego), `<span class="va-chip">${esc(e.rol)}</span>`)).join('') : vacio('grupo', equipos ? 'Aún no tienes equipos' : 'Sin equipos sincronizados', '<a class="va-btn" href="#equipos">Explorar equipos</a>')}</section>`;
+      return `<h2>Mis equipos</h2><section>${
+        equipos?.length
+          ? equipos.map(filaEquipo).join('') + '<a class="va-btn va-accent" href="#equipos?mios">Gestionar mis equipos</a>'
+          : equipos
+            ? vacio('grupo', 'Aún no tienes equipos', 'Crea uno o entra con el código de un amigo.') + '<a class="va-btn va-accent" href="#equipos?mios">Crear o unirme a un equipo</a>'
+            : vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.') + '<a class="va-btn" href="#equipos?mios">Ver mis equipos</a>'
+      }</section>`;
     case 'perfil/analisis':
       return `<h2>Análisis</h2><section>${fila('Rango', 'La importación de rango requiere FACEIT y está pendiente de sincronización.', '<a class="va-btn" href="#configuracion/conexiones?faceit">Ver FACEIT</a>')}${fila('Equipos', equipos?.length?.toString() ?? 'Sin datos') + fila('Créditos', saldo?.toString() ?? 'Sin datos') + fila('Racha de créditos', u.datos?.creditos?.racha?.toString() ?? 'Sin datos')}</section>`;
     case 'perfil/historial':

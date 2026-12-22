@@ -106,4 +106,34 @@ test('página /entrar', async (t) => {
       await browser.close();
     }
   });
+
+  await t.test('?volver= lleva a la sección de Arena desde la que se entró, con cualquier método', async () => {
+    const seccion = '/#equipos?codigo=ABCD2345';
+    const { browser, page } = await abrir(e, '/entrar?volver=' + encodeURIComponent(seccion));
+    try {
+      for (const p of ['google', 'discord', 'steam']) {
+        assert.equal(await page.getAttribute(`a[data-proveedor="${p}"]`, 'href'), `/auth/${p}/start?returnTo=${encodeURIComponent(seccion)}`);
+      }
+      // Si el proveedor falla, vuelve a /entrar sin el destino: se conserva para el siguiente intento.
+      await page.goto(e.url.replace('127.0.0.1', 'localhost') + '/entrar?auth_error=steam_cancelado');
+      assert.equal(await page.getAttribute('a[data-proveedor="google"]', 'href'), `/auth/google/start?returnTo=${encodeURIComponent(seccion)}`);
+      await pedirCodigo(page, 'volver@correo.test');
+      await enviarCodigo(page, '123456');
+      await page.waitForURL((u) => new URL(u).pathname + new URL(u).hash === seccion);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  await t.test('?volver= solo acepta secciones de Arena, nunca otra web ni otra ruta', async () => {
+    const { browser, page } = await abrir(e, '/entrar');
+    try {
+      for (const malo of ['https://malo.test/', '//malo.test', '/\\malo.test', 'javascript:alert(1)', '/auth/logout', '/#', '/#//malo.test', '/#inicio"><b>', '/#' + 'a'.repeat(400)]) {
+        await page.goto(e.url.replace('127.0.0.1', 'localhost') + '/entrar?volver=' + encodeURIComponent(malo));
+        assert.equal(await page.getAttribute('a[data-proveedor="google"]', 'href'), '/auth/google/start?returnTo=%2Fperfil', malo);
+      }
+    } finally {
+      await browser.close();
+    }
+  });
 });

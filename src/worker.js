@@ -3,6 +3,7 @@
 // tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
 import { atenderJugar } from "./jugar.js";
+import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
@@ -38,6 +39,11 @@ const enlaces = new Map([
   ["/es/cs2/clips/manage", "cs2/clips/manage"],
 ]);
 
+const CON_ACCIONES = [
+  ["/api/arena/jugar", atenderJugar],
+  ["/api/arena/mis-equipos", atenderMisEquipos],
+];
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -54,13 +60,14 @@ export default {
 
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
 
-    // Jugar: la cola propia (consulta GET y acciones POST con la sesión en Authorization).
-    if (url.pathname === "/api/arena/jugar" || url.pathname.startsWith("/api/arena/jugar/")) {
+    // Rutas de la cuenta que también hacen cosas: consulta GET y acciones POST, con la sesión en Authorization.
+    for (const [base, atender] of CON_ACCIONES) {
+      if (url.pathname !== base && !url.pathname.startsWith(base + "/")) continue;
       if (url.hostname.endsWith(".workers.dev")) return json({ ok: false, error: "no_encontrado" }, 404);
       try {
-        return await atenderJugar(request, env, url.pathname.slice("/api/arena/jugar".length).replace(/^\//, ""));
+        return await atender(request, env, url.pathname.slice(base.length + 1));
       } catch (e) {
-        console.error("arena jugar", url.pathname, e && e.stack || e);
+        console.error("arena", url.pathname, e && e.stack || e);
         return json({ ok: false, error: "error_interno" }, 500);
       }
     }

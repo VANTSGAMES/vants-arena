@@ -109,7 +109,7 @@ test('las novedades juntan mejoras, anuncios, torneos y eventos, de más recient
     assert.ok(Date.parse(m.fecha) > Date.parse('2026-12-01') && Date.parse(m.fecha) < Date.now(), m.id);
     assert.ok(m.titulo.length > 10 && m.titulo.length <= 90, m.id);
     assert.ok(m.resumen.length > 20 && m.resumen.length <= 220, m.id);
-    assert.match(m.enlace, /^(#[a-z0-9/]*|\/[a-z]+)$/, m.id);
+    assert.match(m.enlace, /^(#[a-z0-9/]*(\?[a-z]+)?|\/[a-z]+)$/, m.id);
     assert.match(m.arte, /^(arena|core|crown|duo|formats|live|player|store|team|venue|vs)$/, m.id);
   }
   assert.ok(mejoras.some((m) => m.enlace === '#recompensas'));

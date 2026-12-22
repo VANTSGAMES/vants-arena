@@ -29,7 +29,7 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
       assert.doesNotMatch(await menu.innerText(), /FEISS|logros|insignias/i);
       assert.equal(await enlace(menu, 'Perfil').getAttribute('href'), '#perfil');
       await enlace(menu, 'Mis equipos').click();
-      await panel.getByText('los-v').waitFor();
+      await panel.getByText('Los V', { exact: true }).waitFor();
       assert.doesNotMatch(await panel.innerText(), /OtroJugador/);
     },
   );

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-mis-equipos",
+    fecha: "2026-12-22T07:21:00Z",
+    titulo: "Crea y lleva tu equipo sin salir de Arena",
+    resumen: "Crea tu equipo, invita con un código o un enlace, ponle logo y decide quién sigue en la plantilla, todo desde Equipos. Y tu perfil ya enseña tus créditos y tus equipos al momento.",
+    enlace: "#equipos?mios",
+    arte: "team",
+  },
+  {
     id: "mejora-direcciones",
     fecha: "2026-12-22T07:00:00Z",
     titulo: "Los enlaces de siempre ya abren la web nueva",

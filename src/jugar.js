@@ -7,6 +7,7 @@
 // la partida se juega en CS2 y aquí se forma y se apunta.
 //
 // Nunca se devuelve el identificador de cuenta (sub) de nadie: solo nick, foto y si eres tú.
+import { Fallo, fallo, leerCuerpo } from "./acciones.js";
 import { json } from "./http.js";
 import { identidadVisible, usuarioDeSesion } from "./yo.js";
 
@@ -44,17 +45,6 @@ function asegurarTablas(env) {
   });
   return tablasListas;
 }
-
-class Fallo extends Error {
-  constructor(status, error) {
-    super(error);
-    this.status = status;
-    this.error = error;
-  }
-}
-const fallo = (status, error) => {
-  throw new Fallo(status, error);
-};
 
 function codigoNuevo() {
   const bytes = crypto.getRandomValues(new Uint8Array(6));
@@ -224,15 +214,6 @@ async function estado(env, sub) {
     cola: { buscando: cola.results[0].n },
     partida,
   };
-}
-
-async function leerCuerpo(request) {
-  try {
-    const d = await request.json();
-    return d && typeof d === "object" && !Array.isArray(d) ? d : fallo(400, "cuerpo_invalido");
-  } catch {
-    return fallo(400, "cuerpo_invalido");
-  }
 }
 
 const libre = (yo) =>

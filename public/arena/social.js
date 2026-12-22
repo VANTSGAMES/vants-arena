@@ -1,4 +1,5 @@
-import { esc, icono, fila, vacio } from './base.js';
+import { esc, icono, vacio } from './base.js';
+import { filaEquipo } from './cuenta.js';
 
 import { avisos } from './lecturas.js';
 
@@ -115,8 +116,8 @@ export function comunidad(u, prefs) {
         break;
       case 'equipos':
         body.innerHTML =
-          (u.datos?.equipos || []).map((e) => fila(esc(e.slug), esc(e.juego))).join('') +
-          '<a class="va-btn" href="#equipos/mios">Ver mis equipos ' +
+          (u.datos?.equipos || []).map(filaEquipo).join('') +
+          '<a class="va-btn" href="#equipos?mios">Ver mis equipos ' +
           icono('ir') +
           '</a>';
         break;

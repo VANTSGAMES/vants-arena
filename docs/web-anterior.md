@@ -12,7 +12,6 @@ Cuando se porta algo: se quita de aquí, su dirección antigua pasa a `src/antig
 
 | Dónde | Qué se pulsa | Abre | Qué hace allí |
 | --- | --- | --- | --- |
-| Equipos | Crear equipo · Mi equipo · cada fila de Mis equipos | `/mi-equipo` | Crear, unirse con código, invitar, retirar, salir, logo |
 | Torneos, Inicio, Novedades, Recompensas | Cada torneo | `/torneos/<slug>` | Ficha, reglas, cuadro e inscripción |
 | Torneos, Inicio | Proponer torneo | `/torneos/crear` | Formulario de propuesta (hace falta un plan) |
 | Recompensas | Canjear · Canjear código | `/recargar` | Cambiar créditos por PASE S4 y canjear códigos |
