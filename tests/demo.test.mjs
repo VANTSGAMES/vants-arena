@@ -31,7 +31,7 @@ test('arena-sesion.js en la demo', async (t) => {
       await lateral(page).filter({ hasText: 'Jhoan' }).waitFor();
       assert.ok(!(await lateral(page).innerText()).includes('FEISS'));
       assert.equal(await page.getAttribute('button.profile', 'aria-label'), 'Jhoan');
-      assert.equal(await page.getAttribute('button.feiss img', 'src'), 'https://img.test/111.png');
+      assert.equal(await page.getAttribute('button.feiss img', 'src'), 'https://img.test/111-viva.png');
       await lateral(page).click();
       await page.locator('dialog.drawer[open]').waitFor();
       assert.equal(new URL(page.url()).pathname, '/');

@@ -301,6 +301,14 @@ const ACCIONES = {
   },
 };
 
+// Han cambiado tu nombre o tu foto: también en la sala en la que estás. Las partidas guardan los que tenías.
+export async function actualizarEnSala(env, sub, cambios) {
+  await asegurarTablas(env);
+  const columnas = ["nick", "foto"].filter((c) => c in cambios);
+  await env.DB.prepare(`UPDATE arena_sala_miembros SET ${columnas.map((c) => c + " = ?").join(", ")} WHERE sub = ?`)
+    .bind(...columnas.map((c) => cambios[c]), sub).run();
+}
+
 export async function atenderJugar(request, env, accion) {
   const metodo = request.method.toUpperCase();
   if (accion === "") {
@@ -325,7 +333,7 @@ export async function atenderJugar(request, env, accion) {
     await limpiar(env, ahora);
     let yo = await miembroDe(env, user.sub);
     let perfil = null;
-    if (!yo || accion === "unirse" || accion === "salir") perfil = await identidadVisible(env, user);
+    if (!yo || accion === "unirse" || accion === "salir") perfil = await identidadVisible(env, request, user);
     if (!yo) {
       await crearSala(env, user.sub, perfil, ahora);
       yo = await miembroDe(env, user.sub);

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-configuracion",
+    fecha: "2026-12-22T07:55:00Z",
+    titulo: "Tu nombre, tu foto y tus cuentas, desde Configuración",
+    resumen: "Cambia tu nombre de jugador y tu foto, pon tus redes, vincula o desconecta tus cuentas de juego y elige qué canal vigila VANTS cuando emites.",
+    enlace: "#configuracion",
+    arte: "player",
+  },
+  {
     id: "mejora-mis-equipos",
     fecha: "2026-12-22T07:21:00Z",
     titulo: "Crea y lleva tu equipo sin salir de Arena",

@@ -1,13 +1,12 @@
 // GET /api/arena/yo — perfil, créditos y equipos del jugador que ha iniciado sesión.
 //
-// La sesión la valida vants-integraciones (GET /auth/me con el mismo Bearer). Los créditos y los equipos se
-// leen allí en vivo (/creditos y /mis-equipos); si uno falla sale null, nunca una copia antigua. El nombre y la
-// foto salen de vantsgg-data-v1 y solo de subjects que pertenecen con certeza a la cuenta: su propio sub y los
-// google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails, vínculos ni identificadores.
-// Logros e insignias no se leen (dataset 'ach' nunca se consulta).
-import { pedirServicio } from "./acciones.js";
+// La sesión la valida vants-integraciones (GET /auth/me con el mismo Bearer). Los créditos, los equipos y la foto
+// se leen allí en vivo (/creditos, /mis-equipos y /perfil/foto); si los créditos o los equipos fallan sale null,
+// nunca una copia antigua. El nombre sale de vantsgg-data-v1 y solo de subjects que pertenecen con certeza a la
+// cuenta: su propio sub y los google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails, vínculos ni
+// identificadores. Logros e insignias no se leen (dataset 'ach' nunca se consulta).
+import { fallo, pedirServicio } from "./acciones.js";
 import { json } from "./http.js";
-import { sha16 } from "./huella.js";
 import { equiposDeCuenta } from "./mis-equipos.js";
 
 const MOVIMIENTOS = 10;
@@ -42,6 +41,15 @@ export async function usuarioDeSesion(request, env) {
   return user && typeof user.sub === "string" && user.sub ? user : null;
 }
 
+// Lo mismo para las rutas con acciones: sin sesión, 401; si no se puede saber, 503.
+export async function jugadorConSesion(request, env) {
+  const user = await usuarioDeSesion(request, env).catch((e) => {
+    console.error("arena: sesión no disponible", (e && e.message) || e);
+    return fallo(503, "sesion_no_disponible");
+  });
+  return user ?? fallo(401, "sin_sesion");
+}
+
 // Fila de arena_migration_rows (dataset 'main') de una entidad cuyo campo `campo` está en `valores`.
 function filasDe(env, entidad, campo, valores) {
   const huecos = valores.map(() => "?").join(",");
@@ -63,24 +71,34 @@ async function darDeAlta(env, user) {
   return nuevo;
 }
 
-// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar). La foto solo si es https.
-export async function identidadVisible(env, user, subjects = [user.sub]) {
+// GET /perfil/foto: { avatar, propia }. `propia` es que la subió el jugador; si no, sale de una cuenta vinculada.
+export const leerFoto = (env, request) => pedirServicio(env.VANTS_INT, "https://int.vants.cc/perfil/foto", request, { espera: 5000 });
+
+const https = (v) => (typeof v === "string" && v.startsWith("https://") ? v : null);
+// La foto que se ve: la que subió; si no, la de la cuenta con la que entra; y si no hay, la de una vinculada.
+export function fotoVisible(foto, user) {
+  const avatar = https(foto && foto.avatar);
+  return (foto && foto.propia === true && avatar) || https(user.picture) || avatar;
+}
+
+// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar).
+export async function identidadVisible(env, request, user, subjects = [user.sub]) {
   const huecos = subjects.map(() => "?").join(",");
-  const [perfilArena, perfilPublico, foto] = await env.DB.batch([
-    env.DB.prepare(
-      `SELECT nickname FROM arena_profiles WHERE legacy_subject IN (${huecos}) AND nickname IS NOT NULL AND nickname <> ''
-        ORDER BY updated_at DESC LIMIT 1`
-    ).bind(...subjects),
-    filasDe(env, "perfiles_publicos", "auth0_sub", subjects),
-    filasDe(env, "integ_foto", "pid", [await sha16(user.sub)]),
+  const [[perfilArena, perfilPublico], foto] = await Promise.all([
+    env.DB.batch([
+      env.DB.prepare(
+        `SELECT nickname FROM arena_profiles WHERE legacy_subject IN (${huecos}) AND nickname IS NOT NULL AND nickname <> ''
+          ORDER BY updated_at DESC LIMIT 1`
+      ).bind(...subjects),
+      filasDe(env, "perfiles_publicos", "auth0_sub", subjects),
+    ]),
+    leerFoto(env, request).catch(() => null),
   ]);
   const nickPublico = payloads(perfilPublico)
     .filter((p) => p.nickname)
     .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
   const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (nickPublico && nickPublico.nickname) || user.name || "Jugador";
-  const fotoPropia = payloads(foto).find((f) => typeof f.url === "string" && f.url.startsWith("https://"));
-  const fotoUrl = fotoPropia ? fotoPropia.url : typeof user.picture === "string" && user.picture.startsWith("https://") ? user.picture : null;
-  return { nick: String(nick).slice(0, 40), foto: fotoUrl };
+  return { nick: String(nick).slice(0, 40), foto: fotoVisible(foto, user) };
 }
 
 async function creditosDeCuenta(env, request) {
@@ -112,7 +130,7 @@ export async function manejarYo(request, env) {
   ).results;
 
   const [{ nick, foto }, creditos, equipos] = await Promise.all([
-    identidadVisible(env, user, subjectsDeCuenta(user.sub, links)),
+    identidadVisible(env, request, user, subjectsDeCuenta(user.sub, links)),
     creditosDeCuenta(env, request).catch(() => null),
     equiposDeCuenta(env, request).catch(() => null),
   ]);

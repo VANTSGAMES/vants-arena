@@ -29,9 +29,7 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 | `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
 | `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
 | `/marcas` | Formulario para marcas y patrocinios | Una sección para marcas |
-| `/riot` | Conectar la cuenta de Riot | Llevarlo a Conexiones |
-| `/perfil/ajustes` | Cambiar el nombre público, la foto, el banner, las redes y los canales | Editarlos en Configuración → Perfil |
-| `/perfil/cuentas` | Vincular Epic Games y desconectar cuentas | Ponerlo en Configuración → Conexiones |
+| `/riot` | Página pública que revisa Riot para aprobar la aplicación de VANTS (App ID 907444) | Una página propia con la misma dirección: vincular ya está en Conexiones |
 | `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
 | `/control`, `/publicar` | Paneles de la organización | Un panel nuevo |
 

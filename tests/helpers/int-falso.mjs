@@ -74,6 +74,8 @@ export function crearIntFalso() {
         { id: 'google-oauth2|222', nick: 'OtroJugador', rol: 'jugador', unido: '2026-11-02 10:00:00', yo: false },
       ],
     }]]]),
+    // Foto en vivo (GET /perfil/foto). `propia`: la subió el jugador; si no, sale de una cuenta vinculada.
+    fotos: new Map([[JUGADOR_111, { avatar: 'https://img.test/111-viva.png', propia: true }]]),
     fallan: new Set(), // rutas de servicio que responden 502
 
     crearSesion(user) {
@@ -116,10 +118,11 @@ export function crearIntFalso() {
         return json({ ok: true, user: { email: null, picture: null, amr: ['rt'], ...user } });
       }
 
-      if (m === 'GET' && (p === '/creditos' || p === '/mis-equipos')) {
+      if (m === 'GET' && (p === '/creditos' || p === '/mis-equipos' || p === '/perfil/foto')) {
         if (int.fallan.has(p)) return new Response('caído', { status: 502 });
         const user = accesos.get((request.headers.get('authorization') || '').replace(/^Bearer /, ''));
         if (!user) return json({ ok: false, error: 'sin_sesion' }, 401);
+        if (p === '/perfil/foto') return json({ ok: true, pid: 'pid-interno', avatar: null, propia: false, ...int.fotos.get(user.sub) });
         if (p === '/creditos') return json({ ok: true, ...(int.creditos.get(user.sub) ?? { saldo: 0, tope: 500, racha: 0, bono_hoy: false, movimientos: [] }) });
         return json({ ok: true, equipos: int.equipos.get(user.sub) ?? [] });
       }

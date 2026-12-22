@@ -18,8 +18,8 @@ async function acceso() {
   throw conCodigo('fallo');
 }
 
-// GET /api/arena/<ruta>, o POST si hay `cuerpo`. Devuelve el JSON; si no sale bien lanza un error con `codigo`:
-// el del servidor, 'sin_sesion' o 'fallo'.
+// GET /api/arena/<ruta>, o POST si hay `cuerpo`. Devuelve el JSON; si no sale bien lanza un error con `codigo`
+// (el del servidor, 'sin_sesion' o 'fallo') y `datos`, la respuesta entera.
 export async function pedirArena(ruta, { cuerpo, signal } = {}) {
   const token = await acceso();
   const plazo = AbortSignal.timeout(cuerpo ? 20000 : 12000);
@@ -36,5 +36,5 @@ export async function pedirArena(ruta, { cuerpo, signal } = {}) {
   });
   const d = await r.json().catch(() => null);
   if (r.ok && d?.ok) return d;
-  throw conCodigo(d?.error || (r.status === 401 ? 'sin_sesion' : 'fallo'));
+  throw Object.assign(conCodigo(d?.error || (r.status === 401 ? 'sin_sesion' : 'fallo')), { datos: d });
 }

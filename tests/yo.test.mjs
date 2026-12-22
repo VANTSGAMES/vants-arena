@@ -35,7 +35,7 @@ test('GET /api/arena/yo', async (t) => {
     assert.equal(d.ok, true);
     assert.equal(d.nuevo, false);
     assert.equal(d.jugador.nick, 'Jhoan');
-    assert.equal(d.jugador.foto, 'https://img.test/111.png');
+    assert.equal(d.jugador.foto, 'https://img.test/111-viva.png');
     // Créditos y equipos salen en vivo de vants-integraciones, no de la copia de la migración (saldo 250).
     assert.equal(d.creditos.saldo, 980);
     assert.equal(d.creditos.racha, 3);
@@ -110,6 +110,23 @@ test('GET /api/arena/yo', async (t) => {
     e.int.fallan = new Set(['/mis-equipos']);
     d = await (await yo(e, await tokenDe(e, JHOAN))).json();
     assert.deepEqual([d.ok, d.creditos.saldo, d.equipos], [true, 980, null]);
+    e.int.fallan.clear();
+  });
+
+  await t.test('la foto: la que subiste; si no, la de la cuenta con la que entras; y si no hay, la de una vinculada', async () => {
+    const foto = async (user) => (await (await yo(e, await tokenDe(e, user))).json()).jugador.foto;
+    const sinFoto = { sub: 'vants|sin-foto', name: 'SinFoto' };
+    assert.equal(await foto(sinFoto), null);
+    e.int.fotos.set(sinFoto.sub, { avatar: 'https://img.test/de-faceit.png', propia: false });
+    assert.equal(await foto(sinFoto), 'https://img.test/de-faceit.png');
+    assert.equal(await foto({ ...sinFoto, picture: 'https://pic.test/google.png' }), 'https://pic.test/google.png');
+    e.int.fotos.set(sinFoto.sub, { avatar: 'https://img.test/propia.png', propia: true });
+    assert.equal(await foto({ ...sinFoto, picture: 'https://pic.test/google.png' }), 'https://img.test/propia.png');
+    e.int.fotos.set(sinFoto.sub, { avatar: 'http://img.test/sin-cifrar.png', propia: true });
+    assert.equal(await foto(sinFoto), null);
+    // Si el servicio no responde, la de la cuenta: nunca la copia antigua.
+    e.int.fallan.add('/perfil/foto');
+    assert.equal(await foto(JHOAN), JHOAN.picture);
     e.int.fallan.clear();
   });
 

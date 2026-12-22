@@ -43,5 +43,5 @@ test('el menÃº incluye rango, FACEIT y estado de correo sin divulgar la direcciÃ
   await menu.getByText('Correo verificado').waitFor();
   assert.doesNotMatch(await menu.innerText(), /privado@example/);
   await menu.getByRole('link', { name: 'Importar rango de FACEIT' }).click();
-  await page.locator('#va-page [data-provider="FACEIT"]').waitFor();
+  await page.waitForFunction(() => document.activeElement?.dataset.red === 'faceit' || document.activeElement?.closest('[data-red="faceit"]'));
 });

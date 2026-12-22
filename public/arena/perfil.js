@@ -4,10 +4,10 @@
 // de partidas y tus clips). Sin logros, insignias, amigos ni comentarios: VANTS no los tiene.
 import { esc, icono, vacio } from './base.js';
 import { consultar } from './lecturas.js';
+import { logoRed, nombreRed } from './redes.js';
 
 const JUEGOS = { cs2: 'CS2', valorant: 'VALORANT', lol: 'LoL', fortnite: 'Fortnite', freefire: 'Free Fire', 'free-fire': 'Free Fire', warzone: 'Warzone', bloodstrike: 'Blood Strike', 'blood-strike': 'Blood Strike' };
 const ROLES = { capitan: 'Capitán', miembro: 'Miembro', suplente: 'Suplente', coach: 'Coach', entrenador: 'Entrenador' };
-const PLATAFORMAS = { steam: 'Steam', twitch: 'Twitch', discord: 'Discord', kick: 'Kick', faceit: 'FACEIT', youtube: 'YouTube', riot: 'Riot', epic: 'Epic Games', google: 'Google', x: 'X', instagram: 'Instagram', tiktok: 'TikTok' };
 // Portadas propias de cada juego (public/ui).
 const ARTE = { cs2: 'cs2', 'counter-strike 2': 'cs2', valorant: 'valorant', lol: 'lol', 'league of legends': 'lol', fortnite: 'fortnite', freefire: 'freefire', 'free fire': 'freefire', 'free-fire': 'freefire', warzone: 'warzone' };
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -16,7 +16,6 @@ const SEMANAS = 53;
 const numero = (n) => Number(n || 0).toLocaleString('es-ES');
 const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const nombrePlataforma = (p) => PLATAFORMAS[String(p || '').toLowerCase()] || mayuscula(String(p || 'Cuenta'));
 const arte = (juego) => ARTE[String(juego || '').trim().toLowerCase()];
 const lista = (nombres) => (nombres.length < 2 ? nombres.join('') : nombres.slice(0, -1).join(', ') + ' y ' + nombres.at(-1));
 
@@ -173,13 +172,13 @@ function pintarConexiones(el, items) {
     redes.innerHTML = items
       .slice(0, 6)
       .map((i) => {
-        const nombre = nombrePlataforma(i.platform);
+        const nombre = nombreRed(i.platform);
         const etiqueta = esc(`${nombre}: ${i.handle || ''}`.replace(/: $/, ''));
-        return `<a class="va-pf-icono" href="#configuracion/conexiones" aria-label="${etiqueta}" title="${etiqueta}">${esc(nombre.charAt(0))}</a>`;
+        return `<a class="va-pf-icono" href="#configuracion/conexiones" aria-label="${etiqueta}" title="${etiqueta}">${logoRed(i.platform) || esc(nombre.charAt(0))}</a>`;
       })
       .join('');
   const fila = el.querySelector('[data-pf="conexiones"]');
-  if (fila) fila.textContent = items.length ? lista([...new Set(items.map((i) => nombrePlataforma(i.platform)))]) : 'Ninguna todavía';
+  if (fila) fila.textContent = items.length ? lista([...new Set(items.map((i) => nombreRed(i.platform)))]) : 'Ninguna todavía';
 }
 
 // Los controles del vídeo salen al darle a ver, para que no tapen el título de la tarjeta.

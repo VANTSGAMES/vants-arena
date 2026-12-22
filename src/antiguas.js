@@ -20,6 +20,7 @@ const EXACTAS = new Map(
       "/perfil/logros", "/perfil/estadisticas", "/workspace", "/nube",
     ],
     "/#perfil/historial": ["/perfil/partidas"],
+    "/#configuracion": ["/perfil/ajustes"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );
@@ -35,9 +36,21 @@ const FAMILIAS = [
   [/^\/track\/[^/]+$/, "/#perfil"],
 ];
 
+// Conexiones, con el resultado si es la vuelta de vincular una cuenta: ?linked=<red> o ?linkerr=<motivo>.
+// Vuelven aquí el vinculador (/es/settings/connections) y Epic Games (/perfil/cuentas).
+export function conexiones({ searchParams }) {
+  const seguro = (v) => (/^\w{1,120}$/.test(v) ? v : "error");
+  for (const clave of ["linked", "linkerr"]) {
+    if (searchParams.has(clave)) return `/#configuracion/conexiones?${clave}=${seguro(searchParams.get(clave))}`;
+  }
+  return "/#configuracion/conexiones";
+}
+
 // Ruta de la web nueva para una dirección antigua, o null si todavía la atiende `vants`.
-export function destinoAntiguo({ pathname, search }) {
+export function destinoAntiguo(url) {
+  const { pathname, search } = url;
   const ruta = pathname.replace(/\/$/, "");
+  if (ruta === "/perfil/cuentas") return conexiones(url);
   const exacta = EXACTAS.get(ruta) ?? (search ? undefined : SIN_CONSULTA.get(ruta));
   if (exacta) return exacta;
   const noticia = ruta.match(/^\/noticias\/([^/]+)$/);
