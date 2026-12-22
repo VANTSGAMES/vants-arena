@@ -69,7 +69,17 @@ export function dialogo(id, titulo, clase = '') {
   d.id = id;
   d.className = 'va ' + clase;
   d.setAttribute('aria-label', titulo);
-  d.addEventListener('close', () => d.remove(), { once: true });
+  // Al cambiar de sección (el botón de atrás), el diálogo se cierra con ella.
+  const alIrse = () => d.close();
+  window.addEventListener('hashchange', alIrse);
+  d.addEventListener(
+    'close',
+    () => {
+      window.removeEventListener('hashchange', alIrse);
+      d.remove();
+    },
+    { once: true },
+  );
   d.addEventListener('click', (e) => {
     if (e.target === d || e.target.closest('[data-close],a')) d.close();
   });

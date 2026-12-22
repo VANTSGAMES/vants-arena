@@ -1,6 +1,7 @@
 // La sección Recompensas de Arena con datos reales y la forma de la web de referencia: cabecera,
 // pestañas y tarjetas tipo boleto.
-// - Descubrir: los sorteos que publica VANTS (GET /api/arena/recompensas), lo que da créditos y el canje.
+// - Descubrir: los sorteos que publica VANTS (GET /api/arena/recompensas), lo que da créditos y el canje
+//   (tests/canje-vista.test.mjs).
 // - En juego (con sesión): créditos, racha y bono diario (/api/arena/cuenta/creditos, que se reclama en
 //   /int/creditos/bono) y los torneos en los que juegas (/api/arena/cuenta/inscripciones).
 // - Historial: las recompensas cobradas (/api/arena/cuenta/recompensas) y los sorteos finalizados.
@@ -59,6 +60,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
     const url = new URL(request.url);
     if (url.pathname === '/int/creditos/bono') {
       datos.bonos.push([request.method, request.headers.get('authorization')]);
+      Object.assign(datos.creditos, { saldo: 141, racha: 5, bono_hoy: true });
       return Response.json({ ok: true, concedido: true, bono: 21, abonado: 21, extra: 6, racha: 5, saldo: 141 });
     }
     return new Response('ok');
@@ -130,8 +132,7 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   const canje = seccion(panel, 'Canjea tus créditos');
   assert.equal(await tarjetas(canje).count(), 2);
   assert.match(await tarjetas(canje).nth(0).innerText(), /Días de PASE[\s\S]*500[\s\S]*7 días/);
-  assert.equal(await canje.getByRole('link', { name: 'Canjear', exact: true }).getAttribute('href'), '/recargar');
-  assert.equal(await canje.getByRole('link', { name: 'Canjear código' }).getAttribute('href'), '/recargar');
+  assert.equal(await canje.getByRole('link', { name: 'Entra para canjear' }).count(), 2, 'el canje va en canje-vista.test.mjs');
 
   // Ni la referencia ni la demo, ni logros o insignias antiguos.
   assert.doesNotMatch(await vista.innerText(),

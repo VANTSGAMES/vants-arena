@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-canje",
+    fecha: "2026-12-22T08:15:00Z",
+    titulo: "Canjea tus créditos y tus códigos en Recompensas",
+    resumen: "Cambia créditos por días de PASE S4 o mete un código VANTS sin salir de la web. Ves lo que cuesta y lo que te queda antes de confirmar.",
+    enlace: "#recompensas?canje",
+    arte: "store",
+  },
+  {
     id: "mejora-sesion-recargas",
     fecha: "2026-12-22T08:05:00Z",
     titulo: "Recargar la página ya no cierra tu sesión",

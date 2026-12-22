@@ -38,7 +38,7 @@ async function preparar(t, { sesion = RUNA, ruta = '/#equipos?mios', movil = fal
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
   await page.goto(baseNavegador(e) + ruta);
   const vista = page.locator('#va-page[data-route="equipos"]');
-  await vista.waitFor();
+  if (ruta.startsWith('/#equipos')) await vista.waitFor();
   return { e, int, estado, page, vista, errores };
 }
 const boton = (p, name) => p.getByRole('button', { name, exact: true });
@@ -146,6 +146,26 @@ test('crear un equipo desde la cabecera', async (t) => {
   assert.equal(await ficha.locator('.va-me-codigo').innerText(), 'NUEVO001');
   assert.deepEqual(hecho(estado, '/equipos').at(-1), { nombre: 'Nika Squad', tag: 'NKA', juego: 'valorant', region: 'LATAM' });
   assert.deepEqual(errores, []);
+});
+
+test('al volver atrás con un diálogo abierto, se cierra y la dirección es la de la otra sección', async (t) => {
+  const { e, page } = await preparar(t, { ruta: '/#ranking' });
+  await page.goto(baseNavegador(e) + '/#equipos?crear');
+  const d = page.getByRole('dialog', { name: 'Crear equipo' });
+  await d.waitFor();
+  await page.goBack();
+  await d.waitFor({ state: 'detached' });
+  await page.locator('#va-page[data-route="ranking"]').waitFor();
+  assert.equal(new URL(page.url()).hash, '#ranking');
+  // Cerrarlo e irse enseguida tampoco cambia la dirección a la que se va.
+  await page.goForward();
+  await d.waitFor();
+  await d.evaluate((el) => {
+    el.close();
+    location.hash = 'torneos';
+  });
+  await page.locator('#va-page[data-route="torneos"]').waitFor();
+  assert.equal(new URL(page.url()).hash, '#torneos');
 });
 
 test('un enlace de invitación abre el código escrito y no te mete solo', async (t) => {

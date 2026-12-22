@@ -3,6 +3,7 @@
 // tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
+import { atenderCanje } from "./canje.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
@@ -45,6 +46,7 @@ const CON_ACCIONES = [
   ["/api/arena/jugar", atenderJugar],
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
+  ["/api/arena/canje", atenderCanje],
   ["/api/arena/conexiones", atenderConexiones],
 ];
 

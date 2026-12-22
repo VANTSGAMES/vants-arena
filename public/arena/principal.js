@@ -11,6 +11,15 @@ import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
 import { jugar } from './jugar.js';
 
+// Secciones de ejemplo de la demo que ya existen de verdad en otra dirección.
+const MUDADAS = {
+  premios: 'recompensas?historial',
+  'premios/codigo': 'recompensas?codigo',
+  'equipos/crear': 'equipos?crear',
+  billetera: 'perfil?movimientos',
+  'perfil/rango': 'perfil/analisis',
+};
+
 const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
 estilos.href = '/arena/interfaz.css';
@@ -46,6 +55,7 @@ export function iniciar(datos) {
     anterior?.abort();
     anterior = new AbortController();
     const hash = location.hash.slice(1).split('?')[0];
+    if (Object.hasOwn(MUDADAS, hash)) return location.replace('#' + MUDADAS[hash]);
     const ruta =
       hash === 'perfil/logros' ? 'perfil' : hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
     const clips = ruta === 'cs2/clips/manage';

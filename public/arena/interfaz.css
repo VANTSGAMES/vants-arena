@@ -5875,7 +5875,8 @@ small.endtime {
   color: var(--soft);
   font-size: 13px;
 }
-.va-jg-error {
+.va-jg-error,
+.va-jg-dialogo .va-jg-error {
   margin: 0;
   color: #ff8a8a;
   font-size: 13px;

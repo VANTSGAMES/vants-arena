@@ -19,6 +19,7 @@ const CON_SECCION = {
   '/#novedades?temporada-4': ['/noticias/temporada-4'],
   '/#inicio': ['/comunidad', '/comunidad/foro', '/comunidad/votaciones', '/en-vivo', '/streams', '/creadores', '/historia', '/arena-3d'],
   '/#recompensas': ['/inventario', '/comunidad/misiones'],
+  '/#recompensas?codigo': ['/canjear'],
   '/#perfil': ['/resumen', '/estadisticas', '/progreso', '/track', '/track/mis-estadisticas', '/logros', '/insignias',
     '/perfil/logros', '/perfil/estadisticas', '/workspace', '/nube'],
   '/#perfil?movimientos': ['/perfil/creditos'],

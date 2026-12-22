@@ -232,5 +232,8 @@ export function equipos(page, usuario, signal) {
   if (!usuario.conSesion) return;
   // Lo que pide la dirección se hace una vez: al cerrar el diálogo queda #equipos?mios y recargar no lo repite.
   const pedido = codigo ? mios.unirse(codigo) : consulta === 'crear' ? mios.crear() : null;
-  pedido?.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search + '#equipos?mios'));
+  const { hash } = location;
+  pedido?.addEventListener('close', () => {
+    if (location.hash === hash) history.replaceState(null, '', location.pathname + location.search + '#equipos?mios');
+  });
 }
