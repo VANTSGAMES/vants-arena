@@ -10,3 +10,15 @@ export async function sembrarCarrera(e) {
     sql("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES ('p1', 'steam|1', 1, 'Kira'), ('p1', 'steam|2', 2, 'Runa')"),
   ]);
 }
+
+// Kira gana además a otros dos: con tres rivales distintos, ya cobra.
+export async function sembrarPremio(e) {
+  const { carrera } = await (await fetch(e.url + '/api/arena/ranking')).json();
+  const fin = carrera.dia.desde;
+  const sql = (texto, ...v) => e.db.prepare(texto).bind(...v);
+  for (const [id, sub, nick] of [['p2', 'steam|3', 'Nilo'], ['p3', 'steam|4', 'Vera']])
+    await e.db.batch([
+      sql("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES (?, 'pareja', 'latam-norte', 'Mirage', 'terminada', 9, 4, ?, ?)", id, new Date(Date.parse(fin) - 1800000).toISOString(), fin),
+      sql("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES (?1, 'steam|1', 1, 'Kira'), (?1, ?2, 2, ?3)", id, sub, nick),
+    ]);
+}

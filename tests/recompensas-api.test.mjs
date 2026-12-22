@@ -25,6 +25,7 @@ const REGLAS = {
     { motivo: 'clip', creditos: 5 },
   ],
   clipsDia: 3,
+  carrera: { creditos: [150, 100, 50], rivales: 3 },
   bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
   pase: { coste: 500, dias: 7 },
 };

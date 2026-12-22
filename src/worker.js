@@ -132,7 +132,7 @@ export default {
           case "/api/arena/buscar":
             return await buscar(env, url.searchParams.get("q"));
           case "/api/arena/ranking":
-            return await leerRanking(env);
+            return await leerRanking(env, ctx);
           case "/api/arena/torneos":
             return await leerTorneos(env);
           case "/api/arena/inicio":
