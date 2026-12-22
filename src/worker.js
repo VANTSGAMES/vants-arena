@@ -9,6 +9,7 @@ import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
+import { renovar } from "./renovar.js";
 import { manejarYo } from "./yo.js";
 import { redireccionWww, reenviarLegado } from "./legado.js";
 import { conexiones, destinoAntiguo } from "./antiguas.js";
@@ -62,6 +63,7 @@ export default {
       if (destino) return Response.redirect(new URL(destino, url), 302);
     }
 
+    if (url.pathname === "/auth/refresh" && metodo === "POST") return renovar(request, env, ctx);
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
 
     // Rutas de la cuenta que también hacen cosas: consulta GET y acciones POST, con la sesión en Authorization.
