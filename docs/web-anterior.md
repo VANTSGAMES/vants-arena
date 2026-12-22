@@ -31,7 +31,9 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 | `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
 | `/marcas` | Formulario para marcas y patrocinios | Una sección para marcas |
 | `/riot` | Conectar la cuenta de Riot | Llevarlo a Conexiones |
-| `/perfil/cuentas?…`, `/perfil/creditos?…` | Vuelta de Epic y de YouTube | Vincular Epic y YouTube desde Conexiones |
+| `/perfil/ajustes` | Cambiar el nombre público, la foto, el banner, las redes y los canales | Editarlos en Configuración → Perfil |
+| `/perfil/cuentas` | Vincular Epic Games y desconectar cuentas | Ponerlo en Configuración → Conexiones |
+| `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
 | `/control`, `/publicar` | Paneles de la organización | Un panel nuevo |
 
 Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro…) ya llevan a su sección:

@@ -7,7 +7,8 @@ import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const CON_SECCION = {
-  '/#torneos': ['/torneos', '/torneos/competir', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/bracket', '/ligas',
+  '/#cs2/play': ['/play'],
+  '/#torneos': ['/torneos', '/torneos/competir', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
     '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments'],
   '/#torneos?finalizados': ['/resultados'],
   '/#torneos?mios': ['/mi-calendario', '/perfil/torneos'],
@@ -15,20 +16,20 @@ const CON_SECCION = {
   '/#equipos': ['/equipos', '/equipos/meta-sports', '/equipo-vants', '/sala', '/comunidad/lfg'],
   '/#novedades': ['/noticias', '/eventos', '/comunidad/eventos', '/noticias/No%20vale'],
   '/#novedades?temporada-4': ['/noticias/temporada-4'],
-  '/#inicio': ['/comunidad', '/comunidad/foro', '/comunidad/votaciones', '/en-vivo', '/streams', '/creadores'],
+  '/#inicio': ['/comunidad', '/comunidad/foro', '/comunidad/votaciones', '/en-vivo', '/streams', '/creadores', '/historia', '/arena-3d'],
   '/#recompensas': ['/inventario', '/comunidad/misiones'],
   '/#perfil': ['/resumen', '/estadisticas', '/progreso', '/track', '/track/mis-estadisticas', '/logros', '/insignias',
     '/perfil/logros', '/perfil/estadisticas', '/workspace', '/nube'],
   '/#perfil?movimientos': ['/perfil/creditos'],
-  '/#configuracion': ['/perfil/ajustes'],
-  '/#configuracion/conexiones': ['/perfil/cuentas'],
+  '/#perfil/historial': ['/perfil/partidas'],
   '/entrar': ['/registro', '/recuperar'],
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
 const SIN_SECCION = ['/torneos/crear', '/torneos/copa-cs2-enero', '/mi-equipo', '/mi-equipo/plantilla', '/recargar', '/membresias',
   '/transacciones', '/soporte', '/descargas', '/terminos', '/privacidad', '/eula', '/clips', '/clips/publicar', '/marcas', '/riot',
-  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/cuentas?epic=ok', '/perfil/creditos?youtube=ok'];
+  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/ajustes', '/perfil/cuentas', '/perfil/cuentas?linked=epic',
+  '/perfil/creditos?youtube=ok'];
 
 async function preparar(t) {
   const legado = [];

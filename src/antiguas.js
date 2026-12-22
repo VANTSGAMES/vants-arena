@@ -5,28 +5,26 @@
 
 const EXACTAS = new Map(
   Object.entries({
-    "/#torneos": ["/torneos", "/torneos/competir", "/juegos", "/copas", "/agenda", "/bracket", "/ligas"],
+    "/#cs2/play": ["/play"],
+    "/#torneos": ["/torneos", "/torneos/competir", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
     "/#torneos?finalizados": ["/resultados"],
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
     "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
     "/#novedades": ["/noticias", "/eventos", "/comunidad/eventos"],
-    "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores"],
+    "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
     "/#recompensas": ["/inventario", "/comunidad/misiones"],
     "/#perfil": [
       "/resumen", "/estadisticas", "/progreso", "/track", "/logros", "/insignias",
       "/perfil/logros", "/perfil/estadisticas", "/workspace", "/nube",
     ],
-    "/#configuracion": ["/perfil/ajustes"],
+    "/#perfil/historial": ["/perfil/partidas"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );
 
-// Con consulta son la vuelta de Epic y de YouTube, que terminan en la página anterior.
-const SIN_CONSULTA = new Map([
-  ["/perfil/cuentas", "/#configuracion/conexiones"],
-  ["/perfil/creditos", "/#perfil?movimientos"],
-]);
+// Con consulta es la vuelta de YouTube, que termina en la página anterior.
+const SIN_CONSULTA = new Map([["/perfil/creditos", "/#perfil?movimientos"]]);
 
 const FAMILIAS = [
   [/^\/[a-z]{2}\/tournaments(?:\/|$)/, "/#torneos"],
