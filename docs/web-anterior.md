@@ -10,10 +10,7 @@ Cuando se porta algo: se quita de aquí, su dirección antigua pasa a `src/antig
 
 ## 1. Botones y enlaces de la web nueva que abren la anterior
 
-| Dónde | Qué se pulsa | Abre | Qué hace allí |
-| --- | --- | --- | --- |
-| Torneos, Inicio, Novedades, Recompensas | Cada torneo | `/torneos/<slug>` | Ficha, reglas, cuadro e inscripción |
-| Torneos, Inicio | Proponer torneo | `/torneos/crear` | Formulario de propuesta (hace falta un plan) |
+Ninguno. Si aparece uno nuevo, se apunta aquí con la página donde está, lo que se pulsa y la dirección que abre.
 
 ## 2. Direcciones antiguas que todavía no tienen sección nueva
 
@@ -30,6 +27,14 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro, soporte…) ya llevan a su sección:
 `src/antiguas.js`. `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` conservan su dirección, pero
 son páginas de la web nueva (`public/*.html`).
+
+### Las propuestas de torneo no caben en su tabla
+
+`pt_torneos` (en `vants-db`) solo admite `source` `vants`, `faceit` o `demo` y `estado` `upcoming`, `ongoing`, `finished`
+o `cancelled`, pero `vants-integraciones` guarda las propuestas con `comunidad` y `pendiente`: la base las rechaza y el
+servicio responde `datos_invalidos`. Pasaba igual en la web anterior. Mientras no se rehaga la tabla (hace falta el
+permiso del propietario), Arena manda la propuesta al equipo como consulta de soporte (`src/torneo.js`). Cuando la tabla
+las admita, la propuesta entrará a revisión sin tocar nada más.
 
 ## 3. Partes de la web nueva que no van a la anterior, pero son una simulación
 

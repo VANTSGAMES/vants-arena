@@ -3512,6 +3512,306 @@ small.endtime {
   }
 }
 
+/* Ficha de un torneo (torneo.js) y propuesta (proponer.js). */
+#va-page .va-td h2 {
+  margin: 30px 0 12px;
+  font-size: 18px;
+}
+#va-page .va-td-volver {
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--soft);
+}
+#va-page .va-td-volver:hover {
+  color: var(--ink);
+}
+#va-page .va-td-volver svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-td-portada {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0f0f12;
+}
+#va-page .va-td-portada > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+#va-page .va-td-portada > div {
+  position: relative;
+  padding: 90px 28px 26px;
+  background: linear-gradient(180deg, #0000, #000000e8 70%);
+}
+#va-page .va-td-portada p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+#va-page .va-td-portada :is(.va-tn-estado, .va-tn-major) {
+  position: static;
+}
+#va-page .va-td-portada h1 {
+  margin: 10px 0 0;
+  font-size: clamp(26px, 4vw, 40px);
+  overflow-wrap: anywhere;
+}
+#va-page .va-td-botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+#va-page .va-td-botones svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-td .va-tn-tabs {
+  margin-top: 22px;
+}
+#va-page .va-td-panel {
+  margin-top: 22px;
+}
+#va-page .va-td-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+#va-page .va-td-columnas aside h2 {
+  margin-top: 0;
+}
+#va-page .va-td-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+#va-page .va-td-datos > div {
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+#va-page .va-td-datos > div:first-child {
+  grid-column: 1 / -1;
+}
+#va-page .va-td-datos dt {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-td-datos dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+#va-page .va-td-datos > div:first-child dd::first-letter {
+  text-transform: uppercase;
+}
+#va-page .va-td-texto {
+  color: #c9c9ce;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#va-page .va-td-nota {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-td-equipos + .va-td-nota {
+  margin-top: 12px;
+}
+#va-page .va-td-nota a {
+  display: inline;
+  color: var(--lime);
+  text-decoration: underline;
+}
+#va-page .va-td :is(.va-td-equipos, .va-td-partidos, .va-td-ronda ul) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-td .va-td-equipos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  margin-bottom: 12px;
+}
+#va-page .va-td-equipos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#va-page .va-td-equipos li > span {
+  flex: none;
+  min-width: 46px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #1c1c20;
+  color: var(--soft);
+  font-size: 12px;
+  text-align: center;
+}
+#va-page .va-td-equipos b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-td-caja {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+}
+#va-page .va-td-propuesta {
+  max-width: 760px;
+  margin-top: 22px;
+}
+#va-page .va-td-propuesta h2 {
+  margin: 0;
+}
+#va-page .va-td-propuesta p:focus {
+  outline: none;
+}
+#va-page .va-td-entrada {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--soft);
+}
+#va-page .va-td-form {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+#va-page .va-td-form .va-jg-campo {
+  margin: 0;
+}
+#va-page .va-td-form[data-dos] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+#va-page .va-td-form [data-ancho] {
+  grid-column: 1 / -1;
+}
+#va-page .va-td-form textarea {
+  padding: 11px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+  background: #0f0f12;
+  color: var(--ink);
+  font: 500 14px/1.5 Inter, sans-serif;
+  resize: vertical;
+}
+#va-page .va-td-cuadro {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+#va-page .va-td-ronda {
+  flex: 0 0 236px;
+  display: flex;
+  flex-direction: column;
+}
+#va-page .va-td-ronda h2 {
+  margin-top: 0;
+  font-size: 15px;
+}
+#va-page .va-td .va-td-ronda ul {
+  flex: 1;
+  align-content: space-around;
+  gap: 14px;
+}
+#va-page .va-td-ronda li {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+#va-page .va-td-ronda li[data-estado='en_curso'] {
+  border-color: var(--lime);
+}
+#va-page .va-td-ronda em {
+  display: block;
+  padding: 6px 12px 0;
+  color: var(--lime);
+  font-size: 12px;
+  font-style: normal;
+}
+#va-page .va-td-ronda li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  color: var(--soft);
+}
+#va-page .va-td-ronda li > div + div {
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-td-ronda li > div > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-td-ronda [data-gana] {
+  color: var(--ink);
+  font-weight: 700;
+}
+#va-page .va-td-partidos li {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+#va-page .va-td-partidos small {
+  color: var(--soft);
+}
+@media (max-width: 900px) {
+  #va-page .va-td-columnas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  #va-page .va-td-partidos li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 6px;
+  }
+  #va-page .va-td-portada > div {
+    padding: 80px 18px 20px;
+  }
+}
+@media (max-width: 760px) {
+  /* Los enlaces del pie ocupan dos líneas: sin el punto, que se quedaría suelto al empezar la segunda. */
+  #va-pie .va-pie-enlaces {
+    gap: 6px 22px;
+  }
+  #va-pie .va-pie-enlaces a + a::before {
+    content: none;
+  }
+}
+
 /* Soporte (soporte.js): consultas al equipo de VANTS y ayuda rápida. */
 #va-page .va-so {
   margin-top: 26px;

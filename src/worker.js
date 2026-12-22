@@ -18,6 +18,7 @@ import { conexiones, destinoAntiguo } from "./antiguas.js";
 
 import { leerCuenta } from "./cuenta.js";
 import { leerRanking } from "./ranking.js";
+import { atenderCompetir, leerTorneo } from "./torneo.js";
 import { leerTorneos } from "./torneos.js";
 import { leerInicio } from "./inicio.js";
 import { leerEquipos } from "./equipos.js";
@@ -48,6 +49,7 @@ const CON_ACCIONES = [
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
   ["/api/arena/canje", atenderCanje],
+  ["/api/arena/competir", atenderCompetir],
   ["/api/arena/conexiones", atenderConexiones],
   ["/api/arena/soporte", atenderSoporte],
 ];
@@ -91,6 +93,9 @@ export default {
         }
         if (url.pathname.startsWith("/api/arena/novedades/")) {
           return await leerAnuncio(env, url.pathname.slice("/api/arena/novedades/".length));
+        }
+        if (url.pathname.startsWith("/api/arena/torneos/")) {
+          return await leerTorneo(request, env, url.pathname.slice("/api/arena/torneos/".length));
         }
         switch (url.pathname) {
           case "/api/arena/salud":

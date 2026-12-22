@@ -2,7 +2,7 @@
 // y la lista por meses (fecha, imagen, etiqueta, título, resumen y firma). Textos e imágenes propios.
 // - Lista: GET /api/arena/novedades (mejoras de la web nueva, anuncios de VANTS, torneos y eventos).
 // - Un anuncio entero: #novedades?<slug> → GET /api/arena/novedades/<slug>.
-// Los torneos abren su página de la web anterior (/torneos/<slug>) y los eventos su enlace.
+// Los torneos abren su ficha (#torneos?<slug>) y los eventos su enlace.
 // Comparte con Torneos va-tn-cabeza, va-tn-insignia y va-tn-tabs, y con Ranking va-rk-vacio y
 // va-rk-esqueleto (interfaz.css). Nada de logros ni insignias antiguos.
 import { esc } from './base.js';
@@ -63,7 +63,7 @@ const esqueleto = (texto) =>
 function destino(n) {
   if (n.tipo === 'mejora') return { href: n.enlace };
   if (n.tipo === 'anuncio') return { href: '#novedades?' + n.slug };
-  if (n.tipo === 'torneo') return SLUG.test(n.slug ?? '') ? { href: '/torneos/' + n.slug } : null;
+  if (n.tipo === 'torneo') return SLUG.test(n.slug ?? '') ? { href: '#torneos?' + n.slug } : null;
   if (n.tipo === 'evento' && n.enlace) return { href: n.enlace, externo: true };
   return null;
 }

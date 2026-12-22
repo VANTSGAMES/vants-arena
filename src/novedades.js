@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-ficha-torneo",
+    fecha: "2026-12-22T08:50:00Z",
+    titulo: "Cada torneo, con su cuadro y su inscripción, dentro de la web nueva",
+    resumen: "Abre un torneo para ver sus datos, los equipos confirmados, el cuadro y los partidos, e inscribe a tu equipo. También puedes proponer el tuyo.",
+    enlace: "#torneos",
+    arte: "venue",
+  },
+  {
     id: "mejora-soporte",
     fecha: "2026-12-22T08:30:00Z",
     titulo: "Soporte, VANTS PC y los textos legales, en la web nueva",

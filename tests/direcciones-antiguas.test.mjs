@@ -9,7 +9,9 @@ import { crearEntorno } from './helpers/entorno.mjs';
 const CON_SECCION = {
   '/#cs2/play': ['/play'],
   '/#torneos': ['/torneos', '/torneos/competir', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
-    '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments'],
+    '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments', '/torneos/No%20vale'],
+  '/#torneos?copa-cs2-enero': ['/torneos/copa-cs2-enero'],
+  '/#torneos?proponer': ['/torneos/crear', '/torneos/crear?juego=cs2'],
   '/#torneos?finalizados': ['/resultados'],
   '/#torneos?mios': ['/mi-calendario', '/perfil/torneos'],
   '/#ranking': ['/clasificacion', '/ranking', '/rankings', '/rangos', '/ranked', '/rankeds', '/jugadores', '/jugadores/feiss'],
@@ -37,7 +39,7 @@ const CON_SECCION = {
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
-const SIN_SECCION = ['/torneos/crear', '/torneos/copa-cs2-enero', '/recargar', '/membresias',
+const SIN_SECCION = ['/recargar', '/membresias',
   '/transacciones', '/clips', '/clips/publicar',
   '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/creditos?youtube=ok'];
 

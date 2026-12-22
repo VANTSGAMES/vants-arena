@@ -98,7 +98,7 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
   // Torneo: etiqueta, enlace a su página y resumen hecho con sus datos.
   const copa = item(panel, 'Copa CS2 de enero');
   assert.match(await copa.innerText(), /16[\s\S]*sáb · ene[\s\S]*Torneo[\s\S]*Copa CS2 de enero[\s\S]*Torneo de CS2 · Online · 16 equipos/i);
-  assert.equal(await copa.getByRole('link', { name: 'Copa CS2 de enero' }).getAttribute('href'), '/torneos/copa-cs2-enero');
+  assert.equal(await copa.getByRole('link', { name: 'Copa CS2 de enero' }).getAttribute('href'), '#torneos?copa-cs2-enero');
 
   // Evento: enlace externo seguro y su lugar.
   const noche = item(panel, 'Noche de comunidad');

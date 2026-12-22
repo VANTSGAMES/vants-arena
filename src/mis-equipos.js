@@ -10,7 +10,7 @@ import { sha16 } from "./huella.js";
 
 const INT = "https://int.vants.cc";
 const SLUG = /^[a-z0-9][a-z0-9-]{0,47}$/;
-const JUEGOS = ["cs2", "valorant", "lol", "fortnite", "freefire", "warzone", "fc27", "wildrift", "mlbb", "smash", "clashroyale"];
+export const JUEGOS = ["cs2", "valorant", "lol", "fortnite", "freefire", "warzone", "fc27", "wildrift", "mlbb", "smash", "clashroyale"];
 const ERRORES = [
   "nombre_invalido", "tag_invalido", "juego_invalido", "ya_tienes_equipo", "nombre_en_uso", "codigo_invalido", "codigo_no_existe",
   "ya_eres_miembro", "equipo_lleno", "equipo_no_existe", "no_eres_miembro", "solo_capitan", "datos_invalidos", "imagen_grande", "imagen_invalida",
@@ -135,6 +135,14 @@ const acciones = {
 
 export const atenderMisEquipos = (request, env, accion) =>
   repartir(request, env, accion, { leer: async (r, e) => ({ equipos: await lista(e, r) }), acciones });
+
+// Para inscribirse en un torneo: tus equipos, con el nick de su capitán.
+export async function equiposPropios(env, request) {
+  return (await propios(env, request)).map((e) => {
+    const { nombre, tag, juego, region } = resumido(e);
+    return { nombre, tag, juego, region, capitan: texto((e.miembros.find((m) => m && m.rol === "capitan") ?? {}).nick, 32) };
+  });
+}
 
 // Para /api/arena/yo: en qué equipos estás y con qué rol. Sin plantilla ni código.
 export async function equiposDeCuenta(env, request) {

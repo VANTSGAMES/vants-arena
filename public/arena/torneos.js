@@ -1,22 +1,13 @@
 // Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, las lecturas de cuenta
 // «inscripciones» y «propuestos»), con la forma de la web de referencia: cabecera, banner para
 // creadores, pestañas, filtro por juego y tarjetas. Textos y diseño propios. Cada torneo abre su
-// página (inscripción incluida), que sigue en la web anterior: /torneos/<slug>.
+// ficha (#torneos?<slug>, torneo.js), con la inscripción; #torneos?proponer abre la propuesta (proponer.js).
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
 import { esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
-
-const trazo = (d) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-
-const ICONOS = {
-  trofeo: 'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6v4H9z',
-  descubrir: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M15.5 8.5l-2 5-5 2 2-5z',
-  mios: 'M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
-  finalizados: 'M8 2h8l-2.5 6h-3z M18 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M12 12.5v5',
-  calendario: 'M4 5h16v15H4z M4 10h16 M8 3v4M16 3v4',
-  aviso: 'M12 3 2 20h20z M12 10v4m0 3v.1',
-};
+import { proponer } from './proponer.js';
+import { torneo } from './torneo.js';
+import { dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
 
 const PESTANAS = [
   ['descubrir', 'Descubrir'],
@@ -30,14 +21,6 @@ const JUEGOS = [
 ];
 const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
 const CORTO = { cs2: 'CS2', valorant: 'VALORANT' };
-const ESTADO = {
-  upcoming: ['Próximo', 'proximo'],
-  ongoing: ['En curso', 'vivo'],
-  live: ['En curso', 'vivo'],
-  archive: ['Finalizado', 'fin'],
-  finished: ['Finalizado', 'fin'],
-};
-const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'Confirmada', rechazado: 'Rechazada' };
 const PROPUESTO = {
   pendiente: 'En revisión',
   rechazado: 'No aprobado',
@@ -47,24 +30,12 @@ const PROPUESTO = {
   archive: 'Finalizado',
   finished: 'Finalizado',
 };
-const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
-
-const numero = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
-const dinero = (valor, moneda) => (moneda === 'USD' ? '$' + numero(valor) : `${numero(valor)} ${esc(moneda)}`);
 function fecha(iso) {
   const d = new Date(iso ?? '');
   return Number.isFinite(d.getTime())
     ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
     : '';
 }
-
-const vacio = (icono, titulo, texto, extra = '', rol = '') =>
-  `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h2>${titulo}</h2><i class="va-rk-raya" aria-hidden="true"></i>
-    <p>${texto}</p>${extra}
-  </div>`;
 
 // También la usa la portada (inicio.js) para los torneos con premio.
 export function tarjeta(t) {
@@ -78,7 +49,7 @@ export function tarjeta(t) {
     t.formato ? esc(t.formato) : '',
     t.cuota > 0 ? `Inscripción ${dinero(t.cuota, t.premio?.moneda ?? 'USD')}` : t.cuota === 0 ? 'Inscripción gratis' : '',
   ].filter(Boolean);
-  return `<li><a class="va-tn-tarjeta" href="/torneos/${t.slug}">
+  return `<li><a class="va-tn-tarjeta" href="${fichaDe(t.slug)}">
     <span class="va-tn-arte">${arte ? `<img src="${esc(arte)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
       ${estado ? `<span class="va-tn-estado" data-estado="${clase}">${estado}</span>` : ''}
       ${t.major ? '<span class="va-tn-major">Major</span>' : ''}
@@ -99,14 +70,14 @@ function filaInscripcion(i) {
   const detalle = [equipo ? 'Equipo ' + equipo : '', fecha(i.starts_at)].filter(Boolean).join(' · ');
   const contenido = `<span><strong>${esc(i.torneo || i.slug || 'Torneo')}</strong>${detalle ? `<small>${detalle}</small>` : ''}</span>
     <span class="va-tn-chip" data-estado="${esc(i.status)}">${INSCRIPCION[i.status] ?? esc(i.status ?? '')}</span>`;
-  return `<li>${SLUG.test(i.slug ?? '') ? `<a class="va-tn-mia" href="/torneos/${i.slug}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
+  return `<li>${SLUG.test(i.slug ?? '') ? `<a class="va-tn-mia" href="${fichaDe(i.slug)}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
 }
 
 function filaPropuesto(p) {
   const publicado = ['upcoming', 'ongoing', 'live', 'archive', 'finished'].includes(p.estado) && SLUG.test(p.slug ?? '');
   const contenido = `<span><strong>${esc(p.nombre || p.slug || 'Torneo')}</strong>${p.juego ? `<small>${CORTO[p.juego] ?? esc(p.juego)}</small>` : ''}</span>
     <span class="va-tn-chip" data-estado="${esc(p.estado)}">${PROPUESTO[p.estado] ?? esc(p.estado ?? '')}</span>`;
-  return `<li>${publicado ? `<a class="va-tn-mia" href="/torneos/${p.slug}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
+  return `<li>${publicado ? `<a class="va-tn-mia" href="${fichaDe(p.slug)}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
 }
 
 // Lecturas de cuenta con el token de la sesión (como lecturas.js). Sin reintentos automáticos.
@@ -125,8 +96,10 @@ export async function leerCuenta(recurso) {
 }
 
 export function torneos(page, usuario, signal) {
-  // La dirección puede abrir una pestaña: #torneos?mios o #torneos?finalizados.
+  // La dirección puede abrir una pestaña (#torneos?mios o #torneos?finalizados), la propuesta o la ficha de un torneo.
   const pedida = location.hash.split('?')[1];
+  if (pedida === 'proponer') return proponer(page, usuario, signal);
+  if (SLUG.test(pedida ?? '') && !RESERVADAS.includes(pedida)) return torneo(page, usuario, signal, pedida);
   let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
   let estado = 'cargando';
@@ -141,7 +114,7 @@ export function torneos(page, usuario, signal) {
       <p class="va-tn-etiqueta">Creadores de contenido</p>
       <h2>Lleva a tu comunidad a competir</h2><i class="va-rk-raya" aria-hidden="true"></i>
       <p>¿Tienes canal en Twitch, Kick o YouTube? Propón un torneo de CS2 o VALORANT: lo revisamos y lo publicamos en VANTS. Hace falta un plan activo.</p>
-      <a class="va-tn-proponer" href="/torneos/crear">${trazo(ICONOS.trofeo)}<span>Proponer torneo</span></a>
+      <a class="va-tn-proponer" href="#torneos?proponer">${trazo(ICONOS.trofeo)}<span>Proponer torneo</span></a>
     </div>
     <div class="va-tn-barra">
       <div class="va-tn-tabs" role="tablist" aria-label="Torneos">${PESTANAS.map(

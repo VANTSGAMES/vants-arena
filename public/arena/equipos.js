@@ -234,6 +234,7 @@ export function equipos(page, usuario, signal) {
   const pedido = codigo ? mios.unirse(codigo) : consulta === 'crear' ? mios.crear() : null;
   const { hash } = location;
   pedido?.addEventListener('close', () => {
-    if (location.hash === hash) history.replaceState(null, '', location.pathname + location.search + '#equipos?mios');
+    // Si se ha cerrado por irse a otra sección (`signal`), la dirección ya no es de esta vista.
+    if (!signal.aborted && location.hash === hash) history.replaceState(null, '', location.pathname + location.search + '#equipos?mios');
   });
 }

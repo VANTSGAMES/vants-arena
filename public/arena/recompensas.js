@@ -372,7 +372,7 @@ export function recompensas(page, usuario, signal) {
               const detalle = [equipo ? 'Equipo ' + equipo : '', cuando].filter(Boolean).join(' · ');
               const contenido = `<span><strong>${esc(i.torneo || i.slug || 'Torneo')}</strong>${detalle ? `<small>${detalle}</small>` : ''}</span>
                 ${INSCRIPCION[i.status] ? `<span class="va-tn-chip" data-estado="${esc(i.status)}">${INSCRIPCION[i.status]}</span>` : ''}`;
-              return `<li>${SLUG.test(i.slug ?? '') ? `<a class="va-tn-mia" href="/torneos/${i.slug}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
+              return `<li>${SLUG.test(i.slug ?? '') ? `<a class="va-tn-mia" href="#torneos?${i.slug}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
             }).join('')
           : '<li class="va-tn-nota">No juegas ningún torneo ahora mismo. <a href="#torneos">Ver torneos</a></li>');
       },
