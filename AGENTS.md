@@ -47,6 +47,12 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    página web: entonces el anuncio sale de la lista, sin cuerpo), los torneos próximos y en curso y los eventos de
    la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
    que llegó a producción.
+   Jugar tiene su propia cola (`src/jugar.js`): `GET /api/arena/jugar` (tu sala, la cola y tu partida) y
+   `POST /api/arena/jugar/<acción>` (`sala`, `unirse`, `salir`, `buscar`, `cancelar`, `resultado`, `lobby`), siempre
+   con la sesión en `Authorization`. Guarda salas, partidas y resultados en D1 (`arena_salas`, `arena_sala_miembros`,
+   `arena_partidas`, `arena_partida_jugadores`; el propio código crea las tablas si no existen) y nunca devuelve el
+   `sub` de nadie. La cola antigua de `vants-functions` (`/fn/mm`) no se usa: solo admite jugadores con fila en
+   `players` de `vants-db`, y casi ninguna cuenta de la web nueva la tiene.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
    `arena-sesion.js`, `ui/...`) en GET/HEAD.
@@ -150,6 +156,12 @@ Pendiente:
     (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas
     recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`). Sin logros, amigos ni comentarios. La página
     suelta `/perfil` ya no existe y lleva allí.
+    Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
+    2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
+    por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
+    y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y el
+    resultado. La vista se actualiza sola cada 3 s. El historial del perfil aún lee `/fn/mm/historial`: falta pasarlo
+    a `arena_partidas`.
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).

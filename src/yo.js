@@ -65,6 +65,26 @@ async function darDeAlta(env, user) {
   return nuevo;
 }
 
+// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar). La foto solo si es https.
+export async function identidadVisible(env, user, subjects = [user.sub]) {
+  const huecos = subjects.map(() => "?").join(",");
+  const [perfilArena, perfilPublico, foto] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT nickname FROM arena_profiles WHERE legacy_subject IN (${huecos}) AND nickname IS NOT NULL AND nickname <> ''
+        ORDER BY updated_at DESC LIMIT 1`
+    ).bind(...subjects),
+    filasDe(env, "perfiles_publicos", "auth0_sub", subjects),
+    filasDe(env, "integ_foto", "pid", [await sha16(user.sub)]),
+  ]);
+  const nickPublico = payloads(perfilPublico)
+    .filter((p) => p.nickname)
+    .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
+  const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (nickPublico && nickPublico.nickname) || user.name || "Jugador";
+  const fotoPropia = payloads(foto).find((f) => typeof f.url === "string" && f.url.startsWith("https://"));
+  const fotoUrl = fotoPropia ? fotoPropia.url : typeof user.picture === "string" && user.picture.startsWith("https://") ? user.picture : null;
+  return { nick: String(nick).slice(0, 40), foto: fotoUrl };
+}
+
 export async function manejarYo(request, env) {
   let user;
   try {
@@ -82,27 +102,14 @@ export async function manejarYo(request, env) {
       .all()
   ).results;
   const subjects = subjectsDeCuenta(user.sub, links);
-  const huecos = subjects.map(() => "?").join(",");
-  const pid = await sha16(user.sub);
 
-  const [perfilArena, perfilPublico, foto, creditos, miembros] = await env.DB.batch([
-    env.DB.prepare(
-      `SELECT nickname FROM arena_profiles WHERE legacy_subject IN (${huecos}) AND nickname IS NOT NULL AND nickname <> ''
-        ORDER BY updated_at DESC LIMIT 1`
-    ).bind(...subjects),
-    filasDe(env, "perfiles_publicos", "auth0_sub", subjects),
-    filasDe(env, "integ_foto", "pid", [pid]),
-    filasDe(env, "integ_creditos", "auth0_sub", subjects),
-    filasDe(env, "integ_equipo_miembros", "auth0_sub", subjects),
+  const [{ nick, foto: fotoUrl }, [creditos, miembros]] = await Promise.all([
+    identidadVisible(env, user, subjects),
+    env.DB.batch([
+      filasDe(env, "integ_creditos", "auth0_sub", subjects),
+      filasDe(env, "integ_equipo_miembros", "auth0_sub", subjects),
+    ]),
   ]);
-
-  const nickPublico = payloads(perfilPublico)
-    .filter((p) => p.nickname)
-    .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
-  const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (nickPublico && nickPublico.nickname) || user.name || "Jugador";
-
-  const fotoPropia = payloads(foto).find((f) => typeof f.url === "string" && f.url.startsWith("https://"));
-  const fotoUrl = fotoPropia ? fotoPropia.url : user.picture || null;
 
   let saldo = null;
   const filasCreditos = payloads(creditos);

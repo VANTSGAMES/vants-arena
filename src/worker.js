@@ -2,6 +2,7 @@
 // Corre para todas las rutas (run_worker_first = true): atiende la web nueva y lo que esta no
 // tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
+import { atenderJugar } from "./jugar.js";
 import { salud, stats } from "./salud.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
@@ -50,6 +51,17 @@ export default {
     }
 
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
+
+    // Jugar: la cola propia (consulta GET y acciones POST con la sesión en Authorization).
+    if (url.pathname === "/api/arena/jugar" || url.pathname.startsWith("/api/arena/jugar/")) {
+      if (url.hostname.endsWith(".workers.dev")) return json({ ok: false, error: "no_encontrado" }, 404);
+      try {
+        return await atenderJugar(request, env, url.pathname.slice("/api/arena/jugar".length).replace(/^\//, ""));
+      } catch (e) {
+        console.error("arena jugar", url.pathname, e && e.stack || e);
+        return json({ ok: false, error: "error_interno" }, 500);
+      }
+    }
 
     if (url.pathname.startsWith("/api/arena/")) {
       if (metodo !== "GET") return json({ ok: false, error: "Solo GET" }, 405);

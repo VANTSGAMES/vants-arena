@@ -9,6 +9,7 @@ import { equipos } from './equipos.js';
 import { highlights } from './highlights.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
+import { jugar } from './jugar.js';
 
 const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
@@ -49,6 +50,7 @@ export function iniciar(datos) {
       hash === 'perfil/logros' ? 'perfil' : hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
     const clips = ruta === 'cs2/clips/manage';
     const conectar = ruta === 'cs2/play' && !usuario.conSesion;
+    const cola = ruta === 'cs2/play' && usuario.conSesion;
     const tabla = ruta === 'ranking';
     const copas = ruta === 'torneos';
     const portada = ruta === '' || ruta === 'inicio';
@@ -57,7 +59,7 @@ export function iniciar(datos) {
     const premios = ruta === 'recompensas';
     const noticias = ruta === 'novedades';
     const propia =
-      clips || conectar || tabla || copas || portada || plantillas || muro || premios || noticias || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -65,6 +67,7 @@ export function iniciar(datos) {
     if (!propia) return;
     if (clips) biblioteca(page, id, anterior.signal);
     else if (conectar) jugarSinSesion(page);
+    else if (cola) jugar(page, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);
     else if (copas) torneos(page, usuario, anterior.signal);
     else if (portada) inicio(page, usuario, anterior.signal);
