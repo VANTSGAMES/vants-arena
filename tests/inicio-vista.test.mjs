@@ -128,7 +128,7 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
   const tarjetas = copas.locator('ul.va-tn-lista > li a');
   assert.deepEqual(
     await tarjetas.evaluateAll((as) => as.map((a) => a.getAttribute('href'))),
-    ['/torneos/liga-valorant', '/torneos/copa-cs2-enero'],
+    ['#torneos?liga-valorant', '#torneos?copa-cs2-enero'],
     'primero los torneos en curso; nunca los de ejemplo',
   );
   assert.equal(await copas.getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
@@ -186,7 +186,7 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   const copas = bloque(vista, 'torneos');
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
-  assert.equal(await copas.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '/torneos/crear');
+  assert.equal(await copas.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '#torneos?proponer');
   assert.equal(await texto(bloque(vista, 'cifras').locator('[data-cifra="torneos"] b')), '0');
 
   const cs2 = bloque(vista, 'ranking-cs2');

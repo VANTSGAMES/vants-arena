@@ -8,8 +8,8 @@ const MAXIMO = 100;
 const LISTAS = { proximos: "upcoming", enCurso: "ongoing", finalizados: "archive" };
 const ESTADOS = new Set(["upcoming", "ongoing", "live", "archive", "finished"]);
 
-const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
-const fecha = (v) => {
+export const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+export const fecha = (v) => {
   const ms = typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) ? Date.parse(v) : NaN;
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 };
@@ -23,7 +23,8 @@ function premio(p) {
     : null;
 }
 
-function elegir(t) {
+// Lo que se enseña de un torneo. También lo usa su ficha (src/torneo.js).
+export function elegir(t) {
   const slug = typeof t.slug === "string" && /^[a-z0-9][a-z0-9-]{0,139}$/.test(t.slug) ? t.slug : null;
   const nombre = texto(t.nombre, 80);
   if (!slug || !nombre) return null;

@@ -168,6 +168,15 @@ test('al volver atrás con un diálogo abierto, se cierra y la dirección es la 
   });
   await page.locator('#va-page[data-route="torneos"]').waitFor();
   assert.equal(new URL(page.url()).hash, '#torneos');
+  // Ni volver a entrar antes de que el navegador avise de que el diálogo se ha cerrado (el aviso llega un poco después).
+  await page.goto(baseNavegador(e) + '/#equipos?crear');
+  await d.waitFor();
+  await d.evaluate((el) => new Promise((listo) => {
+    el.addEventListener('close', () => setTimeout(listo));
+    addEventListener('hashchange', () => history.replaceState(null, '', '#equipos?crear'), { once: true });
+    history.back();
+  }));
+  assert.equal(new URL(page.url()).hash, '#equipos?crear');
 });
 
 test('un enlace de invitación abre el código escrito y no te mete solo', async (t) => {

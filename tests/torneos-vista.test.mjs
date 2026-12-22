@@ -74,7 +74,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los torneos de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Torneos de VANTS');
   assert.equal(await page.title(), 'VANTS · Torneos de VANTS');
-  assert.equal(await vista.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '/torneos/crear');
+  assert.equal(await vista.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '#torneos?proponer');
 
   const pestanas = vista.getByRole('tab');
   assert.deepEqual((await pestanas.allTextContents()).map((s) => s.trim()), ['Descubrir', 'Mis torneos', 'Finalizados']);
@@ -90,7 +90,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.match(await copa.innerText(), /\$500/);
   assert.match(await copa.innerText(), /Copa CS2 de enero/);
   assert.match(await copa.innerText(), /16 equipos/);
-  assert.equal(await copa.locator('a').getAttribute('href'), '/torneos/copa-cs2-enero');
+  assert.equal(await copa.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.doesNotMatch(await vista.innerText(), /VANTS Valorant Open|CS2 Masters|Fortnite|30 duelos|USDC|overskill/i);
 
   // Filtro por juego.
@@ -122,7 +122,7 @@ test('con sesión, «Mis torneos» lista inscripciones y torneos propuestos', as
   const inscripcion = panel.locator('[data-lista="inscripciones"][aria-busy="false"] li').first();
   await inscripcion.waitFor();
   assert.match(await inscripcion.innerText(), /Copa CS2 de enero[\s\S]*<i>Los Prueba<\/i> \[LP\][\s\S]*Confirmada/);
-  assert.equal(await inscripcion.locator('a').getAttribute('href'), '/torneos/copa-cs2-enero');
+  assert.equal(await inscripcion.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.equal(await inscripcion.locator('i', { hasText: 'Los Prueba' }).count(), 0, 'el nombre del equipo es texto');
   const propuesto = panel.locator('[data-lista="propuestos"][aria-busy="false"] li').first();
   await propuesto.waitFor();
@@ -171,7 +171,7 @@ test('la dirección puede abrir una pestaña: #torneos?mios y #torneos?finalizad
   await page.goto(page.url().split('#')[0] + '#torneos?mios');
   await vista.getByText('Entra para ver tus torneos').waitFor();
   assert.match(await elegida.innerText(), /^mis torneos$/i);
-  await page.goto(page.url().split('#')[0] + '#torneos?otra-cosa');
+  await page.goto(page.url().split('#')[0] + '#torneos?Otra=cosa');
   await vista.getByText('Copa CS2 de enero').waitFor();
   assert.match(await elegida.innerText(), /^descubrir$/i);
 });

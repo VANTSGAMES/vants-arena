@@ -71,6 +71,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
    Soporte (`src/soporte.js`): `GET /api/arena/soporte` (tus consultas y su estado) y `POST /api/arena/soporte/enviar`. Las
    guarda `vants-integraciones` (`/soporte`), que avisa al equipo en Discord y admite 5 al día por jugador.
+   Torneos (`src/torneo.js`): `GET /api/arena/torneos/<slug>` es la ficha pública (datos, equipos confirmados, cuadro y
+   partidos, sin capitanes ni identificadores) y `/api/arena/competir` lo de cada jugador: GET (inscripciones, equipos y si
+   tiene plan) y `POST /inscribir` y `/proponer`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o
+   tiene plazas, así que se comprueba aquí. Las propuestas no caben hoy en su tabla y van como consulta de soporte
+   (`docs/web-anterior.md`).
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
@@ -168,8 +173,8 @@ Pendiente:
     `interfaz.css`, `html[data-va-sesion]`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2 y rango de VALORANT; Día y Semana esperan al buscador de VANTS y lo dicen. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (inscripciones y torneos propuestos, recursos de
-    cuenta `inscripciones` y `propuestos`) y Finalizados; el detalle, la inscripción y «Proponer torneo»
-    siguen en las páginas de `vants` (`/torneos/<slug>`, `/torneos/crear`). Inicio con datos reales
+    cuenta `inscripciones` y `propuestos`) y Finalizados; la ficha con su cuadro y la inscripción en
+    `#torneos?<slug>` (`torneo.js`) y «Proponer torneo» en `#torneos?proponer` (`proponer.js`). Inicio con datos reales
     (`public/arena/inicio.js`): cifras, modos, directos, torneos, jugadas recientes y los dos rankings; sin
     sorteos ni rachas porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
@@ -185,7 +190,7 @@ Pendiente:
     `#recompensas?codigo`, `?canje` y `?historial` lo abren directamente. Las secciones de ejemplo de la demo que ya existen
     de verdad redirigen a ella (`MUDADAS` en `public/arena/principal.js`).
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
-    Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren `/torneos/<slug>` y los eventos su enlace.
+    Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
     con foto, nombre y conexiones, pestañas, y dos columnas: tus jugadas (recurso `clips`), tu sello y tu año en VANTS
     (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas

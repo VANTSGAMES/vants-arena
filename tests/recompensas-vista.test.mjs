@@ -171,7 +171,7 @@ test('con sesión: saldo, racha, bono diario que se reclama, torneos en juego e 
   await torneos.first().waitFor();
   assert.equal(await torneos.count(), 1, 'sin los torneos acabados ni las inscripciones rechazadas');
   assert.match(await torneos.first().innerText(), /Copa CS2 de enero[\s\S]*<i>Los Prueba<\/i> \[LP\]/);
-  assert.equal(await torneos.first().locator('a').getAttribute('href'), '/torneos/copa-cs2-enero');
+  assert.equal(await torneos.first().locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
 
   await resumen.getByRole('button', { name: 'Reclamar bono' }).click();
   await panel.getByRole('status').filter({ hasText: '+21 créditos' }).waitFor();

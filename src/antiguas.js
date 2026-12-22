@@ -9,6 +9,7 @@ const EXACTAS = new Map(
     "/#torneos": ["/torneos", "/torneos/competir", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
     "/#torneos?finalizados": ["/resultados"],
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
+    "/#torneos?proponer": ["/torneos/crear"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
     "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
     "/#equipos?mios": ["/mi-equipo", "/mi-equipo/plantilla"],
@@ -57,7 +58,7 @@ export function destinoAntiguo(url) {
   if (ruta === "/perfil/cuentas") return conexiones(url);
   const exacta = EXACTAS.get(ruta) ?? (search ? undefined : SIN_CONSULTA.get(ruta));
   if (exacta) return exacta;
-  const noticia = ruta.match(/^\/noticias\/([^/]+)$/);
-  if (noticia) return "/#novedades" + (/^[a-z0-9][a-z0-9-]{0,139}$/.test(noticia[1]) ? "?" + noticia[1] : "");
+  const ficha = ruta.match(/^\/(noticias|torneos)\/([^/]+)$/);
+  if (ficha) return (ficha[1] === "noticias" ? "/#novedades" : "/#torneos") + (/^[a-z0-9][a-z0-9-]{0,139}$/.test(ficha[2]) ? "?" + ficha[2] : "");
   return FAMILIAS.find(([patron]) => patron.test(ruta))?.[1] ?? null;
 }
