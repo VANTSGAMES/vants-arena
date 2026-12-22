@@ -93,10 +93,10 @@ test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en 
   assert.deepEqual(errores, []);
 });
 
-test('con sesión no se ocultan la sala, la columna de comunidad ni la billetera', async (t) => {
+test('con sesión Jugar es la cola de VANTS y siguen la columna de comunidad y la billetera', async (t) => {
   const { page, errores } = await preparar(t, { sesion: true, ruta: '/#cs2/play' });
-  assert.ok(await oculto(page.locator('#va-page[data-route="cs2/play"]')));
-  assert.ok(await page.locator('#root > main:not(#va-page)').isVisible());
+  await page.locator('#va-page[data-route="cs2/play"] .va-jg').waitFor();
+  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')));
   assert.ok(await page.locator('#va-rail').isVisible());
   assert.ok(await page.locator('.identity .purse').isVisible());
   assert.ok(await page.locator('footer#va-pie').isVisible());

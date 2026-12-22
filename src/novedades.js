@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-jugar-cola",
+    fecha: "2026-12-22T01:39:00Z",
+    titulo: "Jugar ya busca partida de verdad",
+    resumen: "Invita a tus amigos con un enlace, elige 1v1, 2v2 o 5v5 y región, y la cola de VANTS forma los equipos con mapa. Al acabar, apuntáis el resultado.",
+    enlace: "#cs2/play",
+    arte: "vs",
+  },
+  {
     id: "mejora-perfil-portada",
     fecha: "2026-12-22T00:45:00Z",
     titulo: "Un perfil nuevo, con portada y tu año en VANTS",
