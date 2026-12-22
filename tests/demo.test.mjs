@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
-const AVISO = 'Has entrado con tu cuenta VANTS. El resto de Arena es una demo: aquí no se compra ni se registra nada.';
+const AVISO = 'Esta sección todavía es una demostración: aquí no se compra ni se registra nada.';
 // El token trae otro nombre: la demo debe mostrar el nick de /api/arena/yo ("Jhoan").
 const JHOAN = { sub: 'google-oauth2|111', name: 'Nombre Del Token', picture: 'https://pic.test/111.png' };
 const lateral = (page) => page.locator('button.feiss');
@@ -55,13 +55,17 @@ test('arena-sesion.js en la demo', async (t) => {
     }
   });
 
-  await t.test('con sesión se ve el aviso exacto', async () => {
-    const { browser, page } = await abrir(e, '/', { cookie: e.int.crearSesion(JHOAN) });
+  await t.test('con sesión, el aviso sale en las secciones de demostración y no en las propias', async () => {
+    const { browser, page } = await abrir(e, '/#planes', { cookie: e.int.crearSesion(JHOAN) });
     try {
       const aviso = page.locator('#vants-aviso-sesion');
       await aviso.waitFor();
       assert.equal((await aviso.innerText()).trim(), AVISO);
-      assert.ok(await aviso.isVisible());
+      for (const propia of ['inicio', 'equipos', 'torneos', 'perfil', 'cs2/play']) {
+        await page.evaluate((h) => { location.hash = '#' + h; }, propia);
+        await page.locator(`#va-page[data-route="${propia}"]`).waitFor();
+        await aviso.waitFor({ state: 'hidden' });
+      }
     } finally {
       await browser.close();
     }

@@ -4,6 +4,7 @@
 import { Response } from 'miniflare';
 
 const COOKIE = 'vants_rt';
+const JUGADOR_111 = 'google-oauth2|111';
 const OTP_MAX_ATTEMPTS = 5; // igual que integraciones/src/auth.js
 
 let contador = 0;
@@ -45,7 +46,7 @@ export function crearIntFalso() {
   function respuestaSesion(user) {
     const { refresh, access } = emitir(user);
     return json(
-      { ok: true, access_token: access, refresh_token: refresh, expires_in: 3600, user: { email: null, picture: null, ...user } },
+      { ok: true, access_token: access, refresh_token: refresh, expires_in: int.duracion, user: { email: null, picture: null, ...user } },
       200,
       [['set-cookie', cookieRt(refresh, 2592000)]],
     );
@@ -54,11 +55,26 @@ export function crearIntFalso() {
   const int = {
     refreshes: 0,
     revocaciones: 0,
+    duracion: 3600, // segundos que vale cada acceso
     ultimaPeticion: null,
     otp: new Map(),
     fallarRefresh: false,
     fallarMe: false, // código de estado (p. ej. 500) para simular /auth/me caído
     usuariosEmail: new Map(), // email -> user devuelto al verificar
+    // Créditos (GET /creditos) y equipos (GET /mis-equipos) en vivo, por cuenta. El jugador 111 de
+    // fixtures/datos.sql tiene saldo, movimientos y equipo; cualquier otro, una cuenta sin estrenar.
+    creditos: new Map([[JUGADOR_111, {
+      saldo: 980, tope: 5000, racha: 3, bono_hoy: false,
+      movimientos: Array.from({ length: 12 }, (_, i) => ({ delta: (12 - i) * 10, motivo: 'bono-' + String(12 - i).padStart(2, '0'), ref: 'interno', creado: `2026-12-${String(12 - i).padStart(2, '0')} 10:00:00` })),
+    }]]),
+    equipos: new Map([[JUGADOR_111, [{
+      slug: 'los-v', nombre: 'Los V', tag: 'LV', juego: 'cs2', region: 'LATAM', logo_url: null, capitan: true, codigo: 'SECRETO1',
+      miembros: [
+        { id: JUGADOR_111, nick: 'Jhoan', rol: 'capitan', unido: '2026-11-01 10:00:00', yo: true },
+        { id: 'google-oauth2|222', nick: 'OtroJugador', rol: 'jugador', unido: '2026-11-02 10:00:00', yo: false },
+      ],
+    }]]]),
+    fallan: new Set(), // rutas de servicio que responden 502
 
     crearSesion(user) {
       const refresh = nuevo('rt');
@@ -98,6 +114,14 @@ export function crearIntFalso() {
         const user = a.startsWith('Bearer ') ? accesos.get(a.slice(7).trim()) : null;
         if (!user) return json({ ok: false, error: 'sin_sesion' }, 401);
         return json({ ok: true, user: { email: null, picture: null, amr: ['rt'], ...user } });
+      }
+
+      if (m === 'GET' && (p === '/creditos' || p === '/mis-equipos')) {
+        if (int.fallan.has(p)) return new Response('caído', { status: 502 });
+        const user = accesos.get((request.headers.get('authorization') || '').replace(/^Bearer /, ''));
+        if (!user) return json({ ok: false, error: 'sin_sesion' }, 401);
+        if (p === '/creditos') return json({ ok: true, ...(int.creditos.get(user.sub) ?? { saldo: 0, tope: 500, racha: 0, bono_hoy: false, movimientos: [] }) });
+        return json({ ok: true, equipos: int.equipos.get(user.sub) ?? [] });
       }
 
       if (p === '/auth/email/start' && m === 'POST') {

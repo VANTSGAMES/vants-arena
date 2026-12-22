@@ -42,8 +42,9 @@ function datosIniciales() {
   };
 }
 
-async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', datos = datosIniciales() } = {}) {
+async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', datos = datosIniciales(), servicios = [] } = {}) {
   const int = crearIntFalso();
+  int.fallan = new Set(servicios);
   const original = int.fetch;
   int.fetch = async (request) => {
     if (new URL(request.url).pathname === '/clips/mios') {
@@ -146,7 +147,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
 
     // Créditos VANTS: saldo, racha, lo ganado y lo gastado, y los últimos movimientos.
     const creditos = bloque(vista, 'creditos');
-    assert.match(await creditos.locator('.va-pf-emblema').innerText(), /250[\s\S]*créditos/i);
+    assert.match(await creditos.locator('.va-pf-emblema').innerText(), /980[\s\S]*créditos/i);
     assert.match(await creditos.locator('.va-pf-cifras').innerText(), /Racha[\s\S]*3 días[\s\S]*Ganado[\s\S]*\+750[\s\S]*Gastado[\s\S]*0[\s\S]*Último[\s\S]*12 dic 2026/i);
     assert.equal(await enlace(creditos, 'Ganar créditos').getAttribute('href'), '#recompensas');
     assert.equal(await creditos.locator('.va-pf-movimientos li').count(), 10);
@@ -163,8 +164,8 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     // Tus equipos: tarjeta con juego y rol.
     const equipos = bloque(vista, 'equipos');
     assert.equal(await equipos.locator('.va-pf-equipos li').count(), 1);
-    assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /los-v[\s\S]*CS2[\s\S]*Capitán/i);
-    assert.equal(await enlace(equipos, 'Ver equipos').getAttribute('href'), '#equipos');
+    assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /Los V[\s\S]*CS2[\s\S]*Capitán/);
+    assert.equal(await enlace(equipos, 'Gestionar').getAttribute('href'), '#equipos?mios');
 
     // Nada de la referencia que VANTS no tiene, ni logros antiguos, ni texto sin escapar.
     assert.doesNotMatch(await vista.innerText(), /logro|insignia|amigos|comentario|FEISS/i);
@@ -186,6 +187,19 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.deepEqual(errores, []);
   });
 
+  await t.test('si los créditos o los equipos no responden, se dice en su bloque y el resto sigue', async (t) => {
+    const datos = datosIniciales();
+    const { page, errores } = await preparar(t, { datos, servicios: ['/creditos', '/mis-equipos'] });
+    const vista = await verPerfil(page);
+    assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Jhoan');
+    await bloque(vista, 'creditos').getByRole('alert').filter({ hasText: 'No se pudieron cargar tus créditos' }).waitFor();
+    await bloque(vista, 'equipos').getByRole('alert').filter({ hasText: 'No se pudieron cargar tus equipos' }).waitFor();
+    assert.doesNotMatch(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /\d/, 'nunca un saldo inventado');
+    assert.equal(await vista.locator('.va-pf-bienvenida').count(), 0, 'no es un jugador nuevo');
+    await bloque(vista, 'jugadas').locator('.va-pf-clips li').first().waitFor();
+    assert.deepEqual(errores, []);
+  });
+
   await t.test('la antigua dirección /perfil lleva al perfil de Arena', async (t) => {
     const { page } = await preparar(t, { ruta: '/perfil' });
     const vista = await verPerfil(page);
@@ -200,11 +214,11 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     const vista = await verPerfil(page);
     assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Recién Llegado');
     assert.match(await vista.locator('.va-pf-bienvenida').innerText(), /Bienvenid[\s\S]*Recién Llegado/);
-    assert.doesNotMatch(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /\d/);
+    assert.match(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /^0\s+créditos$/i);
     assert.equal(await vista.locator('.va-pf-movimientos li').count(), 0);
     assert.match(await bloque(vista, 'creditos').innerText(), /Todavía no hay movimientos/);
     assert.match(await bloque(vista, 'equipos').innerText(), /Aún no estás en ningún equipo/);
-    assert.equal(await enlace(bloque(vista, 'equipos'), 'Explorar equipos').getAttribute('href'), '#equipos');
+    assert.equal(await enlace(bloque(vista, 'equipos'), 'Crear o unirme a un equipo').getAttribute('href'), '#equipos?mios');
     await bloque(vista, 'jugadas').getByText('Todavía no has subido jugadas.').waitFor();
     assert.equal(await enlace(bloque(vista, 'jugadas'), 'Subir una jugada').getAttribute('href'), '#cs2/clips/manage');
     await bloque(vista, 'sello').getByText('Juega en el buscador de VANTS para descubrir tu sello.').waitFor();

@@ -1,6 +1,6 @@
 // La sección Equipos de Arena muestra los equipos reales (GET /api/arena/equipos) con la forma de la
 // web de referencia: cabecera, pestañas («Mis equipos» solo con sesión), «Crear equipo», tarjetas de
-// equipo y los jugadores de las plantillas. Crear y gestionar un equipo sigue en /mi-equipo.
+// equipo y los jugadores de las plantillas. Llevar un equipo se prueba en mis-equipos-vista.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -8,7 +8,7 @@ import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
-const jugador = { sub: 'google-oauth2|333', name: 'Runa' };
+const CREAR = '/entrar?volver=' + encodeURIComponent('/#equipos?crear');
 
 const datosIniciales = () => ({
   lista: [
@@ -26,18 +26,16 @@ const datosIniciales = () => ({
   miembros: {
     'meta-sports': [{ nick: 'FOSST', rol: 'capitan', nivel: 7, elo: 1650, slug: 'fosst-valorant', pid: 'p1', avatar: 'https://lh3.googleusercontent.com/a/fosst=s96-c' }],
   },
-  mios: [{ slug: 'los-prueba', nombre: '<b>Los Prueba</b>', tag: 'LP', juego: 'cs2', region: 'LATAM', capitan: true, codigo: 'SECRETO' }],
   falla: false,
 });
 
-async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
+async function preparar(t, { movil = false, cambiar } = {}) {
   const datos = datosIniciales();
   cambiar?.(datos);
   const int = crearIntFalso();
   const original = int.fetch;
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
-    if (ruta === '/mis-equipos') return Response.json({ ok: true, equipos: datos.mios });
     const slug = ruta.match(/^\/equipos\/([a-z0-9-]+)$/)?.[1];
     if (slug) return Response.json({ ok: true, vants: slug in datos.miembros, miembros: datos.miembros[slug] ?? [] });
     return original(request);
@@ -53,7 +51,7 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
   };
   const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
   t.after(() => e.dispose());
-  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  const { page, browser } = await abrir(e, '/');
   t.after(() => browser.close());
   page.setDefaultTimeout(6500);
   const errores = [];
@@ -62,7 +60,7 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
   page.on('request', (r) => r.url().includes('/api/arena/equipos') && pedidas.push(r.url()));
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto(baseNavegador(e) + '/#equipos');
-  await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  await page.locator('html[data-va-sesion="no"]').waitFor({ state: 'attached' });
   await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
   const vista = page.locator('#va-page[data-route="equipos"]');
   await vista.waitFor();
@@ -78,7 +76,7 @@ test('Equipos muestra los equipos reales con la forma de la referencia', async (
   assert.equal(await texto(vista.locator('h1')), 'Equipos de VANTS');
   assert.equal(await page.title(), 'VANTS · Equipos de VANTS');
   assert.deepEqual((await vista.getByRole('tab').allTextContents()).map((s) => s.trim()), ['Descubrir equipos'], 'sin sesión no hay «Mis equipos»');
-  assert.equal(await vista.getByRole('link', { name: 'Crear equipo' }).first().getAttribute('href'), '/mi-equipo');
+  assert.equal(await vista.getByRole('link', { name: 'Crear equipo' }).first().getAttribute('href'), CREAR);
 
   const equipos = vista.locator('[data-bloque="equipos"]');
   const tarjetas = equipos.locator('ul.va-eq-lista > li');
@@ -108,22 +106,6 @@ test('Equipos muestra los equipos reales con la forma de la referencia', async (
   assert.deepEqual(errores, []);
 });
 
-test('con sesión, «Mis equipos» lista los equipos de la cuenta', async (t) => {
-  const { vista, errores } = await preparar(t, { sesion: true });
-  const pestanas = vista.getByRole('tab');
-  assert.deepEqual((await pestanas.allTextContents()).map((s) => s.trim()), ['Descubrir equipos', 'Mis equipos']);
-  await vista.getByRole('tab', { name: 'Mis equipos' }).click();
-  const panel = vista.getByRole('tabpanel');
-  const fila = panel.locator('[data-lista="mios"][aria-busy="false"] li').first();
-  await fila.waitFor();
-  assert.match(await texto(fila), /<b>Los Prueba<\/b>/);
-  assert.match(await texto(fila), /LP · CS2 · LATAM/);
-  assert.match(await texto(fila), /Capitán/);
-  assert.equal(await fila.locator('a').getAttribute('href'), '/mi-equipo');
-  assert.doesNotMatch(await vista.innerText(), /SECRETO/);
-  assert.deepEqual(errores, []);
-});
-
 test('sin equipos se dice; si falla la carga se puede reintentar', async (t) => {
   const { vista, datos, errores } = await preparar(t, { cambiar: (d) => { d.falla = true; } });
   const panel = vista.getByRole('tabpanel');
@@ -134,7 +116,7 @@ test('sin equipos se dice; si falla la carga se puede reintentar', async (t) => 
   datos.lista = [];
   await panel.getByRole('button', { name: 'Reintentar' }).click();
   await panel.getByText('Todavía no hay equipos').waitFor();
-  assert.equal(await panel.getByRole('link', { name: 'Crear equipo' }).getAttribute('href'), '/mi-equipo');
+  assert.equal(await panel.getByRole('link', { name: 'Crear equipo' }).getAttribute('href'), CREAR);
   assert.ok(await oculto(vista.locator('[data-bloque="jugadores"]')), 'sin equipos no hay lista de jugadores');
   assert.deepEqual(errores, []);
 });

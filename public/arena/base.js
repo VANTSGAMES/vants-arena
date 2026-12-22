@@ -77,6 +77,46 @@ export function dialogo(id, titulo, clase = '') {
   return d;
 }
 export const cerrar = `<button type="button" data-close aria-label="Cerrar">${icono('cerrar')}</button>`;
+// Diálogo con un formulario. `hacer(campos)` hace el trabajo: si lanza un error se enseña mensaje(error.codigo) y el
+// diálogo sigue abierto; si no, se cierra. Con `valido(campos)`, el botón solo se activa cuando devuelve true.
+// `titulo` y los botones son texto; `cuerpo` es HTML ya escapado.
+export function dialogoForm({ id, titulo, cuerpo, boton, cancelar = '', peligro = false, valido, mensaje, hacer }) {
+  const d = dialogo(id, titulo, 'va-jg-dialogo');
+  d.innerHTML = `<form class="va-jg-form">
+    <div class="va-jg-dialogo-cabeza"><h2>${esc(titulo)}</h2>${cerrar}</div>
+    ${cuerpo}
+    <p class="va-jg-error" role="alert" hidden></p>
+    <div class="va-dialogo-botones">${cancelar ? `<button type="button" class="va-btn" data-close>${esc(cancelar)}</button>` : ''}
+      <button type="submit" class="va-btn ${peligro ? 'va-peligro' : 'va-accent'}">${esc(boton)}</button></div>
+  </form>`;
+  const form = d.querySelector('form');
+  const enviar = form.querySelector('[type="submit"]');
+  const aviso = form.querySelector('.va-jg-error');
+  const campos = () => Object.fromEntries(new FormData(form));
+  if (valido) {
+    enviar.disabled = !valido(campos());
+    form.addEventListener('input', () => (enviar.disabled = !valido(campos())));
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (enviar.disabled) return;
+    enviar.disabled = true;
+    aviso.hidden = true;
+    try {
+      await hacer(campos());
+      d.close();
+    } catch (error) {
+      aviso.textContent = mensaje(error?.codigo);
+      aviso.hidden = false;
+      enviar.disabled = false;
+    }
+  });
+  d.showModal();
+  form.querySelector('input, select, textarea')?.focus();
+  return d;
+}
+// Página de entrada que, al terminar, vuelve a esta sección de Arena (/entrar solo acepta secciones).
+export const entrarYVolver = (seccion = location.hash.slice(1)) => '/entrar?volver=' + encodeURIComponent('/#' + seccion);
 export async function salir() {
   if (document.body.hasAttribute('data-va-logout')) return;
   document.body.setAttribute('data-va-logout', '');

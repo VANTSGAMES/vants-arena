@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
-import { sha16, subjectsDeCuenta } from '../src/yo.js';
+import { sha16 } from '../src/huella.js';
+import { subjectsDeCuenta } from '../src/yo.js';
 
 async function tokenDe(e, user) {
   const rt = e.int.crearSesion(user);
@@ -35,19 +36,21 @@ test('GET /api/arena/yo', async (t) => {
     assert.equal(d.nuevo, false);
     assert.equal(d.jugador.nick, 'Jhoan');
     assert.equal(d.jugador.foto, 'https://img.test/111.png');
-    assert.equal(d.creditos.saldo, 250);
+    // Créditos y equipos salen en vivo de vants-integraciones, no de la copia de la migración (saldo 250).
+    assert.equal(d.creditos.saldo, 980);
     assert.equal(d.creditos.racha, 3);
-    assert.equal(d.creditos.actualizado, '2026-12-10 10:00:00');
     assert.equal(d.creditos.movimientos.length, 10);
     assert.deepEqual(d.creditos.movimientos[0], { delta: 120, motivo: 'bono-12', creado: '2026-12-12 10:00:00' });
     const fechas = d.creditos.movimientos.map((m) => m.creado);
     assert.deepEqual(fechas, [...fechas].sort().reverse());
-    assert.deepEqual(d.equipos, [{ slug: 'los-v', juego: 'cs2', rol: 'capitan', unido: '2026-11-01 10:00:00' }]);
+    assert.deepEqual(d.equipos, [
+      { slug: 'los-v', nombre: 'Los V', tag: 'LV', juego: 'cs2', region: 'LATAM', logo: null, rol: 'capitan', unido: '2026-11-01 10:00:00' },
+    ]);
   });
 
   await t.test('no muestra datos de otro jugador', async () => {
     const texto = await (await yo(e, await tokenDe(e, JHOAN))).text();
-    for (const ajeno of ['999', 'otros', 'OtroJugador', 'OtroPublico', 'mov-de-otros', 'img.test/222']) {
+    for (const ajeno of ['999', 'otros', 'OtroJugador', 'OtroPublico', 'mov-de-otros', 'img.test/222', 'google-oauth2|', 'SECRETO1', 'interno']) {
       assert.ok(!texto.includes(ajeno), ajeno);
     }
   });
@@ -78,7 +81,7 @@ test('GET /api/arena/yo', async (t) => {
     const nuevo = { sub: 'vants|nuevo', name: 'Nuevo Jugador', picture: 'https://pic.test/nuevo.png' };
     const d1 = await (await yo(e, await tokenDe(e, nuevo))).json();
     assert.equal(d1.nuevo, true);
-    assert.equal(d1.creditos, null);
+    assert.deepEqual(d1.creditos, { saldo: 0, racha: 0, movimientos: [] });
     assert.deepEqual(d1.equipos, []);
     assert.equal(d1.jugador.nick, 'Nuevo Jugador');
     assert.equal(d1.jugador.foto, 'https://pic.test/nuevo.png');
@@ -98,6 +101,16 @@ test('GET /api/arena/yo', async (t) => {
     } finally {
       e.int.fallarMe = false;
     }
+  });
+
+  await t.test('si no se pueden leer los créditos o los equipos, el perfil llega igual y lo dice con null', async () => {
+    e.int.fallan.add('/creditos');
+    let d = await (await yo(e, await tokenDe(e, JHOAN))).json();
+    assert.deepEqual([d.ok, d.jugador.nick, d.creditos, d.equipos.length], [true, 'Jhoan', null, 1], 'nunca se enseña la copia antigua');
+    e.int.fallan = new Set(['/mis-equipos']);
+    d = await (await yo(e, await tokenDe(e, JHOAN))).json();
+    assert.deepEqual([d.ok, d.creditos.saldo, d.equipos], [true, 980, null]);
+    e.int.fallan.clear();
   });
 
   await t.test('sin cabeceras CORS y no-store', async () => {

@@ -1,18 +1,16 @@
 // GET /api/arena/yo — perfil, créditos y equipos del jugador que ha iniciado sesión.
 //
-// La sesión la valida vants-integraciones (GET /auth/me con el mismo Bearer). Los datos salen
-// de vantsgg-data-v1 y solo de subjects que pertenecen con certeza a la cuenta: su propio sub
-// y los google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails ni vínculos.
+// La sesión la valida vants-integraciones (GET /auth/me con el mismo Bearer). Los créditos y los equipos se
+// leen allí en vivo (/creditos y /mis-equipos); si uno falla sale null, nunca una copia antigua. El nombre y la
+// foto salen de vantsgg-data-v1 y solo de subjects que pertenecen con certeza a la cuenta: su propio sub y los
+// google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails, vínculos ni identificadores.
 // Logros e insignias no se leen (dataset 'ach' nunca se consulta).
+import { pedirServicio } from "./acciones.js";
 import { json } from "./http.js";
+import { sha16 } from "./huella.js";
+import { equiposDeCuenta } from "./mis-equipos.js";
 
 const MOVIMIENTOS = 10;
-
-// Igual que integraciones/src/perfiles.js: primeros 8 bytes de SHA-256 en hex.
-export async function sha16(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
-  return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
-}
 
 export function subjectsDeCuenta(sub, links) {
   const subjects = [sub];
@@ -45,11 +43,11 @@ export async function usuarioDeSesion(request, env) {
 }
 
 // Fila de arena_migration_rows (dataset 'main') de una entidad cuyo campo `campo` está en `valores`.
-function filasDe(env, entidad, campo, valores, extra = "") {
+function filasDe(env, entidad, campo, valores) {
   const huecos = valores.map(() => "?").join(",");
   return env.DB.prepare(
     `SELECT payload FROM arena_migration_rows
-      WHERE dataset = 'main' AND entity = ? AND json_extract(payload, '$.${campo}') IN (${huecos}) ${extra}`
+      WHERE dataset = 'main' AND entity = ? AND json_extract(payload, '$.${campo}') IN (${huecos})`
   ).bind(entidad, ...valores);
 }
 const payloads = (res) => (res.results || []).map((f) => JSON.parse(f.payload));
@@ -85,6 +83,17 @@ export async function identidadVisible(env, user, subjects = [user.sub]) {
   return { nick: String(nick).slice(0, 40), foto: fotoUrl };
 }
 
+async function creditosDeCuenta(env, request) {
+  const d = await pedirServicio(env.VANTS_INT, "https://int.vants.cc/creditos", request, { espera: 5000 });
+  return {
+    saldo: Number(d.saldo) || 0,
+    racha: Number(d.racha) || 0,
+    movimientos: (Array.isArray(d.movimientos) ? d.movimientos : [])
+      .slice(0, MOVIMIENTOS)
+      .map((m) => ({ delta: Number(m.delta) || 0, motivo: String(m.motivo || ""), creado: String(m.creado || "") })),
+  };
+}
+
 export async function manejarYo(request, env) {
   let user;
   try {
@@ -101,45 +110,12 @@ export async function manejarYo(request, env) {
       .bind(user.sub)
       .all()
   ).results;
-  const subjects = subjectsDeCuenta(user.sub, links);
 
-  const [{ nick, foto: fotoUrl }, [creditos, miembros]] = await Promise.all([
-    identidadVisible(env, user, subjects),
-    env.DB.batch([
-      filasDe(env, "integ_creditos", "auth0_sub", subjects),
-      filasDe(env, "integ_equipo_miembros", "auth0_sub", subjects),
-    ]),
+  const [{ nick, foto }, creditos, equipos] = await Promise.all([
+    identidadVisible(env, user, subjectsDeCuenta(user.sub, links)),
+    creditosDeCuenta(env, request).catch(() => null),
+    equiposDeCuenta(env, request).catch(() => null),
   ]);
 
-  let saldo = null;
-  const filasCreditos = payloads(creditos);
-  const c = filasCreditos.find((f) => f.auth0_sub === user.sub) || filasCreditos[0];
-  if (c) {
-    const movs = payloads(
-      await filasDe(env, "integ_creditos_mov", "auth0_sub", [c.auth0_sub],
-        `ORDER BY json_extract(payload, '$.creado') DESC LIMIT ${MOVIMIENTOS}`).all()
-    );
-    saldo = {
-      saldo: Number(c.saldo) || 0,
-      racha: Number(c.racha) || 0,
-      actualizado: String(c.actualizado || ""),
-      movimientos: movs.map((m) => ({ delta: Number(m.delta) || 0, motivo: String(m.motivo || ""), creado: String(m.creado || "") })),
-    };
-  }
-
-  const filasMiembro = payloads(miembros).filter((m) => m.team_slug);
-  const slugs = [...new Set(filasMiembro.map((m) => m.team_slug))];
-  const juegos = new Map();
-  if (slugs.length) {
-    for (const eq of payloads(await filasDe(env, "integ_equipos", "slug", slugs).all())) juegos.set(eq.slug, eq.juego);
-  }
-  const vistos = new Set();
-  const equipos = [];
-  for (const m of filasMiembro) {
-    if (vistos.has(m.team_slug)) continue;
-    vistos.add(m.team_slug);
-    equipos.push({ slug: m.team_slug, juego: String(juegos.get(m.team_slug) || ""), rol: String(m.rol || ""), unido: String(m.unido || "") });
-  }
-
-  return json({ ok: true, nuevo, jugador: { nick, foto: fotoUrl, correoVerificado: user.email_verified === true }, creditos: saldo, equipos });
+  return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, creditos, equipos });
 }

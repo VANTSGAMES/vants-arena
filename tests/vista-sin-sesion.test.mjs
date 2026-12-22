@@ -119,3 +119,14 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   assert.ok(ultimo.y + ultimo.height <= barra.y, 'la barra inferior no tapa el pie');
   assert.deepEqual(errores, []);
 });
+
+test('sin sesión, una invitación a una sala de Jugar conserva su código al entrar', async (t) => {
+  const { page, errores } = await preparar(t, { ruta: '/#cs2/play?sala=ABC234' });
+  const panel = page.locator('#va-page[data-route="cs2/play"]');
+  await panel.waitFor();
+  assert.equal((await panel.locator('h1').innerText()).trim(), 'Te han invitado a una sala');
+  const vuelta = encodeURIComponent('/#cs2/play?sala=ABC234');
+  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam', exact: true }).getAttribute('href'), '/auth/steam/start?returnTo=' + vuelta);
+  assert.equal(await panel.getByRole('link', { name: 'Entra aquí' }).getAttribute('href'), '/entrar?volver=' + vuelta);
+  assert.deepEqual(errores, []);
+});

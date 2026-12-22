@@ -1,5 +1,6 @@
 // Vista sin sesión y pie de Arena, con la forma de la web de referencia (app.overskill.gg).
 // Textos, marca y enlaces son de VANTS.
+import { entrarYVolver } from './base.js';
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -9,15 +10,22 @@ export const STEAM_ICONO = trazo(
 );
 
 // Al volver de Steam, /es/cs2/play abre otra vez Jugar (src/worker.js).
-export const ENTRAR_CON_STEAM = '/auth/steam/start?returnTo=' + encodeURIComponent('/es/cs2/play');
+const conSteam = (vuelta) => '/auth/steam/start?returnTo=' + encodeURIComponent(vuelta);
+export const ENTRAR_CON_STEAM = conSteam('/es/cs2/play');
 
+// Con un enlace de invitación (#cs2/play?sala=CODIGO) se entra y se vuelve al mismo enlace, que mete en la sala.
 export function jugarSinSesion(page) {
+  const invitado = /^sala=[A-Za-z0-9]{6}$/.test(location.hash.split('?')[1] ?? '');
   page.innerHTML = `<section class="va-conecta" aria-labelledby="va-conecta-titulo">
   <span class="va-conecta-icono">${STEAM_ICONO}</span>
-  <h1 id="va-conecta-titulo">Conecta Steam para jugar</h1>
-  <p>Vincula tu cuenta de Steam y entra a la cola de CS2. Rankings, torneos y highlights se pueden ver sin cuenta.</p>
-  <a class="va-steam" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
-  <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>
+  <h1 id="va-conecta-titulo">${invitado ? 'Te han invitado a una sala' : 'Conecta Steam para jugar'}</h1>
+  <p>${
+    invitado
+      ? 'Entra con tu cuenta de Steam y te llevamos directo a la sala de tu amigo.'
+      : 'Vincula tu cuenta de Steam y entra a la cola de CS2. Rankings, torneos y highlights se pueden ver sin cuenta.'
+  }</p>
+  <a class="va-steam" href="${invitado ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+  <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="${entrarYVolver()}">Entra aquí</a>.</p>
 </section>`;
 }
 

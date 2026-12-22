@@ -1,11 +1,12 @@
-// Equipos de Arena con datos reales (GET /api/arena/equipos y, con sesión, la lectura de cuenta
-// «equipos»), con la forma de la web de referencia: cabecera, pestañas, «Crear equipo», tarjetas de
-// equipo y los jugadores de las plantillas. Textos y diseño propios. Crear un equipo, unirse con
-// código y gestionarlo sigue en la web anterior: /mi-equipo.
-// Reutiliza piezas de Torneos (va-tn-cabeza, va-tn-tabs, va-tn-filas), de Inicio (va-in-cabeza) y
-// de Ranking (va-rk-vacio, va-rk-nivel, va-rk-esqueleto).
-import { esc } from './base.js';
-import { leerCuenta } from './torneos.js';
+// Equipos de Arena con datos reales (GET /api/arena/equipos), con la forma de la web de referencia: cabecera,
+// pestañas, «Crear equipo», tarjetas de equipo y los jugadores de las plantillas. Textos y diseño propios.
+// Con sesión, «Mis equipos» (mis-equipos.js) crea, invita y lleva tus equipos. La dirección puede abrirla:
+// #equipos?mios, #equipos?crear o un enlace de invitación, #equipos?codigo=XXXXXXXX.
+// Reutiliza piezas de Torneos (va-tn-cabeza, va-tn-tabs), de Inicio (va-in-cabeza) y de Ranking (va-rk-vacio,
+// va-rk-nivel, va-rk-esqueleto).
+import { entrarYVolver, esc } from './base.js';
+import { arteJuego, nombreJuego } from './juegos.js';
+import { CODIGO, misEquipos } from './mis-equipos.js';
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -19,12 +20,8 @@ const ICONOS = {
   aviso: 'M12 3 2 20h20z M12 10v4m0 3v.1',
 };
 
-const CREAR = '/mi-equipo';
-const JUEGO = { cs2: 'CS2', valorant: 'VALORANT' };
-const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
 const ROSTER = 5;
 
-const nombreJuego = (j) => JUEGO[j] ?? esc(String(j).replace(/-/g, ' ').toUpperCase());
 const iniciales = (s) =>
   esc(
     String(s)
@@ -60,13 +57,13 @@ const cabeza = (icono, titulo, texto) =>
     <div><h2>${titulo}</h2><p>${texto}</p></div></div>`;
 
 function tarjeta(e) {
-  const meta = [e.juego ? nombreJuego(e.juego) : '', e.region ? esc(e.region) : ''].filter(Boolean).join(' · ');
+  const meta = [e.juego ? esc(nombreJuego(e.juego)) : '', e.region ? esc(e.region) : ''].filter(Boolean).join(' · ');
   const roster = e.plantilla.slice(0, ROSTER);
   const resto = e.plantilla.length - roster.length + Math.max(0, (e.miembros ?? 0) - e.plantilla.length);
   const cuenta =
     Number.isInteger(e.miembros) ? `<span class="va-eq-cuenta">${trazo(ICONOS.jugadores)}${e.miembros} ${e.miembros === 1 ? 'jugador' : 'jugadores'}</span>` : '';
   return `<li><article class="va-eq-tarjeta">
-    <div class="va-eq-arte" aria-hidden="true">${ARTE[e.juego] ? `<img src="${ARTE[e.juego]}" alt="" loading="lazy" decoding="async">` : ''}</div>
+    <div class="va-eq-arte" aria-hidden="true">${arteJuego(e.juego) ? `<img src="${arteJuego(e.juego)}" alt="" loading="lazy" decoding="async">` : ''}</div>
     <div class="va-eq-cuerpo">
       ${
         e.logo
@@ -108,22 +105,31 @@ function jugador(j) {
   </li>`;
 }
 
-function filaMia(e) {
-  const detalle = [e.tag ? esc(e.tag) : '', e.juego ? nombreJuego(e.juego) : '', e.region ? esc(e.region) : '']
-    .filter(Boolean)
-    .join(' · ');
-  return `<li><a class="va-tn-mia" href="${CREAR}">
-    <span><strong>${esc(e.nombre || e.slug || 'Equipo')}</strong>${detalle ? `<small>${detalle}</small>` : ''}</span>
-    <span class="va-tn-chip"${e.capitan ? ' data-estado="confirmado"' : ''}>${e.capitan ? 'Capitán' : 'Miembro'}</span>
-  </a></li>`;
+// Sin sesión, quien llega a «Mis equipos» o con una invitación entra primero y vuelve aquí mismo.
+function pideEntrar(consulta, codigo) {
+  if (codigo) {
+    return `<div class="va-me-invitacion"><div><strong>Te han invitado a un equipo</strong>
+      <p>Entra con tu cuenta VANTS y únete con el código <b>${esc(codigo)}</b>.</p></div>
+      <a class="va-rk-cta" href="${esc(entrarYVolver())}">Entrar para unirme</a></div>`;
+  }
+  if (consulta !== 'mios' && consulta !== 'crear') return '';
+  return `<div class="va-me-invitacion"><div><strong>Entra para llevar tu equipo</strong>
+    <p>Tu plantilla y el código para invitar a tus compañeros están en tu cuenta VANTS.</p></div>
+    <a class="va-rk-cta" href="${esc(entrarYVolver())}">Entrar</a></div>`;
 }
 
 export function equipos(page, usuario, signal) {
   const pestanas = [['descubrir', 'Descubrir equipos'], ...(usuario.conSesion ? [['mios', 'Mis equipos']] : [])];
-  let actual = 'descubrir';
+  const consulta = location.hash.split('?')[1] ?? '';
+  const invitacion = new URLSearchParams(consulta).get('codigo') ?? '';
+  const codigo = CODIGO.test(invitacion) ? invitacion.toUpperCase() : '';
+  let actual = usuario.conSesion && (codigo || ['mios', 'crear'].includes(consulta)) ? 'mios' : 'descubrir';
   let estado = 'cargando';
   let datos = null;
-  let mios = null; // la lectura de cuenta, una vez por visita; si falla, otra al volver a la pestaña
+  const mios = misEquipos(usuario, signal, () => elegir('mios'));
+  const crear = usuario.conSesion
+    ? (clase) => `<button type="button" class="${clase}" data-crear>${trazo(ICONOS.crear)}<span>Crear equipo</span></button>`
+    : (clase) => `<a class="${clase}" href="${esc(entrarYVolver('equipos?crear'))}">${trazo(ICONOS.crear)}<span>Crear equipo</span></a>`;
 
   page.innerHTML = `<section class="va-eq">
     <div class="va-tn-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.escudo)}</span>
@@ -135,8 +141,9 @@ export function equipos(page, usuario, signal) {
             `<button type="button" role="tab" id="va-eq-tab-${id}" aria-controls="va-eq-panel" aria-selected="${id === actual}" tabindex="${id === actual ? 0 : -1}">${trazo(ICONOS[id])}<span>${texto}</span></button>`,
         )
         .join('')}</div>
-      <a class="va-rk-cta va-eq-crear" href="${CREAR}">${trazo(ICONOS.crear)}<span>Crear equipo</span></a>
+      ${crear('va-rk-cta va-eq-crear')}
     </div>
+    ${usuario.conSesion ? '' : pideEntrar(consulta, codigo)}
     <div class="va-eq-panel" id="va-eq-panel" role="tabpanel" aria-labelledby="va-eq-tab-${actual}"></div>
   </section>`;
   const panel = page.querySelector('#va-eq-panel');
@@ -153,7 +160,7 @@ export function equipos(page, usuario, signal) {
     if (!datos.equipos.length) {
       return vacio('escudo', 'Todavía no hay equipos',
         'Crea el tuyo, invita a tus compañeros con un código y apuntaos juntos a los torneos de VANTS.',
-        `<a class="va-rk-secundario" href="${CREAR}">Crear equipo</a>`);
+        crear('va-rk-secundario'));
     }
     return `<div class="va-in-fila" data-bloque="equipos">
         ${cabeza('escudo', 'Equipos de la comunidad', 'Primero los que tienen más jugadores en su plantilla.')}
@@ -169,39 +176,16 @@ export function equipos(page, usuario, signal) {
       }`;
   }
 
-  function misEquipos() {
-    return `<div class="va-tn-bloque"><h2>Tus equipos</h2>
-      <ul class="va-tn-filas" data-lista="mios" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul>
-      <p class="va-eq-gestion">Para invitar con un código, cambiar el logo o salir de un equipo, entra en <a href="${CREAR}">Mi equipo</a>.</p></div>`;
-  }
-
-  function rellenarMios() {
-    const pedido = (mios ??= leerCuenta('equipos'));
-    pedido.then(
-      (items) =>
-        pintarMios(
-          items.length
-            ? items.map(filaMia).join('')
-            : `<li class="va-tn-nota">Todavía no tienes equipo. <a href="${CREAR}">Crea uno o únete con un código</a>.</li>`,
-        ),
-      () => {
-        if (mios === pedido) mios = null;
-        pintarMios('<li class="va-tn-nota" role="alert">No se pudieron cargar tus equipos. Vuelve a abrir la pestaña para intentarlo.</li>');
-      },
-    );
-  }
-
-  function pintarMios(html) {
-    const ul = panel.querySelector('[data-lista="mios"]');
-    if (!ul || signal.aborted) return;
-    ul.innerHTML = html;
-    ul.setAttribute('aria-busy', 'false');
-  }
-
   function pintar() {
-    panel.innerHTML = actual === 'mios' ? misEquipos() : descubrir();
+    mios.desmontar();
+    if (actual === 'mios') {
+      panel.innerHTML = '<div></div>';
+      mios.montar(panel.firstElementChild);
+      return;
+    }
+    panel.innerHTML = descubrir();
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
-    if (actual === 'mios') rellenarMios();
+    panel.querySelector('[data-crear]')?.addEventListener('click', mios.crear);
   }
 
   function elegir(id, foco = false) {
@@ -242,6 +226,11 @@ export function equipos(page, usuario, signal) {
     if (actual === 'descubrir') pintar();
   }
 
+  page.querySelector('.va-eq-barra [data-crear]')?.addEventListener('click', mios.crear);
   pintar();
   cargar();
+  if (!usuario.conSesion) return;
+  // Lo que pide la dirección se hace una vez: al cerrar el diálogo queda #equipos?mios y recargar no lo repite.
+  const pedido = codigo ? mios.unirse(codigo) : consulta === 'crear' ? mios.crear() : null;
+  pedido?.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search + '#equipos?mios'));
 }
