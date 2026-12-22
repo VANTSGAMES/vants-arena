@@ -593,13 +593,14 @@ dialog.va [data-close]:not(.va-btn) {
   position: fixed;
   right: 94px;
   bottom: 22px;
-  width: min(440px, calc(100vw - 112px));
+  width: min(384px, calc(100vw - 112px));
   height: min(560px, 87dvh);
   background: white;
   color: #101010;
   color-scheme: light;
-  --edge: #ddd;
-  --soft: #555;
+  --edge: #e6e6e8;
+  --soft: #66666b;
+  --ink: #101010;
   display: flex;
   flex-direction: column;
   border-radius: 14px;
@@ -611,7 +612,7 @@ dialog.va [data-close]:not(.va-btn) {
   right: 450px;
 }
 #va-chat.va-mini {
-  height: 58px;
+  height: 54px;
 }
 #va-chat.va-mini > :not(.va-head) {
   display: none;
@@ -619,13 +620,78 @@ dialog.va [data-close]:not(.va-btn) {
 .va-mini [data-mini] {
   transform: rotate(180deg);
 }
-#va-chat button:hover {
+#va-chat :is(button, a):hover {
   color: #333;
-  background: #ededed;
+}
+#va-chat button:hover,
+#va-chat button[aria-expanded='true'] {
+  background: #ededef;
 }
 #va-chat .va-head {
-  height: 58px;
-  padding: 8px 10px;
+  height: 54px;
+  padding: 8px 10px 8px 14px;
+  gap: 4px;
+}
+#va-chat .va-head button {
+  width: 32px;
+  border-radius: 8px;
+}
+#va-chat [data-hide] {
+  display: none;
+}
+.va-ch-titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.va-ch-titulo > img:first-child {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.va-ch-titulo i svg {
+  display: block;
+}
+#va-chat .va-ch-titulo b {
+  font-size: 15px;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.va-ch-titulo small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.va-ch-chapa,
+.va-contact em {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: #101010;
+  font: 700 12px/20px Chakra, sans-serif;
+  text-align: center;
+}
+.va-contact em {
+  margin-left: auto;
+}
+#va-rail [data-pendiente]::before,
+.va-shortcuts [data-pendiente]::before,
+#va-mobile[data-pendiente]::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  left: auto;
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
 }
 .va-langs {
   padding: 8px 12px;
@@ -642,56 +708,320 @@ dialog.va [data-close]:not(.va-btn) {
   background: #080808;
   color: white;
 }
+.va-ch-presentes {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.va-langs + .va-ch-presentes {
+  min-height: 0;
+  padding-block: 5px;
+}
+.va-ch-presentes > div {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.va-ch-presentes > div span + span {
+  margin-left: -8px;
+}
+.va-ch-presentes > span {
+  flex: none;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.va-ch-foto {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #101012;
+  box-shadow: 0 0 0 2px #fff;
+}
 .va-conversation {
   flex: 1;
+  min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   display: flex;
   flex-direction: column;
+}
+.va-conversation .va-empty {
+  margin: auto;
 }
 .va-conversation .va-empty i {
   background: #f7f7f7;
   border: 0;
 }
-.va-conversation > p {
-  align-self: end;
-  color: #111;
-  background: #eef9dd;
-  border-radius: 14px 14px 2px 14px;
-  padding: 9px 13px;
-  margin: 4px 0;
-  max-width: 90%;
+.va-ch-espera {
+  margin: auto !important;
+  color: var(--soft);
 }
-.va-conversation > p b {
-  display: block;
-  font-size: 12px;
+#va-chat .va-ch-mas {
+  align-self: center;
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #f4f4f5;
+  font-size: 13px;
 }
-#va-chat form {
+#va-chat .va-ch-dia {
   display: flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid #ddd;
-  box-shadow: 0 1px 5px #0002;
+  gap: 10px;
+  padding: 12px 0 4px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.va-ch-dia::before,
+.va-ch-dia::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--edge);
+}
+.va-ch-dia span::first-letter {
+  text-transform: uppercase;
+}
+.va-ch-dia span {
+  display: inline-block;
+}
+.va-ch-mensaje {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.va-ch-mensaje.va-ch-sigue {
+  margin-top: 3px;
+}
+.va-ch-mensaje > .va-ch-foto,
+.va-ch-mensaje > i {
+  flex: none;
+  width: 28px;
+}
+.va-ch-mensaje > .va-ch-foto {
+  height: 28px;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.va-ch-mensaje > div {
+  min-width: 0;
+  max-width: 78%;
+}
+.va-ch-propio {
+  flex-direction: row-reverse;
+}
+.va-ch-autor {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+.va-ch-propio .va-ch-autor {
+  justify-content: flex-end;
+}
+#va-chat .va-ch-autor :is(a, b) {
+  font-size: 13px;
+  font-weight: 700;
+}
+#va-chat .va-ch-autor a:hover {
+  text-decoration: underline;
+}
+.va-ch-mensaje time {
+  color: var(--soft);
+  font-size: 11px;
+}
+.va-ch-vants {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #101010;
+  color: var(--lime);
+  font: 700 10px/16px Chakra, sans-serif;
+}
+.va-ch-globo {
+  padding: 8px 12px;
+  border-radius: 4px 14px 14px;
+  background: #f2f2f4;
+}
+.va-ch-propio .va-ch-globo {
+  border-radius: 14px 4px 14px 14px;
+  background: #e6fbc6;
+}
+.va-ch-sigue .va-ch-globo {
+  border-radius: 14px;
+}
+.va-ch-globo:has(img) {
+  padding: 4px;
+}
+.va-ch-globo img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: 10px;
+}
+#va-chat .va-ch-globo p {
+  color: var(--ink);
+}
+.va-ch-globo img + p,
+.va-ch-globo a + p {
+  padding: 6px 8px 4px;
+}
+.va-ch-globo small {
+  display: block;
+  color: #9a4b00;
+}
+#va-chat [data-opciones] {
+  flex: none;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--soft);
+  opacity: 0;
+}
+.va-ch-mensaje:hover [data-opciones],
+#va-chat [data-opciones]:is(:focus-visible, [aria-expanded='true']) {
+  opacity: 1;
+}
+@media (hover: none) {
+  #va-chat [data-opciones] {
+    opacity: 0.6;
+  }
+}
+#va-chat .va-ch-nuevos {
+  flex: none;
+  align-self: center;
+  margin: -34px 0 6px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #101010;
+  color: #fff;
+  font-size: 13px;
+  z-index: 1;
+}
+#va-chat .va-ch-aviso {
+  flex: none;
+  margin: 0 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #fff4dc;
+  color: #5c3b00;
+  font-size: 13px;
+}
+#va-chat form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #dcdce0;
+  box-shadow: 0 0 0 3px #f1f1f3;
   border-radius: 30px;
   margin: 12px;
   padding: 4px;
 }
+#va-chat form:focus-within {
+  border-color: #9c9ca3;
+}
 #va-chat form button,
 .va-emojis button {
-  width: 38px;
-  height: 38px;
+  flex: none;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
 }
-#va-chat input {
+#va-chat [data-mas] {
+  background: #ededef;
+}
+#va-chat [data-mas]:disabled {
+  opacity: 0.5;
+}
+#va-chat form input {
   background: transparent;
   font-size: 14px;
   color: #111;
   flex: 1;
+  min-width: 0;
   padding: 6px;
   border: none;
+  outline: none;
+}
+/* El de enviar sale cuando hay algo escrito. */
+#va-chat form:has(input:placeholder-shown) [type='submit'] {
+  display: none;
+}
+#va-chat [type='submit'] {
+  background: #101010;
+  color: var(--lime);
 }
 .va-emojis {
-  padding: 0 12px;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  max-height: 152px;
+  overflow: auto;
+  margin: 0 12px;
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.va-emojis button {
+  font-size: 19px;
+}
+.va-ch-menu {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: 236px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0000000f, 0 12px 36px #0003;
+}
+#va-chat .va-ch-menu > * {
+  display: flex;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+#va-chat .va-ch-menu > :is(:hover, :focus-visible):not(:disabled) {
+  background: #f2f2f4;
+}
+#va-chat .va-ch-menu > :disabled {
+  color: #8a8a90;
+  background: none;
+  cursor: default;
+}
+.va-ch-menu small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+.va-ch-bloqueados {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.va-ch-bloqueados li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
 }
 #va-page section.va-banner {
   padding: 32px;
@@ -848,8 +1178,11 @@ dialog.va [data-close]:not(.va-btn) {
     bottom: 68px;
     top: auto;
   }
-  #va-chat input {
+  #va-chat form input {
     font-size: 16px;
+  }
+  #va-chat [data-hide] {
+    display: inline-flex;
   }
   #va-page {
     padding-top: 16px;

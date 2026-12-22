@@ -1,5 +1,7 @@
+// La columna de comunidad (a la derecha; en el móvil, el botón de la cabecera): mensajes, avisos, equipos, amigos y Difusión,
+// y la ventana del chat (chat.js), que se abre a su lado.
 import { esc, icono, vacio } from './base.js';
-import { filaEquipo } from './cuenta.js';
+import { ventanaChat } from './chat.js';
 import { difusion } from './difusion.js';
 
 import { avisos } from './lecturas.js';
@@ -8,7 +10,7 @@ const accesos = [
   ['chats', 'Abrir mensajes', 'chat'],
   ['avisos', 'Abrir notificaciones', 'campana'],
   ['global', 'Chat global', 'mundo'],
-  ['equipos', 'Mis equipos', 'seguridad'],
+  ['equipos', 'Chat de equipo', 'seguridad'],
   ['amigos', 'Amigos', 'grupo'],
   ['difusion', 'Difusión', 'emitir'],
 ];
@@ -49,19 +51,19 @@ export function comunidad(u, prefs) {
   document.querySelector('header .tools')?.prepend(movilBtn);
   document.body.append(rail, panel, chat);
   let activo = '',
-    canal = '',
-    mini = false,
     parar; // para la sección que se actualiza sola (Difusión)
-  const textos = { es: [], en: [], equipo: [] };
-  const borradores = {};
+  const ventana = ventanaChat(chat, u, { alCambiar: marcar });
+  const global = () => (prefs.idioma === 'English' ? 'en' : 'es');
   function marcar() {
+    const { canal } = ventana;
+    const abierto = !canal ? '' : canal.startsWith('equipo-') ? 'equipos' : 'global';
     for (const b of rail.querySelectorAll('button')) {
-      b.setAttribute(
-        'aria-pressed',
-        String(
-          b.dataset.social === activo || (b.dataset.social === 'global' && !!canal && canal !== 'equipo'),
-        ),
-      );
+      b.setAttribute('aria-pressed', String(b.dataset.social === activo || b.dataset.social === abierto));
+    }
+    // Un punto donde hay algo sin leer de tus equipos.
+    const pendientes = (ventana.canales ?? []).reduce((n, c) => n + c.sin_leer, 0);
+    for (const b of document.querySelectorAll('#va-rail [data-social="equipos"], #va-mobile, .va-shortcuts [data-social="equipos"]')) {
+      b.toggleAttribute('data-pendiente', pendientes > 0);
     }
     document.body.classList.toggle('va-side', !!activo);
     document.body.classList.toggle('va-speaking', !!canal);
@@ -73,15 +75,8 @@ export function comunidad(u, prefs) {
     panel.replaceChildren();
     marcar();
   }
-  function cerrarChat() {
-    canal = '';
-    mini = false;
-    chat.hidden = true;
-    chat.replaceChildren();
-    marcar();
-  }
   function abrirPanel(tipo) {
-    if (movil()) cerrarChat();
+    if (movil()) ventana.cerrar();
     parar = parar?.();
     activo = tipo;
     panel.hidden = false;
@@ -104,8 +99,8 @@ export function comunidad(u, prefs) {
     const body = panel.querySelector('.va-sidebody');
     switch (tipo) {
       case 'chats':
-        body.innerHTML = `<button class="va-contact" data-social="global" aria-label="Chat global"><i>${icono('mundo')}</i><span>Chat global<small>Latinoamérica · ${prefs.idioma === 'English' ? '#english' : '#español'}</small></span></button>
-         <button class="va-contact" data-social="equipo"><img src="/ui/vants-emblema-v.png" alt=""><span>VANTSGG<small>${esc(textos.equipo.at(-1) || 'Aún no hay mensajes')}</small></span></button>`;
+        body.innerHTML = `<button class="va-contact" data-social="global" aria-label="Chat global"><i>${icono('mundo')}</i><span>Chat global<small>Toda la comunidad · ${prefs.idioma === 'English' ? '#english' : '#español'}</small></span></button><div data-equipos></div>`;
+        listarEquipos(body.querySelector('[data-equipos]'));
         break;
       case 'amigos':
         body.innerHTML = vacio(
@@ -119,11 +114,8 @@ export function comunidad(u, prefs) {
         avisos(body);
         break;
       case 'equipos':
-        body.innerHTML =
-          (u.datos?.equipos || []).map(filaEquipo).join('') +
-          '<a class="va-btn" href="#equipos?mios">Ver mis equipos ' +
-          icono('ir') +
-          '</a>';
+        body.innerHTML = `<div data-equipos></div><a class="va-btn" href="#equipos?mios">Ver mis equipos ${icono('ir')}</a>`;
+        listarEquipos(body.querySelector('[data-equipos]'), true);
         break;
       case 'difusion':
         parar = difusion(body);
@@ -132,89 +124,61 @@ export function comunidad(u, prefs) {
     panel.querySelector('[data-collapse]').onclick = cerrarPanel;
     marcar();
   }
-  function abrirChat(tipo) {
-    if (movil()) cerrarPanel();
-    canal = tipo;
-    const equipo = canal === 'equipo';
-    chat.hidden = false;
-    chat.classList.toggle('va-mini', mini);
-    chat.setAttribute('aria-label', equipo ? 'VANTSGG' : 'Chat global');
-    chat.innerHTML = `<div class="va-head"><div><b>${equipo ? 'VANTSGG' : 'Chat global'}</b><small>Solo tú · Prueba local</small></div>
-      <button data-clear aria-label="Vaciar chat local" title="Vaciar chat local">${icono('puntos')}</button>
-      <button data-mini aria-label="${mini ? 'Expandir' : 'Minimizar'} chat">${icono('bajar')}</button>
-      <button data-hide aria-label="Cerrar chat">${icono('cerrar')}</button></div>
-      ${
-        equipo
-          ? ''
-          : `<div class="va-langs"><button data-lang="en" aria-pressed="${canal === 'en'}">#english</button>
-      <button data-lang="es" aria-pressed="${canal === 'es'}">#español</button></div>`
-      }
-      <div class="va-conversation" role="log"></div>
-      <div class="va-emojis" hidden>${['🔥', '🎮', '👏', '😄', '❤️', '🏆'].map((e) => `<button>${e}</button>`).join('')}</div>
-      <form><button type="button" aria-label="Abrir emojis">${icono('mas')}</button>
-      <input aria-label="Mensaje" maxlength="600" autocomplete="off" placeholder="Escribe un mensaje">
-      <button aria-label="Enviar mensaje local">${icono('enviar')}</button></form>`;
-    const log = chat.querySelector('[role=log]'),
-      input = chat.querySelector('input');
-    const lista = textos[canal];
-    function pintar() {
-      log.innerHTML = lista.length
-        ? lista.map((t) => `<p><b>${esc(u.nick)}</b>${esc(t)}</p>`).join('')
-        : vacio('chat', 'Aún no hay mensajes', 'Los mensajes de prueba solo se ven en esta pestaña.');
-      log.scrollTop = log.scrollHeight;
+  // El chat de cada equipo, con su último mensaje y lo que tienes sin leer.
+  async function listarEquipos(caja, solos = false) {
+    const pintar = (canales) =>
+      (caja.innerHTML = canales.length
+        ? canales
+            .map((c) => {
+              const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto || 'imagen'}` : 'Nadie ha escrito todavía';
+              return `<button class="va-contact" data-canal="${esc(c.id)}"><img src="${esc(c.logo || '/ui/vants-emblema-v.png')}" alt=""><span>${esc(c.nombre)}<small>${esc(ultimo)}</small></span>${c.sin_leer ? `<em aria-label="${c.sin_leer} sin leer">${c.sin_leer > 98 ? '99+' : c.sin_leer}</em>` : ''}</button>`;
+            })
+            .join('')
+        : solos ? vacio('grupo', 'Aún no estás en ningún equipo', 'Crea uno o entra con el código de un amigo y tendréis vuestro propio chat.') : '');
+    if (ventana.canales) pintar(ventana.canales);
+    try {
+      const canales = await ventana.verCanales();
+      if (caja.isConnected) pintar(canales);
+    } catch {
+      if (caja.isConnected && !ventana.canales && solos) caja.innerHTML = vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.');
     }
-    input.value = borradores[canal] || '';
-    input.oninput = () => (borradores[canal] = input.value);
-    chat.querySelector('form').onsubmit = (e) => {
-      e.preventDefault();
-      if (!input.value.trim()) return;
-      lista.push(input.value.trim());
-      if (lista.length > 100) lista.shift();
-      input.value = borradores[canal] = '';
-      pintar();
-      input.focus();
-    };
-    chat.querySelector('[data-clear]').onclick = () => {
-      if (lista.length && confirm('¿Vaciar este chat local?')) {
-        lista.length = 0;
-        pintar();
-      }
-    };
-    chat.querySelector('[data-hide]').onclick = cerrarChat;
-    chat.querySelector('[data-mini]').onclick = () => {
-      mini = !mini;
-      abrirChat(canal);
-    };
-    const emojis = chat.querySelector('.va-emojis');
-    chat.querySelector('form button').onclick = () => (emojis.hidden = !emojis.hidden);
-    for (const b of emojis.children)
-      b.onclick = () => {
-        if (input.value.length + b.textContent.length <= 600) input.value += b.textContent;
-        input.oninput();
-        input.focus();
-        emojis.hidden = true;
-      };
-    for (const b of chat.querySelectorAll('[data-lang]')) b.onclick = () => abrirChat(b.dataset.lang);
-    pintar();
-    marcar();
-    if (!mini && !movil()) input.focus();
+  }
+  function abrirChat(canal) {
+    if (movil()) cerrarPanel();
+    ventana.abrir(canal);
+  }
+  // Con un solo equipo, su botón abre el chat directamente; si no, la lista.
+  async function abrirEquipos(desdeColumna) {
+    if (ventana.canal.startsWith('equipo-') && desdeColumna) return ventana.mini ? ventana.alternarMini() : ventana.cerrar();
+    if (activo === 'equipos') return cerrarPanel();
+    const canales = await ventana.verCanales().catch(() => null);
+    if (canales?.length === 1) abrirChat(canales[0].id);
+    else abrirPanel('equipos');
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('#va-social a')) cerrarPanel();
+    const suyo = e.target.closest('#va-social [data-canal]');
+    if (suyo) return abrirChat(suyo.dataset.canal);
     const b = e.target.closest('[data-social]');
     if (!b) return;
     const t = b.dataset.social;
-    if (t === 'global' || t === 'equipo') {
-      if (canal && b.closest('#va-rail') && !mini) return cerrarChat();
-      mini = false;
-      abrirChat(t === 'equipo' ? t : prefs.idioma === 'English' ? 'en' : 'es');
-    } else if (t === activo && b.closest('#va-rail')) cerrarPanel();
+    if (t === 'global') {
+      const suyo = ventana.canal && !ventana.canal.startsWith('equipo-');
+      if (suyo && b.closest('#va-rail') && !ventana.mini) return ventana.cerrar();
+      abrirChat(suyo ? ventana.canal : global());
+    } else if (t === 'equipos') abrirEquipos(!!b.closest('#va-rail'));
+    else if (t === activo && b.closest('#va-rail')) cerrarPanel();
     else abrirPanel(t);
   });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-    if (canal) cerrarChat();
+    if (ventana.canal) ventana.cerrar();
     else cerrarPanel();
   });
   window.addEventListener('hashchange', cerrarPanel);
+  // Si estás en algún equipo, se mira al entrar (y al volver a la pestaña) si te han escrito.
+  if (!u.conSesion || !u.datos?.equipos?.length) return;
+  const mirar = () => document.hidden || ventana.verCanales().catch(() => {});
+  mirar();
+  document.addEventListener('visibilitychange', mirar);
 }

@@ -106,7 +106,7 @@ async function compatibilidad(request, url, env) {
   return desconocida();
 }
 
-export { RevisorDifusiones } from "./worker.js";
+export { RevisorDifusiones, SalaChat } from "./worker.js";
 
 export default {
   async fetch(request, env, ctx) {

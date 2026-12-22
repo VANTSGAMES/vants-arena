@@ -4,6 +4,7 @@
 import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
 import { atenderCanje } from "./canje.js";
+import { atenderChat } from "./chat.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
 import { atenderFicha, leerJugador, servirPortada } from "./fichas.js";
@@ -53,6 +54,7 @@ const CON_ACCIONES = [
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
   ["/api/arena/canje", atenderCanje],
+  ["/api/arena/chat", atenderChat],
   ["/api/arena/competir", atenderCompetir],
   ["/api/arena/conexiones", atenderConexiones],
   ["/api/arena/difusion", atenderDifusion],
@@ -61,6 +63,7 @@ const CON_ACCIONES = [
 ];
 
 export { RevisorDifusiones } from "./revisor.js";
+export { SalaChat } from "./sala.js";
 
 export default {
   async fetch(request, env, ctx) {

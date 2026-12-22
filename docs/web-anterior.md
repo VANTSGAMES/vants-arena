@@ -43,6 +43,6 @@ Las pinta la demo compilada (o código propio con datos de prueba) y no hacen na
 | --- | --- |
 | Barra lateral | Planes («Hazte Premium») y Tienda |
 | Buscador (Ctrl+K) | Equipos, jugadores y productos inventados |
-| Columna de comunidad | Chat global y de equipo y amigos: solo los ves tú (Difusión sí es de verdad) |
+| Columna de comunidad | Amigos: aún no hay (los chats y Difusión sí son de verdad) |
 | Gestor de highlights | Los vídeos se guardan solo en tu navegador |
 | Sin enlace, pero se abren por su dirección | `#patrocinios`, `#core`, `#admin`, `#pases` |

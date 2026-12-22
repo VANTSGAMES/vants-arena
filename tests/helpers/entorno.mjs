@@ -32,7 +32,8 @@ async function sembrar(mf) {
 // legado: doble del Worker `vants` antiguo (binding VANTS_WEB), al que pasa todo lo que la
 // web nueva no atiende. web: arranca la entrada de producción (src/vants-web.js) en vez de
 // src/worker.js, que es la Arena que esa entrada envuelve. entrada: otro módulo que la envuelva para una prueba.
-export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0, web = false, entrada = web ? 'src/vants-web.js' : 'src/worker.js' } = {}) {
+// salas: false, sin las salas del chat en directo.
+export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0, web = false, salas = true, entrada = web ? 'src/vants-web.js' : 'src/worker.js' } = {}) {
   const serviceBindings = {
     VANTS_INT: (request) => int.fetch(request),
     VANTS_WEB: legado ? (request) => legado.fetch(request) : () => new Response('ok'),
@@ -51,7 +52,7 @@ export async function crearEntorno({ int = crearIntFalso(), legado = null, bindi
       routerConfig: ROUTER,
     },
     d1Databases: ['DB'],
-    durableObjects: { REVISOR: { className: 'RevisorDifusiones', useSQLite: true } },
+    durableObjects: { REVISOR: { className: 'RevisorDifusiones', useSQLite: true }, ...(salas && { SALAS: { className: 'SalaChat', useSQLite: true } }) },
     serviceBindings: { ...serviceBindings, ...bindings },
     host: '127.0.0.1',
     port: puerto,

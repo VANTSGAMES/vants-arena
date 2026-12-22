@@ -70,14 +70,6 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
       }),
       'el aviso no puede cubrir el chat',
     );
-    await input.fill('<img onerror=alert(1)> Hola');
-    await input.press('Enter');
-    await chat.getByText('<img onerror=alert(1)> Hola').waitFor();
-    assert.equal(await chat.locator('img').count(), 0);
-    await boton(chat, '#english').click();
-    assert.doesNotMatch(await chat.innerText(), /Hola/);
-    await boton(chat, '#español').click();
-    assert.match(await chat.innerText(), /Hola/);
     await page.keyboard.press('Escape');
     await boton(page, 'Difusión').click();
     await enlace(social, 'Vincular Twitch').click(); // sin canales, Difusión lleva a Conexiones
