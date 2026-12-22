@@ -2,9 +2,11 @@
 // referencia: un muro vertical con un highlight por pantalla, el título de la página oculto, el
 // reproductor con sus controles, autor y juego, «Compartir» y el enlace al vídeo. Las flechas arriba
 // y abajo cambian de highlight, la barra espaciadora pausa y la M quita o pone el sonido.
-// Primero van los clips que sube la comunidad desde VANTS PC y detrás los vídeos del YouTube de VANTS.
-// YouTube no se carga hasta que se pulsa reproducir (youtube-nocookie) y se quita al cambiar de vídeo.
+// Primero van los clips que sube la comunidad desde VANTS PC y las jugadas creadas con Allstar, y detrás los
+// vídeos del YouTube de VANTS. YouTube (youtube-nocookie) y Allstar no se cargan hasta que se pulsa
+// reproducir y se quitan al cambiar de vídeo.
 // Con sesión, una barra lleva al gestor de highlights (clips.js). Textos y diseño propios.
+import { reproductorAllstar } from './allstar.js';
 import { esc, tabs } from './base.js';
 
 const trazo = (d) =>
@@ -26,6 +28,12 @@ const ICONOS = {
 
 const JUEGO = { cs2: 'CS2', valorant: 'VALORANT', freefire: 'FREE FIRE', lol: 'LEAGUE OF LEGENDS', fortnite: 'FORTNITE' };
 const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp', freefire: '/ui/freefire.webp', lol: '/ui/lol.webp', fortnite: '/ui/fortnite.webp' };
+// Cómo se presenta cada fuente. Los que no son clips de la comunidad los publica VANTS.
+const FUENTES = {
+  clip: { origen: 'Clip de la comunidad', verbo: 'Subido', ver: 'Ver vídeo' },
+  allstar: { origen: 'Creado con Allstar', verbo: 'Publicado', ver: 'Ver en Allstar' },
+  youtube: { origen: 'YouTube de VANTS', verbo: 'Publicado', ver: 'Ver en YouTube' },
+};
 const AYUDA =
   'Cambia de highlight con las flechas arriba y abajo; pausa con la barra espaciadora y quita o pon el sonido con la M.';
 
@@ -66,13 +74,13 @@ const vacio = (icono, titulo, texto, extra = '', rol = '') =>
 const boton = (accion, etiqueta, icono, extra = '') =>
   `<button type="button" class="va-hl-control" data-accion="${accion}" aria-label="${etiqueta}"${extra}>${trazo(ICONOS[icono])}</button>`;
 
-// La portada del vídeo de YouTube con su botón. El reproductor de YouTube solo se pide al pulsarlo.
+// La portada de un vídeo de YouTube o de Allstar con su botón. Su reproductor solo se pide al pulsarlo.
 const fachada = (h) =>
-  `<img class="va-hl-portada" src="${esc(h.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-  <button type="button" class="va-hl-reproducir" data-accion="youtube" aria-label="Reproducir vídeo">${trazo(ICONOS.play)}<span>Ver aquí</span></button>`;
+  `${h.poster ? `<img class="va-hl-portada" src="${esc(h.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+  <button type="button" class="va-hl-reproducir" data-accion="incrustar" aria-label="Reproducir vídeo">${trazo(ICONOS.play)}<span>Ver aquí</span></button>`;
 
 function reproductor(h) {
-  if (h.fuente === 'youtube') return `<div class="va-hl-video" data-fuente="youtube">${fachada(h)}</div>`;
+  if (h.fuente !== 'clip') return `<div class="va-hl-video" data-fuente="${h.fuente}">${fachada(h)}</div>`;
   return `<div class="va-hl-video" data-fuente="clip">
     <video src="${esc(h.video)}"${h.poster ? ` poster="${esc(h.poster)}"` : ''} playsinline muted loop preload="none"></video>
     <div class="va-hl-fallo" hidden><span>${trazo(ICONOS.aviso)}No se pudo cargar el vídeo</span>
@@ -93,12 +101,11 @@ function reproductor(h) {
 }
 
 function highlight(h, i, total) {
-  const youtube = h.fuente === 'youtube';
-  const autor = youtube ? 'VANTS' : h.autor || 'Jugador de VANTS';
+  const { origen, verbo, ver } = FUENTES[h.fuente];
+  const deVants = h.fuente !== 'clip';
+  const autor = deVants ? 'VANTS' : h.autor || 'Jugador de VANTS';
   const cuando = hace(h.fecha);
-  const meta = [youtube ? 'YouTube de VANTS' : 'Clip de la comunidad', cuando && (youtube ? 'Publicado ' : 'Subido ') + cuando]
-    .filter(Boolean)
-    .join(' · ');
+  const meta = [origen, cuando && `${verbo} ${cuando}`].filter(Boolean).join(' · ');
   return `<li class="va-hl-item" id="hl-${esc(h.id)}" data-actual="no" aria-label="Highlight ${i + 1} de ${total}">
     <div class="va-hl-marco">
       ${reproductor(h)}
@@ -106,16 +113,14 @@ function highlight(h, i, total) {
         <div class="va-hl-fila">
           <span class="va-hl-autor">
             <span class="va-hl-avatar">${
-              youtube ? '<img src="/ui/vants-emblema-v.png" alt="" decoding="async">' : `<span aria-hidden="true">${iniciales(autor)}</span>`
+              deVants ? '<img src="/ui/vants-emblema-v.png" alt="" decoding="async">' : `<span aria-hidden="true">${iniciales(autor)}</span>`
             }</span>
             <b>${esc(autor)}</b>
             ${ARTE[h.juego] ? `<span class="va-hl-arte" aria-hidden="true"><img src="${ARTE[h.juego]}" alt="" loading="lazy" decoding="async"></span>` : ''}
           </span>
           <span class="va-hl-acciones">
             <button type="button" class="va-hl-boton" data-accion="compartir">${trazo(ICONOS.compartir)}<span>Compartir</span></button>
-            <a class="va-hl-boton" href="${esc(youtube ? h.enlace : h.video)}" target="_blank" rel="noopener noreferrer"><span>${
-              youtube ? 'Ver en YouTube' : 'Ver vídeo'
-            }</span>${trazo(ICONOS.flecha)}</a>
+            <a class="va-hl-boton" href="${esc(h.enlace ?? h.video)}" target="_blank" rel="noopener noreferrer"><span>${ver}</span>${trazo(ICONOS.flecha)}</a>
           </span>
         </div>
         <h2 class="va-hl-titulo">${esc(h.titulo)}</h2>
@@ -145,7 +150,7 @@ export function highlights(page, usuario, signal) {
     <p class="va-hl-aviso" role="status"></p>
   </section>`;
   const panel = page.querySelector('.va-hl-panel');
-  // Si la portada de YouTube no carga, mejor el fondo oscuro con el botón que una imagen rota.
+  // Si la portada no carga, mejor el fondo oscuro con el botón que una imagen rota.
   panel.addEventListener('error', (e) => e.target.matches?.('img.va-hl-portada') && (e.target.hidden = true), true);
   const estado = page.querySelector('.va-hl-estado');
   const aviso = page.querySelector('.va-hl-aviso');
@@ -189,21 +194,25 @@ export function highlights(page, usuario, signal) {
     v.play().catch(() => {});
   }
 
-  function quitarYoutube(li) {
+  function quitarMarco(li) {
     const marco = li?.querySelector('iframe');
     if (marco) marco.parentElement.innerHTML = fachada(lista[items.indexOf(li)]);
   }
 
-  function cargarYoutube(i) {
-    const h = lista[i];
-    const caja = items[i].querySelector('.va-hl-video');
+  function marcoYoutube(h) {
     const marco = document.createElement('iframe');
     marco.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(h.youtube)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
     marco.title = h.titulo;
     marco.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     marco.allowFullscreen = true;
     marco.referrerPolicy = 'strict-origin-when-cross-origin';
-    caja.replaceChildren(marco);
+    return marco;
+  }
+
+  function incrustar(i) {
+    const h = lista[i];
+    const marco = h.fuente === 'allstar' ? reproductorAllstar(h.enlace, { location: 'watchFeed', titulo: h.titulo }) : marcoYoutube(h);
+    if (marco) items[i].querySelector('.va-hl-video').replaceChildren(marco);
   }
 
   function activar(i, { desplazar = false, suave = true } = {}) {
@@ -215,19 +224,19 @@ export function highlights(page, usuario, signal) {
     items.forEach((li, j) => (li.dataset.actual = j === i ? 'si' : 'no'));
     if (previo >= 0) {
       video(previo)?.pause();
-      quitarYoutube(items[previo]);
+      quitarMarco(items[previo]);
     }
     if (lista[i].fuente === 'clip') reproducir(video(i));
     const h = lista[i];
-    estado.textContent = `Highlight ${i + 1} de ${lista.length} · ${h.titulo} de ${h.fuente === 'youtube' ? 'VANTS' : h.autor || 'un jugador de VANTS'}`;
+    estado.textContent = `Highlight ${i + 1} de ${lista.length} · ${h.titulo} de ${h.fuente === 'clip' ? h.autor || 'un jugador de VANTS' : 'VANTS'}`;
     history.replaceState(history.state, '', '#cs2/clips?' + h.id);
   }
 
   function alternar(i) {
     const h = lista[i];
     if (!h) return;
-    if (h.fuente === 'youtube') {
-      if (!items[i].querySelector('iframe')) cargarYoutube(i);
+    if (h.fuente !== 'clip') {
+      if (!items[i].querySelector('iframe')) incrustar(i);
       return;
     }
     const v = video(i);
@@ -306,8 +315,8 @@ export function highlights(page, usuario, signal) {
       case 'compartir':
         compartir(lista[i]);
         break;
-      case 'youtube':
-        cargarYoutube(i);
+      case 'incrustar':
+        incrustar(i);
         break;
       case 'alternar':
         alternar(i);
@@ -389,7 +398,7 @@ export function highlights(page, usuario, signal) {
       const r = await fetch('/api/arena/highlights', { headers: { Accept: 'application/json' }, signal });
       const j = r.ok ? await r.json() : null;
       if (!j?.ok || !Array.isArray(j.highlights)) throw new Error('highlights');
-      lista = j.highlights.filter((h) => h && typeof h.id === 'string' && (h.fuente === 'clip' ? h.video : h.youtube));
+      lista = j.highlights.filter((h) => h && typeof h.id === 'string' && FUENTES[h.fuente] && (h.video || h.enlace));
     } catch {
       if (signal.aborted) return;
       panel.innerHTML = vacio('aviso', 'No se pudieron cargar los highlights', 'Vuelve a intentarlo en un momento.',
