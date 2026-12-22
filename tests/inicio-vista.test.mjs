@@ -92,6 +92,8 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const bloque = (vista, nombre) => vista.locator(`[data-bloque="${nombre}"]`);
 const listo = (b) => b.locator('[aria-busy="false"]').first().waitFor();
+// Cuántas alturas distintas tienen los días de la carrera.
+const alturas = (carrera) => carrera.locator('.va-ca-dias > li').evaluateAll((dias) => new Set(dias.map((d) => { const r = document.createRange(); r.selectNodeContents(d); return Math.round(r.getBoundingClientRect().height); })).size);
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
 test('Inicio muestra datos reales con la forma de la referencia y sin datos de ejemplo', async (t) => {
@@ -181,6 +183,7 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   // Los siete días, y hoy con la hora.
   assert.equal(await carrera.locator('.va-ca-dias > *').count(), 7);
   assert.match(await texto(carrera.locator('.va-ca-dias [aria-current]')), /^(lun|mar|mié|jue|vie|sáb|dom) \d{2}:\d{2}$/i);
+  assert.equal(await alturas(carrera), 1, 'la hora va en la misma línea que el día');
   assert.deepEqual(errores, []);
 });
 
@@ -231,6 +234,8 @@ test('en el móvil la portada cabe sin desbordar', async (t) => {
   const { page, vista, errores } = await preparar(t, { movil: true });
   await listo(bloque(vista, 'jugadas'));
   await listo(bloque(vista, 'ranking-cs2'));
+  await listo(bloque(vista, 'carrera'));
+  assert.ok(await oculto(vista.locator('.va-ca-dias [aria-current] span')), 'en el móvil no cabe la hora');
   const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
   assert.ok(ancho <= 390, 'sin desbordes: ' + ancho);
   const [a, b] = await bloque(vista, 'modos').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));

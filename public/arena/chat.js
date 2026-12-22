@@ -21,6 +21,7 @@ const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digi
 const DIA = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 const CUANDO = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const EMBLEMA = '/ui/vants-emblema-v.png';
+export const SALA = /https?:\/\/\S+?\/#cs2\/play\?sala=([A-Z0-9]{6})(?![A-Z0-9])/; // la invitación a una sala de Jugar
 const PRIMERO = { equipo: 'Rompe el hielo: tu equipo lo verá aquí.', global: 'Rompe el hielo: lo verá toda la comunidad.' };
 
 const mensaje = textosDe({
@@ -144,6 +145,8 @@ export function ventanaChat(el, u, { alCambiar }) {
   // ── Mensajes ──
   const bloqueado = (pid) => datos.bloqueados.some((b) => b.pid === pid);
   const mio = (m) => m.autor.pid === datos.yo.pid;
+  // Los enlaces se quedan como texto, menos la invitación a una sala, que es un botón de la propia web.
+  const conSala = (html) => html.replace(SALA, '<a class="va-ch-sala" href="#cs2/play?sala=$1">Entrar en la sala</a>');
   function htmlMensaje(m, previo) {
     const propio = mio(m);
     const dia = !previo || diaDe(previo.creado) !== diaDe(m.creado) ? `<p class="va-ch-dia"><span>${nombreDia(m.creado)}</span></p>` : '';
@@ -153,7 +156,7 @@ export function ventanaChat(el, u, { alCambiar }) {
       ${propio ? '' : sigue ? '<i></i>' : foto(m.autor, 'va-ch-foto')}
       <div>${sigue ? '' : `<div class="va-ch-autor">${propio ? '<span class="va-rk-oculto">Tú</span>' : nombre}${m.autor.fundador ? '<span class="va-ch-vants">VANTS</span>' : ''}<time datetime="${esc(m.creado)}">${HORA.format(new Date(m.creado))}</time></div>`}
         <div class="va-ch-globo">${m.oculto ? '<small>Oculto por denuncias. Solo lo ves tú.</small>' : ''}
-          ${m.imagen ? `<a href="${esc(m.imagen)}" target="_blank" rel="noopener" aria-label="Ver la imagen"><img src="${esc(m.imagen)}" alt="Imagen de ${esc(m.autor.nick)}"></a>` : ''}${m.texto ? `<p>${esc(m.texto)}</p>` : ''}</div></div>
+          ${m.imagen ? `<a href="${esc(m.imagen)}" target="_blank" rel="noopener" aria-label="Ver la imagen"><img src="${esc(m.imagen)}" alt="Imagen de ${esc(m.autor.nick)}"></a>` : ''}${m.texto ? `<p>${conSala(esc(m.texto))}</p>` : ''}</div></div>
       <button type="button" data-opciones aria-label="Opciones del mensaje" aria-haspopup="menu">${icono('puntos')}</button></article>`;
   }
   function pintar({ alFondo = false } = {}) {
@@ -362,7 +365,7 @@ export function ventanaChat(el, u, { alCambiar }) {
         <button type="button" data-mini aria-label="Minimizar chat">${icono('plegar')}</button>
         <button type="button" data-hide aria-label="Cerrar chat">${icono('cerrar')}</button></div>
       ${global ? `<div class="va-langs">${Object.entries(IDIOMAS).map(([id, texto]) => `<button type="button" data-lang="${id}" aria-pressed="${canal === id}">${texto}</button>`).join('')}</div>` : ''}
-      <div class="va-ch-presentes" role="status"><div></div><span></span></div>
+      ${canal.startsWith('privado-') ? '' : '<div class="va-ch-presentes" role="status"><div></div><span></span></div>'}
       <div class="va-conversation" role="log" tabindex="0" aria-label="Mensajes"></div>
       <button type="button" class="va-ch-nuevos" hidden></button>
       <p class="va-ch-aviso" role="alert" hidden></p>

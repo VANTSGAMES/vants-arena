@@ -2,6 +2,7 @@
 // pantalla de la web de referencia. Textos, marca y código propios.
 // Tu sala (tú en el centro, invitados y huecos que se completan solos), modo, región, Buscar y, al
 // emparejar, la partida con mapa, equipos y el resultado. La vista se actualiza sola cada pocos segundos.
+import { invitarAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, icono } from './base.js';
 
@@ -226,6 +227,7 @@ export function jugar(page, usuario, signal) {
     const d = dialogo('va-jg-invitar', 'Invita a tu sala', 'va-jg-dialogo');
     d.innerHTML = `<div class="va-jg-dialogo-cabeza"><h2>Invita a tu sala</h2>${cerrar}</div>
 <p>Comparte el enlace o el código con un amigo con cuenta VANTS. Al abrirlo entra en tu sala.</p>
+<div data-amigos></div>
 <label class="va-jg-campo"><span>Enlace de invitación</span><input readonly value="${esc(enlace)}"></label>
 <button type="button" class="va-btn" data-copiar="${esc(enlace)}">Copiar enlace</button>
 <p class="va-jg-codigo-titulo">Código de la sala</p>
@@ -243,6 +245,7 @@ export function jugar(page, usuario, signal) {
         d.querySelector('.va-jg-copiado').textContent = 'Selecciona y copia el enlace.';
       }
     });
+    invitarAmigos(d.querySelector('[data-amigos]'), '¿Entras en mi sala? ' + enlace);
     d.showModal();
   }
 

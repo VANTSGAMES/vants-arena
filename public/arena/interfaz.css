@@ -534,6 +534,7 @@ dialog.va [data-close]:not(.va-btn) {
 }
 .va .va-contact {
   display: flex;
+  width: 100%;
   justify-content: start;
   text-align: left;
   min-height: 61px;
@@ -546,6 +547,7 @@ dialog.va [data-close]:not(.va-btn) {
 }
 .va-contact i,
 .va-contact img {
+  flex: none;
   background: #171719;
   width: 36px;
   height: 36px;
@@ -8992,7 +8994,7 @@ dialog.va .va-bu-campo [data-close] {
   border: 1px dashed #3a3a3e;
   background: none;
 }
-#va-page .va-ca li > :is(a, span) {
+#va-page .va-ca section li > :is(a, span) {
   display: block;
   flex: 0 1 auto;
   min-width: 0;
@@ -9062,4 +9064,35 @@ dialog.va .va-bu-campo [data-close] {
     border-top: 1px solid #242424;
     border-left: 0;
   }
+}
+
+/* ── Invitar a un amigo a tu sala (amigos.js y chat.js) ── */
+.va-jg-dialogo .va-am-lista {
+  max-height: 188px;
+  overflow: auto;
+}
+.va-jg-dialogo [data-amigos]:not(:empty) {
+  margin: 16px -6px;
+}
+.va-jg-dialogo [data-amigos] p {
+  margin: 6px 6px 0;
+}
+.va-jg-dialogo [data-amigos] .va-btn {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+}
+.va .va-ch-sala {
+  display: flex;
+  height: 38px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #101010;
+  font: 700 14px/1 Chakra, sans-serif;
+}
+.va .va-ch-sala:hover {
+  background: #d4ff8a;
+  color: #101010;
 }

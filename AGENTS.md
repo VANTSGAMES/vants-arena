@@ -98,7 +98,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    solo avisa a quien lo tiene abierto, por WebSocket: se entra con una entrada de un solo uso, nunca con la sesión en la
    dirección, y si falla el chat sigue. Los límites de velocidad van en la misma sentencia que el alta. Tres denuncias de
    personas distintas ocultan un mensaje; el dueño de VANTS (`/rol`) lo restaura, borra en el global y silencia; el capitán
-   borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces no se convierten en enlaces.
+   borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces se quedan como texto, menos la invitación a una sala de Jugar (`#cs2/play?sala=…`), que es un botón.
    Amigos (`src/amigos.js`): `GET /api/arena/amigos` (amigos, solicitudes, a quién sigues y a quién bloqueas) y `POST /pedir`,
    `/aceptar`, `/quitar` y `/seguir`, con sesión. `GET /api/arena/tarjeta/<alias o pid>` es la tarjeta de un jugador, y con
    sesión dice qué tienes con él; `GET /api/arena/buscar?q=`, los jugadores por su nombre o su dirección. Bloquear a alguien
