@@ -1,7 +1,9 @@
 // El perfil de un jugador como lo ve cualquiera, con o sin sesión: #u/<dirección>[/pestaña]. Los datos son de
 // GET /api/arena/jugador/<dirección> (src/fichas.js) y las piezas, las mismas que las de tu perfil (ficha.js).
+import { ponerBotones } from './amigos.js';
+import { pedirArena } from './api.js';
 import { esc, icono, tabs, vacio } from './base.js';
-import { activarCabecera, activarClips, analisis, cabecera, canal, highlights, historial, leerFicha, resumen } from './ficha.js';
+import { activarCabecera, activarClips, analisis, cabecera, canal, highlights, historial, leerFicha, plural, resumen } from './ficha.js';
 import { activarLogrosDe, logrosDe } from './logros.js';
 
 const PESTANAS = [
@@ -26,6 +28,38 @@ const AVISOS = {
   no_encontrado: ['usuario', 'No hay ningún jugador en esta dirección', 'Puede que la haya cambiado. Búscalo en el ranking o en su equipo.'],
   perfil_oculto: ['seguridad', 'Este jugador tiene su perfil oculto', 'Solo lo ve su dueño.'],
 };
+
+// Seguirle, agregarle o escribirle, y cuántos le siguen.
+async function relacionar(el, { pid, alias, nick, foto }, usuario, signal) {
+  const caja = el.querySelector('[data-relacion]');
+  const seguidores = (n) => {
+    let linea = el.querySelector('.va-fi-seguidores');
+    if (!linea && n) {
+      linea = Object.assign(document.createElement('p'), { className: 'va-pf-linea va-fi-seguidores' });
+      el.querySelector('.va-pf-datos').append(linea);
+    }
+    if (linea) linea.textContent = n ? plural(n, 'seguidor', 'seguidores') : '';
+  };
+  let d;
+  try {
+    d = usuario.conSesion ? await pedirArena('tarjeta/' + pid, { signal }) : await (await fetch('/api/arena/tarjeta/' + pid, { signal })).json();
+  } catch {
+    return;
+  }
+  if (signal.aborted || !d.ok) return;
+  let total = d.jugador.seguidores ?? 0;
+  let sigue = d.relacion?.sigue;
+  seguidores(total);
+  if (d.relacion?.propia) return;
+  ponerBotones(caja, { pid, nick, foto, volver: 'u/' + (alias ?? pid) }, usuario.conSesion ? (d.relacion ?? null) : null, {
+    alCambiar: (r) => {
+      total += r.sigue - sigue;
+      sigue = r.sigue;
+      seguidores(total);
+    },
+    alFallar: (texto) => (el.querySelector('.va-fi-aviso').textContent = texto),
+  });
+}
 
 export async function jugador(el, { quien, vista }, usuario, signal) {
   el.innerHTML = '<h1 class="va-rk-oculto">Perfil</h1><p class="va-pf-cargando va-fi-cargando" role="status">Cargando el perfil…</p>';
@@ -54,6 +88,7 @@ export async function jugador(el, { quien, vista }, usuario, signal) {
     `<div class="va-fi-vista">${VISTAS[activa](d, { base })}</div>`;
   document.title = 'VANTS · ' + j.nick;
   activarCabecera(el);
+  if (!mia) relacionar(el, j, usuario, signal);
   activarClips(el);
   if (activa === 'logros') activarLogrosDe(el);
   el.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });

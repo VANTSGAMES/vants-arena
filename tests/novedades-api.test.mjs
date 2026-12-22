@@ -119,7 +119,7 @@ test('las novedades juntan mejoras, anuncios, torneos y eventos, de más recient
   assert.deepEqual(fechas, [...fechas].sort((a, b) => b - a));
   assert.equal(new Set(d.novedades.map((n) => n.id)).size, d.novedades.length);
 
-  for (const prohibido of ['privado', 'interno', 'is_demo', 'autor', 'demostración', 'Texto largo', 'Sin fecha', 'insignias antiguas', 'vants-logros-db']) {
+  for (const prohibido of ['nick-privado', '|privado', 'interno', 'is_demo', 'autor', 'demostración', 'Texto largo', 'Sin fecha', 'insignias antiguas', 'vants-logros-db']) {
     assert.ok(!texto.includes(prohibido), prohibido);
   }
   assert.deepEqual(s.llamadas.sort(), [

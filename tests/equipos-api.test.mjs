@@ -93,17 +93,17 @@ test('los equipos llegan con su plantilla y los jugadores, solo con lo que se pi
       {
         slug: 'meta-sports', nombre: 'META SPORTS', tag: 'MS', juego: 'valorant', region: 'LATAM',
         miembros: 1, paises: [],
-        plantilla: [{ nombre: 'FOSST', rol: 'Capitán', nivel: 7, elo: 1650, avatar: 'https://lh3.googleusercontent.com/a/foto-fosst=s96-c' }],
+        plantilla: [{ nombre: 'FOSST', rol: 'Capitán', nivel: 7, elo: 1650, avatar: 'https://lh3.googleusercontent.com/a/foto-fosst=s96-c', pid: '4924bf0c30a8d687' }],
       },
     ],
     jugadores: [
-      { nombre: 'FOSST', rol: 'Capitán', nivel: 7, elo: 1650, avatar: 'https://lh3.googleusercontent.com/a/foto-fosst=s96-c', equipo: 'MS' },
+      { nombre: 'FOSST', rol: 'Capitán', nivel: 7, elo: 1650, avatar: 'https://lh3.googleusercontent.com/a/foto-fosst=s96-c', pid: '4924bf0c30a8d687', equipo: 'MS' },
       { nombre: 'FEISS', rol: 'CEO', equipo: 'VTS' },
       { nombre: 'xazzyN', rol: 'Coach', equipo: 'VTS' },
     ],
   });
-  // Ni identificadores, ni slugs de jugador, ni biografías, ni países escritos a mano, ni lo que mande el cliente.
-  assert.doesNotMatch(JSON.stringify(datos), /pid|4924|fosst-valorant|vants-feiss|Panama|privado|is_demo|Demo|int\.vants\.cc/);
+  // Ni identificadores internos, ni slugs de jugador, ni biografías, ni países escritos a mano, ni lo que mande el cliente.
+  assert.doesNotMatch(JSON.stringify(datos), /fosst-valorant|vants-feiss|Panama|privado|is_demo|Demo|int\.vants\.cc/);
   assert.deepEqual(s.llamadas.sort(), [
     'GET https://int.vants.cc/equipos/meta-sports  ',
     'GET https://int.vants.cc/equipos/vants  ',
@@ -135,7 +135,7 @@ test('los datos dudosos se descartan y las listas tienen tope', async (t) => {
     ajeno: [],
     propio: [],
   };
-  s.miembros.raro = { ok: true, vants: true, miembros: [miembro({ slug: 'fosst-valorant', nivel: 11, elo: -5, avatar: 'http://inseguro.example/a.png' })] };
+  s.miembros.raro = { ok: true, vants: true, miembros: [miembro({ slug: 'fosst-valorant', pid: 'pid-interno', nivel: 11, elo: -5, avatar: 'http://inseguro.example/a.png' })] };
   const datos = await (await fetch(e.url + '/api/arena/equipos')).json();
   assert.deepEqual(datos.equipos, [
     {

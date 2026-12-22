@@ -1,5 +1,7 @@
 // La columna de comunidad (a la derecha; en el móvil, el botón de la cabecera): mensajes, avisos, equipos, amigos y Difusión,
 // y la ventana del chat (chat.js), que se abre a su lado.
+import { panelAmigos } from './amigos.js';
+import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
 import { ventanaChat } from './chat.js';
 import { difusion } from './difusion.js';
@@ -51,20 +53,23 @@ export function comunidad(u, prefs) {
   document.querySelector('header .tools')?.prepend(movilBtn);
   document.body.append(rail, panel, chat);
   let activo = '',
-    parar; // para la sección que se actualiza sola (Difusión)
+    parar; // para la sección que se actualiza sola (Difusión y Amigos)
+  let solicitudes = u.datos?.ficha?.solicitudes ?? 0; // de amistad, por contestar
   const ventana = ventanaChat(chat, u, { alCambiar: marcar });
   const global = () => (prefs.idioma === 'English' ? 'en' : 'es');
   function marcar() {
     const { canal } = ventana;
-    const abierto = !canal ? '' : canal.startsWith('equipo-') ? 'equipos' : 'global';
+    const abierto = !canal ? '' : canal.startsWith('equipo-') ? 'equipos' : canal.startsWith('privado-') ? 'amigos' : 'global';
     for (const b of rail.querySelectorAll('button')) {
       b.setAttribute('aria-pressed', String(b.dataset.social === activo || b.dataset.social === abierto));
     }
-    // Un punto donde hay algo sin leer de tus equipos.
-    const pendientes = (ventana.canales ?? []).reduce((n, c) => n + c.sin_leer, 0);
-    for (const b of document.querySelectorAll('#va-rail [data-social="equipos"], #va-mobile, .va-shortcuts [data-social="equipos"]')) {
-      b.toggleAttribute('data-pendiente', pendientes > 0);
+    // Un punto donde hay algo sin leer, o solicitudes de amistad por contestar.
+    const deTipo = (tipo) => (ventana.canales ?? []).some((c) => c.tipo === tipo && c.sin_leer);
+    const pendientes = { equipos: deTipo('equipo'), chats: deTipo('privado'), amigos: solicitudes > 0 };
+    for (const [tipo, hay] of Object.entries(pendientes)) {
+      for (const b of document.querySelectorAll(`:is(#va-rail, .va-shortcuts, .va-tabs) [data-social="${tipo}"]`)) b.toggleAttribute('data-pendiente', hay);
     }
+    movilBtn.toggleAttribute('data-pendiente', Object.values(pendientes).includes(true));
     document.body.classList.toggle('va-side', !!activo);
     document.body.classList.toggle('va-speaking', !!canal);
   }
@@ -100,14 +105,10 @@ export function comunidad(u, prefs) {
     switch (tipo) {
       case 'chats':
         body.innerHTML = `<button class="va-contact" data-social="global" aria-label="Chat global"><i>${icono('mundo')}</i><span>Chat global<small>Toda la comunidad · ${prefs.idioma === 'English' ? '#english' : '#español'}</small></span></button><div data-equipos></div>`;
-        listarEquipos(body.querySelector('[data-equipos]'));
+        listarCanales(body.querySelector('[data-equipos]'));
         break;
       case 'amigos':
-        body.innerHTML = vacio(
-          'grupo',
-          'Aún no tienes amigos',
-          'Aquí encontrarás a tus contactos cuando se active la sincronización.',
-        );
+        parar = panelAmigos(body, { panel, sinLeer: (canal) => ventana.canales?.find((c) => c.id === canal)?.sin_leer ?? 0 });
         break;
       case 'avisos':
         body.innerHTML = vacio('campana', 'Sin avisos nuevos', 'Las novedades de tu cuenta aparecerán aquí.');
@@ -115,7 +116,7 @@ export function comunidad(u, prefs) {
         break;
       case 'equipos':
         body.innerHTML = `<div data-equipos></div><a class="va-btn" href="#equipos?mios">Ver mis equipos ${icono('ir')}</a>`;
-        listarEquipos(body.querySelector('[data-equipos]'), true);
+        listarCanales(body.querySelector('[data-equipos]'), true);
         break;
       case 'difusion':
         parar = difusion(body);
@@ -124,46 +125,48 @@ export function comunidad(u, prefs) {
     panel.querySelector('[data-collapse]').onclick = cerrarPanel;
     marcar();
   }
-  // El chat de cada equipo, con su último mensaje y lo que tienes sin leer.
-  async function listarEquipos(caja, solos = false) {
-    const pintar = (canales) =>
-      (caja.innerHTML = canales.length
+  // El chat de cada equipo y las conversaciones con amigos, con su último mensaje y lo que tienes sin leer.
+  async function listarCanales(caja, equipos = false) {
+    const pintar = (todos) => {
+      const canales = equipos ? todos.filter((c) => c.tipo === 'equipo') : todos;
+      caja.innerHTML = canales.length
         ? canales
             .map((c) => {
               const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto || 'imagen'}` : 'Nadie ha escrito todavía';
-              return `<button class="va-contact" data-canal="${esc(c.id)}"><img src="${esc(c.logo || '/ui/vants-emblema-v.png')}" alt=""><span>${esc(c.nombre)}<small>${esc(ultimo)}</small></span>${c.sin_leer ? `<em aria-label="${c.sin_leer} sin leer">${c.sin_leer > 98 ? '99+' : c.sin_leer}</em>` : ''}</button>`;
+              return `<button class="va-contact" data-canal="${esc(c.id)}"><img${c.con ? ' class="va-ch-foto"' : ''} src="${esc((c.con ? c.con.foto : c.logo) || '/ui/vants-emblema-v.png')}" alt="" referrerpolicy="no-referrer"><span>${esc(c.con ? c.con.nick : c.nombre)}<small>${esc(ultimo)}</small></span>${c.sin_leer ? `<em aria-label="${c.sin_leer} sin leer">${c.sin_leer > 98 ? '99+' : c.sin_leer}</em>` : ''}</button>`;
             })
             .join('')
-        : solos ? vacio('grupo', 'Aún no estás en ningún equipo', 'Crea uno o entra con el código de un amigo y tendréis vuestro propio chat.') : '');
+        : equipos ? vacio('grupo', 'Aún no estás en ningún equipo', 'Crea uno o entra con el código de un amigo y tendréis vuestro propio chat.') : '';
+    };
     if (ventana.canales) pintar(ventana.canales);
     try {
       const canales = await ventana.verCanales();
       if (caja.isConnected) pintar(canales);
     } catch {
-      if (caja.isConnected && !ventana.canales && solos) caja.innerHTML = vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.');
+      if (caja.isConnected && !ventana.canales && equipos) caja.innerHTML = vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.');
     }
   }
-  function abrirChat(canal) {
+  function abrirChat(canal, con) {
     if (movil()) cerrarPanel();
-    ventana.abrir(canal);
+    ventana.abrir(canal, con);
   }
   // Con un solo equipo, su botón abre el chat directamente; si no, la lista.
   async function abrirEquipos(desdeColumna) {
     if (ventana.canal.startsWith('equipo-') && desdeColumna) return ventana.mini ? ventana.alternarMini() : ventana.cerrar();
     if (activo === 'equipos') return cerrarPanel();
-    const canales = await ventana.verCanales().catch(() => null);
+    const canales = (await ventana.verCanales().catch(() => null))?.filter((c) => c.tipo === 'equipo');
     if (canales?.length === 1) abrirChat(canales[0].id);
     else abrirPanel('equipos');
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('#va-social a')) cerrarPanel();
-    const suyo = e.target.closest('#va-social [data-canal]');
-    if (suyo) return abrirChat(suyo.dataset.canal);
+    const conversacion = e.target.closest('.va [data-canal]');
+    if (conversacion) return abrirChat(conversacion.dataset.canal, { nick: conversacion.dataset.nick, foto: conversacion.dataset.foto });
     const b = e.target.closest('[data-social]');
     if (!b) return;
     const t = b.dataset.social;
     if (t === 'global') {
-      const suyo = ventana.canal && !ventana.canal.startsWith('equipo-');
+      const suyo = ['es', 'en'].includes(ventana.canal);
       if (suyo && b.closest('#va-rail') && !ventana.mini) return ventana.cerrar();
       abrirChat(suyo ? ventana.canal : global());
     } else if (t === 'equipos') abrirEquipos(!!b.closest('#va-rail'));
@@ -176,8 +179,19 @@ export function comunidad(u, prefs) {
     else cerrarPanel();
   });
   window.addEventListener('hashchange', cerrarPanel);
-  // Si estás en algún equipo, se mira al entrar (y al volver a la pestaña) si te han escrito.
-  if (!u.conSesion || !u.datos?.equipos?.length) return;
+  if (!u.conSesion) return;
+  marcar();
+  // Al cambiar algo con un amigo, la lista de conversaciones ya no vale, y quizá queden menos solicitudes.
+  document.addEventListener('va-amigos', async () => {
+    ventana.verCanales(true).catch(() => {});
+    if (!solicitudes) return;
+    try {
+      solicitudes = (await pedirArena('amigos')).recibidas.length;
+      marcar();
+    } catch {}
+  });
+  // Si tienes equipo o amigos, se mira al entrar (y al volver a la pestaña) si te han escrito.
+  if (!u.datos?.equipos?.length && !u.datos?.ficha?.amigos) return;
   const mirar = () => document.hidden || ventana.verCanales().catch(() => {});
   mirar();
   document.addEventListener('visibilitychange', mirar);

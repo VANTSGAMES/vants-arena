@@ -1,9 +1,12 @@
-// La ventana del chat, junto a la columna de comunidad: el global (por idioma) y el de cada uno de tus equipos. Los datos son
+// La ventana del chat, junto a la columna de comunidad: el global (por idioma), el de cada uno de tus equipos y los privados con
+// tus amigos. Los datos son
 // de /api/arena/chat. Los mensajes llegan en directo por la sala (WebSocket); si no se puede, se pregunta de vez en cuando.
 // ventanaChat(el, u, { alCambiar }) devuelve { abrir, cerrar, alternarMini, canal, mini, canales, verCanales }.
+import { bloquear } from './amigos.js';
 import { pedirArena } from './api.js';
 import { dialogoForm, esc, icono, mensajes as textosDe } from './base.js';
 import { reducir } from './imagen.js';
+import { menuDe } from './menu.js';
 import { bandera, nombrePais } from './paises.js';
 
 const SONDEO_MS = 25000;
@@ -18,12 +21,14 @@ const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digi
 const DIA = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 const CUANDO = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const EMBLEMA = '/ui/vants-emblema-v.png';
+const PRIMERO = { equipo: 'Rompe el hielo: tu equipo lo verá aquí.', global: 'Rompe el hielo: lo verá toda la comunidad.' };
 
 const mensaje = textosDe({
   muy_rapido: 'Vas muy rápido. Espera unos segundos y vuelve a enviarlo.',
   mensaje_largo: `Como mucho ${LARGO} caracteres.`,
   mensaje_vacio: 'Ese mensaje está vacío.',
   canal_ajeno: 'Ya no estás en este equipo.',
+  no_sois_amigos: 'Para hablar en privado tenéis que ser amigos.',
   imagen_invalida: 'Esa imagen no se puede abrir. Prueba con otra en PNG, JPG o WebP.',
   imagen_grande: 'La imagen pesa demasiado, incluso reducida. Prueba con otra.',
   demasiadas_imagenes: 'Hoy ya has enviado 20 imágenes. Mañana puedes mandar más.',
@@ -55,12 +60,13 @@ export function ventanaChat(el, u, { alCambiar }) {
   let intentos = 0;
   let relojes = {};
   let canales = null;
+  let conQuien = null; // el amigo de una conversación recién abierta, mientras llegan sus datos
   let canalesA = 0;
   const borradores = {};
   const $ = (s) => el.querySelector(s);
   const enElFondo = (log) => log.scrollHeight - log.scrollTop - log.clientHeight < 60;
 
-  // ── Tus equipos y lo que tienes sin leer ──
+  // ── Tus equipos y tus amigos, y lo que tienes sin leer ──
   async function verCanales(fresco = false) {
     if (!fresco && canales && Date.now() - canalesA < CANALES_MS) return canales;
     canalesA = Date.now();
@@ -70,7 +76,7 @@ export function ventanaChat(el, u, { alCambiar }) {
     return canales;
   }
   function leido() {
-    if (datos?.canal.tipo !== 'equipo' || mini || document.hidden) return;
+    if (!datos || datos.canal.tipo === 'global' || mini || document.hidden) return;
     const ultimo = [...lista.keys()].at(-1);
     const c = canales?.find((x) => x.id === canal);
     if (c?.sin_leer) {
@@ -108,7 +114,7 @@ export function ventanaChat(el, u, { alCambiar }) {
         reintentar();
       };
     } catch (e) {
-      if (!signal.aborted && !['canal_ajeno', 'sin_sesion'].includes(e.codigo)) reintentar();
+      if (!signal.aborted && !['canal_ajeno', 'no_sois_amigos', 'sin_sesion'].includes(e.codigo)) reintentar();
     }
   }
   // Mientras no haya sala se pregunta cada poco, con la pestaña a la vista.
@@ -142,7 +148,7 @@ export function ventanaChat(el, u, { alCambiar }) {
     const propio = mio(m);
     const dia = !previo || diaDe(previo.creado) !== diaDe(m.creado) ? `<p class="va-ch-dia"><span>${nombreDia(m.creado)}</span></p>` : '';
     const sigue = !dia && previo?.autor.pid === m.autor.pid && Date.parse(m.creado) - Date.parse(previo.creado) < 300000;
-    const nombre = m.autor.alias ? `<a href="#u/${m.autor.alias}">${esc(m.autor.nick)}</a>` : `<b>${esc(m.autor.nick)}</b>`;
+    const nombre = m.autor.alias ? `<a href="#u/${m.autor.alias}" data-jugador="${m.autor.pid}">${esc(m.autor.nick)}</a>` : `<b data-jugador="${m.autor.pid}">${esc(m.autor.nick)}</b>`;
     return `${dia}<article class="va-ch-mensaje${propio ? ' va-ch-propio' : ''}${sigue ? ' va-ch-sigue' : ''}" data-id="${m.id}">
       ${propio ? '' : sigue ? '<i></i>' : foto(m.autor, 'va-ch-foto')}
       <div>${sigue ? '' : `<div class="va-ch-autor">${propio ? '<span class="va-rk-oculto">Tú</span>' : nombre}${m.autor.fundador ? '<span class="va-ch-vants">VANTS</span>' : ''}<time datetime="${esc(m.creado)}">${HORA.format(new Date(m.creado))}</time></div>`}
@@ -160,7 +166,7 @@ export function ventanaChat(el, u, { alCambiar }) {
       (datos.hay_mas ? '<button type="button" class="va-ch-mas" data-anteriores>Ver mensajes anteriores</button>' : '') +
       (vistos.length
         ? vistos.map((m, i) => htmlMensaje(m, vistos[i - 1])).join('')
-        : `<div class="va-empty"><i>${icono('chat')}</i><h3>Todavía no ha escrito nadie</h3><p>${datos.canal.tipo === 'equipo' ? 'Rompe el hielo: tu equipo lo verá aquí.' : 'Rompe el hielo: lo verá toda la comunidad.'}</p></div>`);
+        : `<div class="va-empty"><i>${icono('chat')}</i><h3>Todavía no ha escrito nadie</h3><p>${PRIMERO[datos.canal.tipo] ?? `Escribe a ${esc(datos.canal.con.nick)}: solo lo veis los dos.`}</p></div>`);
     log.scrollTop = baja ? log.scrollHeight : log.scrollHeight - antes;
     // Una imagen crece al cargar: si estabas abajo, sigues abajo.
     if (baja) for (const img of log.querySelectorAll('.va-ch-globo img')) img.addEventListener('load', () => (log.scrollTop = log.scrollHeight), { once: true });
@@ -223,7 +229,7 @@ export function ventanaChat(el, u, { alCambiar }) {
       conectar();
     } catch (e) {
       if (signal.aborted) return;
-      log.innerHTML = `<div class="va-empty"><i>${icono('alerta')}</i><h3>No se pudo abrir el chat</h3><p>${esc(e.codigo === 'canal_ajeno' ? mensaje(e.codigo) : e.codigo === 'sin_sesion' ? mensaje('sin_sesion') : 'Vuelve a intentarlo en un momento.')}</p><button type="button" class="va-btn" data-reintentar>Reintentar</button></div>`;
+      log.innerHTML = `<div class="va-empty"><i>${icono('alerta')}</i><h3>No se pudo abrir el chat</h3><p>${esc(['canal_ajeno', 'no_sois_amigos', 'sin_sesion'].includes(e.codigo) ? mensaje(e.codigo) : 'Vuelve a intentarlo en un momento.')}</p><button type="button" class="va-btn" data-reintentar>Reintentar</button></div>`;
     }
   }
   async function anteriores() {
@@ -272,43 +278,17 @@ export function ventanaChat(el, u, { alCambiar }) {
     }
   }
 
-  // ── Menús ── Uno a la vez, junto al botón que lo abre.
-  function cerrarMenu() {
-    const m = $('.va-ch-menu');
-    if (!m) return false;
-    m.remove();
-    $('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-    return true;
-  }
-  function abrirMenu(boton, opciones, clase) {
-    const abierto = boton.getAttribute('aria-expanded') === 'true';
-    cerrarMenu();
-    if (abierto) return;
-    boton.setAttribute('aria-expanded', 'true');
-    const menu = document.createElement('div');
-    menu.className = 'va-ch-menu ' + clase;
-    menu.setAttribute('role', 'menu');
-    menu.innerHTML = opciones
-      .map(({ texto, icon, href, detalle, apagada }) =>
-        href
-          ? `<a role="menuitem" href="${esc(href)}">${icono(icon)}<span>${texto}</span></a>`
-          : `<button type="button" role="menuitem"${apagada ? ' disabled' : ''}>${icono(icon)}<span>${texto}${detalle ? `<small>${detalle}</small>` : ''}</span></button>`)
-      .join('');
-    [...menu.children].forEach((item, i) =>
-      item.addEventListener('click', () => {
-        cerrarMenu();
-        opciones[i].hacer?.();
-      }));
-    el.append(menu);
-    // Debajo del botón y, si no cabe, encima.
-    const [caja, b] = [el.getBoundingClientRect(), boton.getBoundingClientRect()];
-    const abajo = b.bottom - caja.top + 6;
-    menu.style.top = Math.max(8, abajo + menu.offsetHeight > caja.height - 8 ? b.top - caja.top - menu.offsetHeight - 6 : abajo) + 'px';
-    menu.style.left = Math.min(Math.max(8, b.left - caja.left), caja.width - menu.offsetWidth - 8) + 'px';
-    menu.querySelector('a, button:not(:disabled)')?.focus();
-  }
+  // ── Menús ──
+  const { abrir: abrirMenu, cerrar: cerrarMenu } = menuDe(el);
   const confirmar = (titulo, texto, boton, hacer) =>
     dialogoForm({ id: 'va-ch-confirmar', titulo, cuerpo: `<p>${texto}</p>`, boton, cancelar: 'Cancelar', peligro: true, mensaje, hacer });
+  const bloquearA = ({ pid, nick }) =>
+    confirmar(`Bloquear a ${nick}`, 'Dejarás de ver sus mensajes y, si sois amigos, dejaréis de serlo. Puedes deshacerlo en Configuración de mensajes.', 'Bloquear', async () => {
+      const { bloqueados } = await bloquear(pid);
+      if (datos?.canal.tipo === 'privado') return cerrar();
+      datos.bloqueados = bloqueados;
+      pintar();
+    });
   function opcionesDe(m) {
     const { yo, canal: c } = datos;
     const global = c.tipo === 'global';
@@ -323,14 +303,12 @@ export function ventanaChat(el, u, { alCambiar }) {
       m.autor.alias && { texto: 'Ver perfil', icon: 'usuario', href: '#u/' + m.autor.alias },
       m.oculto && { texto: 'Volver a mostrar', icon: 'chat', hacer: () => probar(moderar('restaurar').then(() => poner({ ...m, oculto: undefined })), 'El mensaje vuelve a verse.') },
       (mio(m) || c.capitan || (global && yo.moderador)) && { texto: 'Borrar mensaje', icon: 'cerrar', hacer: () => (mio(m) ? probar(borrar(), '') : confirmar('Borrar mensaje', `Se quitará para todos el mensaje de ${nick}.`, 'Borrar', borrar)) },
-      !mio(m) && { texto: 'Denunciar', icon: 'alerta', hacer: () => confirmar('Denunciar mensaje', 'Si varios jugadores lo denuncian, se oculta hasta que lo revise el equipo de VANTS.', 'Denunciar', async () => {
+      // Entre dos no hay quien más lo vea: lo que sirve es bloquear.
+      !mio(m) && c.tipo !== 'privado' && { texto: 'Denunciar', icon: 'alerta', hacer: () => confirmar('Denunciar mensaje', 'Si varios jugadores lo denuncian, se oculta hasta que lo revise el equipo de VANTS.', 'Denunciar', async () => {
         await pedirArena('chat/denunciar', { cuerpo: { id: m.id } });
         avisar('Gracias. Hemos recibido tu denuncia.');
       }) },
-      !mio(m) && { texto: `Bloquear a ${nick}`, icon: 'parar', hacer: () => confirmar(`Bloquear a ${m.autor.nick}`, 'Dejarás de ver sus mensajes. Puedes deshacerlo en Configuración de mensajes.', 'Bloquear', async () => {
-        datos.bloqueados = (await pedirArena('chat/bloquear', { cuerpo: { pid: m.autor.pid, bloquear: true } })).bloqueados;
-        pintar();
-      }) },
+      !mio(m) && { texto: `Bloquear a ${nick}`, icon: 'parar', hacer: () => bloquearA(m.autor) },
       ...(global && yo.moderador && !mio(m)
         ? [
             { texto: 'Silenciar 24 horas', icon: 'pausa', hacer: () => probar(moderar('silenciar', { horas: 24 }), `${m.autor.nick} no podrá escribir en el chat global durante 24 horas.`) },
@@ -366,14 +344,16 @@ export function ventanaChat(el, u, { alCambiar }) {
   }
 
   // ── Ventana ──
-  const conocido = () => (datos?.canal.id === canal ? datos.canal : (canales?.find((c) => c.id === canal) ?? (IDIOMAS[canal] ? { id: canal, tipo: 'global' } : { id: canal, tipo: 'equipo', nombre: 'Tu equipo' })));
+  const conocido = () => (datos?.canal.id === canal ? datos.canal : (canales?.find((c) => c.id === canal) ?? (IDIOMAS[canal] ? { id: canal, tipo: 'global' } : canal.startsWith('privado-') ? { id: canal, tipo: 'privado', con: conQuien ?? { nick: 'Tu amigo' } } : { id: canal, tipo: 'equipo', nombre: 'Tu equipo' })));
   function cabecera() {
     const c = conocido();
-    el.setAttribute('aria-label', c.tipo === 'equipo' ? 'Chat de ' + c.nombre : 'Chat global');
+    el.setAttribute('aria-label', c.tipo === 'equipo' ? 'Chat de ' + c.nombre : c.tipo === 'privado' ? 'Chat con ' + c.con.nick : 'Chat global');
     $('.va-ch-titulo').innerHTML =
       c.tipo === 'equipo'
         ? `<img src="${esc(c.logo || EMBLEMA)}" alt=""><b>${esc(c.nombre)}</b>${c.pais ? bandera(c.pais, esc(nombrePais(c.pais))) : ''}${c.tag ? `<small>${esc(c.tag)}</small>` : ''}`
-        : `<i>${icono('mundo')}</i><b>Chat global</b>`;
+        : c.tipo === 'privado'
+          ? `<img class="va-ch-foto" src="${esc(c.con.foto || EMBLEMA)}" alt="" referrerpolicy="no-referrer"><b${c.con.pid ? ` data-jugador="${c.con.pid}"` : ''}>${esc(c.con.nick)}</b>`
+          : `<i>${icono('mundo')}</i><b>Chat global</b>`;
   }
   function armar() {
     const global = !!IDIOMAS[canal];
@@ -458,11 +438,13 @@ export function ventanaChat(el, u, { alCambiar }) {
       borradores[canal] = input.value;
       input.focus();
     } else if (b.matches('[data-menu]')) {
-      const equipo = conocido().tipo === 'equipo';
+      const { tipo, con } = conocido();
+      const ir = { equipo: { texto: 'Ir al equipo', icon: 'seguridad', href: '#equipos?mios' }, global: { texto: 'Ver el ranking', icon: 'datos', href: '#ranking' } }[tipo];
       abrirMenu(b, [
-        equipo ? { texto: 'Ir al equipo', icon: 'seguridad', href: '#equipos?mios' } : { texto: 'Ver el ranking', icon: 'datos', href: '#ranking' },
-        ...(datos ? [{ texto: 'Configuración de mensajes', icon: 'ajustes', hacer: configurar }] : []),
-      ], 'va-ch-menu-cabeza');
+        ir ?? (con.alias && { texto: 'Ver perfil', icon: 'usuario', href: '#u/' + con.alias }),
+        datos && { texto: 'Configuración de mensajes', icon: 'ajustes', hacer: configurar },
+        con?.pid && { texto: `Bloquear a ${esc(con.nick)}`, icon: 'parar', hacer: () => bloquearA(con) },
+      ].filter(Boolean), 'va-ch-menu-cabeza');
     } else if (b.matches('[data-mas]')) {
       const equipo = conocido().tipo === 'equipo';
       abrirMenu(b, [{ texto: 'Imagen', icon: 'subir', detalle: equipo ? 'O pégala con Ctrl V' : 'Solo en el chat de tu equipo', apagada: !equipo, hacer: () => $('[type="file"]').click() }], 'va-ch-menu-mas');
@@ -475,12 +457,7 @@ export function ventanaChat(el, u, { alCambiar }) {
     if (e.key === 'Escape' && (cerrarMenu() || !$('.va-emojis')?.hidden)) {
       e.stopPropagation(); // Escape cierra primero el menú y, otra vez, el chat
       if (!$('.va-emojis').hidden) ponerEmojis(false);
-      return;
     }
-    const items = e.target.closest('.va-ch-menu') && [...$('.va-ch-menu').querySelectorAll('a, button:not(:disabled)')];
-    if (!items || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
-    e.preventDefault();
-    items[(items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -503,11 +480,12 @@ export function ventanaChat(el, u, { alCambiar }) {
     lista = new Map();
     nuevos = 0;
   }
-  function abrir(id) {
+  function abrir(id, con) {
     if (id === canal) return mini ? alternarMini() : undefined;
     soltar();
     parar = new AbortController();
     canal = id;
+    conQuien = con?.nick ? con : null;
     mini = false;
     el.hidden = false;
     el.classList.remove('va-mini');

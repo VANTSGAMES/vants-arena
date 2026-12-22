@@ -212,7 +212,7 @@ const TABLA = [
     ['plantilla', 'Plantilla completa', 'Ten un equipo con cinco jugadores.', 'plantilla', '5R', 'cinco'],
     ['trae-a-los-tuyos', 'Trae a los tuyos', 'Invita a jugadores que se queden en VANTS.', null, '1R 5E 20L', 'regalo'],
     ['se-te-oye', 'Se te oye', 'Habla con tu equipo en las partidas.', null, '10C 50R', 'micro'],
-    ['de-confianza', 'Gente de confianza', 'Suma amigos en VANTS.', null, '1C 10R 50E', 'manos'],
+    ['de-confianza', 'Gente de confianza', 'Suma amigos en VANTS.', 'amigos', '1C 10R 50E', 'manos'],
     ['conversador', 'Conversador', 'Escribe en el chat global en días distintos.', 'diasDeChat', '5C 25R', 'charla'],
     ['buenas-referencias', 'Buenas referencias', 'Recibe una buena opinión de un compañero.', null, '1C', 'pulgar'],
     ['reto', 'Reto aceptado', 'Gana un reto entre equipos.', null, '1E', 'espadas'],

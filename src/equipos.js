@@ -3,8 +3,8 @@
 //   demostración, y se muestran como mucho MAXIMO equipos.
 // - La plantilla de cada equipo sale de /api/teams/<slug> (nombre, rol y país) y se completa con
 //   /int/equipos/<slug> de vants-integraciones (foto y nivel de FACEIT de los miembros de la comunidad).
-// - Se devuelve solo lo que se pinta: sin identificadores internos, slugs de jugador, biografías ni
-//   países escritos a mano. El logo se sirve desde vants.cc/int (int.vants.cc ya no es público).
+// - Se devuelve solo lo que se pinta, y el `pid` público de cada jugador para abrir su perfil: sin identificadores
+//   internos, slugs de jugador, biografías ni países escritos a mano. El logo se sirve desde vants.cc/int (int.vants.cc ya no es público).
 // No se pasan cookies, cabeceras ni parámetros del cliente.
 import { json } from "./http.js";
 
@@ -54,7 +54,7 @@ function plantilla(detalle, miembros) {
     if (pais) paises.add(pais);
     const m = porSlug.get(p.slug) ?? {};
     const avatar = typeof m.avatar === "string" && m.avatar.length <= 500 && m.avatar.startsWith("https://") ? m.avatar : null;
-    jugadores.push(limpio({ nombre, rol: texto(p.rol, 24), nivel: entero(m.nivel, 1, 10), elo: entero(m.elo, 1, 6000), avatar }));
+    jugadores.push(limpio({ nombre, rol: texto(p.rol, 24), nivel: entero(m.nivel, 1, 10), elo: entero(m.elo, 1, 6000), avatar, pid: typeof m.pid === "string" && /^[0-9a-f]{16}$/.test(m.pid) ? m.pid : null }));
   }
   return { jugadores, paises: [...paises].slice(0, 6) };
 }

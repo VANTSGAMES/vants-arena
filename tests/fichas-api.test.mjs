@@ -49,7 +49,7 @@ test('la tuya se crea al entrar, con una dirección sacada de tu nombre', async 
   assert.doesNotMatch(texto, /google-oauth2|privado@|interno|discord\.com|"xp"|MEMBER|antiguo/);
   // Los datos de la sesión ya la traen, para pintar el perfil sin esperar.
   const yo = (await (await jugador()).pedir('yo')).d;
-  assert.deepEqual(yo.ficha, { alias: 'jhoan', frase: '', pais: 'VE', portada: '/ui/venue.webp', desde: '2024-06-01', creador: true, fundador: false, plan: null });
+  assert.deepEqual(yo.ficha, { alias: 'jhoan', frase: '', pais: 'VE', portada: '/ui/venue.webp', desde: '2024-06-01', creador: true, fundador: false, plan: null, amigos: 0, solicitudes: 0 });
 });
 
 test('cualquiera ve la ficha por su dirección o por su identificador, solo con lo público', async (t) => {

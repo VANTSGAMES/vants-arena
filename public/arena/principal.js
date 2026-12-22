@@ -1,5 +1,7 @@
 import { cuenta, leerPreferencias, menu, rutasCuenta } from './cuenta.js';
+import { buscador } from './buscador.js';
 import { comunidad } from './social.js';
+import { tarjetas } from './tarjeta.js';
 import { biblioteca } from './clips.js';
 import { jugarSinSesion, pie } from './invitado.js';
 import { ranking } from './ranking.js';
@@ -52,6 +54,8 @@ export function iniciar(datos) {
   if (pieDemo) pieDemo.after(piePropio);
   else root.append(piePropio);
   comunidad(usuario, prefs);
+  tarjetas(usuario);
+  buscador();
 
   let anterior;
   function rutaActual() {

@@ -26,6 +26,7 @@ function jugadorCs2(j) {
   if (!nombre) return null;
   return {
     nombre,
+    pid: typeof j.pid === "string" && /^[0-9a-f]{16}$/.test(j.pid) ? j.pid : null, // su identificador público, para abrir su perfil
     faceit,
     avatar: enlace(j.avatar, "https://"),
     pais: typeof j.pais === "string" && /^[a-z]{2}$/.test(j.pais) ? j.pais : null,

@@ -186,6 +186,7 @@ export function medir({
     frase: si(perfil.frase),
     fichaCompleta: si(perfil.foto && perfil.redes && perfil.portada && perfil.frase && perfil.pais),
     diasDeChat: n(perfil.diasDeChat),
+    amigos: n(perfil.amigos),
     discord: si(cuentas.discord),
     cuentas: n(cuentas.total),
     creditos: si(creditos.ganados),
