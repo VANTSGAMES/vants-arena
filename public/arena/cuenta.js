@@ -4,6 +4,7 @@ import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio
 
 import { nombreJuego } from './juegos.js';
 import { listarCuenta } from './lecturas.js';
+import { activarLogros, vistaLogros } from './logros.js';
 import { cargarPerfil, portada, resumen } from './perfil.js';
 
 const ajustes = [
@@ -18,6 +19,7 @@ const perfil = [
   ['perfil/analisis', 'Análisis', 'datos'],
   ['perfil/historial', 'Historial', 'historia'],
   ['cs2/clips/manage', 'Highlights', 'clips'],
+  ['perfil/logros', 'Logros', 'medalla'],
   ['equipos/mios', 'Mis equipos', 'grupo'],
 ];
 export const rutasCuenta = [...ajustes, ...perfil].map(([ruta]) => ruta);
@@ -39,6 +41,7 @@ export function menu(u) {
       ['#perfil/analisis', 'Análisis', 'datos'],
       ['#perfil/historial', 'Historial', 'historia'],
       ['#cs2/clips/manage', 'Highlights', 'clips'],
+      ['#perfil/logros', 'Logros', 'medalla'],
       ['#equipos/mios', 'Mis equipos', 'grupo'],
       ['#configuracion/plan', 'Plan', 'pagos'],
     ])}
@@ -154,6 +157,8 @@ function contenido(ruta, u, prefs) {
       return `<h2>Análisis</h2><section>${fila('Rango', 'La importación de rango requiere FACEIT y está pendiente de sincronización.', '<a class="va-btn" href="#configuracion/conexiones?faceit">Ver FACEIT</a>')}${fila('Equipos', equipos?.length?.toString() ?? 'Sin datos') + fila('Créditos', saldo?.toString() ?? 'Sin datos') + fila('Racha de créditos', u.datos?.creditos?.racha?.toString() ?? 'Sin datos')}</section>`;
     case 'perfil/historial':
       return `<h2>Historial de partidas</h2><section data-list="historial">${vacio('historia', 'Sin partidas sincronizadas', 'Cuando haya resultados disponibles aparecerán aquí.')}</section>`;
+    case 'perfil/logros':
+      return u.conSesion ? vistaLogros : resumen(u);
     default:
       return resumen(u);
   }
@@ -172,6 +177,7 @@ export function cuenta(el, ruta, u, id, prefs, signal) {
   if (u.conSesion) {
     listarCuenta(el, ruta);
     if (!config) cargarPerfil(el, ruta);
+    if (ruta === 'perfil/logros') activarLogros(el, signal);
     if (ruta === 'configuracion') activarAjustes(el, u, signal);
     if (ruta === 'configuracion/conexiones') activarConexiones(el, signal);
   }

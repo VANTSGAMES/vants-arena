@@ -52,7 +52,8 @@ function estadoDe(red, d) {
   return { red, estado: "vinculada", cuenta: typeof d.cuenta === "string" ? d.cuenta.trim().slice(0, 60) : "" };
 }
 
-async function leer(request, env) {
+// Cada plataforma con su estado y la respuesta de /yo (canales y FACEIT), o null si no respondió.
+export async function cuentasVinculadas(request, env) {
   // Lo que no responde sale como desconocido. Si vants-integraciones no admite la sesión, no hay sesión; el
   // vinculador contesta lo mismo (401) cuando falla por dentro, así que el suyo no cuenta.
   const pedir = (binding, url) =>
@@ -72,6 +73,11 @@ async function leer(request, env) {
     const disponible = !proveedores || !proveedores.plataformas || proveedores.plataformas[red] === "ok";
     return estadoDe(red, vinculos && { vinculada: !!v, cuenta: v && v.handle, disponible });
   });
+  return { cuentas, yo };
+}
+
+async function leer(request, env) {
+  const { cuentas, yo } = await cuentasVinculadas(request, env);
   const c = yo && yo.canales;
   const nombre = (v) => (typeof v === "string" && CANAL.test(v) ? v : null);
   return { cuentas, canales: c ? { twitch: nombre(c.twitch), kick: nombre(c.kick) } : null };

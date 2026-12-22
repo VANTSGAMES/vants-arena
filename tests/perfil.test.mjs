@@ -4,7 +4,7 @@
 //   y tu año en VANTS (actividad de los últimos 12 meses), estos dos del historial (/api/arena/cuenta/historial).
 // - Columna lateral: tu cuenta (correo, conexiones, equipos), créditos VANTS (saldo, racha y últimos
 //   movimientos de /api/arena/yo), partidas recientes y tus equipos.
-// Nada de logros, insignias, amigos ni comentarios, y nada del texto de la referencia.
+// Los logros van en su pestaña (tests/logros-vista.test.mjs). Nada de amigos ni comentarios, y nada del texto de la referencia.
 // La antigua página suelta /perfil lleva aquí.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -108,8 +108,8 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
       [['Steam: JhoanSteam', '#configuracion/conexiones'], ['Twitch: JhoanTV', '#configuracion/conexiones']],
     );
 
-    // Pestañas en el orden de la referencia, sin logros.
-    assert.deepEqual(await vista.locator('nav a').allTextContents(), ['Resumen', 'Análisis', 'Historial', 'Highlights', 'Mis equipos']);
+    // Pestañas en el orden de la referencia.
+    assert.deepEqual(await vista.locator('nav a').allTextContents(), ['Resumen', 'Análisis', 'Historial', 'Highlights', 'Logros', 'Mis equipos']);
     assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Resumen');
 
     // Dos columnas, cada bloque con su título propio.
@@ -167,8 +167,8 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /Los V[\s\S]*CS2[\s\S]*Capitán/);
     assert.equal(await enlace(equipos, 'Gestionar').getAttribute('href'), '#equipos?mios');
 
-    // Nada de la referencia que VANTS no tiene, ni logros antiguos, ni texto sin escapar.
-    assert.doesNotMatch(await vista.innerText(), /logro|insignia|amigos|comentario|FEISS/i);
+    // Nada de la referencia que VANTS no tiene, ni insignias antiguas, ni texto sin escapar.
+    assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /logro|insignia|amigos|comentario|FEISS/i);
     assert.equal(await vista.locator('a[href^="javascript:"]').count(), 0);
     assert.equal(await vista.locator('b').filter({ hasText: /^raro$/ }).count(), 0);
 

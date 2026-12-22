@@ -30,7 +30,8 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
       await boton(page, 'Jhoan').click();
       const menu = page.locator('dialog.drawer[open]');
       assert.match(await menu.innerText(), /Jhoan/i);
-      assert.doesNotMatch(await menu.innerText(), /FEISS|logros|insignias/i);
+      assert.doesNotMatch(await menu.innerText(), /FEISS|insignias/i);
+      assert.equal(await enlace(menu, 'Logros').getAttribute('href'), '#perfil/logros');
       assert.equal(await enlace(menu, 'Perfil').getAttribute('href'), '#perfil');
       await enlace(menu, 'Mis equipos').click();
       await panel.getByText('Los V', { exact: true }).waitFor();
@@ -49,8 +50,6 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
       await ahorro.click();
       await page.reload();
       await panel.locator('[role="switch"][aria-checked="true"][aria-label="Modo bajo consumo"]').waitFor();
-      await ir('perfil/logros');
-      assert.doesNotMatch(await page.locator('body').innerText(), /logros|insignias|FEISS/i);
     },
   );
   await t.test('panel derecho, chat separado por idioma, amigos, difusión y acceso móvil', async () => {

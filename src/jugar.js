@@ -35,6 +35,10 @@ const TABLAS = [
     partida TEXT NOT NULL, sub TEXT NOT NULL, equipo INTEGER NOT NULL, nick TEXT NOT NULL, foto TEXT,
     PRIMARY KEY (partida, sub))`,
   `CREATE INDEX IF NOT EXISTS arena_partida_jugadores_sub ON arena_partida_jugadores (sub)`,
+  // De qué sala venía cada uno, y si la lideraba.
+  `CREATE TABLE IF NOT EXISTS arena_partida_grupos (
+    partida TEXT NOT NULL, sub TEXT NOT NULL, sala TEXT NOT NULL, lider INTEGER NOT NULL, PRIMARY KEY (partida, sub))`,
+  `CREATE INDEX IF NOT EXISTS arena_partida_grupos_sub ON arena_partida_grupos (sub)`,
 ];
 
 let tablasListas = null;
@@ -156,6 +160,11 @@ async function emparejar(env, modo, region, ahora) {
         SELECT ?, m.sub, CASE WHEN m.sala IN (${huecos(a)}) THEN 1 ELSE 2 END, m.nick, m.foto
         FROM arena_sala_miembros m WHERE m.sala IN (${huecos(todas)}) AND EXISTS (SELECT 1 FROM arena_partidas WHERE id = ?)`
     ).bind(id, ...a, ...todas, id),
+    env.DB.prepare(
+      `INSERT INTO arena_partida_grupos (partida, sub, sala, lider)
+        SELECT ?, m.sub, m.sala, s.lider = m.sub FROM arena_sala_miembros m JOIN arena_salas s ON s.id = m.sala
+        WHERE m.sala IN (${huecos(todas)}) AND EXISTS (SELECT 1 FROM arena_partidas WHERE id = ?)`
+    ).bind(id, ...todas, id),
     env.DB.prepare(
       `UPDATE arena_salas SET estado = 'buscando', partida = NULL
         WHERE partida = ? AND NOT EXISTS (SELECT 1 FROM arena_partidas WHERE id = ?)`

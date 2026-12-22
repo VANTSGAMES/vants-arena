@@ -46,6 +46,7 @@ const trazos = {
   chispa: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7Z',
   pausa: 'M8 4v16M16 4v16',
   alerta: 'M12 3 2 20h20z M12 10v4m0 3v.1',
+  medalla: 'M17 9a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M8.5 13 7 21l5-2.5 5 2.5-1.5-8',
 };
 export function icono(nombre) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${trazos[nombre]}"/></svg>`;

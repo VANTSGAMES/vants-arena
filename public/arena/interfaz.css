@@ -7003,3 +7003,445 @@ dialog.va.va-jg-dialogo {
     text-align: center;
   }
 }
+/* ── Logros (public/arena/logros.js): resumen, los más cercanos, los grupos y el detalle de cada uno ── */
+.va .va-lg,
+.va-lg-detalle {
+  --comun: #9aa3b2;
+  --raro: #4c9dff;
+  --epico: #a56bff;
+  --legendario: #f2b93b;
+}
+#va-page .va-lg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+}
+#va-page .va-lg p {
+  margin: 0;
+}
+#va-page .va-lg-hueco {
+  height: 60vh;
+}
+#va-page .va-lg-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+#va-page .va-lg-cabecera > div:first-child {
+  display: grid;
+  gap: 10px;
+  flex: 1 1 340px;
+  max-width: 560px;
+}
+#va-page .va-lg-total {
+  color: var(--soft);
+  font-size: 15px;
+}
+#va-page .va-lg-total b {
+  color: var(--ink);
+  font: 800 30px/1 Chakra, Inter, sans-serif;
+}
+.va .va-lg-nota {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.va .va-lg-barra {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: #232327;
+  overflow: hidden;
+}
+.va .va-lg-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--lime);
+}
+#va-page .va-lg-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#va-page .va-lg-filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: #0e0e10;
+  color: var(--soft);
+  font: 600 13px/1 Inter, sans-serif;
+  cursor: pointer;
+}
+#va-page .va-lg-filtros button:hover {
+  color: var(--ink);
+}
+#va-page .va-lg-filtros button[aria-pressed='true'] {
+  border-color: var(--lime);
+  color: var(--ink);
+}
+#va-page .va-lg-filtros small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-lg-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid #bdff5040;
+  border-radius: 12px;
+  background: #bdff500d;
+  line-height: 1.5;
+}
+#va-page .va-lg-aviso span {
+  flex: 1 1 220px;
+}
+#va-page .va-lg-aviso .va-lg-dibujo {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--lime);
+}
+#va-page section.va-lg-grupo,
+#va-page section.va-lg-cerca {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+#va-page section.va-lg-grupo[hidden],
+#va-page .va-lg[data-ver='conseguido'] .va-lg-tarjeta:not([data-clase='conseguido']),
+#va-page .va-lg[data-ver='pendiente'] .va-lg-tarjeta:not([data-clase='pendiente']),
+#va-page .va-lg[data-ver='pronto'] .va-lg-tarjeta:not([data-clase='pronto']),
+#va-page .va-lg:is([data-ver='conseguido'], [data-ver='pronto']) .va-lg-cerca {
+  display: none;
+}
+#va-page .va-lg-grupo .va-pf-cabeza {
+  position: relative;
+  margin-bottom: 28px;
+}
+#va-page .va-lg-de {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#va-page .va-lg-grupo .va-pf-cabeza > div {
+  padding-right: 60px;
+}
+#va-page .va-lg-rejilla,
+#va-page .va-lg-cerca ul {
+  display: grid;
+  gap: 34px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-lg-rejilla {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#va-page .va-lg-tarjeta > * {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+#va-page .va-lg-tarjeta > button,
+#va-page .va-lg-cerca button {
+  cursor: pointer;
+}
+#va-page .va-lg-tarjeta > button:hover {
+  background: #111114;
+}
+#va-page .va-lg-tarjeta .va-lg-insignia {
+  width: 92px;
+  height: auto;
+  margin-bottom: 8px;
+  transition: transform 0.18s;
+}
+#va-page .va-lg-tarjeta > button:hover .va-lg-insignia {
+  transform: translateY(-3px);
+}
+#va-page .va-lg-tarjeta b {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#va-page .va-lg-texto {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#va-page .va-lg-tarjeta .va-lg-barra {
+  max-width: 120px;
+  margin-top: 4px;
+}
+.va .va-lg-cuenta {
+  color: var(--soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#va-page .va-lg-tarjeta:not([data-clase='conseguido']) b {
+  color: #b9b9bf;
+}
+#va-page .va-lg-pronto {
+  margin-top: 4px;
+  padding: 3px 9px;
+  border: 1px dashed #3c3c42;
+  border-radius: 20px;
+  color: #8d8d95;
+  font-size: 11px;
+}
+#va-page .va-lg-nuevo {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 24px);
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--lime);
+  color: #0b0b0b;
+  font-size: 11px;
+  font-weight: 700;
+}
+#va-page .va-lg-cerca h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  text-transform: none;
+}
+#va-page .va-lg-cerca ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#va-page .va-lg-cerca button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+#va-page .va-lg-cerca button:hover {
+  border-color: #3c3c42;
+}
+#va-page .va-lg-cerca .va-lg-insignia {
+  flex: none;
+  width: 64px;
+  height: auto;
+}
+#va-page .va-lg-cerca button > span {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+#va-page .va-lg-cerca small {
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+/* La insignia: el escudo toma el color de la rareza; sin conseguir, apagado; por llegar, solo el contorno. */
+.va-lg-insignia {
+  --tono: var(--comun);
+  display: block;
+  color: white;
+}
+.va-lg-insignia.raro {
+  --tono: var(--raro);
+}
+.va-lg-insignia.epico {
+  --tono: var(--epico);
+}
+.va-lg-insignia.legendario {
+  --tono: var(--legendario);
+}
+.va-lg-marco {
+  fill: var(--tono);
+  stroke: none;
+}
+.va-lg-luz {
+  fill: white;
+  opacity: 0.28;
+  stroke: none;
+}
+.va-lg-fondo {
+  fill: #121216;
+  stroke: none;
+}
+.va-lg-reflejo {
+  fill: var(--tono);
+  opacity: 0.16;
+  stroke: none;
+}
+.va-lg-insignia text {
+  fill: currentColor;
+  stroke: none;
+  font-family: Chakra, Inter, sans-serif;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.va-lg-marca {
+  stroke: #3a3a42;
+  stroke-width: 2;
+}
+.va-lg-marca.si {
+  stroke: var(--tono);
+}
+.va-lg-insignia:not(.conseguido) {
+  color: #72727b;
+}
+.va-lg-insignia:not(.conseguido) .va-lg-marco {
+  fill: #303036;
+}
+.va-lg-insignia:not(.conseguido) :is(.va-lg-luz, .va-lg-reflejo) {
+  opacity: 0.07;
+}
+.va-lg-insignia.pronto {
+  color: #55555d;
+}
+.va-lg-insignia.pronto .va-lg-marco {
+  fill: none;
+  stroke: #3a3a42;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3.4;
+}
+.va-lg-insignia.pronto :is(.va-lg-luz, .va-lg-reflejo) {
+  display: none;
+}
+.va-lg-insignia.pronto .va-lg-fondo {
+  fill: #0d0d0f;
+}
+dialog.va.va-lg-detalle {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: #0b0b0d;
+  overflow: auto;
+}
+.va-lg-detalle > article {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 32px 26px 26px;
+  text-align: center;
+}
+.va-lg-detalle [data-close] {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+dialog.va-lg-detalle .va-lg-insignia {
+  width: 140px;
+  height: auto;
+}
+.va-lg-detalle h2 {
+  margin: 6px 0 0;
+  font: 800 24px/1.1 Chakra, Inter, sans-serif;
+}
+.va-lg-detalle p {
+  margin: 0;
+  color: #c9c9cf;
+  line-height: 1.5;
+}
+.va-lg-detalle .va-lg-marca-propia {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-lg-detalle .va-lg-marca-propia b {
+  color: var(--ink);
+}
+.va-lg-niveles {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.va-lg-niveles li {
+  --tono: var(--comun);
+  display: grid;
+  grid-template-columns: 58px auto 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid #303036;
+  border-radius: 10px;
+  color: #8d8d95;
+  font-size: 13px;
+  text-align: left;
+}
+.va-lg-niveles li.raro {
+  --tono: var(--raro);
+}
+.va-lg-niveles li.epico {
+  --tono: var(--epico);
+}
+.va-lg-niveles li.legendario {
+  --tono: var(--legendario);
+}
+.va-lg-niveles li.si {
+  border-left-color: var(--tono);
+  color: var(--ink);
+}
+.va-lg-niveles li.si span {
+  color: var(--tono);
+}
+.va-lg-niveles small {
+  color: var(--soft);
+  font-size: 12px;
+  text-align: right;
+}
+@media (max-width: 1250px) {
+  #va-page .va-lg-rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  #va-page .va-lg-rejilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #va-page .va-lg-cerca ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  #va-page .va-lg-rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 8px;
+  }
+}

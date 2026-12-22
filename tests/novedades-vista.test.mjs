@@ -2,7 +2,7 @@
 // pestañas de tipo y la lista por meses con fecha, imagen, etiqueta, título, resumen y firma.
 // - Lo nuevo en VANTS (GET /api/arena/novedades): mejoras de la web, anuncios, torneos y eventos.
 // - Un anuncio entero en #novedades?<slug> (GET /api/arena/novedades/<slug>).
-// Nada del texto de la referencia ni de la demo, ni logros ni insignias.
+// Nada del texto de la referencia ni de la demo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -125,7 +125,7 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
   assert.equal(await panel.locator('.va-nv-arte img').count(), await items(panel).count());
 
   const todo = await vista.innerText();
-  assert.doesNotMatch(todo, /Actualización|\bAviso\b|Guía|overskill|Lince|Organiza una copa|Una sala para cada formato|Tu plantilla, paso a paso|demostración|nick-privado|logro|insignia/i);
+  assert.doesNotMatch(todo, /Actualización|\bAviso\b|Guía|overskill|Lince|Organiza una copa|Una sala para cada formato|Tu plantilla, paso a paso|demostración|nick-privado/i);
 
   // Filtros por tipo.
   await pestanas.nth(2).click();

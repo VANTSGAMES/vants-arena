@@ -58,8 +58,7 @@ export function iniciar(datos) {
     anterior = new AbortController();
     const hash = location.hash.slice(1).split('?')[0];
     if (Object.hasOwn(MUDADAS, hash)) return location.replace('#' + MUDADAS[hash]);
-    const ruta =
-      hash === 'perfil/logros' ? 'perfil' : hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
+    const ruta = hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
     const clips = ruta === 'cs2/clips/manage';
     const conectar = ruta === 'cs2/play' && !usuario.conSesion;
     const cola = ruta === 'cs2/play' && usuario.conSesion;
