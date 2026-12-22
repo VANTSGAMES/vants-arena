@@ -7003,3 +7003,11 @@ dialog.va.va-jg-dialogo {
     text-align: center;
   }
 }
+
+/* Reproductor de Allstar (allstar.js): un iframe no tiene tamaño propio. */
+.va-allstar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
