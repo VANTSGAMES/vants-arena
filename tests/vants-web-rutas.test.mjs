@@ -78,6 +78,27 @@ test('un método que la ruta no admite recibe 405 sin llegar al servicio', async
   assert.deepEqual(e.llamadas, []);
 });
 
+test('los avisos de Allstar llegan a vants-integraciones con su cabecera y su cuerpo intactos', async (t) => {
+  const recibido = [];
+  const e = await crearEntorno({ web: true, bindings: { VANTS_INT: async (req) => {
+    recibido.push([req.method, req.url, req.headers.get('authorization'), await req.text()]);
+    return Response.json({ ok: false }, { status: 401 });
+  } } });
+  t.after(() => e.dispose());
+  const pedir = (ruta, opciones) => e.mf.dispatchFetch(sitio + ruta, opciones);
+  const body = '{"event":"clip",  "status":"Processed"}';
+
+  const r = await pedir('/int/allstar/webhook', { method: 'POST', headers: { authorization: 'texto' }, body });
+  assert.equal(r.status, 401);
+  assert.deepEqual(recibido.splice(0), [['POST', 'https://int.vants.cc/allstar/webhook', 'texto', body]]);
+
+  assert.equal((await pedir('/int/allstar/webhook')).status, 405);
+  for (const ruta of ['/int/allstar', '/int/allstar/clips', '/int/allstar/webhook/otra']) {
+    assert.equal((await pedir(ruta, { method: 'POST', body })).status, 404, ruta);
+  }
+  assert.deepEqual(recibido, []);
+});
+
 test('las páginas que Arena no tiene siguen llegando a la web anterior con su host', async (t) => {
   const e = await entorno(t);
   for (const base of [sitio, arena]) {

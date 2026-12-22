@@ -62,6 +62,7 @@ const SERVICIOS = [
     quitar: "/int",
     rutas: [
       [/^\/int\/auth\/(?:refresh|email\/(?:start|verify))$/, "POST"],
+      [/^\/int\/allstar\/webhook$/, "POST"], // Avisos de Allstar: integraciones comprueba su Authorization.
       [RUTA_INT, "GET, HEAD, POST, PUT, PATCH, DELETE"],
     ],
   },
