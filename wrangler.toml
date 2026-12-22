@@ -16,12 +16,21 @@ binding = "ASSETS"
 not_found_handling = "none"
 # El Worker corre para todas las rutas (src/vants-web.js): redirige www, deja pasar la lista cerrada de
 # rutas antiguas, atiende la web nueva (src/worker.js) y pasa al Worker
-# `vants` antiguo lo que esta no tiene (src/legado.js).
-run_worker_first = true
+# `vants` antiguo lo que esta no tiene (src/legado.js). Menos para los archivos de la web nueva, que se
+# sirven sin él: la cuenta está en el plan gratuito (100.000 ejecuciones al día entre todos los Workers) y
+# así una visita gasta unas 7 y no 56. Lo que no exista en esas carpetas responde 404.
+run_worker_first = ["/*", "!/arena/*", "!/ui/*", "!/arena-sesion.js", "!/vants-sesion.js"]
 
-# Pone al día las difusiones abiertas, un minuto después de que vants-integraciones mire los canales (minutos pares).
-[triggers]
-crons = ["1-59/2 * * * *"]
+# Sin [triggers]: la cuenta ya usa las cinco tareas programadas del plan gratuito y una más hace fallar el
+# despliegue. Lo periódico va con la alarma de un Durable Object.
+[[durable_objects.bindings]]
+name = "REVISOR"
+class_name = "RevisorDifusiones"
+
+# Las migraciones se aplican en orden y no se editan: una clase nueva añade otra al final.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RevisorDifusiones"]
 
 [observability]
 enabled = true

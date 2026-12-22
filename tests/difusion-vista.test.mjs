@@ -14,7 +14,7 @@ async function preparar(t, { movil = false, difusion, torneos, panel = true } = 
   const int = crearIntFalso();
   const copa = montarTorneos(int, torneos);
   const estado = montarDifusion(int, difusion);
-  const e = await crearEntorno({ int, legado: { fetch: copa.vants } });
+  const e = await crearEntorno({ int, legado: { fetch: copa.vants }, entrada: 'tests/helpers/revisor-prueba.js' });
   t.after(() => e.dispose());
   const { page, context, browser } = await abrir(e, '/ui/vants-emblema-v.png', { cookie: int.crearSesion(JHOAN) });
   t.after(() => browser.close());
@@ -63,6 +63,24 @@ test('abrir: elige canal, confirma el retraso y empieza la cuenta atrás', async
   assert.match(antes, /^(29:\d\d|30:00)$/);
   await page.waitForFunction((v) => document.querySelector('[data-cuenta]').textContent !== v, antes);
   await social.getByText('Sin partidas todavía').waitFor();
+  assert.deepEqual(errores, []);
+});
+
+test('si se cerró sola porque no llegó la señal, lo dice hasta que lo lees', async (t) => {
+  const { e, page, social, abrirPanel, abrirDifusion, errores } = await preparar(t);
+  await abrirDifusion();
+  await e.db.prepare("UPDATE arena_difusiones SET estado = 'terminada', terminada = creada").run();
+  await page.keyboard.press('Escape');
+  await abrirPanel();
+  const aviso = social.getByRole('status').filter({ hasText: '30 minutos' });
+  await aviso.waitFor();
+  await social.getByRole('button', { name: 'Abrir difusión' }).waitFor();
+  await aviso.getByRole('button', { name: 'Entendido' }).click();
+  await aviso.waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  await abrirPanel();
+  await social.getByRole('button', { name: 'Abrir difusión' }).waitFor();
+  assert.equal(await aviso.count(), 0);
   assert.deepEqual(errores, []);
 });
 
@@ -213,7 +231,7 @@ test('la ficha del torneo enseña los directos de quien juega', async (t) => {
   await abrirDifusion();
   estado.directos = [enVivo('kick', 'feisreal')];
   await e.db.prepare("UPDATE arena_difusiones SET revisada = '2020-01-01T00:00:00.000Z'").run();
-  await (await e.mf.getWorker()).scheduled({ cron: '1-59/2 * * * *' });
+  await fetch(e.url + '/__revisor/hora');
   await page.goto(baseNavegador(e) + '/#torneos?copa-cs2-enero');
   const enlace = page.locator('#va-page').getByRole('link', { name: /feisreal/ });
   await enlace.waitFor();

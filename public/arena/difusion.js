@@ -83,7 +83,7 @@ export function difusion(caja) {
     if (antes?.difusion && !d.difusion) {
       const [ultima] = d.historial;
       const nueva = ultima && ultima.desde !== antes.historial[0]?.desde;
-      avisoCierre = nueva ? `Difusión cerrada: ${duracion(ultima.minutos)}, ${resultado(ultima.victorias, ultima.derrotas)}.` : 'Difusión cerrada sin haber emitido.';
+      avisoCierre = nueva ? `Difusión cerrada: ${duracion(ultima.minutos)}, ${resultado(ultima.victorias, ultima.derrotas)}.` : d.sinSenal ? '' : 'Difusión cerrada sin haber emitido.';
     }
     if (!d.difusion) return cerrada();
     avisoCierre = '';
@@ -96,12 +96,18 @@ export function difusion(caja) {
     if (!d.canales) return fallo('No se han podido leer tus canales.');
     const alguno = d.canales.twitch || d.canales.kick;
     caja.innerHTML = `<div class="va-stream">${avisoCierre ? `<p class="va-dif-aviso" role="status">${avisoCierre}</p>` : ''}
+        ${d.sinSenal ? `<div class="va-dif-aviso va-dif-ojo" role="status">${icono('alerta')}<p>Cerramos tu difusión: en 30 minutos no vimos señal en tu canal.</p><button type="button" class="va-btn" data-entendido>Entendido</button></div>` : ''}
         ${vacio('emitir', 'Difusión', alguno
           ? 'Ábrela cuando vayas a emitir: pon tu marcador en OBS y lleva la cuenta de las partidas del directo.'
           : 'Vincula tu canal de Twitch o Kick para abrir una difusión.')}
         ${alguno ? '<button type="button" class="va-btn va-accent" data-abrir>Abrir difusión</button>' : vincular('twitch') + vincular('kick')}</div>
       ${pieAnteriores}`;
     caja.querySelector('[data-abrir]')?.addEventListener('click', abrir);
+    caja.querySelector('[data-entendido]')?.addEventListener('click', () => {
+      d.sinSenal = false;
+      cerrada();
+      pedir('difusion/entendido', {}).catch(() => {});
+    });
     caja.querySelector('.va-streams').onclick = anteriores;
   }
   const pieAnteriores = `<button type="button" class="va-streams">Ver mis difusiones ${icono('ir')}</button>`;

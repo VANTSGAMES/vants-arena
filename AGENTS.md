@@ -77,12 +77,17 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    tiene plazas, así que se comprueba aquí. Las propuestas quedan en revisión y se aprueban en `/publicar`; si el servicio no
    puede guardar una, va al equipo como consulta de soporte (`docs/web-anterior.md`).
    Difusión (`src/difusion.js` y `src/difusiones.js`): el jugador la abre cuando va a emitir en Twitch o Kick.
-   `GET /api/arena/difusion` y `POST /abrir`, `/cerrar` y `/overlay`, con sesión; `GET /api/arena/overlay/<clave>`, sin ella, es
-   lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
-   `arena_difusiones`, `arena_difusion_partidas` y `arena_overlays`; las difusiones se borran a los 30 días. **Es la única tarea
-   programada de este Worker** (`[triggers]` en `wrangler.toml`): cada dos minutos, un minuto después de que
-   `vants-integraciones` mire los canales, pone al día las abiertas (señal en `/directos`; ELO y partidas en
-   `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez minutos de corte, y se cierra sola.
+   `GET /api/arena/difusion` y `POST /abrir`, `/cerrar`, `/overlay` y `/entendido`, con sesión; `GET /api/arena/overlay/<clave>`,
+   sin ella, es lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
+   `arena_difusiones`, `arena_difusion_partidas` y `arena_overlays`; las difusiones se borran a los 30 días. Mientras haya
+   alguna abierta, el Durable Object `RevisorDifusiones` (`src/revisor.js`) las pone al día cada dos minutos con su alarma
+   (señal en `/directos`; ELO y partidas en `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez
+   minutos de corte, y se cierra sola.
+   **La cuenta de Cloudflare está en el plan gratuito**: 100.000 ejecuciones al día entre todos los Workers, 50 consultas a D1
+   por ejecución y cinco tareas programadas, ya usadas (otra más hace fallar el despliegue, y `--dry-run` no lo avisa). Por
+   eso lo periódico va con la alarma de un Durable Object y no con `[triggers]`, los archivos de `public/arena` y `public/ui`
+   se sirven sin pasar por el Worker (`run_worker_first`; lo que no exista ahí responde 404) y nada pregunta al servidor cada
+   pocos segundos.
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.

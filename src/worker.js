@@ -1,12 +1,11 @@
 // vants-web — Worker de la web nueva de VANTS (vants.cc, www.vants.cc y arena.vants.cc).
-// Corre para todas las rutas (run_worker_first = true): atiende la web nueva y lo que esta no
-// tiene pasa al Worker `vants` antiguo (src/legado.js).
+// Corre para todas las rutas menos los archivos de public/arena y public/ui (run_worker_first en wrangler.toml):
+// atiende la web nueva y lo que esta no tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
 import { atenderCanje } from "./canje.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
-import { revisarAbiertas } from "./difusiones.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
@@ -57,12 +56,9 @@ const CON_ACCIONES = [
   ["/api/arena/soporte", atenderSoporte],
 ];
 
-export default {
-  // Cada dos minutos (wrangler.toml): pone al día las difusiones abiertas.
-  async scheduled(_evento, env) {
-    await revisarAbiertas(env);
-  },
+export { RevisorDifusiones } from "./revisor.js";
 
+export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const metodo = request.method.toUpperCase();

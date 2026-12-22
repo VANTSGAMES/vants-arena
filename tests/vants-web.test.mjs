@@ -16,7 +16,9 @@ test('producción despliega src/vants-web.js con la misma D1, los mismos servici
   for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc']) {
     assert.ok(toml.includes(`{ pattern = "${dominio}", custom_domain = true }`), dominio);
   }
-  assert.match(toml, /^run_worker_first = true$/m);
+  // El Worker corre para todo menos para los archivos de la web: en el plan gratuito cada ejecución cuenta
+  // para el límite diario de la cuenta y los archivos servidos sin él no.
+  assert.deepEqual(JSON.parse(toml.match(/^run_worker_first = (.+)$/m)[1]), ['/*', '!/arena/*', '!/ui/*', '!/arena-sesion.js', '!/vants-sesion.js']);
   assert.match(toml, /\[observability\]\nenabled = true/);
   assert.match(toml, /\[observability\.logs\]\nenabled = true/);
   assert.match(toml, /\[observability\.traces\]\nenabled = true/);
@@ -25,8 +27,11 @@ test('producción despliega src/vants-web.js con la misma D1, los mismos servici
   for (const prohibido of ['kv_namespaces', '[vars]', 'vants-logros-db', 'vants-db"']) {
     assert.ok(!toml.includes(prohibido), prohibido);
   }
-  // Una sola tarea programada, la de Difusión: las del Worker anterior siguen en su sitio.
-  assert.match(toml, /^\[triggers\]\ncrons = \["1-59\/2 \* \* \* \*"\]$/m);
+  // Sin tareas programadas: la cuenta ya usa las cinco del plan gratuito y otra más hace fallar el despliegue.
+  // Las difusiones las revisa un Durable Object con su alarma.
+  assert.doesNotMatch(toml, /^\[triggers\]|^crons\b/m);
+  assert.match(toml, /^\[\[durable_objects\.bindings\]\]\nname = "REVISOR"\nclass_name = "RevisorDifusiones"$/m);
+  assert.match(toml, /^\[\[migrations\]\]\ntag = "v1"\nnew_sqlite_classes = \["RevisorDifusiones"\]$/m);
   assert.equal([...toml.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)].length, 9);
   // Un solo archivo de despliegue: el que usa Workers Builds.
   await assert.rejects(readFile('wrangler.vants-web.json', 'utf8'), { code: 'ENOENT' });
