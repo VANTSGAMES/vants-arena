@@ -15,6 +15,7 @@ const EXACTAS = new Map(
     "/#novedades": ["/noticias", "/eventos", "/comunidad/eventos"],
     "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
     "/#recompensas": ["/inventario", "/comunidad/misiones"],
+    "/#recompensas?codigo": ["/canjear"],
     "/#perfil": [
       "/resumen", "/estadisticas", "/progreso", "/track", "/logros", "/insignias",
       "/perfil/logros", "/perfil/estadisticas", "/workspace", "/nube",

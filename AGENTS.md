@@ -66,6 +66,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    La foto, las redes, los canales, Epic Games y Riot son de `vants-integraciones`; las demás cuentas, del vinculador de
    `vants-functions` (`/fn/linker`). Al vincular se comprueba que la página es la oficial del proveedor, y la vuelta es a
    `/es/settings/connections` o `/perfil/cuentas`, que abren Conexiones con el resultado (`?linked=` o `?linkerr=`).
+   Canje (`src/canje.js`): `GET /api/arena/canje` (saldo y si puedes cambiar créditos por días de PASE S4, con el precio del
+   servicio) y `POST /api/arena/canje/<acción>`: `pase` y `codigo`. Lo que no puede ser un código se para aquí, porque en
+   `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
@@ -173,7 +176,9 @@ Pendiente:
     (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos
     reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
     En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
-    e Historial (lo abonado y los sorteos finalizados); el canje de PASE S4 y de códigos sigue en `/recargar` de `vants`.
+    e Historial (lo abonado y los sorteos finalizados). El canje de PASE S4 y de códigos va en diálogos (`canje.js`);
+    `#recompensas?codigo`, `?canje` y `?historial` lo abren directamente. Las secciones de ejemplo de la demo que ya existen
+    de verdad redirigen a ella (`MUDADAS` en `public/arena/principal.js`).
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren `/torneos/<slug>` y los eventos su enlace.
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada

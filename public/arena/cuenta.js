@@ -42,9 +42,9 @@ export function menu(u) {
       ['#equipos/mios', 'Mis equipos', 'grupo'],
       ['#configuracion/plan', 'Plan', 'pagos'],
     ])}
-    ${zona('Premios de prueba', [
-      ['#premios', 'Mis premios', 'regalo'],
-      ['#premios/codigo', 'Ingresar código', 'mas'],
+    ${zona('Premios', [
+      ['#recompensas?historial', 'Mis premios', 'regalo'],
+      ['#recompensas?codigo', 'Ingresar código', 'mas'],
     ])}
     ${zona('Ayuda', [
       ['#reportes', 'Disputas', 'seguridad'],

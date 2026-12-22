@@ -14,7 +14,6 @@ Cuando se porta algo: se quita de aquí, su dirección antigua pasa a `src/antig
 | --- | --- | --- | --- |
 | Torneos, Inicio, Novedades, Recompensas | Cada torneo | `/torneos/<slug>` | Ficha, reglas, cuadro e inscripción |
 | Torneos, Inicio | Proponer torneo | `/torneos/crear` | Formulario de propuesta (hace falta un plan) |
-| Recompensas | Canjear · Canjear código | `/recargar` | Cambiar créditos por PASE S4 y canjear códigos |
 | Pie | Soporte | `/soporte` | Tickets y ayuda |
 | Pie | VANTS PC | `/descargas` | Página de la aplicación de Windows |
 | Pie | Términos · Privacidad | `/terminos` · `/privacidad` | Textos legales |
@@ -25,7 +24,7 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 
 | Dirección | Qué hace | Qué falta |
 | --- | --- | --- |
-| `/membresias`, `/transacciones`, `/recargar`, `/tienda` | Planes de verdad (Stripe) e historial de compras | Una sección Planes real: la de la web nueva es una simulación |
+| `/membresias`, `/transacciones`, `/recargar`, `/tienda` | Planes de verdad (Stripe) e historial de compras. El canje de créditos y de códigos ya está en Recompensas | Una sección Planes real: la de la web nueva es una simulación |
 | `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
 | `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
 | `/marcas` | Formulario para marcas y patrocinios | Una sección para marcas |
@@ -43,9 +42,9 @@ Las pinta la demo compilada (o código propio con datos de prueba) y no hacen na
 | Dónde | Qué es |
 | --- | --- |
 | Barra lateral | Planes («Hazte Premium») y Tienda |
-| Menú de tu cuenta | Mis premios, Ingresar código, Disputas y Soporte |
+| Menú de tu cuenta | Disputas y Soporte |
 | Buscador (Ctrl+K) | Equipos, jugadores y productos inventados |
 | Columna de comunidad | Chat global y de equipo, amigos y emisión: solo los ves tú |
 | Perfil → Análisis | Pendiente de datos |
 | Gestor de highlights | Los vídeos se guardan solo en tu navegador |
-| Sin enlace, pero se abren por su dirección | `#patrocinios`, `#core`, `#admin`, `#billetera`, `#pases`, `#equipos/crear`, `#perfil/rango` |
+| Sin enlace, pero se abren por su dirección | `#patrocinios`, `#core`, `#admin`, `#pases` |
