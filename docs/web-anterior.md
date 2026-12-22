@@ -14,9 +14,6 @@ Cuando se porta algo: se quita de aquí, su dirección antigua pasa a `src/antig
 | --- | --- | --- | --- |
 | Torneos, Inicio, Novedades, Recompensas | Cada torneo | `/torneos/<slug>` | Ficha, reglas, cuadro e inscripción |
 | Torneos, Inicio | Proponer torneo | `/torneos/crear` | Formulario de propuesta (hace falta un plan) |
-| Pie | Soporte | `/soporte` | Tickets y ayuda |
-| Pie | VANTS PC | `/descargas` | Página de la aplicación de Windows |
-| Pie | Términos · Privacidad | `/terminos` · `/privacidad` | Textos legales |
 
 ## 2. Direcciones antiguas que todavía no tienen sección nueva
 
@@ -27,13 +24,12 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 | `/membresias`, `/transacciones`, `/recargar`, `/tienda` | Planes de verdad (Stripe) e historial de compras. El canje de créditos y de códigos ya está en Recompensas | Una sección Planes real: la de la web nueva es una simulación |
 | `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
 | `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
-| `/marcas` | Formulario para marcas y patrocinios | Una sección para marcas |
-| `/riot` | Página pública que revisa Riot para aprobar la aplicación de VANTS (App ID 907444) | Una página propia con la misma dirección: vincular ya está en Conexiones |
 | `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
 | `/control`, `/publicar` | Paneles de la organización | Un panel nuevo |
 
-Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro…) ya llevan a su sección:
-`src/antiguas.js`.
+Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro, soporte…) ya llevan a su sección:
+`src/antiguas.js`. `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` conservan su dirección, pero
+son páginas de la web nueva (`public/*.html`).
 
 ## 3. Partes de la web nueva que no van a la anterior, pero son una simulación
 
@@ -42,7 +38,6 @@ Las pinta la demo compilada (o código propio con datos de prueba) y no hacen na
 | Dónde | Qué es |
 | --- | --- |
 | Barra lateral | Planes («Hazte Premium») y Tienda |
-| Menú de tu cuenta | Disputas y Soporte |
 | Buscador (Ctrl+K) | Equipos, jugadores y productos inventados |
 | Columna de comunidad | Chat global y de equipo, amigos y emisión: solo los ves tú |
 | Perfil → Análisis | Pendiente de datos |

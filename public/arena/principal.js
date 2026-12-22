@@ -10,6 +10,7 @@ import { highlights } from './highlights.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
 import { jugar } from './jugar.js';
+import { soporte } from './soporte.js';
 
 // Secciones de ejemplo de la demo que ya existen de verdad en otra dirección.
 const MUDADAS = {
@@ -18,6 +19,7 @@ const MUDADAS = {
   'equipos/crear': 'equipos?crear',
   billetera: 'perfil?movimientos',
   'perfil/rango': 'perfil/analisis',
+  reportes: 'soporte?disputa',
 };
 
 const estilos = document.createElement('link');
@@ -68,8 +70,9 @@ export function iniciar(datos) {
     const muro = ruta === 'cs2/clips';
     const premios = ruta === 'recompensas';
     const noticias = ruta === 'novedades';
+    const ayuda = ruta === 'soporte';
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || ayuda || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -85,6 +88,7 @@ export function iniciar(datos) {
     else if (muro) highlights(page, usuario, anterior.signal);
     else if (premios) recompensas(page, usuario, anterior.signal);
     else if (noticias) novedades(page, usuario, anterior.signal);
+    else if (ayuda) soporte(page, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     document.title = 'VANTS · ' + page.querySelector('h1').textContent;
   }

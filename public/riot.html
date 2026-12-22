@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Conecta tu cuenta de Riot · VANTS</title>
+<meta name="description" content="Vincula tu cuenta de Riot con VANTS para ver tus estadísticas de VALORANT. Es opcional y gratis, y la desconectas cuando quieras.">
+<link rel="canonical" href="https://vants.cc/riot">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VANTS">
+<meta property="og:title" content="Conecta tu cuenta de Riot">
+<meta property="og:description" content="Vincula tu cuenta de Riot con VANTS para ver tus estadísticas de VALORANT. Es opcional y gratis, y la desconectas cuando quieras.">
+<meta property="og:url" content="https://vants.cc/riot">
+<meta property="og:image" content="https://vants.cc/ui/vants-emblema-v.png">
+<link rel="icon" href="/ui/vants-emblema-v.png">
+<link rel="stylesheet" href="/arena/interfaz.css">
+<link rel="stylesheet" href="/arena/documento.css">
+<script type="module" src="/arena/documento.js"></script>
+</head>
+<body class="va-doc">
+<header class="va va-doc-cabecera"><div>
+  <a class="va-doc-marca" href="/" aria-label="VANTS, ir al inicio"><img src="/ui/vants-emblema-v.png" alt="" width="28" height="28"><b>VANTS</b></a>
+  <nav aria-label="Secciones"><a href="/#cs2/play">Jugar</a><a href="/#torneos">Torneos</a><a href="/#ranking">Ranking</a><a href="/#equipos">Equipos</a><a href="/#cs2/clips">Highlights</a><a href="/#recompensas">Recompensas</a></nav>
+  <a class="va-btn va-accent" href="/">Abrir VANTS</a>
+</div></header>
+<main class="va">
+  <section class="va-doc-hero">
+    <p class="va-doc-ceja">VALORANT · Riot Sign On</p>
+    <h1>Conecta tu cuenta de Riot</h1>
+    <p>Vincúlala con VANTS para ver tus estadísticas reales de VALORANT. Es opcional, es gratis y puedes desconectarla cuando quieras.</p>
+    <p class="va-doc-botones"><a class="va-btn va-accent" href="/#configuracion/conexiones?riot">Ir a Conexiones</a></p>
+    <p class="va-doc-nota">El botón se activa cuando Riot aprueba la aplicación de VANTS.</p>
+  </section>
+  <section class="va-doc-bloque">
+    <h2>Cómo funciona</h2>
+    <ol class="va-doc-pasos">
+      <li><b>Entra en VANTS</b><p>Con Google, Discord, Steam o tu correo, en vants.cc o en VANTS PC.</p></li>
+      <li><b>Pulsa «Vincular» en Riot Games</b><p>Está en Configuración → Conexiones y en el panel de VALORANT de VANTS PC. Antes te pedimos permiso y te decimos qué se va a ver.</p></li>
+      <li><b>Inicia sesión con Riot</b><p>Se abre su página oficial (auth.riotgames.com). VANTS nunca ve tu contraseña: Riot solo nos confirma qué cuenta es.</p></li>
+      <li><b>Mira tus estadísticas</b><p>Cada 10 minutos importamos tus partidas: rango, victorias, K/D, porcentaje de headshot, daño por ronda, agentes y mapas.</p></li>
+    </ol>
+  </section>
+  <section class="va-doc-bloque va-doc-aviso" id="privacidad">
+    <h2>Tus datos solo se muestran si tú lo eliges</h2>
+    <ul>
+      <li>Conectar tu cuenta de Riot es opcional. <b>Al vincularla, tus estadísticas de VALORANT salen en tu perfil de VANTS</b> y otros jugadores pueden verlas.</li>
+      <li>Si no la conectas, VANTS no muestra tus partidas en ningún sitio: ni en la web, ni en VANTS PC, ni en Discord.</li>
+      <li>Puedes desconectarla cuando quieras en Configuración → Conexiones. Al hacerlo borramos tus partidas importadas.</li>
+      <li>Las estadísticas que vienen de Riot son gratis para todos: ningún plan de pago las bloquea.</li>
+    </ul>
+    <p>Más detalles en la <a href="/privacidad">política de privacidad</a>.</p>
+  </section>
+  <div class="va-doc-dos">
+    <section class="va-doc-bloque">
+      <h2>Qué leemos de Riot</h2>
+      <ul>
+        <li>Tu Riot ID (nombre#tag), tu PUUID y la región de tu cuenta.</li>
+        <li>Tus partidas de VALORANT y sus estadísticas (VAL-MATCH-V1).</li>
+        <li>Los nombres oficiales de agentes y mapas (VAL-CONTENT-V1).</li>
+      </ul>
+    </section>
+    <section class="va-doc-bloque">
+      <h2>Qué no hacemos nunca</h2>
+      <ul>
+        <li>Pedir tu contraseña de Riot ni ningún dato de pago.</li>
+        <li>Guardar partidas de jugadores que no han conectado su cuenta.</li>
+        <li>Dar datos de rivales antes de una partida (no hay scouting) ni ayudas dentro del juego.</li>
+        <li>Calcular un MMR o ELO alternativo al sistema oficial de rangos.</li>
+      </ul>
+    </section>
+  </div>
+  <section class="va-doc-bloque" id="english" lang="en">
+    <h2>How Riot account linking works on VANTS</h2>
+    <ol>
+      <li>The player signs in to VANTS (web or the VANTS PC desktop app).</li>
+      <li>They open Settings → Connections (Configuración → Conexiones) or their VALORANT panel in VANTS PC, press the Riot Games button, read the opt-in notice and accept it.</li>
+      <li>They log in through Riot Sign On (auth.riotgames.com). We call <code>account-v1 /accounts/me</code> and the active shard to store their Riot ID, PUUID and region.</li>
+      <li>Every 10 minutes we read only that player's matches with <code>val-match-v1</code> and agent and map names with <code>val-content-v1</code>, and show personal stats on their own VANTS profile.</li>
+      <li>Players can unlink at any time from Settings → Connections; their imported match data is deleted. Players who never linked have no match data shown anywhere.</li>
+    </ol>
+    <p>No scouting, no MMR/ELO calculators, no real-time in-game advantage, no scraping or unofficial APIs. Riot data is free for every player.</p>
+  </section>
+  <p class="va-doc-nota" lang="en">VANTS isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+</main>
+</body>
+</html>

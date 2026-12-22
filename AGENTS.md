@@ -69,6 +69,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Canje (`src/canje.js`): `GET /api/arena/canje` (saldo y si puedes cambiar créditos por días de PASE S4, con el precio del
    servicio) y `POST /api/arena/canje/<acción>`: `pase` y `codigo`. Lo que no puede ser un código se para aquí, porque en
    `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
+   Soporte (`src/soporte.js`): `GET /api/arena/soporte` (tus consultas y su estado) y `POST /api/arena/soporte/enviar`. Las
+   guarda `vants-integraciones` (`/soporte`), que avisa al equipo en Discord y admite 5 al día por jugador.
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
@@ -80,6 +82,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
    `arena-sesion.js`, `ui/...`) en GET/HEAD. `/entrar?volver=/#seccion` vuelve a esa sección al terminar (solo
    secciones de Arena): lo usan los enlaces de invitación a un equipo (`#equipos?codigo=`) y a una sala (`#cs2/play?sala=`).
+   `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` son páginas sueltas (`public/*.html`, con
+   `documento.css` y `documento.js`): conservan su dirección porque están en Google, en las aplicaciones y en la revisión de
+   Riot (App ID 907444). Los textos legales son copia literal de los de la web anterior: solo los cambia el propietario.
    `robots.txt` y `sitemap.xml` son de la web nueva: en el mapa del sitio solo van páginas que responden 200.
    `sw.js` y `registerSW.js` retiran del navegador el service worker de la web anterior; no se instala ninguno.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
@@ -189,6 +194,8 @@ Pendiente:
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
+    Soporte de verdad (`#soporte`, `public/arena/soporte.js`): enviar una consulta, ver las tuyas con su estado y ayuda
+    rápida; `#soporte?disputa` (y `?cuenta`, `?torneos`, `?pagos`…) llega con el tema elegido.
     Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)

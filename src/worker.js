@@ -8,6 +8,7 @@ import { atenderConexiones } from "./conexiones.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
+import { atenderSoporte } from "./soporte.js";
 import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { renovar } from "./renovar.js";
@@ -48,6 +49,7 @@ const CON_ACCIONES = [
   ["/api/arena/ajustes", atenderAjustes],
   ["/api/arena/canje", atenderCanje],
   ["/api/arena/conexiones", atenderConexiones],
+  ["/api/arena/soporte", atenderSoporte],
 ];
 
 export default {

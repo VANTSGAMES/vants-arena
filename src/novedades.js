@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-soporte",
+    fecha: "2026-12-22T08:30:00Z",
+    titulo: "Soporte, VANTS PC y los textos legales, en la web nueva",
+    resumen: "Envía una consulta al equipo de VANTS y mira en qué estado está. VANTS PC, Riot, Marcas, los términos y la privacidad también tienen página nueva.",
+    enlace: "#soporte",
+    arte: "team",
+  },
+  {
     id: "mejora-canje",
     fecha: "2026-12-22T08:15:00Z",
     titulo: "Canjea tus créditos y tus códigos en Recompensas",

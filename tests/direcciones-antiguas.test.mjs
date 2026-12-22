@@ -31,11 +31,14 @@ const CON_SECCION = {
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
   '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
   '/entrar': ['/registro', '/recuperar'],
+  '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
+  '/descargas': ['/descargar'],
+  '/marcas': ['/patrocinadores', '/patrocinantes', '/patrocinio', '/sponsors', '/colabora', '/colaborar'],
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
 const SIN_SECCION = ['/torneos/crear', '/torneos/copa-cs2-enero', '/recargar', '/membresias',
-  '/transacciones', '/soporte', '/descargas', '/terminos', '/privacidad', '/eula', '/clips', '/clips/publicar', '/marcas', '/riot',
+  '/transacciones', '/clips', '/clips/publicar',
   '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/creditos?youtube=ok'];
 
 async function preparar(t) {
