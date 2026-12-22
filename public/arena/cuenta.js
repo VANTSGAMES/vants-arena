@@ -25,14 +25,14 @@ export function menu(u) {
   d.innerHTML = `<article>
     <div class="va-person">${avatar(u)}<div><b>${esc(u.nick)}</b><p>En línea</p></div>${cerrar}</div>
     <div class="va-balance"><small>Créditos VANTS</small><strong>${u.datos?.creditos?.saldo ?? '—'}</strong>
-      <a href="/perfil">Ver movimientos ${icono('ir')}</a></div>
+      <a href="#perfil?movimientos">Ver movimientos ${icono('ir')}</a></div>
     <section class="va-rank">
       ${enlace(['#perfil/analisis', 'Consultar rango', 'datos'])}
       ${enlace(['#configuracion/conexiones?faceit', 'Importar rango de FACEIT', 'link'])}
       <div>${icono('mail')}<span>${u.datos?.jugador?.correoVerificado ? 'Correo verificado' : 'Verificación de correo sin confirmar'}</span></div>
     </section>
     ${zona('Cuenta', [
-      ['/perfil', 'Perfil', 'usuario'],
+      ['#perfil', 'Perfil', 'usuario'],
       ['#perfil/analisis', 'Análisis', 'datos'],
       ['#perfil/historial', 'Historial', 'historia'],
       ['#cs2/clips/manage', 'Highlights', 'clips'],
@@ -124,7 +124,7 @@ function preferencias(prefs) {
 function miPerfil(u, prefs) {
   return `<h2>Perfil</h2><section class="va-profile">
     <div class="va-person">${avatar(u)}<div><h2>${esc(u.nick)}</h2><p>${u.conSesion ? 'Cuenta VANTS' : 'Vista de invitado'}</p></div>
-    <a class="va-btn" href="${u.conSesion ? '/perfil' : '/entrar'}">${u.conSesion ? 'Ver mi perfil' : 'Entrar'} ${icono('ir')}</a></div>
+    <a class="va-btn" href="${u.conSesion ? '#perfil' : '/entrar'}">${u.conSesion ? 'Ver mi perfil' : 'Entrar'} ${icono('ir')}</a></div>
     ${fila('Nombre y foto', 'Se obtienen de tu perfil de jugador. La edición en línea está pendiente.')}
     ${fila('País', 'Preferencia de este dispositivo.', `<select aria-label="País" data-option="pais">${opciones(['Sin definir', 'Venezuela', 'Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador', 'España', 'Estados Unidos', 'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Puerto Rico', 'República Dominicana', 'Uruguay', 'Otro'], prefs.pais)}</select>`)}
     ${fila('Correo y fecha de nacimiento', 'Estos datos privados no se muestran en Arena.', pendiente)}
@@ -147,7 +147,7 @@ function contenido(ruta, u, prefs) {
       return preferencias(prefs);
     case 'configuracion/plan':
       return `<h2>Plan</h2><section class="va-plan">${fila('VANTS Arena', 'Consulta las opciones de prueba. Los pagos están desactivados.', '<a class="va-btn va-accent" href="#planes">Ver planes</a>')}</section>
-      <h2>Billetera</h2><section>${fila('Créditos VANTS', saldo == null ? 'Sin saldo disponible' : esc(saldo) + ' créditos', u.conSesion ? '<a class="va-btn" href="/perfil">Ver movimientos</a>' : '<a class="va-btn" href="/entrar">Entrar</a>')}</section>
+      <h2>Billetera</h2><section>${fila('Créditos VANTS', saldo == null ? 'Sin saldo disponible' : esc(saldo) + ' créditos', u.conSesion ? '<a class="va-btn" href="#perfil?movimientos">Ver movimientos</a>' : '<a class="va-btn" href="/entrar">Entrar</a>')}</section>
       <h2>Historial de cobros</h2><section data-list="pagos">${vacio('pagos', 'Sin cobros sincronizados', 'Los pedidos de prueba no generan cargos.')}</section>`;
     case 'configuracion/seguridad':
       return `<h2>Seguridad</h2><section>${fila('Acceso a la cuenta', 'Correo con código, Google, Discord o Steam.', '<a class="va-btn" href="/entrar">Métodos de acceso</a>')}</section>
@@ -161,9 +161,60 @@ function contenido(ruta, u, prefs) {
     case 'perfil/historial':
       return `<h2>Historial de partidas</h2><section>${vacio('historia', 'Sin partidas sincronizadas', 'Cuando haya resultados disponibles aparecerán aquí.')}</section>`;
     default:
-      return `<section><div class="va-person">${avatar(u)}<h2>${esc(u.nick)}</h2><a href="${u.conSesion ? '/perfil' : '/entrar'}" class="va-btn">${u.conSesion ? 'Créditos y equipos' : 'Entrar'}</a></div></section>
-      <h2>Cuenta</h2><section>${fila('Datos de jugador', 'Tu perfil y tus preferencias.', '<a class="va-btn" href="#configuracion">Opciones</a>')}</section>`;
+      return resumen(u);
   }
+}
+
+// Resumen del perfil: los datos de tu cuenta VANTS (/api/arena/yo), dentro de Arena.
+const JUEGOS = { cs2: 'CS2', valorant: 'VALORANT', lol: 'LoL', fortnite: 'Fortnite', freefire: 'Free Fire', 'free-fire': 'Free Fire', warzone: 'Warzone', bloodstrike: 'Blood Strike', 'blood-strike': 'Blood Strike' };
+const ROLES = { capitan: 'Capitán', miembro: 'Miembro', suplente: 'Suplente', coach: 'Coach', entrenador: 'Entrenador' };
+const numero = (n) => Number(n || 0).toLocaleString('es-ES');
+function fechaCorta(s) {
+  const texto = String(s || '');
+  const d = new Date(texto.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(texto) ? '' : 'Z'));
+  return isNaN(d) ? texto : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function movimiento(m) {
+  const delta = Number(m.delta) || 0;
+  return `<li><div><b>${esc(String(m.motivo || 'Movimiento').replace(/_/g, ' '))}</b><small>${esc(fechaCorta(m.creado))}</small></div>
+    <span class="va-pf-delta" data-signo="${delta >= 0 ? 'mas' : 'menos'}">${delta >= 0 ? '+' : '−'}${numero(Math.abs(delta))}</span></li>`;
+}
+function equipo(e) {
+  const juego = String(e.juego || '').toLowerCase();
+  const rol = String(e.rol || '').toLowerCase();
+  return `<li><div><b>${esc(e.slug)}</b>${juego ? `<span class="va-pf-chip">${esc(JUEGOS[juego] || juego.toUpperCase())}</span>` : ''}${rol ? `<span class="va-pf-chip" data-rol="${esc(rol)}">${esc(ROLES[rol] || rol.charAt(0).toUpperCase() + rol.slice(1))}</span>` : ''}</div>
+    ${e.unido ? `<small>desde ${esc(fechaCorta(e.unido))}</small>` : ''}</li>`;
+}
+function resumen(u) {
+  if (!u.conSesion)
+    return `<div class="va-pf">${vacio('usuario', 'Entra para ver tu perfil', 'Tus créditos, tu racha y tus equipos están en tu cuenta VANTS.')}
+      <p class="va-pf-entrar"><a class="va-btn va-accent" href="/entrar">Entrar</a></p></div>`;
+  const persona = `<section class="va-pf-persona">${avatar(u)}<div><p>Cuenta VANTS</p><h2>${esc(u.nick)}</h2></div>
+    <a class="va-btn" href="#configuracion">Editar perfil</a></section>`;
+  const d = u.datos;
+  if (!d)
+    return `<div class="va-pf">${persona}<div class="va-pf-aviso" role="alert"><p>No se pudieron cargar los datos de tu cuenta.</p>
+      <button class="va-btn" type="button" data-reintentar>Reintentar</button></div></div>`;
+  const c = d.creditos;
+  const equipos = Array.isArray(d.equipos) ? d.equipos : [];
+  const movimientos = c && Array.isArray(c.movimientos) ? c.movimientos : [];
+  const racha = Number(c?.racha) || 0;
+  const bienvenida =
+    d.nuevo || (!c && !equipos.length)
+      ? `<p class="va-pf-bienvenida">¡Bienvenido a VANTS, ${esc(u.nick)}! Tu cuenta está lista: aquí verás tus créditos y tus equipos en cuanto los tengas.</p>`
+      : '';
+  return `<div class="va-pf">${persona}${bienvenida}<div class="va-pf-rejilla">
+    <section class="va-pf-creditos"><div class="va-pf-titulo"><h2>Créditos</h2><a href="#recompensas">Ganar créditos</a></div>
+      <div class="va-pf-cifras">
+        <p class="va-pf-saldo">${c ? `<b>${numero(c.saldo)}</b><span>créditos</span>` : '<b>Sin créditos</b><span>todavía</span>'}</p>
+        <p class="va-pf-racha"><b>${c ? racha + (racha === 1 ? ' día' : ' días') : '—'}</b><span>de racha</span></p>
+      </div>
+      <h3 id="va-pf-movimientos" tabindex="-1">Últimos movimientos</h3>
+      ${movimientos.length ? `<ol class="va-pf-movimientos">${movimientos.map(movimiento).join('')}</ol>` : '<p class="va-pf-vacio">Todavía no hay movimientos.</p>'}
+    </section>
+    <section class="va-pf-equipos"><div class="va-pf-titulo"><h2>Equipos</h2><a href="#equipos">Ver equipos</a></div>
+      ${equipos.length ? `<ul>${equipos.map(equipo).join('')}</ul>` : '<p class="va-pf-vacio">Aún no estás en ningún equipo.</p><p><a class="va-btn" href="#equipos">Explorar equipos</a></p>'}
+    </section></div></div>`;
 }
 export function cuenta(el, ruta, u, id, prefs) {
   const config = ruta.startsWith('configuracion');
@@ -174,6 +225,14 @@ export function cuenta(el, ruta, u, id, prefs) {
     '<div class="va-note" role="status" hidden></div>' +
     contenido(ruta, u, prefs);
   if (u.conSesion) listarCuenta(el, ruta);
+  const reintentar = el.querySelector('[data-reintentar]');
+  if (reintentar) reintentar.onclick = () => location.reload();
+  // «Ver movimientos» (#perfil?movimientos) deja la lista de movimientos a la vista.
+  const lista = location.hash.split('?')[1] === 'movimientos' && el.querySelector('#va-pf-movimientos');
+  if (lista) {
+    lista.scrollIntoView({ block: 'center' });
+    lista.focus({ preventScroll: true });
+  }
   const nota = el.querySelector('.va-note');
   function avisar(texto) {
     nota.hidden = false;

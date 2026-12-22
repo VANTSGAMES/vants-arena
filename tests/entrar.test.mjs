@@ -29,13 +29,13 @@ test('página /entrar', async (t) => {
     }
   });
 
-  await t.test('email con código correcto termina en /perfil', async () => {
+  await t.test('email con código correcto termina en el perfil de Arena', async () => {
     const { browser, context, page } = await abrir(e, '/entrar');
     try {
       await pedirCodigo(page, 'nuevo@correo.test');
       assert.equal(e.int.otp.get('nuevo@correo.test'), '123456');
       await enviarCodigo(page, '123456');
-      await page.waitForURL('**/perfil');
+      await page.waitForURL((u) => new URL(u).pathname + new URL(u).hash === '/#perfil');
       const cookies = await context.cookies();
       assert.ok(cookies.some((c) => c.name === 'vants_rt' && c.value));
     } finally {
@@ -50,7 +50,7 @@ test('página /entrar', async (t) => {
       await enviarCodigo(page, '000000');
       await assert.doesNotReject(aviso(page).filter({ hasText: /incorrecto/i }).waitFor());
       await enviarCodigo(page, '123456');
-      await page.waitForURL('**/perfil');
+      await page.waitForURL((u) => new URL(u).pathname + new URL(u).hash === '/#perfil');
     } finally {
       await browser.close();
     }
@@ -98,10 +98,10 @@ test('página /entrar', async (t) => {
     }
   });
 
-  await t.test('con sesión ya iniciada redirige a /perfil', async () => {
+  await t.test('con sesión ya iniciada lleva al perfil de Arena', async () => {
     const { browser, page } = await abrir(e, '/entrar', { cookie: e.int.crearSesion({ sub: 'google-oauth2|111', name: 'Jhoan' }) });
     try {
-      await page.waitForURL('**/perfil');
+      await page.waitForURL((u) => new URL(u).pathname + new URL(u).hash === '/#perfil');
     } finally {
       await browser.close();
     }

@@ -79,8 +79,9 @@ test('lo que la web nueva no atiende pasa al Worker vants antiguo', async (t) =>
   await t.test('las páginas, archivos y API de la web nueva no pasan al antiguo', async () => {
     const portada = await (await fetch(e.url + '/')).text();
     assert.match(portada, /arena-sesion\.js/);
-    const perfil = await (await fetch(e.url + '/perfil')).text();
-    assert.equal(perfil, await readFile(new URL('../public/perfil.html', import.meta.url), 'utf8'));
+    const perfil = await fetch(e.url + '/perfil', { redirect: 'manual' });
+    assert.equal(perfil.status, 302, 'el perfil se ve dentro de Arena');
+    assert.equal(perfil.headers.get('location'), '/#perfil');
     for (const ruta of ['/entrar', '/arena-sesion.js', '/vants-sesion.js', '/api/arena/stats', '/api/arena/no-existe']) {
       await (await fetch(e.url + ruta)).arrayBuffer();
     }

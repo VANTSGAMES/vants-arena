@@ -4323,3 +4323,214 @@ small.endtime {
     font-size: 26px;
   }
 }
+
+/* ── Mi perfil (resumen de public/arena/cuenta.js): créditos, movimientos y equipos de tu cuenta ── */
+#va-page .va-pf {
+  display: grid;
+  gap: 20px;
+}
+#va-page .va-pf-persona {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+}
+#va-page .va-pf-persona > div {
+  margin-right: auto;
+  min-width: 0;
+}
+#va-page .va-pf-persona p {
+  margin: 0 0 4px;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+#va-page .va-pf-persona h2 {
+  margin: 0;
+  font: 800 28px/1.1 Chakra, Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-bienvenida {
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid #bdff5040;
+  border-radius: 12px;
+  background: #bdff500d;
+  line-height: 1.55;
+}
+#va-page .va-pf-aviso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+  color: var(--soft);
+}
+#va-page .va-pf-aviso p {
+  flex: 1;
+  margin: 0;
+}
+#va-page .va-pf-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+#va-page .va-pf-creditos,
+#va-page .va-pf-equipos {
+  padding: 22px 24px;
+}
+#va-page .va-pf-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+#va-page .va-pf-titulo h2 {
+  margin: 0;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+#va-page .va-pf-titulo a {
+  color: var(--lime);
+  font-size: 13px;
+}
+#va-page .va-pf-titulo a:hover {
+  text-decoration: underline;
+}
+#va-page .va-pf-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 18px 0 8px;
+}
+#va-page .va-pf-cifras p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+#va-page .va-pf-cifras b {
+  color: var(--ink);
+  font: 800 34px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-saldo b {
+  color: #ffd166;
+}
+#va-page .va-pf-cifras span {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-pf-creditos h3 {
+  margin: 22px 0 4px;
+  font-size: 15px;
+  scroll-margin-top: 90px;
+}
+#va-page .va-pf-creditos h3:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+#va-page .va-pf-movimientos,
+#va-page .va-pf-equipos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#va-page .va-pf-movimientos li,
+#va-page .va-pf-equipos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-pf-movimientos li:last-child,
+#va-page .va-pf-equipos li:last-child {
+  border-bottom: 0;
+}
+#va-page .va-pf-movimientos li > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+#va-page .va-pf-movimientos b,
+#va-page .va-pf-equipos b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-movimientos small,
+#va-page .va-pf-equipos small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-pf-delta {
+  flex: none;
+  font: 800 16px/1 Chakra, Inter, sans-serif;
+  color: #4ade80;
+}
+#va-page .va-pf-delta[data-signo='menos'] {
+  color: #ff6b6b;
+}
+#va-page .va-pf-equipos {
+  min-width: 0;
+}
+#va-page .va-pf-equipos ul {
+  margin-top: 10px;
+}
+#va-page .va-pf-equipos li > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+#va-page .va-pf-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+#va-page .va-pf-chip[data-rol='capitan'] {
+  border-color: #ff2e4d66;
+  color: #ff8193;
+}
+#va-page .va-pf-vacio {
+  margin: 14px 0;
+  color: var(--soft);
+}
+#va-page .va-pf-entrar {
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  #va-page .va-pf-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #va-page .va-pf-persona {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  #va-page .va-pf-persona .va-avatar img {
+    width: 56px;
+    height: 56px;
+  }
+  #va-page .va-pf-persona h2 {
+    font-size: 22px;
+  }
+  #va-page .va-pf-creditos,
+  #va-page .va-pf-equipos {
+    padding: 18px;
+  }
+  #va-page .va-pf-cifras b {
+    font-size: 28px;
+  }
+}

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-perfil",
+    fecha: "2026-12-22T00:13:00Z",
+    titulo: "Tu perfil, dentro de Arena",
+    resumen: "Perfil y Ver movimientos ya no te sacan de la web: tus créditos, tu racha, tus últimos movimientos y tus equipos están en Mi perfil.",
+    enlace: "#perfil",
+    arte: "player",
+  },
+  {
     id: "mejora-novedades",
     fecha: "2026-12-21T23:29:00Z",
     titulo: "Todas las novedades de VANTS en un solo sitio",

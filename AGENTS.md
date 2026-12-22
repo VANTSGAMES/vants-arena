@@ -48,7 +48,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
    que llegó a producción.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
-5. Archivos de `public/` (`/entrar`, `/perfil`, `arena-sesion.js`, `ui/...`) en GET/HEAD.
+5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
+   `arena-sesion.js`, `ui/...`) en GET/HEAD.
 6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
    vants.cc y arena.vants.cc; cualquier otro pasa a vants.cc. Si `vants` falla: 502 `legado_no_disponible`.
 
@@ -117,7 +118,7 @@ Pendiente:
 - `vants-faceit-webhook` vive en `VANTSGAMES/VANTS-Bus`, carpeta `faceit-webhook/` (el repo antiguo se archiva) y se
   despliega a mano: `cd faceit-webhook && npx wrangler deploy`. El despliegue automático de `vantsbot` ignora esa carpeta.
 - `feispla/VANTScloud` vive en `VANTSGAMES/VANTS-Clipper`, carpeta `cloud/`. `feispla/VANTSstudio` se archiva (sin Workers ni DNS).
-- Menores: HEAD da 405 en `/api/arena/*`; `/perfil` espera sin límite a `/api/arena/yo`; `/api/arena/yo`
+- Menores: HEAD da 405 en `/api/arena/*`; `/api/arena/yo`
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
 - Siguientes proyectos:
@@ -144,6 +145,8 @@ Pendiente:
     e Historial (lo abonado y los sorteos finalizados); el canje de PASE S4 y de códigos sigue en `/recargar` de `vants`.
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren `/torneos/<slug>` y los eventos su enlace.
+    Mi perfil dentro de Arena (`#perfil`, resumen en `public/arena/cuenta.js`): créditos, racha, últimos movimientos
+    (`#perfil?movimientos`) y equipos de `/api/arena/yo`; la página suelta `/perfil` ya no existe y lleva allí.
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).

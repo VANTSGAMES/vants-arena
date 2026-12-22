@@ -91,6 +91,11 @@ export default {
       }
     }
 
+    // Tu perfil se ve dentro de Arena: la antigua página suelta lleva allí.
+    if ((metodo === "GET" || metodo === "HEAD") && (url.pathname === "/perfil" || url.pathname === "/perfil.html")) {
+      return new Response(null, { status: 302, headers: { Location: "/#perfil", "Cache-Control": "no-store" } });
+    }
+
     // Portada de la demo: se sirve con el script de sesión insertado.
     if (url.pathname === "/" || url.pathname === "/index.html") {
       return inyectarSesion(await env.ASSETS.fetch(request));
