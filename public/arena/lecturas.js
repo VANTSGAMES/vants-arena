@@ -1,7 +1,8 @@
 import { esc, fila, vacio } from './base.js';
 
 // El módulo de sesión es el único que puede renovar. No repetir una petición fallida.
-export async function consultar(destino, recurso, render) {
+// fallo (opcional): quien llama pinta su propio aviso; si no, sale el aviso general al principio de destino.
+export async function consultar(destino, recurso, render, fallo) {
   if (!destino || !window.VantsSesion?.token()) return;
   try {
     const resp = await fetch('/api/arena/cuenta/' + recurso, {
@@ -15,6 +16,7 @@ export async function consultar(destino, recurso, render) {
     if (destino.isConnected) render(d.items);
   } catch {
     if (!destino.isConnected) return;
+    if (fallo) return fallo();
     const aviso = document.createElement('p');
     aviso.className = 'va-error';
     aviso.textContent = 'No se pudo sincronizar esta sección. Vuelve a abrirla para intentarlo de nuevo.';
@@ -59,7 +61,7 @@ export function listarCuenta(el, ruta) {
     });
   }
   if (ruta === 'perfil/historial') {
-    const lista = el.querySelector('section');
+    const lista = el.querySelector('[data-list="historial"]');
     consultar(lista, 'historial', (items) => {
       if (items.length)
         lista.innerHTML = items

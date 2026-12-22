@@ -4324,33 +4324,139 @@ small.endtime {
   }
 }
 
-/* ── Mi perfil (resumen de public/arena/cuenta.js): créditos, movimientos y equipos de tu cuenta ── */
-#va-page .va-pf {
-  display: grid;
+/* ── Mi perfil (public/arena/perfil.js): portada, pestañas y dos columnas de bloques ── */
+#va-page .va-pf-portada {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 20px;
+  min-height: 300px;
+  padding: 28px 32px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #0000 30%, #000c 85%),
+    linear-gradient(90deg, #000e 0%, #0008 45%, #0000 75%),
+    url('/ui/venue.webp') right center / cover no-repeat,
+    #120607;
 }
-#va-page .va-pf-persona {
+#va-page .va-pf-id {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 22px 24px;
-}
-#va-page .va-pf-persona > div {
-  margin-right: auto;
+  gap: 22px;
   min-width: 0;
 }
-#va-page .va-pf-persona p {
-  margin: 0 0 4px;
+#va-page .va-pf-foto {
+  position: relative;
+  flex: none;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--lime), #6f9f22, var(--lime));
+}
+#va-page .va-pf-foto img {
+  display: block;
+  width: 108px;
+  height: 108px;
+  border: 3px solid #050505;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #09090b;
+}
+#va-page .va-pf-datos {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#va-page .va-pf-datos h1 {
+  margin: 0 0 2px;
+  font: 800 40px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  color: #d4d4d8;
+  font-size: 13px;
+}
+#va-page .va-pf-linea b {
+  color: var(--lime);
+  font-weight: 600;
+}
+#va-page .va-pf-linea span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#va-page .va-pf-linea svg {
+  width: 15px;
+  height: 15px;
   color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+}
+#va-page .va-pf-acciones {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #ffffff1f;
+  border-radius: 12px;
+  background: #0009;
+  backdrop-filter: blur(8px);
+}
+#va-page .va-pf-redes {
+  display: contents;
+}
+#va-page .va-pf-acciones a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  border-radius: 8px;
+  font: 700 14px/1 Inter, sans-serif;
+}
+#va-page .va-pf-editar {
+  padding: 0 16px;
+  white-space: nowrap;
+  background: var(--lime);
+  color: #0b0b0b;
+}
+#va-page .va-pf-editar:hover {
+  background: #d4ff8a;
+  color: #0b0b0b;
+}
+#va-page .va-pf-icono {
+  width: 38px;
+  color: #e4e4e7;
+}
+#va-page .va-pf-icono:hover {
+  background: #ffffff14;
+  color: white;
+}
+#va-page .va-pf-acciones svg {
+  width: 17px;
+  height: 17px;
+}
+#va-page nav.va-pf-nav a {
+  gap: 7px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-#va-page .va-pf-persona h2 {
-  margin: 0;
-  font: 800 28px/1.1 Chakra, Inter, sans-serif;
-  overflow-wrap: anywhere;
+#va-page nav.va-pf-nav svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-pf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 #va-page .va-pf-bienvenida {
   margin: 0;
@@ -4374,163 +4480,660 @@ small.endtime {
   flex: 1;
   margin: 0;
 }
-#va-page .va-pf-rejilla {
+#va-page .va-pf-cols {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 48px;
 }
-#va-page .va-pf-creditos,
-#va-page .va-pf-equipos {
-  padding: 22px 24px;
+#va-page .va-pf-principal,
+#va-page .va-pf-lateral {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px;
+  min-width: 0;
 }
-#va-page .va-pf-titulo {
+/* Los bloques no son tarjetas: cabecera con icono y línea, y su contenido debajo. */
+#va-page section.va-pf-bloque {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+#va-page .va-pf-cabeza {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
 }
-#va-page .va-pf-titulo h2 {
+#va-page .va-pf-sim {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #151518;
+  color: var(--soft);
+}
+#va-page .va-pf-sim svg {
+  width: 19px;
+  height: 19px;
+}
+#va-page .va-pf-cabeza > div {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-pf-cabeza h2 {
+  margin: 2px 0 4px;
+  font-size: 17px;
+  text-transform: none;
+}
+#va-page .va-pf-cabeza p {
   margin: 0;
   color: var(--soft);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 1.5;
 }
-#va-page .va-pf-titulo a {
-  color: var(--lime);
+#va-page .va-pf-accion {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #303034;
+  border-radius: 8px;
+  background: #121214;
+  font-size: 13px;
+  font-weight: 700;
+}
+#va-page .va-pf-accion:hover {
+  border-color: #46464c;
+  color: white;
+}
+#va-page .va-pf-accion svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-pf-vacio,
+#va-page .va-pf-cargando {
+  margin: 0 0 14px;
+  color: var(--soft);
+}
+#va-page .va-pf-fallo {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #ff6b6b66;
+  border-radius: 10px;
+  color: #ffb4b4;
   font-size: 13px;
 }
-#va-page .va-pf-titulo a:hover {
-  text-decoration: underline;
+#va-page .va-pf-entrar {
+  margin: 0;
+  text-align: center;
 }
-#va-page .va-pf-cifras {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-  margin: 18px 0 8px;
+/* Tus mejores jugadas: tarjetas verticales que se deslizan en horizontal. */
+#va-page .va-pf-clips {
+  display: grid;
+  grid-auto-columns: 172px;
+  grid-auto-flow: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
 }
-#va-page .va-pf-cifras p {
+#va-page .va-pf-clips li {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #09090b;
+  scroll-snap-align: start;
+}
+#va-page .va-pf-clips video,
+#va-page .va-pf-sin-video {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #09090b center / cover no-repeat;
+}
+#va-page .va-pf-sin-video svg {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #0008;
+}
+#va-page .va-pf-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: white;
+  cursor: pointer;
+}
+#va-page .va-pf-play svg {
+  width: 46px;
+  height: 46px;
+  padding: 13px;
+  border: 1px solid #ffffff59;
+  border-radius: 50%;
+  background: #0009;
+}
+#va-page .va-pf-play:hover svg {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+#va-page .va-pf-clips li.va-pf-viendo > div {
+  display: none;
+}
+#va-page .va-pf-clips li > div {
+  position: absolute;
+  inset: auto 0 0;
   display: grid;
   gap: 4px;
-  margin: 0;
+  padding: 40px 12px 12px;
+  background: linear-gradient(180deg, #0000, #000d);
+  pointer-events: none;
 }
-#va-page .va-pf-cifras b {
-  color: var(--ink);
-  font: 800 34px/1 Chakra, Inter, sans-serif;
+#va-page .va-pf-clips small {
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-#va-page .va-pf-saldo b {
-  color: #ffd166;
+#va-page .va-pf-clips b {
+  font: 800 15px/1.2 Chakra, Inter, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
-#va-page .va-pf-cifras span {
-  color: var(--soft);
-  font-size: 13px;
-}
-#va-page .va-pf-creditos h3 {
-  margin: 22px 0 4px;
-  font-size: 15px;
-  scroll-margin-top: 90px;
-}
-#va-page .va-pf-creditos h3:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-#va-page .va-pf-movimientos,
-#va-page .va-pf-equipos ul {
-  list-style: none;
+/* Tu sello: tarjetas con anillo de porcentaje. */
+#va-page .va-pf-sello {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
-#va-page .va-pf-movimientos li,
-#va-page .va-pf-equipos li {
+#va-page .va-pf-sello li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: center;
+}
+#va-page .va-pf-anillo {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--card) 80%, #0000 81%),
+    conic-gradient(var(--lime) calc(var(--p) * 1%), #26262a 0);
+}
+#va-page .va-pf-anillo b {
+  font-size: 13px;
+}
+#va-page .va-pf-sello small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-pf-sello small svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-pf-sello strong {
+  font: 700 18px/1.2 Chakra, Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-sello span:last-child {
+  color: var(--soft);
+  font-size: 12px;
+}
+/* Tu año en VANTS: un cuadro por día. */
+#va-page .va-pf-calendario {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: '. meses' 'semana dias';
+  gap: 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#va-page .va-pf-meses,
+#va-page .va-pf-dias {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(6px, 1fr));
+  gap: 3px;
+  min-width: 480px;
+}
+#va-page .va-pf-meses {
+  grid-area: meses;
+  color: var(--soft);
+  font-size: 11px;
+}
+#va-page .va-pf-meses span {
+  grid-row: 1;
+  white-space: nowrap;
+}
+#va-page .va-pf-semana {
+  grid-area: semana;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+  color: var(--soft);
+  font-size: 10px;
+}
+#va-page .va-pf-dias {
+  grid-area: dias;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+}
+#va-page .va-pf-dia,
+#va-page .va-pf-leyenda i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1f1f23;
+}
+#va-page .va-pf-dia[data-futuro] {
+  opacity: 0.35;
+}
+#va-page [data-nivel='1'] {
+  background: #4d6b1d;
+}
+#va-page [data-nivel='2'] {
+  background: #7aa82b;
+}
+#va-page [data-nivel='3'] {
+  background: #9fd63b;
+}
+#va-page [data-nivel='4'] {
+  background: var(--lime);
+}
+#va-page .va-pf-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 11px;
+}
+#va-page .va-pf-leyenda i {
+  width: 11px;
+}
+/* Tu cuenta: filas de dato y valor. */
+#va-page .va-pf-filas {
+  margin: 0;
+}
+#va-page .va-pf-filas > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--edge);
 }
-#va-page .va-pf-movimientos li:last-child,
-#va-page .va-pf-equipos li:last-child {
+#va-page .va-pf-filas dt {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-pf-filas dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  text-align: right;
+}
+#va-page .va-pf-filas b {
+  font-weight: 600;
+}
+#va-page .va-pf-filas b[data-ok] {
+  color: #4ade80;
+}
+#va-page .va-pf-filas a {
+  color: var(--lime);
+  font-size: 12px;
+}
+/* Créditos VANTS: emblema con el saldo y cuatro cifras. */
+#va-page .va-pf-saldo {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+#va-page .va-pf-emblema {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  aspect-ratio: 1;
+  padding: 10px;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: linear-gradient(160deg, #2a2410, #141006);
+  text-align: center;
+}
+#va-page .va-pf-emblema b {
+  color: #ffd166;
+  font: 800 30px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-emblema span {
+  color: #e7d9a8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-pf-cifras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+#va-page .va-pf-cifras > div {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-pf-cifras > div:nth-child(odd) {
+  border-right: 1px solid var(--edge);
+}
+#va-page .va-pf-cifras > div:nth-child(n + 3) {
   border-bottom: 0;
 }
-#va-page .va-pf-movimientos li > div {
+#va-page .va-pf-cifras dt {
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-pf-cifras dd {
+  margin: 0;
+  font: 800 20px/1.1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-cifras small {
+  color: var(--soft);
+  font-size: 11px;
+}
+#va-page .va-pf-bloque h3 {
+  margin: 26px 0 8px;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  scroll-margin-top: 90px;
+}
+#va-page .va-pf-bloque h3:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* Línea de tiempo de movimientos y partidas. */
+#va-page .va-pf-linea-tiempo {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 26px;
+  list-style: none;
+}
+#va-page .va-pf-linea-tiempo::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 6px;
+  width: 1px;
+  background: var(--edge);
+  content: '';
+}
+#va-page .va-pf-linea-tiempo li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+#va-page .va-pf-punto {
+  position: absolute;
+  top: 50%;
+  left: -24px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px #4ade8026;
+  transform: translateY(-50%);
+}
+#va-page [data-signo='menos'] .va-pf-punto {
+  background: #ff6b6b;
+  box-shadow: 0 0 0 3px #ff6b6b26;
+}
+#va-page .va-pf-partidas .va-pf-punto {
+  background: var(--soft);
+  box-shadow: none;
+}
+#va-page .va-pf-ficha {
   display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 34px;
+  border-radius: 7px;
+  background: #18181b center / cover no-repeat;
+  color: var(--soft);
+}
+#va-page .va-pf-ficha svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-pf-linea-tiempo li > div {
+  display: grid;
+  flex: 1;
   gap: 3px;
   min-width: 0;
 }
-#va-page .va-pf-movimientos b,
-#va-page .va-pf-equipos b {
+#va-page .va-pf-linea-tiempo b {
+  font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-#va-page .va-pf-movimientos small,
-#va-page .va-pf-equipos small {
+#va-page .va-pf-linea-tiempo small {
   color: var(--soft);
   font-size: 12px;
 }
 #va-page .va-pf-delta {
   flex: none;
-  font: 800 16px/1 Chakra, Inter, sans-serif;
   color: #4ade80;
+  font: 800 15px/1 Chakra, Inter, sans-serif;
 }
-#va-page .va-pf-delta[data-signo='menos'] {
+#va-page [data-signo='menos'] .va-pf-delta {
   color: #ff6b6b;
 }
+#va-page .va-pf-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+/* Tus equipos: tarjeta con escudo, juego y rol. */
 #va-page .va-pf-equipos {
-  min-width: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-#va-page .va-pf-equipos ul {
-  margin-top: 10px;
-}
-#va-page .va-pf-equipos li > div {
+#va-page .va-pf-equipos li {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: linear-gradient(110deg, var(--card) 60%, #bdff500a);
+}
+#va-page .va-pf-escudo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #1a1a1d;
+  color: var(--lime);
+  font: 800 20px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-equipos li > div {
+  flex: 1;
   min-width: 0;
 }
-#va-page .va-pf-chip {
-  padding: 2px 8px;
+#va-page .va-pf-equipos b {
+  font: 700 16px/1.2 Chakra, Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-equipos p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 0;
+}
+#va-page .va-pf-equipos .va-pf-chip {
+  margin: 0;
+}
+#va-page .va-pf-equipos small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-pf-rol {
+  flex: none;
+  padding: 3px 9px;
   border: 1px solid var(--edge);
   border-radius: 999px;
   color: var(--soft);
   font-size: 11px;
   font-weight: 700;
 }
-#va-page .va-pf-chip[data-rol='capitan'] {
-  border-color: #ff2e4d66;
-  color: #ff8193;
+#va-page .va-pf-rol[data-rol='capitan'] {
+  border-color: #ffd16666;
+  color: #ffd166;
 }
-#va-page .va-pf-vacio {
-  margin: 14px 0;
-  color: var(--soft);
+@media (max-width: 1100px) {
+  #va-page .va-pf-cols {
+    gap: 32px;
+  }
 }
-#va-page .va-pf-entrar {
-  margin: 0;
-  text-align: center;
+/* Móvil y tableta: una columna, con tu cuenta y tus créditos arriba, como la referencia. */
+@media (max-width: 900px) {
+  #va-page .va-pf-cols {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 36px;
+  }
+  #va-page .va-pf-principal,
+  #va-page .va-pf-lateral {
+    display: contents;
+  }
+  #va-page [data-bloque='cuenta'] {
+    order: 1;
+  }
+  #va-page [data-bloque='creditos'] {
+    order: 2;
+  }
+  #va-page [data-bloque='jugadas'] {
+    order: 3;
+  }
+  #va-page [data-bloque='actividad'] {
+    order: 4;
+  }
+  #va-page [data-bloque='sello'] {
+    order: 5;
+  }
+  #va-page [data-bloque='partidas'] {
+    order: 6;
+  }
+  #va-page [data-bloque='equipos'] {
+    order: 7;
+  }
 }
-@media (max-width: 760px) {
-  #va-page .va-pf-rejilla {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 650px) {
+  #va-page .va-pf-portada {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: 120px 18px 18px;
+    background:
+      linear-gradient(180deg, #0000 0%, #000d 60%),
+      url('/ui/venue.webp') 70% top / auto 190px no-repeat,
+      #120607;
   }
-  #va-page .va-pf-persona {
-    flex-wrap: wrap;
-    padding: 18px;
+  #va-page .va-pf-id {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
-  #va-page .va-pf-persona .va-avatar img {
-    width: 56px;
-    height: 56px;
+  #va-page .va-pf-foto img {
+    width: 84px;
+    height: 84px;
   }
-  #va-page .va-pf-persona h2 {
-    font-size: 22px;
-  }
-  #va-page .va-pf-creditos,
-  #va-page .va-pf-equipos {
-    padding: 18px;
-  }
-  #va-page .va-pf-cifras b {
+  #va-page .va-pf-datos h1 {
     font-size: 28px;
+  }
+  #va-page .va-pf-sello {
+    gap: 8px;
+  }
+  #va-page .va-pf-sello li {
+    padding: 16px 6px;
+  }
+  #va-page .va-pf-anillo {
+    width: 54px;
+    height: 54px;
+  }
+  #va-page .va-pf-sello strong {
+    font-size: 15px;
+  }
+  #va-page .va-pf-saldo {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  #va-page .va-pf-emblema b {
+    font-size: 24px;
+  }
+  #va-page .va-pf-cabeza {
+    flex-wrap: wrap;
+  }
+  #va-page .va-pf-cabeza > div {
+    flex-basis: calc(100% - 60px);
+  }
+  #va-page .va-pf-cabeza .va-pf-accion {
+    margin-left: 60px;
   }
 }
