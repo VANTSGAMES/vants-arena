@@ -4,45 +4,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { montarLogros, PID } from './helpers/logros-falso.mjs';
+import { montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
+import { PID } from './helpers/logros-falso.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email: 'privado@correo.test', email_verified: true };
 const OTRO = { sub: 'google-oauth2|909', name: 'jhoan' };
 const PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const HEX = 'f00dfeed12345678';
 
-const PERFIL = {
-  pid: PID, nick: 'feis', avatar: 'https://img.test/a.png', fundador: false, xp: 9000, desde: '2024-06-01 10:00:00', banner: null,
-  sello: { nombre: 'antiguo' }, insignias: ['MEMBER'], logros: { faceit: 3, valorant: 0, total: 3 },
-  redes: { twitch: 'javascript:alert(1)', youtube: 'https://www.youtube.com/@feis', x: '@feis', tiktok: '', instagram: 'https://malo.test/feis' },
-  faceit: { nick: 'feis', nivel: 8, elo: 1690, partidas: 412, winrate: 52, kd: 1.12, pais: 've', avatar: null, url: 'https://www.faceit.com/es/players/feis' },
-  cuentas: [
-    { plataforma: 'steam', handle: 'feis', id: '76561190000000000', url: 'https://steamcommunity.com/profiles/76561190000000000' },
-    { plataforma: 'discord', handle: 'feis#1', id: '111222333444555666', url: 'https://discord.com/users/111222333444555666' },
-    { plataforma: 'twitch', handle: 'feistv', id: '55', url: 'https://www.twitch.tv/feistv' },
-    { plataforma: 'faceit', handle: 'feis', id: 'interno-faceit', url: 'https://www.faceit.com/es/players/feis' },
-    { plataforma: 'kick', handle: 'feis', id: '1', url: 'https://malo.test/feis' },
-  ],
-  equipos: [{ slug: 'los-v', nombre: 'Los V', tag: 'LV', juego: 'cs2', logo_url: 'https://int.vants.cc/equipos/logo/los-v?v=1', rol: 'Capitán', oficial: false }, { slug: 'x', nombre: '' }],
-  clips: [
-    { id: 'c1', origen: 'vants', titulo: 'Ace en Nuke #cs2', juego: 'cs2', video: 'https://int.vants.cc/clips/archivo/' + 'a'.repeat(32), miniatura: 'https://int.vants.cc/clips/mini/' + 'a'.repeat(32), creado: '2026-12-10T10:00:00Z', autor: 'feis' },
-    { id: 'c2', titulo: 'Fuera', url: 'https://malo.test/v.mp4' },
-  ],
-};
-
-async function preparar(t, { inicial, perfil = PERFIL, dueno = false, membresia = { plan: null, activo: false } } = {}) {
+async function preparar(t, { inicial, perfil, dueno, membresia } = {}) {
   const int = crearIntFalso();
-  const estado = montarLogros(int, inicial);
-  Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/rol': { owner: dueno, nick: 'x' }, '/membresia': membresia });
-  estado.torneos = [];
-  const bracket = estado.vants;
-  const vants = async (request) => {
-    const url = new URL(request.url);
-    if (url.pathname !== '/api/tournaments') return bracket(request);
-    estado.pedidas.push(url.pathname + url.search);
-    return new Response(JSON.stringify({ ok: true, data: { items: url.searchParams.get('estado') === 'archive' ? estado.torneos : [] } }), { headers: { 'content-type': 'application/json' } });
-  };
-  const e = await crearEntorno({ int, legado: { fetch: vants }, bindings: { VANTS_FN: estado.fn } });
+  const estado = montarFichas(int, { inicial, perfil, dueno, membresia });
+  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
   t.after(() => e.dispose());
   async function jugador(user = JHOAN) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });
@@ -263,4 +236,19 @@ test('vants.cc/u/<dirección> abre su perfil dentro de Arena', async (t) => {
     assert.equal(r.status, 302, ruta);
     assert.equal(new URL(r.headers.get('location'), e.url).href, e.url + destino);
   }
+});
+
+test('la portada, la frase y tenerlo todo relleno cuentan para los logros', async (t) => {
+  const { jugador, e } = await preparar(t);
+  const yo = await jugador();
+  await yo.mia();
+  await yo.guardar({ portada: 'core' });
+  const niveles = async () => {
+    const { logros } = (await yo.pedir('logros')).d;
+    return ['fondo', 'en-pocas-palabras', 'ficha-completa'].map((id) => logros[id]?.nivel ?? 0);
+  };
+  assert.deepEqual(await niveles(), [1, 0, 0]);
+  await yo.guardar({ frase: 'Entry de Los V', pais: 'VE' });
+  await e.db.prepare("UPDATE arena_logros_datos SET revisada = '2026-01-01T00:00:00.000Z'").run();
+  assert.deepEqual(await niveles(), [1, 1, 1]);
 });

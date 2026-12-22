@@ -223,9 +223,9 @@ const TABLA = [
     ['en-antena', 'En antena', 'Haz un directo con Difusión.', 'directosMes', '1R', 'emitir'],
     ['canal-en-marcha', 'Canal en marcha', 'Haz varios directos en un mes.', 'directosMes', '5C 15R 25E', 'pantalla'],
     ['con-publico', 'Con público', 'Junta espectadores en un directo.', 'espectadores', '10C 50R 250E', 'ojoabierto'],
-    ['fondo', 'Fondo de pantalla', 'Ponle una portada a tu perfil.', null, '1C', 'imagen'],
-    ['en-pocas-palabras', 'En pocas palabras', 'Escribe la frase de tu perfil.', null, '1C', 'comillas'],
-    ['ficha-completa', 'Ficha completa', 'Rellena todos los datos de tu perfil.', null, '1R', 'carnet'],
+    ['fondo', 'Fondo de pantalla', 'Ponle una portada a tu perfil.', 'fondo', '1C', 'imagen'],
+    ['en-pocas-palabras', 'En pocas palabras', 'Escribe la frase de tu perfil.', 'frase', '1C', 'comillas'],
+    ['ficha-completa', 'Ficha completa', 'Pon foto, portada, frase, país y una red en tu perfil.', 'fichaCompleta', '1R', 'carnet'],
     ['horas-servicio', 'Horas de servicio', 'Suma horas de CS2 en Steam.', null, '1000C 5000R 10000E', 'arena'],
   ]],
   ['grabadas', 'Jugadas grabadas', 'Los vídeos que subes a VANTS.', 'claqueta', [

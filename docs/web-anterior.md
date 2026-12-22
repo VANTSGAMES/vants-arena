@@ -20,7 +20,6 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 | --- | --- | --- |
 | `/membresias`, `/transacciones`, `/recargar`, `/tienda` | Planes de verdad (Stripe) e historial de compras. El canje de créditos y de códigos ya está en Recompensas | Una sección Planes real: la de la web nueva es una simulación |
 | `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
-| `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
 | `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
 | `/control`, `/publicar` | Paneles de la organización. Las propuestas de torneo se aprueban en `/publicar` | Un panel nuevo |
 
@@ -45,6 +44,5 @@ Las pinta la demo compilada (o código propio con datos de prueba) y no hacen na
 | Barra lateral | Planes («Hazte Premium») y Tienda |
 | Buscador (Ctrl+K) | Equipos, jugadores y productos inventados |
 | Columna de comunidad | Chat global y de equipo y amigos: solo los ves tú (Difusión sí es de verdad) |
-| Perfil → Análisis | Pendiente de datos |
 | Gestor de highlights | Los vídeos se guardan solo en tu navegador |
 | Sin enlace, pero se abren por su dirección | `#patrocinios`, `#core`, `#admin`, `#pases` |

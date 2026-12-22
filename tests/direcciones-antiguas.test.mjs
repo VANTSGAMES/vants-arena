@@ -23,6 +23,8 @@ const CON_SECCION = {
   '/#recompensas': ['/inventario', '/comunidad/misiones'],
   '/#recompensas?codigo': ['/canjear'],
   '/#perfil': ['/resumen', '/estadisticas', '/progreso', '/track', '/track/mis-estadisticas', '/perfil/estadisticas', '/workspace', '/nube'],
+  '/#u/a8a8e1459d18d86b': ['/u/a8a8e1459d18d86b'],
+  '/#u/jhoan': ['/u/jhoan', '/u/Jhoan'],
   '/#perfil/logros': ['/logros', '/insignias', '/perfil/logros'],
   '/#perfil?movimientos': ['/perfil/creditos'],
   '/#perfil/historial': ['/perfil/partidas'],
@@ -41,7 +43,7 @@ const CON_SECCION = {
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
 const SIN_SECCION = ['/recargar', '/membresias',
   '/transacciones', '/clips', '/clips/publicar',
-  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/creditos?youtube=ok'];
+  '/control', '/publicar', '/perfil/creditos?youtube=ok'];
 
 async function preparar(t) {
   const legado = [];

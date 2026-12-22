@@ -7,7 +7,6 @@ const recursos = new Map([
     'conexiones',
     ['VANTS_FN', 'https://fn.vants.cc/fn/linker/api/link/mine', 'vinculos', ['platform', 'handle']],
   ],
-  ['historial', ['VANTS_FN', 'https://fn.vants.cc/fn/mm/historial', 'data', ['game', 'mode', 'played_at']]],
   [
     'notificaciones',
     [

@@ -22,7 +22,6 @@ Las consultas GET bajo /api/arena/cuenta/ requieren una sesión válida y no adm
 | Consulta | Servicio | Ruta de destino |
 | --- | --- | --- |
 | conexiones | VANTS_FN | /fn/linker/api/link/mine |
-| historial | VANTS_FN | /fn/mm/historial |
 | notificaciones | VANTS_INT | /notificaciones |
 | pagos | VANTS_INT | /pagos/mios |
 | clips | VANTS_INT | /clips/mios |

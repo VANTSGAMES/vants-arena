@@ -9,6 +9,7 @@ import { equipos } from './equipos.js';
 import { highlights } from './highlights.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
+import { jugador, rutaJugador } from './jugador.js';
 import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
 
@@ -70,8 +71,9 @@ export function iniciar(datos) {
     const premios = ruta === 'recompensas';
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
+    const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || ayuda || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || ayuda || !!ficha || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -88,6 +90,7 @@ export function iniciar(datos) {
     else if (premios) recompensas(page, usuario, anterior.signal);
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
+    else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     document.title = 'VANTS · ' + page.querySelector('h1').textContent;
   }

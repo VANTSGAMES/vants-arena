@@ -13,11 +13,6 @@ export const contratos = {
     'pagos',
     { concepto: 'Pase de copa', importe_cents: 499, moneda: 'USD', estado: 'paid' },
   ],
-  historial: [
-    'https://fn.vants.cc/fn/mm/historial',
-    'data',
-    { game: 'CS2', played_at: '2026-12-01', mode: 'duo' },
-  ],
   notificaciones: [
     'https://int.vants.cc/notificaciones',
     'notificaciones',

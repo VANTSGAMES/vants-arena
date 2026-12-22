@@ -27,7 +27,7 @@ const ALIAS = /^[a-z0-9](?:[a-z0-9-]{1,22}[a-z0-9])$/;
 // Direcciones que parecerían de VANTS: solo para el dueño.
 const RESERVADOS = new Set(["vants", "vantsgg", "vants-gg", "vants-team", "arena", "admin", "administrador", "soporte", "staff", "moderador", "oficial", "ceo", "fundador"]);
 // Portadas de VANTS (public/ui). La primera es la de quien no ha elegido.
-export const PORTADAS = ["venue", "arena", "core", "counter", "masters", "store"];
+export const PORTADAS = ["venue", "arena", "core", "masters", "store"];
 const FRASE_MAX = 120;
 const FRASE_FUNDADOR = "CEO & Founder at VANTS.";
 const IMAGEN_MAX = 400_000; // caracteres en base64

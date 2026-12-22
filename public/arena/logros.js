@@ -37,14 +37,13 @@ const dibujada = (l) => insignia(l.dibujo, { rareza: l.rareza, nivel: l.nivel, n
 const barra = (l) => `<span class="va-lg-barra"><i style="width:${Math.round(l.parte * 100)}%"></i></span><span class="va-lg-cuenta">${numero(l.valor)} / ${numero(l.siguiente.meta)}</span>`;
 
 function tarjeta(l) {
-  const pie = l.clase === 'pronto' ? '<span class="va-lg-pronto">Pronto</span>' : l.siguiente ? barra(l) : '';
-  return `<li class="va-lg-tarjeta" data-logro="${l.id}" data-clase="${l.clase}"><button type="button">
+  const pie = l.clase === 'pronto' ? '<span class="va-lg-pronto">Pronto</span>' : l.siguiente && !l.ajeno ? barra(l) : '';
+  return `<li class="va-lg-tarjeta" data-logro="${l.id}" data-nivel="${l.nivel}" data-clase="${l.clase}"><button type="button">
     ${dibujada(l)}${l.nuevo ? '<span class="va-lg-nuevo">Nuevo</span>' : ''}<b>${esc(l.nombre)}</b><span class="va-lg-texto">${esc(l.texto)}</span>${pie}</button></li>`;
 }
 const oculto = `<li class="va-lg-tarjeta" data-clase="pendiente"><div>${insignia('interrogante', { rareza: 'comun', nivel: 0, niveles: 1, clase: 'pendiente' })}<b>Por descubrir</b></div></li>`;
 
-function grupo(g, logros, extra = '', de = logros.length) {
-  const suyos = logros.filter((l) => l.clase === 'conseguido').length;
+function grupo(g, logros, extra = '', de = logros.length, suyos = logros.filter((l) => l.clase === 'conseguido').length) {
   return `<section class="va-lg-grupo">
     <div class="va-pf-cabeza"><span class="va-pf-sim">${icono(g.dibujo)}</span><div><h2>${esc(g.nombre)}</h2><p>${esc(g.texto)}</p></div><span class="va-lg-de">${suyos} / ${de}</span></div>
     <ul class="va-lg-rejilla">${logros.map(tarjeta).join('')}${extra}</ul></section>`;
@@ -81,7 +80,9 @@ function detalle(l, reparto) {
   const d = dialogo('va-lg-detalle', l.nombre, 'va-lg-detalle');
   const nivel = (n, i) => {
     const hecho = i < l.nivel;
-    const nota = hecho
+    const nota = l.ajeno
+      ? hecho ? 'Conseguido' : ''
+      : hecho
       ? l.fechas[i] ? `Conseguido el ${fecha(l.fechas[i])}` : 'Ya lo tenías al llegar'
       : l.metrica && i === l.nivel ? `Te faltan ${numero(Math.ceil((n.meta - l.valor) * 100) / 100)}` : '';
     return `<li class="${n.rareza}${hecho ? ' si' : ''}"><b>${numero(n.meta)}</b><span>${NOMBRES_RAREZA[n.rareza]}</span><small>${nota}</small></li>`;
@@ -89,11 +90,32 @@ function detalle(l, reparto) {
   const parte = reparto?.[l.id];
   d.innerHTML = `<article>${cerrar}
     ${dibujada(l)}<h2>${esc(l.nombre)}</h2><p>${esc(l.texto)}</p>
-    ${l.metrica && l.metrica !== 'secreto' ? `<p class="va-lg-marca-propia">Tu marca: <b>${numero(l.valor)}</b></p>` : ''}
+    ${l.metrica && l.metrica !== 'secreto' && !l.ajeno ? `<p class="va-lg-marca-propia">Tu marca: <b>${numero(l.valor)}</b></p>` : ''}
     <ol class="va-lg-niveles">${l.niveles.map(nivel).join('')}</ol>
     ${l.metrica ? '' : '<p class="va-lg-nota">Todavía no se puede conseguir. En cuanto se pueda, empezará a contar solo.</p>'}
     ${parte === undefined || !l.nivel ? '' : `<p class="va-lg-nota">Lo tiene el ${numero(parte)} % de los jugadores.</p>`}</article>`;
   d.showModal();
+}
+
+// Los logros de otro jugador: los niveles que tiene, sin lo que le falta. De los secretos solo se sabe cuántos lleva.
+const ajenos = (niveles) => LOGROS.map((l) => ({ ...conProgreso(l, { nivel: niveles[l.id] ?? 0 }), ajeno: true }));
+export function logrosDe({ conseguidos, secretos, niveles }) {
+  const todos = ajenos(niveles);
+  const caja = `<li class="va-lg-tarjeta" data-clase="conseguido"><div>${insignia('interrogante', { rareza: 'epico', nivel: 1, niveles: 1, clase: 'conseguido' })}<b>Secreto</b></div></li>`;
+  return `<div class="va-lg">
+    <div class="va-lg-cabecera"><div><p class="va-lg-total"><b>${conseguidos}</b> de ${MEDIBLES} conseguidos</p>
+      <span class="va-lg-barra"><i style="width:${Math.round((conseguidos / MEDIBLES) * 100)}%"></i></span></div></div>
+    ${GRUPOS.map((g) => [g, todos.filter((l) => l.grupo === g.id && l.metrica)]).filter(([, suyos]) => suyos.length).map(([g, suyos]) => grupo(g, suyos)).join('')}
+    ${grupo(DE_SECRETOS, [], caja.repeat(secretos) + oculto.repeat(SECRETOS - secretos), SECRETOS, secretos)}</div>`;
+}
+export function activarLogrosDe(el) {
+  const porId = new Map(ajenos({}).map((l) => [l.id, l]));
+  el.querySelector('.va-lg').addEventListener('click', (e) => {
+    const suya = e.target.closest('button')?.closest('[data-logro]');
+    if (!suya) return;
+    const nivel = Number(suya.dataset.nivel);
+    detalle({ ...conProgreso(porId.get(suya.dataset.logro), { nivel }), ajeno: true });
+  });
 }
 
 export const vistaLogros = '<div class="va-lg" aria-live="polite"><p class="va-pf-cargando">Contando lo que has jugado…</p><div class="va-lg-hueco"></div></div>';

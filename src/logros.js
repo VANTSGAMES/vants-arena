@@ -202,8 +202,15 @@ const nivelesDe = (conseguidos) => {
   return niveles;
 };
 
+// Lo que ha puesto en su ficha pública. La tabla es de src/fichas.js: si aún no existe, es que no ha puesto nada.
+async function deFicha(env, sub) {
+  const f = await env.DB.prepare("SELECT f.frase, f.pais, f.portada, f.fundador FROM arena_accesos a JOIN arena_fichas f ON f.pid = a.pid WHERE a.sub = ?").bind(sub).first().catch(() => null);
+  return { frase: f ? !!(f.frase ?? f.fundador) : false, pais: !!f?.pais, portada: !!f?.portada };
+}
+
 async function revisar(env, request, user, antes, ahora) {
-  const s = await deServicios(env, request, user, antes.memoria);
+  const [s, ficha] = await Promise.all([deServicios(env, request, user, antes.memoria), deFicha(env, user.sub)]);
+  Object.assign(s.perfil, ficha);
   const memoria = { ...antes.memoria, copas: s.copas, organizadas: s.organizadas, faceit: s.vinculado ?? antes.memoria.faceit ?? false };
   memoria.alta ??= ahora;
   if (!memoria.desde && s.pid) memoria.desde = await registroDe(env, s.pid);

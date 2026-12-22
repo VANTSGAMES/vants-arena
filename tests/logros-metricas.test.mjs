@@ -132,6 +132,11 @@ test('la cuenta: correo, foto y red, conexiones, equipos, créditos, clips, difu
     [3, 2, 1, 4, 1, 5, 1, 8, 3, 2, 2, 41, 1, 2, 1],
   );
   assert.equal(medir({ memoria: { alta: '2027-01-01T04:00:00.000Z' } }).pionero, 0);
+  // La ficha está completa con foto, red, frase, país y portada.
+  const ficha = (perfil) => { const { fondo, frase, fichaCompleta } = medir({ perfil }); return [fondo, frase, fichaCompleta]; };
+  assert.deepEqual(ficha({ foto: true, redes: 1, frase: true, pais: true, portada: true }), [1, 1, 1]);
+  assert.deepEqual(ficha({ foto: true, redes: 0, frase: true, pais: true, portada: true }), [1, 1, 0]);
+  assert.deepEqual(ficha({}), [0, 0, 0]);
 });
 
 const llave = (ronda, a, b, puntosA, puntosB, ganador, estado = 'final') => ({ ronda, a, b, puntosA, puntosB, ganador, estado });
