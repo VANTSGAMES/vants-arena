@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-invitar",
+    fecha: "2026-12-22T22:55:00Z",
+    titulo: "Invita a tus amigos a la sala con un clic",
+    resumen: "En Jugar, pulsa Invitar y elige a tus amigos: les llega un mensaje privado con un botón para entrar directamente en tu sala.",
+    enlace: "#cs2/play",
+    arte: "team",
+  },
+  {
     id: "mejora-carrera",
     fecha: "2026-12-22T22:45:00Z",
     titulo: "Carrera de la semana: tus partidas en VANTS ya suman puntos",

@@ -86,6 +86,36 @@ const quien = (j, detalle = '') => {
 const boton = (accion, j, icon, nombre, extra = '') => `<button type="button" data-hacer="${accion}" data-pid="${j.pid}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${extra}>${icono(icon)}</button>`;
 const lista = (titulo, items, fila) => (items.length ? `<h3 class="va-am-titulo">${titulo}</h3><ul class="va-am-lista">${items.map((j) => `<li data-amigo-fila>${fila(j)}</li>`).join('')}</ul>` : '');
 
+// Tus amigos, para invitarlos a algo: a cada uno le llega `texto` por vuestra conversación. Sin amigos no se pinta nada.
+export async function invitarAmigos(caja, texto) {
+  let amigos;
+  try {
+    ({ amigos } = await pedirArena('amigos'));
+  } catch {
+    return;
+  }
+  if (!amigos.length) return;
+  const invitados = new Set();
+  const pintar = (aviso = '') => {
+    caja.innerHTML = `${lista('Tus amigos', amigos, (j) => `${quien(j, entro(j.visto))}<button type="button" class="va-btn" data-pid="${j.pid}" aria-label="Invitar a ${esc(j.nick)}"${invitados.has(j.pid) ? ' disabled' : ''}>${invitados.has(j.pid) ? 'Invitado' : 'Invitar'}</button>`)}
+      <p role="status">${aviso}</p>`;
+  };
+  pintar();
+  caja.addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-pid]');
+    if (!b) return;
+    b.disabled = true;
+    const { pid, canal } = amigos.find((j) => j.pid === b.dataset.pid);
+    try {
+      await pedirArena('chat/enviar', { cuerpo: { canal, texto } });
+      invitados.add(pid);
+      pintar('Invitación enviada.');
+    } catch (error) {
+      pintar(errorDeAmigos(error?.codigo));
+    }
+  });
+}
+
 // `sinLeer(canal)`: cuántos mensajes hay sin leer en esa conversación. Devuelve una función que lo para.
 export function panelAmigos(body, { panel, sinLeer }) {
   let d = null;
