@@ -3,6 +3,7 @@
 import { pedirArena } from './api.js';
 import { entrarYVolver, esc, icono, mensajes } from './base.js';
 import { arteJuego, nombreJuego } from './juegos.js';
+import { logoRed } from './redes.js';
 import { dinero, ESTADO, INSCRIPCION, trazo, vacio } from './torneos-piezas.js';
 
 const PESTANAS = [
@@ -47,8 +48,17 @@ function datos({ torneo: t, equipos }) {
   return `<dl class="va-td-datos">${lista.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
 
+// Quien juega este torneo y emite con una difusión abierta (difusion.js).
+const directos = ({ directos: lista }) =>
+  lista?.length
+    ? `<h2>En directo</h2><ul class="va-td-directos">${lista
+        .map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${logoRed(c.plataforma)}<span><b>${esc(c.canal)}</b><small>${esc(c.equipo ?? '')}</small></span>${c.espectadores != null ? `<small>${c.espectadores} ${c.espectadores === 1 ? 'espectador' : 'espectadores'}</small>` : ''}</a></li>`)
+        .join('')}</ul>`
+    : '';
+
 function resumen(d) {
   return `<div class="va-td-columnas"><div>
+      ${directos(d)}
       ${datos(d)}
       ${d.torneo.descripcion ? `<h2>Sobre el torneo</h2><p class="va-td-texto">${esc(d.torneo.descripcion)}</p>` : ''}
       <h2>Equipos confirmados</h2>

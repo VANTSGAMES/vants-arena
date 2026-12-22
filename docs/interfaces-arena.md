@@ -31,7 +31,7 @@ La vinculación solo se inicia desde vants.cc con confirmación del jugador. Usa
 
 ## Límites de la vista previa
 
-- El chat es local y temporal. No se envían mensajes a otros usuarios. La sincronización de amigos y las transmisiones de Twitch y Kick siguen pendientes.
+- El chat es local y temporal. No se envían mensajes a otros usuarios. La sincronización de amigos sigue pendiente. Difusión (Twitch y Kick) ya funciona: `src/difusion.js`.
 - El editor crea una copia local en IndexedDB por cuenta y origen. Para invitados se comparte el espacio de invitado del navegador. Guarda inicio y fin para reproducción. No exporta un segundo archivo ni sube el original a la nube. Eliminar los datos del sitio también elimina esa copia.
 - Las preferencias de privacidad, avisos y sonidos son locales. No se cambian el nombre, la foto ni los datos privados del jugador en el servidor. Los avisos de prueba no habilitan notificaciones push.
 - No se han activado cobros, importación del rango de FACEIT ni generación de vídeos mediante Allstar. Las consultas de servicio se prueban con dobles locales.

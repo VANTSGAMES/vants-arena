@@ -1,0 +1,370 @@
+/* El overlay de Difusión: página /overlay (OBS) y vista previa del panel. Cada diseño tiene medidas fijas (overlay-piezas.js). */
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-500-normal.woff2);
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-600-normal.woff2);
+  font-weight: 600;
+}
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-700-normal.woff2);
+  font-weight: 700 900;
+}
+.vo-pagina {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.vo-ayuda {
+  background: #0b0b0c;
+}
+.vo-ayuda p {
+  max-width: 460px;
+  margin: 30vh auto 0;
+  padding: 0 24px;
+  color: #d5d5d9;
+  font: 500 18px/1.5 Chakra, sans-serif;
+  text-align: center;
+}
+.vo {
+  --rojo: #ff193b;
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(100deg, #17070b, #0b0b0d 34%, #0b0b0d);
+  border: 1px solid #ffffff1f;
+  border-left: 4px solid var(--rojo);
+  font: 600 15px/1.15 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.vo * {
+  box-sizing: border-box;
+  margin: 0;
+}
+.vo :is(b, span, small, p) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vo small {
+  display: block;
+  margin: 0;
+  color: #b1b1b8;
+  font: 600 12px/1.2 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vo-marca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+}
+.vo-marca img,
+.vo-compacto > img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.vo-marca b {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.vo-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ff8595;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.vo-vivo::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rojo);
+}
+.vo-datos {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.vo-dato {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.vo-dato b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  font-size: 24px;
+  font-weight: 700;
+}
+.vo-nivel {
+  --tono: #9a9aa2;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--tono);
+  border: 2px solid var(--tono);
+  background: #0009;
+  font-size: 16px;
+  font-weight: 700;
+  transform: skewX(-8deg);
+}
+.vo-nivel:is([data-nivel='2'], [data-nivel='3']) {
+  --tono: #5fe08a;
+}
+.vo-nivel:is([data-nivel='4'], [data-nivel='5'], [data-nivel='6'], [data-nivel='7']) {
+  --tono: #ffd24a;
+}
+.vo-nivel:is([data-nivel='8'], [data-nivel='9']) {
+  --tono: #ff9540;
+}
+.vo-nivel[data-nivel='10'] {
+  --tono: #ff5068;
+}
+.vo-avance {
+  display: block;
+  height: 4px;
+  background: #ffffff24;
+}
+.vo-avance i {
+  display: block;
+  height: 100%;
+  background: var(--rojo);
+}
+
+.vo-barra,
+.vo-recorrido {
+  gap: 24px;
+  padding: 0 22px 0 18px;
+}
+.vo-barra .vo-datos {
+  height: 100%;
+  align-items: center;
+  border-left: 1px solid #ffffff1f;
+}
+.vo-barra .vo-avance {
+  position: absolute;
+  inset: auto 18px -9px;
+}
+
+.vo-compacto {
+  gap: 12px;
+  padding: 0 14px 0 12px;
+}
+.vo-compacto .vo-nivel {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+}
+.vo-compacto .vo-dato b {
+  height: 25px;
+  font-size: 21px;
+}
+.vo-compacto small {
+  font-size: 11px;
+}
+.vo-compacto .vo-vivo {
+  flex: none;
+  font-size: 11px;
+}
+
+.vo-ficha {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px;
+}
+.vo-ficha .vo-marca img {
+  width: 24px;
+  height: 24px;
+}
+.vo-ficha .vo-marca b {
+  font-size: 17px;
+}
+.vo-ficha .vo-vivo {
+  margin-left: auto;
+}
+.vo .vo-nick {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+.vo-elo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.vo-elo .vo-nivel {
+  width: 50px;
+  height: 50px;
+  font-size: 26px;
+}
+.vo-elo b {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.vo-subir {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.vo-subir .vo-avance {
+  grid-column: 1 / -1;
+}
+.vo-ficha .vo-datos {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff1f;
+}
+.vo-ficha .vo-dato {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.vo-ficha .vo-dato small {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+.vo-ficha .vo-dato b {
+  height: 26px;
+  font-size: 20px;
+}
+
+.vo-copa {
+  flex: none;
+  width: 190px;
+}
+.vo-copa b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.vo-copa small {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.vo-pasos {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+}
+.vo-pasos p {
+  color: #d5d5d9;
+}
+.vo-paso {
+  flex: 1;
+  min-width: 0;
+  max-width: 150px;
+  padding: 7px 10px;
+  background: #ffffff0f;
+  border-top: 3px solid #ffffff38;
+}
+.vo-paso[data-resultado='gana'] {
+  border-color: #5fe08a;
+}
+.vo-paso[data-resultado='pierde'] {
+  border-color: var(--rojo);
+}
+.vo-paso small {
+  font-size: 11px;
+}
+.vo-paso b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+}
+.vo-paso span {
+  display: block;
+  color: #d5d5d9;
+  font-size: 12px;
+}
+
+.vo-cuadro {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px 20px;
+  padding: 18px;
+}
+.vo-cuadro .vo-copa {
+  width: auto;
+  text-align: right;
+}
+.vo .vo-sin {
+  grid-column: 1 / -1;
+  align-self: center;
+  color: #d5d5d9;
+  text-align: center;
+  white-space: normal;
+}
+.vo-rondas {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 16px;
+  min-height: 0;
+}
+.vo-rondas > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.vo-rondas > div > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 10px;
+}
+.vo-llave {
+  background: #ffffff0f;
+  border-left: 3px solid #ffffff38;
+}
+.vo-llave > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  color: #b1b1b8;
+}
+.vo-llave > div + div {
+  border-top: 1px solid #ffffff14;
+}
+.vo-llave > [data-gana] {
+  color: #fff;
+}
+.vo-llave > [data-mio] {
+  color: #fff;
+  background: #ff193b38;
+}

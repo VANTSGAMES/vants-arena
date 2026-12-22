@@ -5,6 +5,8 @@ import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
 import { atenderCanje } from "./canje.js";
 import { atenderConexiones } from "./conexiones.js";
+import { atenderDifusion, leerOverlay } from "./difusion.js";
+import { revisarAbiertas } from "./difusiones.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
@@ -51,10 +53,16 @@ const CON_ACCIONES = [
   ["/api/arena/canje", atenderCanje],
   ["/api/arena/competir", atenderCompetir],
   ["/api/arena/conexiones", atenderConexiones],
+  ["/api/arena/difusion", atenderDifusion],
   ["/api/arena/soporte", atenderSoporte],
 ];
 
 export default {
+  // Cada dos minutos (wrangler.toml): pone al día las difusiones abiertas.
+  async scheduled(_evento, env) {
+    await revisarAbiertas(env);
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const metodo = request.method.toUpperCase();
@@ -93,6 +101,9 @@ export default {
         }
         if (url.pathname.startsWith("/api/arena/novedades/")) {
           return await leerAnuncio(env, url.pathname.slice("/api/arena/novedades/".length));
+        }
+        if (url.pathname.startsWith("/api/arena/overlay/")) {
+          return await leerOverlay(request, env, url.pathname.slice("/api/arena/overlay/".length));
         }
         if (url.pathname.startsWith("/api/arena/torneos/")) {
           return await leerTorneo(request, env, url.pathname.slice("/api/arena/torneos/".length));

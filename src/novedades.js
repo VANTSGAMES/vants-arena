@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-difusion",
+    fecha: "2026-12-22T11:59:00Z",
+    titulo: "Tu directo, con marcador en OBS y sus partidas contadas",
+    resumen: "Abre una difusión desde la columna de la derecha cuando emitas en Twitch o Kick: pon en OBS tu ELO, tu nivel y tu racha, o el cuadro de tu torneo, y mira después cómo fue.",
+    enlace: "#configuracion/conexiones",
+    arte: "live",
+  },
+  {
     id: "mejora-ficha-torneo",
     fecha: "2026-12-22T08:50:00Z",
     titulo: "Cada torneo, con su cuadro y su inscripción, dentro de la web nueva",
