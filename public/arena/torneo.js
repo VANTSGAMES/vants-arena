@@ -26,6 +26,7 @@ const mensaje = mensajes({
   inscripciones_cerradas: 'Las inscripciones de este torneo ya están cerradas.',
   torneo_lleno: 'No quedan plazas en este torneo.',
   torneo_no_existe: 'Este torneo ya no está publicado.',
+  torneo_en_revision: 'Este torneo todavía no está publicado.',
   cuenta_bloqueada_anticheat: 'Tu cuenta está bloqueada y no puede inscribirse. Si crees que es un error, escribe a soporte.',
   demasiados_intentos: 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.',
   servicio_no_disponible: 'No ha llegado la respuesta. Recarga la página antes de volver a enviarla: puede que ya estés inscrito.',
@@ -243,7 +244,11 @@ export function torneo(page, usuario, signal, slug) {
       const r = await fetch('/api/arena/torneos/' + slug, { headers: { Accept: 'application/json' }, signal });
       const j = await r.json().catch(() => null);
       if (r.status === 404) {
-        ficha.innerHTML = vacio('trofeo', 'Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.', '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
+        const [titulo, texto] =
+          j?.error === 'torneo_en_revision'
+            ? ['Este torneo está en revisión', 'Su ficha se abrirá aquí cuando la organización lo apruebe.']
+            : ['Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.'];
+        ficha.innerHTML = vacio('trofeo', titulo, texto, '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
         return;
       }
       if (!j?.ok) throw new Error('torneo');

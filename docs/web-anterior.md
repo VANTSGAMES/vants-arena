@@ -22,19 +22,19 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 | `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
 | `/u/<id>` | Perfil público de un jugador | Un perfil público en la web nueva |
 | `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
-| `/control`, `/publicar` | Paneles de la organización | Un panel nuevo |
+| `/control`, `/publicar` | Paneles de la organización. Las propuestas de torneo se aprueban en `/publicar` | Un panel nuevo |
 
 Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro, soporte…) ya llevan a su sección:
 `src/antiguas.js`. `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` conservan su dirección, pero
 son páginas de la web nueva (`public/*.html`).
 
-### Las propuestas de torneo no caben en su tabla
+### Propuestas de torneo
 
-`pt_torneos` (en `vants-db`) solo admite `source` `vants`, `faceit` o `demo` y `estado` `upcoming`, `ongoing`, `finished`
-o `cancelled`, pero `vants-integraciones` guarda las propuestas con `comunidad` y `pendiente`: la base las rechaza y el
-servicio responde `datos_invalidos`. Pasaba igual en la web anterior. Mientras no se rehaga la tabla (hace falta el
-permiso del propietario), Arena manda la propuesta al equipo como consulta de soporte (`src/torneo.js`). Cuando la tabla
-las admita, la propuesta entrará a revisión sin tocar nada más.
+Se guardan en `pt_torneos` (`vants-db`) y se aprueban en `/publicar`, que sigue en la web anterior. Hasta el 22/12/2026 no se
+guardaba ninguna: la tabla solo admitía `source` `vants`, `faceit` o `demo` y cuatro estados, y `vants-integraciones` las guarda
+con `comunidad` y `pendiente`. Ese día, con el permiso del propietario y la tabla vacía, se rehízo con esos valores añadidos
+(`source` + `comunidad`; `estado` + `pendiente` y `rechazado`); lo demás quedó igual. Si algún día el servicio vuelve a no poder
+guardar una, Arena la manda al equipo como consulta de soporte (`src/torneo.js`).
 
 ## 3. Partes de la web nueva que no van a la anterior, pero son una simulación
 
