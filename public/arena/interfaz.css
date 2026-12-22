@@ -5207,23 +5207,31 @@ small.endtime {
   }
 }
 
-/* ── Mi perfil (public/arena/perfil.js): portada, pestañas y dos columnas de bloques ── */
+/* ── El perfil, el tuyo y el de los demás (public/arena/perfil.js, jugador.js y ficha.js) ──
+   La portada va de lado a lado y el resto, en la columna de siempre. */
+#va-page:has(> .va-pf-portada) {
+  width: 100%;
+  max-width: none;
+  padding-top: 0;
+}
+#va-page:has(> .va-pf-portada) > :not(.va-pf-portada) {
+  width: calc(100% - 64px);
+  max-width: 1136px;
+  margin-inline: auto;
+}
 #va-page .va-pf-portada {
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  min-height: 300px;
-  padding: 28px 32px;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
-  overflow: hidden;
+  min-height: 320px;
+  padding: 28px max(32px, calc((100% - 1136px) / 2));
   background:
-    linear-gradient(180deg, #0000 30%, #000c 85%),
-    linear-gradient(90deg, #000e 0%, #0008 45%, #0000 75%),
-    url('/ui/venue.webp') right center / cover no-repeat,
-    #120607;
+    linear-gradient(180deg, #0000 25%, #000000d9 78%, #050505 100%),
+    linear-gradient(90deg, #000c 0%, #0006 45%, #0000 75%),
+    var(--portada) center / cover no-repeat,
+    #0b0b0d;
 }
 #va-page .va-pf-id {
   display: flex;
@@ -5237,6 +5245,9 @@ small.endtime {
   padding: 4px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, var(--lime), #6f9f22, var(--lime));
+}
+#va-page .va-pf-foto[data-aro='oro'] {
+  background: conic-gradient(from 210deg, #ffe29a, #b87a12, #ffd166, #8f5b0b, #ffe29a);
 }
 #va-page .va-pf-foto img {
   display: block;
@@ -5269,8 +5280,8 @@ small.endtime {
   font-size: 13px;
 }
 #va-page .va-pf-linea b {
-  color: var(--lime);
-  font-weight: 600;
+  color: #b79bff;
+  font-weight: 700;
 }
 #va-page .va-pf-linea span {
   display: inline-flex;
@@ -5295,7 +5306,7 @@ small.endtime {
 #va-page .va-pf-redes {
   display: contents;
 }
-#va-page .va-pf-acciones a {
+#va-page .va-pf-acciones :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5646,16 +5657,16 @@ small.endtime {
 #va-page .va-pf-dia[data-futuro] {
   opacity: 0.35;
 }
-#va-page [data-nivel='1'] {
+#va-page i[data-nivel='1'] {
   background: #4d6b1d;
 }
-#va-page [data-nivel='2'] {
+#va-page i[data-nivel='2'] {
   background: #7aa82b;
 }
-#va-page [data-nivel='3'] {
+#va-page i[data-nivel='3'] {
   background: #9fd63b;
 }
-#va-page [data-nivel='4'] {
+#va-page i[data-nivel='4'] {
   background: var(--lime);
 }
 #va-page .va-pf-leyenda {
@@ -5975,15 +5986,19 @@ small.endtime {
   }
 }
 @media (max-width: 650px) {
+  #va-page:has(> .va-pf-portada) > :not(.va-pf-portada) {
+    width: calc(100% - 32px);
+  }
   #va-page .va-pf-portada {
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-end;
     min-height: 0;
-    padding: 120px 18px 18px;
+    padding: 110px 16px 18px;
     background:
-      linear-gradient(180deg, #0000 0%, #000d 60%),
-      url('/ui/venue.webp') 70% top / auto 190px no-repeat,
-      #120607;
+      linear-gradient(180deg, #0000 0, #050505 200px),
+      var(--portada) 78% top / auto 210px no-repeat,
+      #050505;
   }
   #va-page .va-pf-id {
     flex-direction: column;
@@ -7443,5 +7458,687 @@ dialog.va-lg-detalle .va-lg-insignia {
   #va-page .va-lg-rejilla {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 8px;
+  }
+}
+
+/* ── Las piezas de la ficha de un jugador (public/arena/ficha.js) ── */
+.va-bandera {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+#va-page .va-fi-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#va-page .va-fi-insignia {
+  position: relative;
+  display: inline-grid;
+  color: #ffd166;
+  cursor: help;
+}
+#va-page .va-fi-insignia[data-insignia='creador'] {
+  color: #8b5cf6;
+}
+#va-page .va-fi-insignia svg {
+  width: 26px;
+  height: 26px;
+}
+#va-page .va-fi-pista {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  background: #18181b;
+  color: #f4f4f5;
+  font: 500 12px/1.35 Inter, sans-serif;
+  text-align: center;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+#va-page .va-fi-insignia:is(:hover, :focus-visible) .va-fi-pista {
+  visibility: visible;
+  opacity: 1;
+}
+#va-page .va-fi-frase {
+  color: #f4f4f5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#va-page .va-fi-aviso {
+  position: absolute;
+  right: max(32px, calc((100% - 1136px) / 2));
+  bottom: 88px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #0b0b0b;
+  font: 700 13px/1 Inter, sans-serif;
+}
+#va-page .va-fi-aviso:empty {
+  display: none;
+}
+#va-page .va-pf-acciones img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+/* Canal: las copas y los clips a la izquierda; dónde emite y cómo juega, a la derecha. */
+#va-page .va-fi-canal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px;
+}
+#va-page :is(.va-fi-ancha, .va-fi-lado) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+#va-page .va-fi-canal section {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+#va-page .va-fi-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#va-page .va-fi-titulo h2 {
+  margin: 0;
+  color: var(--soft);
+  font: 700 13px/1.2 Inter, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-titulo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+}
+#va-page .va-fi-titulo a:hover {
+  color: var(--lime);
+}
+#va-page .va-fi-titulo svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-fi-aviso-copa {
+  display: flex;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--card), #bdff500a);
+}
+#va-page .va-fi-aviso-copa > svg {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: 50%;
+  background: #bdff501a;
+  color: var(--lime);
+}
+#va-page .va-fi-aviso-copa h2 {
+  margin: 0 0 6px;
+  font: 700 19px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-aviso-copa p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+#va-page .va-fi-aviso-copa .va-btn {
+  margin-top: 16px;
+}
+#va-page .va-fi-copas h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 18px 0 8px;
+  font: 700 14px/1.2 Inter, sans-serif;
+}
+#va-page .va-fi-copas h3 span {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+#va-page :is(.va-fi-copas ul, .va-fi-clips, .va-fi-partidas, .va-fi-mapas, .va-fi-forma) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-fi-copas ul {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#va-page .va-fi-copas li + li {
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-fi-copas a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  background: var(--card);
+}
+#va-page .va-fi-copas a:hover {
+  background: #18181b;
+}
+#va-page .va-fi-copas a > div {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-fi-copas :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#va-page .va-fi-copas small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-fi-copas strong {
+  flex: none;
+  color: var(--lime);
+  font: 700 17px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-copas strong small {
+  display: inline;
+  color: inherit;
+}
+#va-page .va-fi-copas a > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--soft);
+}
+#va-page .va-fi-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: #1a1a1d;
+  color: var(--soft);
+  overflow: hidden;
+}
+#va-page .va-fi-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-fi-logo svg {
+  width: 19px;
+  height: 19px;
+}
+#va-page .va-fi-clips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+#va-page .va-fi-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  overflow: hidden;
+  background: #0f0f11;
+}
+#va-page .va-fi-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-fi-video > b {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 26px 12px 10px;
+  background: linear-gradient(#0000, #000d);
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#va-page .va-fi-viendo > b {
+  display: none;
+}
+#va-page .va-fi-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+#va-page .va-fi-play svg {
+  width: 42px;
+  height: 42px;
+  padding: 12px;
+  border-radius: 50%;
+  background: #000a;
+  color: white;
+}
+#va-page .va-fi-play:hover svg {
+  background: var(--lime);
+  color: #0b0b0b;
+}
+#va-page .va-fi-clips small {
+  display: block;
+  margin-top: 7px;
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-fi-emite a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #8b5cf655;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #8b5cf626, #8b5cf608);
+}
+#va-page .va-fi-emite a:hover {
+  border-color: #8b5cf6;
+}
+#va-page .va-fi-emite span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #c4b5fd;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#va-page .va-fi-emite svg {
+  width: 14px;
+  height: 14px;
+}
+#va-page .va-fi-rango {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+#va-page .va-fi-rango > span:last-child {
+  display: grid;
+}
+#va-page .va-fi-rango > span:last-child b {
+  color: white;
+  font: 700 17px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-rango small,
+#va-page .va-fi-datos {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-fi-datos {
+  margin: 0 0 12px;
+}
+#va-page .va-fi-nivel {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: #a1a1aa;
+}
+#va-page .va-fi-nivel svg {
+  width: 42px;
+  height: 46px;
+  fill: #131315;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+#va-page .va-fi-nivel b {
+  position: absolute;
+  color: currentColor;
+  font: 800 17px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-nivel:is([data-nivel='2'], [data-nivel='3']) {
+  color: #4ade80;
+}
+#va-page .va-fi-nivel:is([data-nivel='4'], [data-nivel='5'], [data-nivel='6'], [data-nivel='7']) {
+  color: #ffd166;
+}
+#va-page .va-fi-nivel:is([data-nivel='8'], [data-nivel='9']) {
+  color: #ff8a3d;
+}
+#va-page .va-fi-nivel[data-nivel='10'] {
+  color: #ff4757;
+}
+/* Partidas: una fila con su mapa, y a la izquierda una barra verde o roja según acabó. */
+#va-page .va-fi-partidas {
+  display: grid;
+  gap: 8px;
+}
+#va-page .va-fi-partidas li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+}
+#va-page .va-fi-partidas li::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: #71717a;
+  content: '';
+}
+#va-page .va-fi-partidas [data-resultado='gana']::before,
+#va-page .va-fi-forma [data-resultado='gana'] {
+  background: #4ade80;
+}
+#va-page .va-fi-partidas [data-resultado='pierde']::before,
+#va-page .va-fi-forma [data-resultado='pierde'] {
+  background: #ff6b6b;
+}
+#va-page .va-fi-partidas li > div {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-fi-partidas b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#va-page .va-fi-partidas small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-fi-mapa {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #27272a, #141416);
+  color: #d4d4d8;
+}
+#va-page .va-fi-mapa svg {
+  width: 21px;
+  height: 21px;
+}
+#va-page .va-fi-marcador {
+  flex: none;
+  min-width: 58px;
+  color: #a1a1aa;
+  font: 700 16px/1 Chakra, Inter, sans-serif;
+  text-align: right;
+}
+#va-page [data-resultado='gana'] .va-fi-marcador {
+  color: #4ade80;
+}
+#va-page [data-resultado='pierde'] .va-fi-marcador {
+  color: #ff6b6b;
+}
+#va-page :is(.va-fi-kda, .va-fi-adr) {
+  flex: none;
+  width: 110px;
+  color: #d4d4d8;
+  font-size: 13px;
+  text-align: right;
+}
+#va-page .va-fi-adr {
+  width: 86px;
+}
+/* Análisis. */
+#va-page .va-fi-analisis {
+  display: grid;
+  gap: 40px;
+}
+#va-page .va-fi-rendimiento {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+#va-page .va-fi-grande {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  flex: none;
+  width: 150px;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+}
+#va-page .va-fi-grande > b {
+  margin-top: 6px;
+  font: 800 28px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-grande small {
+  color: var(--soft);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+#va-page .va-fi-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  flex: 1;
+  margin: 0;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#va-page .va-fi-cifras > div {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #0d0d0f;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+#va-page .va-fi-cifras dt {
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-cifras dd {
+  margin: 0;
+  font: 800 22px/1.1 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-cifras small {
+  color: var(--soft);
+  font-size: 11px;
+}
+#va-page .va-fi-forma {
+  display: flex;
+  gap: 5px;
+}
+#va-page .va-fi-forma li {
+  flex: 1;
+  max-width: 44px;
+  height: 34px;
+  border-radius: 5px;
+  background: #3f3f46;
+}
+#va-page .va-fi-mapas {
+  display: grid;
+  gap: 8px;
+}
+#va-page .va-fi-mapas li {
+  display: grid;
+  grid-template-columns: 38px 120px 100px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 14px;
+}
+#va-page .va-fi-mapas small {
+  color: var(--soft);
+  font-size: 12px;
+}
+#va-page .va-fi-mapas strong {
+  font: 700 16px/1 Chakra, Inter, sans-serif;
+  text-align: right;
+}
+/* En el perfil de un jugador el menú no marca ninguna sección (la demo marca Inicio si no conoce la dirección). */
+#root:has(> #va-page:is([data-route^='u/'], [data-route^='perfil/'])) .rail > button.selected {
+  background: none;
+  color: #d4d4d8;
+}
+#root:has(> #va-page:is([data-route^='u/'], [data-route^='perfil/'])) .rail > button.selected::before {
+  display: none;
+}
+/* Tu ficha en Configuración (public/arena/ficha-ajustes.js). */
+#va-page [data-fi='portada'] > .va-aj-botones {
+  padding: 12px 20px 20px;
+}
+#va-page [data-fi]:not(form) > :is(.va-aj-aviso, .va-aj-error) {
+  margin: 0;
+  padding: 6px 20px 0;
+}
+#va-page [data-fi]:not(form) > :is(.va-aj-aviso, .va-aj-error):empty {
+  display: none;
+}
+#va-page .va-fi-direccion > span:last-child {
+  display: flex;
+  align-items: center;
+}
+#va-page .va-fi-direccion i {
+  flex: none;
+  padding-right: 8px;
+  color: var(--soft);
+  font-style: normal;
+  font-size: 14px;
+}
+#va-page .va-fi-direccion input {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-fi-ancho {
+  grid-column: 1 / -1;
+}
+#va-page #va-fi-regla {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-fi-galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 18px 20px 6px;
+  border: 0;
+}
+#va-page .va-fi-galeria label {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 13px;
+  cursor: pointer;
+}
+#va-page .va-fi-galeria label[hidden] {
+  display: none;
+}
+#va-page .va-fi-galeria input {
+  position: absolute;
+  opacity: 0;
+}
+#va-page .va-fi-galeria img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border: 2px solid var(--edge);
+  border-radius: 10px;
+  object-fit: cover;
+  background: #0f0f11;
+}
+#va-page .va-fi-galeria input:checked + img {
+  border-color: var(--lime);
+}
+#va-page .va-fi-galeria input:focus-visible + img {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+#va-page .va-fi-galeria input:checked ~ span {
+  color: white;
+}
+@media (max-width: 1100px) {
+  #va-page .va-fi-canal {
+    gap: 28px;
+  }
+}
+@media (max-width: 900px) {
+  #va-page .va-fi-canal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  #va-page .va-fi-aviso {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
+  #va-page .va-pf-acciones {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  #va-page .va-fi-play {
+    padding-bottom: 20px;
+  }
+  #va-page .va-fi-play svg {
+    width: 34px;
+    height: 34px;
+    padding: 9px;
+  }
+  #va-page .va-fi-clips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-fi-rendimiento {
+    flex-direction: column;
+  }
+  #va-page .va-fi-grande {
+    width: auto;
+  }
+  #va-page .va-fi-cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-fi-mapas li {
+    grid-template-columns: 38px minmax(0, 1fr) 56px;
+    gap: 6px 12px;
+  }
+  #va-page .va-fi-mapas .va-lg-barra {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  #va-page .va-fi-mapas small {
+    display: none;
+  }
+  #va-page .va-fi-historial :is(.va-fi-kda, .va-fi-adr) {
+    display: none;
+  }
+  #va-page .va-fi-aviso-copa {
+    flex-direction: column;
   }
 }

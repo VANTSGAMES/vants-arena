@@ -182,6 +182,9 @@ export function medir({
 
     presentado: si(perfil.correo) + si(perfil.foto) + si(perfil.redes),
     redes: n(perfil.redes),
+    fondo: si(perfil.portada),
+    frase: si(perfil.frase),
+    fichaCompleta: si(perfil.foto && perfil.redes && perfil.portada && perfil.frase && perfil.pais),
     discord: si(cuentas.discord),
     cuentas: n(cuentas.total),
     creditos: si(creditos.ganados),

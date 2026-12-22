@@ -7,6 +7,7 @@
 import { entrarYVolver, esc } from './base.js';
 import { arteJuego, nombreJuego } from './juegos.js';
 import { CODIGO, misEquipos } from './mis-equipos.js';
+import { bandera, esPais, nombrePais } from './paises.js';
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -32,17 +33,6 @@ const iniciales = (s) =>
       .join('')
       .toUpperCase(),
   );
-
-let regiones = null;
-function pais(codigo) {
-  try {
-    regiones ??= new Intl.DisplayNames(['es'], { type: 'region' });
-    return regiones.of(codigo) || codigo;
-  } catch {
-    return codigo;
-  }
-}
-const bandera = (codigo) => String.fromCodePoint(...[...codigo].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 
 const vacio = (icono, titulo, texto, extra = '', rol = '') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
@@ -82,7 +72,8 @@ function tarjeta(e) {
     </div>
     <div class="va-eq-pie">
       <span class="va-eq-paises">${e.paises
-        .map((c) => `<span data-pais="${esc(c)}" title="${esc(pais(c))}" role="img" aria-label="${esc(pais(c))}">${bandera(c)}</span>`)
+        .filter(esPais)
+        .map((c) => `<span data-pais="${c}" title="${esc(nombrePais(c))}">${bandera(c, esc(nombrePais(c)))}</span>`)
         .join('')}</span>
       ${cuenta}
     </div>

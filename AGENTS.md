@@ -83,6 +83,12 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    alguna abierta, el Durable Object `RevisorDifusiones` (`src/revisor.js`) las pone al día cada dos minutos con su alarma
    (señal en `/directos`; ELO y partidas en `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez
    minutos de corte, y se cierra sola.
+   Perfil público (`src/fichas.js`): `GET /api/arena/jugador/<dirección o pid>` (sin sesión, 60 s de caché) y
+   `GET /api/arena/portada/<pid>-<versión>`; con sesión, `GET /api/arena/ficha` y `POST /guardar` y `/portada`. Cada persona
+   tiene una dirección propia (`#u/<dirección>`; `/u/<…>` redirige). Se identifica por su `pid`, el de `vants-integraciones`
+   (`arena_accesos` junta sus accesos), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
+   leen cuentas, FACEIT, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. Tablas
+   `arena_fichas`, `arena_accesos` y `arena_portadas`. «Creador verificado» es quien ha vinculado su Twitch o su Kick.
    Logros (`src/logros.js`): `GET /api/arena/logros` (lo que lleva el jugador) y `POST /api/arena/logros/visto`, con sesión. Son
    un sistema nuevo y propio: el catálogo está en `public/arena/logros-catalogo.js` (lo usan el navegador y el Worker), los
    secretos solo en `src/logros-secretos.js` (no salen hasta que se consiguen) y el cálculo, sin efectos, en
@@ -212,11 +218,13 @@ Pendiente:
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
-    con foto, nombre y conexiones, pestañas, y dos columnas: tus jugadas (recurso `clips`), tu sello y tu año en VANTS
-    (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas
-    recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`), y la pestaña Logros (`#perfil/logros`,
-    `public/arena/logros.js`). Sin amigos ni comentarios. La página
-    suelta `/perfil` ya no existe y lleva allí.
+    de lado a lado con foto, insignias, dirección, país, frase y redes, y las pestañas Canal (solo creadores: copas, clips,
+    dónde emite y cómo juega), Resumen, Análisis, Historial, Highlights y Logros. Las piezas están en `ficha.js` y son las
+    mismas para tu perfil y para el que ven los demás (`#u/<dirección>[/pestaña]`, `jugador.js`); en el tuyo, el Resumen
+    lleva además tu cuenta, tus créditos con los últimos movimientos (`#perfil?movimientos`) y tus equipos. La dirección, la
+    frase, el país, la portada y ocultarlo se cambian en Configuración (`ficha-ajustes.js`). Las banderas son imágenes
+    (`paises.js`, `public/ui/banderas`) porque Windows no pinta las de los emojis. Sin comentarios. La página suelta
+    `/perfil` ya no existe y lleva allí.
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
@@ -226,8 +234,7 @@ Pendiente:
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
     y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y el
-    resultado. La vista se actualiza sola cada 3 s. El historial del perfil aún lee `/fn/mm/historial`: falta pasarlo
-    a `arena_partidas`.
+    resultado. La vista se actualiza sola cada 3 s.
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).

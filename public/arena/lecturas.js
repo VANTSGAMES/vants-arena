@@ -44,15 +44,6 @@ export function listarCuenta(el, ruta) {
         : vacio('pagos', 'Sin cobros', 'No hay cobros registrados para tu cuenta.');
     });
   }
-  if (ruta === 'perfil/historial') {
-    const lista = el.querySelector('[data-list="historial"]');
-    consultar(lista, 'historial', (items) => {
-      if (items.length)
-        lista.innerHTML = items
-          .map((i) => fila(esc(i.game || 'Partida'), esc(i.mode), esc(i.played_at)))
-          .join('');
-    });
-  }
 }
 
 export function avisos(el) {

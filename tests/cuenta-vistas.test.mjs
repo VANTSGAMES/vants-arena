@@ -13,7 +13,7 @@ test('las vistas consumen datos de la cuenta y escapan el texto externo', async 
   await panel.getByText('CanalPrueba', { exact: false }).waitFor();
   for (const [url, texto] of [
     ['configuracion/plan', 'Pase de copa'],
-    ['perfil/historial', 'CS2'],
+    ['perfil/historial', 'Sin partidas'],
     ['cs2/clips/manage', 'Ronda final'],
   ]) {
     await page.goto(baseNavegador(e) + '/#' + url);

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-perfil-publico",
+    fecha: "2026-12-22T13:20:00Z",
+    titulo: "Tu perfil público, con portada, dirección propia y tu canal",
+    resumen: "Cada jugador tiene su página en vants.cc/u/su-nombre: portada, frase, país, redes, partidas, mapas, clips y logros. En Configuración eliges la dirección y la portada, o lo ocultas.",
+    enlace: "#configuracion",
+    arte: "player",
+  },
+  {
     id: "mejora-logros",
     fecha: "2026-12-22T12:53:00Z",
     titulo: "Logros: más de cien metas que ya cuentan lo que juegas",

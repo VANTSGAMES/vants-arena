@@ -147,7 +147,7 @@ test('las direcciones de la demo con premios, equipos y billetera de ejemplo lle
     ['premios', '#recompensas', () => page.getByRole('tab', { name: 'Historial', selected: true })],
     ['equipos/crear', '#equipos?crear', () => page.getByRole('dialog', { name: 'Crear equipo' })],
     ['billetera', '#perfil?movimientos', () => page.locator('#va-pf-movimientos')],
-    ['perfil/rango', '#perfil/analisis', () => page.getByRole('heading', { name: 'Análisis' })],
+    ['perfil/rango', '#perfil/analisis', () => page.locator('.va-fi-analisis')],
     ['premios/codigo', '#recompensas', () => page.getByRole('dialog', { name: 'Canjear un código VANTS' })],
   ]) {
     await page.evaluate((h) => (location.hash = h), vieja);

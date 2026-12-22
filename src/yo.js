@@ -6,6 +6,7 @@
 // cuenta: su propio sub y los google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails, vínculos ni
 // identificadores. Logros e insignias no se leen (dataset 'ach' nunca se consulta).
 import { fallo, pedirServicio } from "./acciones.js";
+import { resumenDeFicha } from "./fichas.js";
 import { json } from "./http.js";
 import { equiposDeCuenta } from "./mis-equipos.js";
 
@@ -81,7 +82,7 @@ export function fotoVisible(foto, user) {
   return (foto && foto.propia === true && avatar) || https(user.picture) || avatar;
 }
 
-// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar).
+// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar), y su identificador público si ya lo tiene.
 export async function identidadVisible(env, request, user, subjects = [user.sub]) {
   const huecos = subjects.map(() => "?").join(",");
   const [[perfilArena, perfilPublico], foto] = await Promise.all([
@@ -98,7 +99,7 @@ export async function identidadVisible(env, request, user, subjects = [user.sub]
     .filter((p) => p.nickname)
     .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
   const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (nickPublico && nickPublico.nickname) || user.name || "Jugador";
-  return { nick: String(nick).slice(0, 40), foto: fotoVisible(foto, user) };
+  return { nick: String(nick).slice(0, 40), foto: fotoVisible(foto, user), pid: (foto && foto.pid) ?? null };
 }
 
 async function creditosDeCuenta(env, request) {
@@ -111,6 +112,11 @@ async function creditosDeCuenta(env, request) {
       .map((m) => ({ delta: Number(m.delta) || 0, motivo: String(m.motivo || ""), creado: String(m.creado || "") })),
   };
 }
+
+const sinFicha = (e) => {
+  console.error("arena yo: sin ficha", (e && e.message) || e);
+  return null;
+};
 
 export async function manejarYo(request, env) {
   let user;
@@ -129,11 +135,11 @@ export async function manejarYo(request, env) {
       .all()
   ).results;
 
-  const [{ nick, foto }, creditos, equipos] = await Promise.all([
-    identidadVisible(env, request, user, subjectsDeCuenta(user.sub, links)),
+  const [{ nick, foto, ficha }, creditos, equipos] = await Promise.all([
+    identidadVisible(env, request, user, subjectsDeCuenta(user.sub, links)).then(async (i) => ({ ...i, ficha: await resumenDeFicha(env, user, i).catch(sinFicha) })),
     creditosDeCuenta(env, request).catch(() => null),
     equiposDeCuenta(env, request).catch(() => null),
   ]);
 
-  return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, creditos, equipos });
+  return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, ficha, creditos, equipos });
 }

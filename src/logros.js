@@ -53,7 +53,7 @@ const numero = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v
 const lista = (v) => (Array.isArray(v) ? v : []);
 
 // «de_mirage» o «Dust II» → mirage, dust2.
-function mapaDe(nombre) {
+export function mapaDe(nombre) {
   const m = typeof nombre === "string" ? nombre.toLowerCase().replace(/^(de|cs)_/, "").replace(/[^a-z0-9]/g, "").slice(0, 30) : "";
   return m === "dustii" ? "dust2" : m || null;
 }
@@ -111,6 +111,8 @@ async function deServicios(env, request, user, memoria) {
     perfil: { correo: user.email_verified === true, foto: foto?.propia === true, redes: Object.values(publico?.redes ?? {}).filter((v) => typeof v === "string" && v.trim()).length },
     pid: typeof foto?.pid === "string" && /^[0-9a-f]{16}$/.test(foto.pid) ? foto.pid : null,
     propuestos: lista(torneos?.torneos).filter((x) => x && ["live", "finished"].includes(x.estado)).length,
+    // Las suyas, para su ficha pública (src/fichas.js). Sin respuesta, las que ya se sabían.
+    organizadas: torneos ? lista(torneos.torneos).map((x) => x && x.slug).filter((x) => typeof x === "string" && /^[a-z0-9][a-z0-9-]{0,139}$/.test(x)).slice(0, 100) : memoria.organizadas ?? [],
     copas: copas ?? memoria.copas ?? {},
   };
 }
@@ -200,9 +202,16 @@ const nivelesDe = (conseguidos) => {
   return niveles;
 };
 
+// Lo que ha puesto en su ficha pública. La tabla es de src/fichas.js: si aún no existe, es que no ha puesto nada.
+async function deFicha(env, sub) {
+  const f = await env.DB.prepare("SELECT f.frase, f.pais, f.portada, f.fundador FROM arena_accesos a JOIN arena_fichas f ON f.pid = a.pid WHERE a.sub = ?").bind(sub).first().catch(() => null);
+  return { frase: f ? !!(f.frase ?? f.fundador) : false, pais: !!f?.pais, portada: !!f?.portada };
+}
+
 async function revisar(env, request, user, antes, ahora) {
-  const s = await deServicios(env, request, user, antes.memoria);
-  const memoria = { ...antes.memoria, copas: s.copas, faceit: s.vinculado ?? antes.memoria.faceit ?? false };
+  const [s, ficha] = await Promise.all([deServicios(env, request, user, antes.memoria), deFicha(env, user.sub)]);
+  Object.assign(s.perfil, ficha);
+  const memoria = { ...antes.memoria, copas: s.copas, organizadas: s.organizadas, faceit: s.vinculado ?? antes.memoria.faceit ?? false };
   memoria.alta ??= ahora;
   if (!memoria.desde && s.pid) memoria.desde = await registroDe(env, s.pid);
   const { nivel, elo } = s.faceit;
@@ -241,6 +250,12 @@ async function revisar(env, request, user, antes, ahora) {
     ).bind(user.sub, JSON.stringify({ mejores, memoria }), ahora, revisada),
   ]);
   return s.fallan;
+}
+
+// Si a este jugador le toca que se vuelvan a contar los suyos.
+export async function tocaRevisar(env, sub) {
+  const fila = await env.DB.prepare("SELECT revisada FROM arena_logros_datos WHERE sub = ?").bind(sub).first();
+  return !fila || Date.now() - Date.parse(fila.revisada) > CADA_MS;
 }
 
 // Qué parte de los jugadores tiene cada logro.

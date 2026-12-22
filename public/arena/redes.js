@@ -22,6 +22,9 @@ const LOGOS = {
   twitch: 'twitch.svg',
   kick: 'kick.svg',
   tiktok: 'tiktok.svg',
+  youtube: 'youtube.svg',
+  x: 'x.svg',
+  instagram: 'instagram.svg',
 };
 const clave = (red) => String(red ?? '').toLowerCase();
 

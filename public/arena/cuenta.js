@@ -5,7 +5,8 @@ import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio
 import { nombreJuego } from './juegos.js';
 import { listarCuenta } from './lecturas.js';
 import { activarLogros, vistaLogros } from './logros.js';
-import { cargarPerfil, portada, resumen } from './perfil.js';
+import { activarFicha, formFicha } from './ficha-ajustes.js';
+import { cargarPerfil, huecoFicha, portada, resumen } from './perfil.js';
 
 const ajustes = [
   ['configuracion', 'Perfil', 'usuario'],
@@ -14,15 +15,19 @@ const ajustes = [
   ['configuracion/plan', 'Plan y pagos', 'pagos'],
   ['configuracion/seguridad', 'Seguridad', 'seguridad'],
 ];
+// El perfil de un creador abre por su Canal, como en la referencia; el de los demás, por el Resumen.
 const perfil = [
-  ['perfil', 'Resumen', 'usuario'],
+  ['perfil/canal', 'Canal', 'emitir'],
+  ['perfil/resumen', 'Resumen', 'usuario'],
   ['perfil/analisis', 'Análisis', 'datos'],
   ['perfil/historial', 'Historial', 'historia'],
   ['cs2/clips/manage', 'Highlights', 'clips'],
   ['perfil/logros', 'Logros', 'medalla'],
   ['equipos/mios', 'Mis equipos', 'grupo'],
 ];
-export const rutasCuenta = [...ajustes, ...perfil].map(([ruta]) => ruta);
+export const rutasCuenta = ['perfil', ...[...ajustes, ...perfil].map(([ruta]) => ruta)];
+const esCreador = (u) => u.datos?.ficha?.creador === true;
+const deEntrada = (u) => (esCreador(u) && location.hash.split('?')[1] !== 'movimientos' ? 'perfil/canal' : 'perfil/resumen');
 const enlace = ([url, nombre, icon]) => `<a href="${url}">${icono(icon)}${nombre}${icono('ir')}</a>`;
 const zona = (nombre, filas) => `<section><small>${nombre}</small>${filas.map(enlace).join('')}</section>`;
 export function menu(u) {
@@ -109,13 +114,11 @@ function miPerfil(u, prefs) {
     <div class="va-person">${avatar(u)}<div><h2>${esc(u.nick)}</h2><p>${u.conSesion ? 'Cuenta VANTS' : 'Vista de invitado'}</p></div>
     <a class="va-btn" href="${u.conSesion ? '#perfil' : '/entrar'}">${u.conSesion ? 'Ver mi perfil' : 'Entrar'} ${icono('ir')}</a></div>
     ${u.conSesion ? filasPerfil() : ''}
-    ${fila('País', 'Preferencia de este dispositivo.', `<select aria-label="País" data-option="pais">${opciones(['Sin definir', 'Venezuela', 'Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador', 'España', 'Estados Unidos', 'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Puerto Rico', 'República Dominicana', 'Uruguay', 'Otro'], prefs.pais)}</select>`)}
     ${fila('Correo', 'Es privado: no lo ve ningún otro jugador.', u.datos?.jugador?.correoVerificado ? '<span class="va-chip">Verificado</span>' : '')}
-    ${fila('Tu URL de perfil', 'La dirección pública estará disponible al habilitar perfiles públicos.')}</section>
-    ${u.conSesion ? formRedes() : ''}
+    </section>
+    ${u.conSesion ? formFicha() + formRedes() : ''}
     <h2>Cuentas vinculadas</h2><section>${fila('Juegos y canales', 'Vincula o desconecta tus cuentas de juego y tus canales de directo.', '<a class="va-btn" href="#configuracion/conexiones">Ver conexiones</a>')}</section>
     <h2>Privacidad</h2><p>Las preferencias se guardan en este navegador. Tus vídeos locales permanecen privados.</p><section>
-    ${control(prefs, 'comentarios', 'Comentarios', 'Permitir comentarios cuando se active el perfil público.')}
     ${control(prefs, 'highlights', 'Highlights', 'Permitir la selección de jugadas de tus partidas cuando esté disponible.')}
     ${fila('Overlay de stream', 'Configura tu canal de Twitch o Kick.', '<button class="va-btn" data-social="difusion">Abrir Difusión</button>')}</section>`;
 }
@@ -153,10 +156,10 @@ function contenido(ruta, u, prefs) {
             ? vacio('grupo', 'Aún no tienes equipos', 'Crea uno o entra con el código de un amigo.') + '<a class="va-btn va-accent" href="#equipos?mios">Crear o unirme a un equipo</a>'
             : vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.') + '<a class="va-btn" href="#equipos?mios">Ver mis equipos</a>'
       }</section>`;
+    case 'perfil/canal':
     case 'perfil/analisis':
-      return `<h2>Análisis</h2><section>${fila('Rango', 'La importación de rango requiere FACEIT y está pendiente de sincronización.', '<a class="va-btn" href="#configuracion/conexiones?faceit">Ver FACEIT</a>')}${fila('Equipos', equipos?.length?.toString() ?? 'Sin datos') + fila('Créditos', saldo?.toString() ?? 'Sin datos') + fila('Racha de créditos', u.datos?.creditos?.racha?.toString() ?? 'Sin datos')}</section>`;
     case 'perfil/historial':
-      return `<h2>Historial de partidas</h2><section data-list="historial">${vacio('historia', 'Sin partidas sincronizadas', 'Cuando haya resultados disponibles aparecerán aquí.')}</section>`;
+      return u.conSesion ? huecoFicha : resumen(u);
     case 'perfil/logros':
       return u.conSesion ? vistaLogros : resumen(u);
     default:
@@ -164,21 +167,26 @@ function contenido(ruta, u, prefs) {
   }
 }
 
-export function cuenta(el, ruta, u, id, prefs, signal) {
-  const config = ruta.startsWith('configuracion');
+export function cuenta(el, pedida, u, id, prefs, signal) {
+  const config = pedida.startsWith('configuracion');
+  const ruta = pedida === 'perfil' ? deEntrada(u) : pedida;
+  const pestanas = config ? ajustes : perfil.filter(([r]) => r !== 'perfil/canal' || esCreador(u));
   const titulo = config ? 'Configuración' : 'Mi perfil';
   // El perfil, con sesión, abre con la portada (foto y nombre), como el perfil de la referencia.
   const conPortada = !config && u.conSesion;
   el.innerHTML =
     (conPortada ? portada(u) : cabecera(config ? 'ajustes' : 'usuario', titulo)) +
-    tabs(config ? ajustes : perfil, ruta, titulo).replace('<nav', conPortada ? '<nav class="va-pf-nav"' : '<nav') +
+    tabs(pestanas, ruta, titulo).replace('<nav', conPortada ? '<nav class="va-pf-nav"' : '<nav') +
     '<div class="va-note" role="status" hidden></div>' +
     contenido(ruta, u, prefs);
   if (u.conSesion) {
     listarCuenta(el, ruta);
-    if (!config) cargarPerfil(el, ruta);
+    if (!config) cargarPerfil(el, ruta, u, signal, () => cuenta(el, pedida, u, id, prefs, signal));
     if (ruta === 'perfil/logros') activarLogros(el, signal);
-    if (ruta === 'configuracion') activarAjustes(el, u, signal);
+    if (ruta === 'configuracion') {
+      activarAjustes(el, u, signal);
+      activarFicha(el, u, signal);
+    }
     if (ruta === 'configuracion/conexiones') activarConexiones(el, signal);
   }
   const reintentar = el.querySelector('[data-reintentar]');
