@@ -207,7 +207,7 @@ export function biblioteca(el, cuenta, signal) {
       <button class="va-btn va-accent" data-upload>${icono('subir')} Subir vídeo</button></section>
     <h2>Partidas con jugada</h2><section class="va-games">
       <img src="/ui/cs2.webp" alt=""><div><strong>Sin partidas sincronizadas</strong>
-      <p>La captura de Allstar para CS2 y League of Legends está pendiente de aprobación. Puedes importar archivos de VANTS Clipper.</p></div>
+      <p>Todavía no se pueden crear clips de Allstar desde tus partidas. Puedes importar archivos de VANTS Clipper.</p></div>
       <a href="#configuracion/conexiones" class="va-btn">Conexiones</a></section>
     <div class="va-filter"><h2>Mis highlights</h2><select aria-label="Filtrar por juego"><option value="">Todos los juegos</option>${opciones}</select></div>
     <p class="va-count" role="status"></p><div class="va-library"></div><div class="va-remote"></div>`;

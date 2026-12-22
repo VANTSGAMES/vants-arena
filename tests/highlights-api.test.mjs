@@ -1,6 +1,7 @@
 // GET /api/arena/highlights: el muro de Highlights con datos reales.
 // - Primero los clips públicos que sube la comunidad (vants-integraciones /clips/comunidad). El
 //   vídeo y la portada se sirven desde vants.cc/int, y solo se aceptan si son archivos de VANTS.
+// - Con ellos, por fecha, los clips de Allstar (vants-integraciones /allstar/clips).
 // - Detrás, los últimos vídeos del YouTube de VANTS (Worker antiguo, /api/youtube/ultimos).
 // - Solo los campos que se pintan: sin identificadores de cuenta ni datos internos del clip.
 import test from 'node:test';
@@ -17,6 +18,11 @@ const clip = (extra = {}) => ({
   titulo: 'Ace en Mirage', juego: 'cs2', creado: '2026-12-08T10:00:00.000Z', autor: 'emiz', publico: true, propio: false,
   ...extra,
 });
+const ALLSTAR = 'https://allstar.gg/iframe?clip=6b2b0343cbbdb485ae3f0dc5&known=false&platform=VANTSGG&useCase=POTG';
+const allstar = (extra = {}) => ({
+  url: ALLSTAR, titulo: 'Nuke 3K', miniatura: 'https://media2.allstar.gg/6b29/thumbs/6b2b_thumb.jpg', creado: '2026-12-22T23:20:01Z',
+  ...extra,
+});
 const video = (extra = {}) => ({
   id: 'D9e9QhXmWkg', titulo: 'El mejor centinela de Valorant: nadie lo supera #valorant #shorts',
   fecha: '2026-09-01T13:19:51+00:00', mini: 'https://i.ytimg.com/vi/D9e9QhXmWkg/hqdefault.jpg', dur: 0, vistas: 0,
@@ -28,14 +34,16 @@ function servicios() {
     llamadas: [],
     fallos: new Set(),
     clips: [clip()],
+    allstar: [],
     videos: [video()],
     registrar(request) {
       s.llamadas.push([request.method, request.url, request.headers.get('cookie'), request.headers.get('authorization')].join(' '));
     },
     int(request) {
       s.registrar(request);
-      if (new URL(request.url).pathname !== '/clips/comunidad' || s.fallos.has('clips')) return new Response('caído', { status: 502 });
-      return Response.json({ ok: true, clips: s.clips });
+      const fuente = { '/clips/comunidad': 'clips', '/allstar/clips': 'allstar' }[new URL(request.url).pathname];
+      if (!fuente || s.fallos.has(fuente)) return new Response('caído', { status: 502 });
+      return Response.json({ ok: true, clips: s[fuente] });
     },
     web(request) {
       s.registrar(request);
@@ -80,6 +88,7 @@ test('los clips de la comunidad van primero y detrás los vídeos de YouTube, so
   // Ni datos internos del clip, ni la dirección privada de integraciones, ni lo que mande el cliente.
   assert.doesNotMatch(JSON.stringify(datos), /kv|plataforma|propio|publico|embed|int\.vants\.cc|https:\/\/vants\.cc|privado|vistas/);
   assert.deepEqual(s.llamadas.sort(), [
+    'GET https://int.vants.cc/allstar/clips  ',
     'GET https://int.vants.cc/clips/comunidad  ',
     'GET https://vants.cc/api/youtube/ultimos  ',
   ]);
@@ -128,7 +137,37 @@ test('los datos dudosos se descartan y la lista tiene tope', async (t) => {
   assert.ok(muchos.highlights.every((h) => h.fuente === 'clip'), 'los clips de la comunidad van primero');
 });
 
-test('si falla una fuente quedan los de la otra; si fallan las dos, 503', async (t) => {
+test('los clips de Allstar se mezclan por fecha con los de la comunidad y van antes que YouTube', async (t) => {
+  const { e, s } = await entorno(t);
+  s.clips = [clip({ creado: '2026-12-22T23:30:00.000Z' }), clip({ id: B, url: 'https://vants.cc/int/clips/archivo/' + B, video: null })];
+  s.allstar = [allstar()];
+  const { highlights } = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.deepEqual(highlights.map((h) => h.id), ['clip-' + A, 'allstar-6b2b0343cbbdb485ae3f0dc5', 'clip-' + B, 'yt-D9e9QhXmWkg']);
+  assert.deepEqual(highlights[1], {
+    id: 'allstar-6b2b0343cbbdb485ae3f0dc5', fuente: 'allstar', titulo: 'Nuke 3K', juego: 'cs2', fecha: '2026-12-22T23:20:01.000Z',
+    poster: 'https://media2.allstar.gg/6b29/thumbs/6b2b_thumb.jpg', enlace: ALLSTAR,
+  });
+});
+
+test('de Allstar solo se aceptan su reproductor y sus miniaturas', async (t) => {
+  const { e, s } = await entorno(t);
+  s.clips = [];
+  s.videos = [];
+  s.allstar = [
+    allstar({ url: ALLSTAR.replace('allstar.gg', 'allstar.gg.malo.example') }),
+    allstar({ url: ALLSTAR.replace('https', 'http') }),
+    allstar({ url: 'https://allstar.gg/otra?clip=6b2b0343cbbdb485ae3f0dc5' }),
+    allstar({ url: 'https://allstar.gg/iframe?clip="><script>' }),
+    allstar({ url: 'javascript:alert(1)' }),
+    allstar({ url: null }),
+    allstar({ miniatura: 'https://malo.example/a.jpg', titulo: ' ', creado: 'ayer' }),
+    allstar(), // repetido
+  ];
+  const { highlights } = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.deepEqual(highlights, [{ id: 'allstar-6b2b0343cbbdb485ae3f0dc5', fuente: 'allstar', titulo: 'Jugada de CS2', juego: 'cs2', enlace: ALLSTAR }]);
+});
+
+test('si falla una fuente quedan los de las otras; si fallan todas, 503', async (t) => {
   const { e, s } = await entorno(t);
   s.fallos.add('youtube');
   let datos = await (await fetch(e.url + '/api/arena/highlights')).json();
@@ -143,7 +182,7 @@ test('si falla una fuente quedan los de la otra; si fallan las dos, 503', async 
   s.videos = [];
   assert.deepEqual(await (await fetch(e.url + '/api/arena/highlights')).json(), { ok: true, highlights: [] });
 
-  s.fallos = new Set(['clips', 'youtube']);
+  s.fallos = new Set(['clips', 'youtube', 'allstar']);
   const r = await fetch(e.url + '/api/arena/highlights');
   assert.equal(r.status, 503);
   assert.equal(r.headers.get('cache-control'), 'no-store');

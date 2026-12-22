@@ -223,7 +223,7 @@ Pendiente:
     sesión a través de `pedirArena` (`public/arena/api.js`, que renueva el acceso) y preguntan con `dialogoForm`
     (`base.js`). Highlights con datos reales
     (`public/arena/highlights.js`): un highlight por pantalla con su reproductor, Compartir (enlace
-    `#cs2/clips?<id>`), el vídeo o YouTube, y flechas, espacio y M; YouTube solo se carga al pulsar
+    `#cs2/clips?<id>`), el vídeo o YouTube, y flechas, espacio y M; YouTube y Allstar solo se cargan al pulsar
     (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos
     reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
     En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
@@ -261,6 +261,7 @@ Pendiente:
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
     VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.
     Hecho de Allstar: `vants-integraciones` pide el clip de una partida (`crearClip`, `integraciones/src/allstar.js` de
-    `VANTS-web`), recibe los avisos en `vants.cc/int/allstar/webhook` y guarda su estado en `integ_allstar_clips`; aquí está
-    el reproductor (`public/arena/allstar.js`), que todavía no usa ninguna vista. Cada clip gasta créditos de Allstar.
-    Falta: desde dónde se pide, de qué partidas (hace falta un enlace público a la demo) y enseñarlos en Highlights.
+    `VANTS-web`), recibe los avisos en `vants.cc/int/allstar/webhook` y guarda su estado en `integ_allstar_clips`. Los
+    listos salen en Highlights (`/allstar/clips`, interna) mezclados por fecha con los de la comunidad, en su
+    reproductor (`public/arena/allstar.js`), que solo se carga al pulsar. Cada clip gasta créditos de Allstar.
+    Falta: desde dónde se pide y de qué partidas (hace falta un enlace público a la demo).

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-allstar",
+    fecha: "2026-12-22T23:30:00Z",
+    titulo: "Las mejores jugadas de CS2, ahora en Highlights",
+    resumen: "Highlights estrena clips creados con Allstar: la mejor jugada de una partida de CS2 convertida en vídeo. Pulsa «Ver aquí» para verla sin salir de VANTS y compártela con su enlace.",
+    enlace: "#cs2/clips",
+    arte: "player",
+  },
+  {
     id: "mejora-invitar",
     fecha: "2026-12-22T22:55:00Z",
     titulo: "Invita a tus amigos a la sala con un clic",

@@ -1,7 +1,7 @@
 // La sección Highlights de Arena muestra los clips reales (GET /api/arena/highlights) con la forma de
 // la web de referencia: un muro vertical con un highlight por pantalla, el título de la página oculto,
 // el reproductor, autor y juego, «Compartir», el enlace al vídeo, y las flechas arriba y abajo para
-// pasar de uno a otro. Los vídeos de YouTube no se cargan hasta que se pulsa reproducir.
+// pasar de uno a otro. YouTube y Allstar no se cargan hasta que se pulsa reproducir.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -12,6 +12,7 @@ import { abrir, baseNavegador } from './helpers/navegador.mjs';
 const jugador = { sub: 'google-oauth2|444', name: 'Runa' };
 const A = 'a'.repeat(32);
 const B = 'b'.repeat(32);
+const ALLSTAR = 'https://allstar.gg/iframe?clip=6b2b0343cbbdb485ae3f0dc5&known=false&platform=VANTSGG&useCase=POTG';
 
 const datosIniciales = () => ({
   clips: [
@@ -26,6 +27,7 @@ const datosIniciales = () => ({
     },
   ],
   videos: [{ id: 'D9e9QhXmWkg', titulo: 'El mejor centinela de Valorant #shorts', fecha: '2026-09-01T13:19:51+00:00' }],
+  allstar: [],
   falla: false,
 });
 
@@ -39,6 +41,9 @@ async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', 
     const camino = new URL(request.url).pathname;
     if (camino === '/clips/comunidad') {
       return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.clips });
+    }
+    if (camino === '/allstar/clips') {
+      return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.allstar });
     }
     return original(request);
   };
@@ -164,6 +169,41 @@ test('Highlights muestra los clips reales con la forma de la referencia', async 
   assert.equal(await yt.locator('iframe').count(), 0);
 
   assert.equal(pedidas.length, 1);
+  assert.deepEqual(errores, []);
+});
+
+test('un clip de Allstar se ve en su reproductor, que solo se carga al pulsar y se quita al pasar a otro', async (t) => {
+  const deAllstar = [];
+  const { page, vista, errores } = await preparar(t, {
+    sesion: true,
+    cambiar: (d) => (d.allstar = [{ url: ALLSTAR, titulo: '<b>Nuke</b> 3K', miniatura: 'https://media2.allstar.gg/a/thumbs/b_thumb.jpg', creado: '2026-12-22T23:20:01Z' }]),
+    antes: (p) => p.route('https://allstar.gg/**', (r) => (deAllstar.push(r.request().url()), r.fulfill({ contentType: 'text/html', body: '<p>reproductor</p>' }))),
+  });
+  const li = vista.locator('.va-hl-lista > li').first();
+  await li.waitFor();
+  assert.equal(await texto(li.locator('h2')), '<b>Nuke</b> 3K');
+  assert.equal(await texto(li.locator('.va-hl-juego')), 'CS2');
+  assert.match(await texto(li.locator('.va-hl-meta')), /^Creado con Allstar · Publicado /);
+  assert.match(await texto(vista.locator('.va-hl-estado')), /^Highlight 1 de 4 · <b>Nuke<\/b> 3K de VANTS$/);
+  assert.equal(await li.locator('img.va-hl-portada').getAttribute('src'), 'https://media2.allstar.gg/a/thumbs/b_thumb.jpg');
+  assert.equal(await li.getByRole('link', { name: 'Ver en Allstar' }).getAttribute('href'), ALLSTAR);
+  assert.equal(new URL(page.url()).hash, '#cs2/clips?allstar-6b2b0343cbbdb485ae3f0dc5');
+  assert.deepEqual(deAllstar, [], 'Allstar no se carga sin pulsar');
+
+  await li.getByRole('button', { name: 'Reproducir vídeo' }).click();
+  const marco = li.locator('iframe');
+  await marco.waitFor();
+  // Se sabe desde dónde se ve, pero no quién: el SteamID del jugador no se manda.
+  assert.equal(await marco.getAttribute('src'), ALLSTAR + '&location=watchFeed');
+  assert.equal(await marco.getAttribute('title'), '<b>Nuke</b> 3K');
+  const [caja, video] = [await marco.boundingBox(), await li.locator('.va-hl-video').boundingBox()];
+  assert.ok(Math.abs(caja.width - video.width) <= 2 && Math.abs(caja.height - video.height) <= 2, 'llena el hueco del vídeo');
+
+  await page.locator('body').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 2 de 4'));
+  assert.equal(await li.locator('iframe').count(), 0, 'deja de sonar al pasar a otro');
+  assert.ok(await li.getByRole('button', { name: 'Reproducir vídeo' }).count());
   assert.deepEqual(errores, []);
 });
 
