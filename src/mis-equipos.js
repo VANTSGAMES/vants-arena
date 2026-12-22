@@ -144,6 +144,12 @@ export async function equiposPropios(env, request) {
   });
 }
 
+// Para los logros: cuántos equipos lleva como capitán y cuánta gente hay en el que más.
+export async function plantillas(env, request) {
+  const lista = await propios(env, request);
+  return { creados: lista.filter((e) => e.capitan === true).length, plantilla: Math.max(0, ...lista.map((e) => e.miembros.length)) };
+}
+
 // Para /api/arena/yo: en qué equipos estás y con qué rol. Sin plantilla ni código.
 export async function equiposDeCuenta(env, request) {
   return (await propios(env, request, 5000)).map((e) => {

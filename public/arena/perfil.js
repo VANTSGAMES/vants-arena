@@ -1,7 +1,7 @@
 // Mi perfil (#perfil) con la forma del perfil de la web de referencia: portada con la foto, el nombre y
 // las conexiones; y, en el Resumen, dos columnas de bloques. Los datos son de tu cuenta VANTS:
 // /api/arena/yo (créditos, movimientos y equipos) y /api/arena/cuenta/<recurso> (conexiones, historial
-// de partidas y tus clips). Sin logros, insignias, amigos ni comentarios: VANTS no los tiene.
+// de partidas y tus clips). Los logros tienen su pestaña (logros.js). Sin amigos ni comentarios: VANTS no los tiene.
 import { esc, icono, vacio } from './base.js';
 import { consultar } from './lecturas.js';
 import { logoRed, nombreRed } from './redes.js';

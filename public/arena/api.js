@@ -20,9 +20,9 @@ async function acceso() {
 
 // GET /api/arena/<ruta>, o POST si hay `cuerpo`. Devuelve el JSON; si no sale bien lanza un error con `codigo`
 // (el del servidor, 'sin_sesion' o 'fallo') y `datos`, la respuesta entera.
-export async function pedirArena(ruta, { cuerpo, signal } = {}) {
+export async function pedirArena(ruta, { cuerpo, signal, espera = cuerpo ? 20000 : 12000 } = {}) {
   const token = await acceso();
-  const plazo = AbortSignal.timeout(cuerpo ? 20000 : 12000);
+  const plazo = AbortSignal.timeout(espera);
   const r = await fetch('/api/arena/' + ruta, {
     method: cuerpo ? 'POST' : 'GET',
     headers: {

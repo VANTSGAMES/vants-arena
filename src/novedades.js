@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-logros",
+    fecha: "2026-12-22T12:53:00Z",
+    titulo: "Logros: más de cien metas que ya cuentan lo que juegas",
+    resumen: "Abre Logros en tu perfil: tus insignias por rareza, lo que te falta para el siguiente nivel y unos cuantos secretos. Cuenta lo que juegas en VANTS y, si la vinculas, en tu cuenta de FACEIT.",
+    enlace: "#perfil/logros",
+    arte: "crown",
+  },
+  {
     id: "mejora-difusion",
     fecha: "2026-12-22T11:59:00Z",
     titulo: "Tu directo, con marcador en OBS y sus partidas contadas",

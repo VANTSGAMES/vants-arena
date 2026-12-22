@@ -83,6 +83,13 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    alguna abierta, el Durable Object `RevisorDifusiones` (`src/revisor.js`) las pone al día cada dos minutos con su alarma
    (señal en `/directos`; ELO y partidas en `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez
    minutos de corte, y se cierra sola.
+   Logros (`src/logros.js`): `GET /api/arena/logros` (lo que lleva el jugador) y `POST /api/arena/logros/visto`, con sesión. Son
+   un sistema nuevo y propio: el catálogo está en `public/arena/logros-catalogo.js` (lo usan el navegador y el Worker), los
+   secretos solo en `src/logros-secretos.js` (no salen hasta que se consiguen) y el cálculo, sin efectos, en
+   `src/logros-metricas.js`. Lee FACEIT, conexiones, equipos, créditos, clips y torneos de sus servicios y las partidas de Jugar
+   en D1; revisa como mucho cada diez minutos y guarda `arena_logros`, `arena_logros_datos` y `arena_partidas_faceit`. Un
+   nivel conseguido no se pierde nunca. Un logro con `metrica: null` sale como «Pronto»: al existir lo que necesita, se le
+   pone su métrica. Las insignias son dibujos propios (`public/arena/logros-dibujos.js`).
    **La cuenta de Cloudflare está en el plan gratuito**: 100.000 ejecuciones al día entre todos los Workers, 50 consultas a D1
    por ejecución y cinco tareas programadas, ya usadas (otra más hace fallar el despliegue, y `--dry-run` no lo avisa). Por
    eso lo periódico va con la alarma de un Durable Object y no con `[triggers]`, los archivos de `public/arena` y `public/ui`
@@ -141,7 +148,8 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
 - No desactivar la observability del Worker.
 - No duplicar claves de terceros (Twitch, Discord, Faceit, Stripe, Gemini, etc.): viven en
   `vants-integraciones` y se usan a través de él.
-- Nada de los logros ni insignias antiguos (dataset `ach`, `vants-logros-db`): todo es nuevo en la web nueva.
+- Nada de los logros ni insignias antiguos (dataset `ach`, `vants-logros-db`): todo es nuevo en la web nueva. Los Logros de
+  ahora (`src/logros.js`) no leen de allí, y sus nombres, textos y dibujos son propios, no los de la referencia.
 - Los datos personales de los jugadores y del propietario son privados: no van en commits, logs ni servicios externos.
 - Cada fase se comprueba antes de pasar a la siguiente.
 
@@ -206,7 +214,8 @@ Pendiente:
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
     con foto, nombre y conexiones, pestañas, y dos columnas: tus jugadas (recurso `clips`), tu sello y tu año en VANTS
     (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas
-    recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`). Sin logros, amigos ni comentarios. La página
+    recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`), y la pestaña Logros (`#perfil/logros`,
+    `public/arena/logros.js`). Sin amigos ni comentarios. La página
     suelta `/perfil` ya no existe y lleva allí.
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
