@@ -2,13 +2,14 @@
 // código nuevo, logo, retirar jugadores, salir o disolver) sin salir de Arena.
 // Datos y acciones: /api/arena/mis-equipos (src/mis-equipos.js); cada acción devuelve la lista ya actualizada.
 import { pedirArena } from './api.js';
-import { dialogoForm, esc, icono } from './base.js';
+import { dialogoForm, esc, icono, mensajes } from './base.js';
+import { recortar } from './imagen.js';
 import { JUEGOS, nombreJuego } from './juegos.js';
 
 const PLAZAS = 10;
 const LADO_LOGO = 256;
 const REGIONES = ['LATAM', 'LATAM Norte', 'LATAM Sur', 'Norteamérica', 'Europa', 'Internacional'];
-const ERRORES = {
+const mensaje = mensajes({
   nombre_invalido: 'El nombre tiene que tener entre 2 y 32 caracteres.',
   tag_invalido: 'La etiqueta son de 2 a 4 letras o números, sin espacios.',
   juego_invalido: 'Elige un juego de la lista.',
@@ -24,9 +25,7 @@ const ERRORES = {
   jugador_no_encontrado: 'Ese jugador ya no está en el equipo.',
   imagen_grande: 'La imagen pesa demasiado. Prueba con otra.',
   imagen_invalida: 'No se pudo leer esa imagen. Prueba con un PNG, un JPG o un WebP.',
-  sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.',
-};
-const mensaje = (codigo) => (Object.hasOwn(ERRORES, codigo ?? '') ? ERRORES[codigo] : 'No se pudo hacer. Inténtalo de nuevo en un momento.');
+});
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const fechaMes = (iso) => {
@@ -34,23 +33,6 @@ const fechaMes = (iso) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es', { month: 'short', year: 'numeric' }).replace('.', '');
 };
 export const CODIGO = /^[A-Za-z0-9]{8}$/;
-
-// Recorte cuadrado y centrado de la imagen elegida, como texto: es lo único que sale del dispositivo.
-async function recortar(archivo) {
-  let imagen;
-  try {
-    imagen = await createImageBitmap(archivo);
-  } catch {
-    throw Object.assign(new Error('imagen'), { codigo: 'imagen_invalida' });
-  }
-  const lienzo = document.createElement('canvas');
-  lienzo.width = lienzo.height = LADO_LOGO;
-  const lado = Math.min(imagen.width, imagen.height);
-  lienzo.getContext('2d').drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2, lado, lado, 0, 0, LADO_LOGO, LADO_LOGO);
-  imagen.close();
-  const webp = lienzo.toDataURL('image/webp', 0.88);
-  return webp.startsWith('data:image/webp') ? webp : lienzo.toDataURL('image/png');
-}
 
 function jugador(m) {
   const nivel = m.nivel ? `<span class="va-rk-nivel" data-nivel="${m.nivel}" title="Nivel ${m.nivel} de FACEIT"><span class="va-rk-oculto">Nivel </span>${m.nivel}</span>` : '';
@@ -131,7 +113,7 @@ export function misEquipos(usuario, signal, mostrar) {
       guardar((await pedirArena('mis-equipos', { signal })).equipos);
     } catch (e) {
       if (signal.aborted) return;
-      fallo = e.codigo === 'sin_sesion' ? ERRORES.sin_sesion : 'Vuelve a intentarlo en un momento.';
+      fallo = e.codigo === 'sin_sesion' ? mensaje('sin_sesion') : 'Vuelve a intentarlo en un momento.';
     }
     pintar();
   }
@@ -305,7 +287,7 @@ export function misEquipos(usuario, signal, mostrar) {
     if (!archivo) return;
     const slug = ev.target.closest('.va-me-equipo').dataset.slug;
     ev.target.value = '';
-    logo(slug, async () => ({ imagen: await recortar(archivo) }), 'Logo actualizado.');
+    logo(slug, async () => ({ imagen: await recortar(archivo, LADO_LOGO) }), 'Logo actualizado.');
   }
 
   return {

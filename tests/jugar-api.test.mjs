@@ -73,7 +73,7 @@ test('/api/arena/jugar', async (t) => {
     assert.equal(d.sala.estado, 'formando');
     assert.equal(d.sala.plazas, 5);
     assert.equal(d.sala.lider, true);
-    assert.deepEqual(d.sala.miembros, [{ nick: 'Jhoan', foto: 'https://img.test/111.png', lider: true, tu: true }]);
+    assert.deepEqual(d.sala.miembros, [{ nick: 'Jhoan', foto: 'https://img.test/111-viva.png', lider: true, tu: true }]);
     assert.deepEqual(d.cola, { buscando: 0 });
     assert.equal(d.partida, null);
     // Siempre la misma sala.

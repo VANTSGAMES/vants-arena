@@ -98,7 +98,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     const portada = vista.locator('.va-pf-portada');
     assert.equal(await portada.locator('h1').textContent(), 'Jhoan');
     assert.equal(await page.title(), 'VANTS · Jhoan');
-    assert.equal(await portada.locator('.va-pf-foto img').getAttribute('src'), 'https://img.test/111.png');
+    assert.equal(await portada.locator('.va-pf-foto img').getAttribute('src'), 'https://img.test/111-viva.png');
     assert.match(await portada.innerText(), /Cuenta VANTS[\s\S]*Correo sin confirmar/i);
     assert.match(await portada.innerText(), /Racha de 3 días[\s\S]*1 equipo/i);
     assert.equal(await enlace(portada, 'Editar perfil').getAttribute('href'), '#configuracion');

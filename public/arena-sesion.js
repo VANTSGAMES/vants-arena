@@ -110,6 +110,14 @@
     if (estado.conSesion) mostrarAviso();
   }
 
+  // Configuración (arena/ajustes.js) avisa cuando cambian tu nombre o tu foto.
+  window.addEventListener("arena:jugador", function (ev) {
+    if (!estado || !estado.conSesion) return;
+    if (ev.detail.nick) estado.nick = ev.detail.nick;
+    if ("foto" in ev.detail) estado.foto = https(ev.detail.foto);
+    aplicar();
+  });
+
   // Capturar el botón antes de que la demo abra su panel de ejemplo.
   window.addEventListener(
     "click",

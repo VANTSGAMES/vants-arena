@@ -46,7 +46,7 @@ test('Jugar con la cola de VANTS', async (t) => {
     assert.equal(await huecos.count(), 5);
     const tu = huecos.nth(2);
     assert.match(await tu.innerText(), /Jhoan/);
-    assert.equal(await tu.locator('img').getAttribute('src'), 'https://img.test/111.png');
+    assert.equal(await tu.locator('img').getAttribute('src'), 'https://img.test/111-viva.png');
     assert.equal(await tu.getByLabel('Líder de la sala').count(), 1);
     assert.equal(await vista.getByRole('button', { name: 'Invitar' }).count(), 4);
     assert.equal(await vista.getByText('Se completa solo').count(), 4);

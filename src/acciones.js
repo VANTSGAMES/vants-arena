@@ -3,14 +3,15 @@
 import { json } from "./http.js";
 
 export class Fallo extends Error {
-  constructor(status, error) {
+  constructor(status, error, datos) {
     super(error);
     this.status = status;
     this.error = error;
+    this.datos = datos; // lo que acompaña al código en la respuesta, p. ej. qué campo no vale
   }
 }
-export const fallo = (status, error) => {
-  throw new Fallo(status, error);
+export const fallo = (status, error, datos) => {
+  throw new Fallo(status, error, datos);
 };
 
 // La sesión que manda el navegador. Aquí solo se mira que venga: la valida cada servicio.
@@ -34,9 +35,21 @@ export async function leerCuerpo(request, max = 4000) {
   return d && typeof d === "object" && !Array.isArray(d) ? d : fallo(400, "cuerpo_invalido");
 }
 
+// Cuerpo con una imagen ({ imagen: "data:image/...;base64,..." }) de como mucho `max` caracteres en base64, o con
+// { quitar: true }, que sale con imagen: null.
+export async function leerConImagen(request, max) {
+  const c = await leerCuerpo(request, max + 1000).catch((e) => fallo(e.status, e.error === "cuerpo_grande" ? "imagen_grande" : e.error));
+  if (c.quitar === true) return { ...c, imagen: null };
+  const datos = typeof c.imagen === "string" && c.imagen.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!datos) fallo(400, "imagen_invalida");
+  if (datos[1].length > max) fallo(413, "imagen_grande");
+  return c;
+}
+
 // Llama a un servicio de VANTS con la sesión del jugador (el servicio la valida) y devuelve su JSON.
 // `errores`: los códigos de error suyos que se enseñan tal cual; cualquier otro sale como no_disponible.
-export async function pedirServicio(binding, url, request, { cuerpo, errores = [], espera = 9000 } = {}) {
+// `valida`: qué respuesta es buena, para el servicio que no manda `ok`.
+export async function pedirServicio(binding, url, request, { cuerpo, errores = [], espera = 9000, cabeceras = {}, valida = (d) => d.ok === true } = {}) {
   const auth = sesionDe(request) ?? fallo(401, "sin_sesion");
   let r;
   let d;
@@ -44,7 +57,7 @@ export async function pedirServicio(binding, url, request, { cuerpo, errores = [
     r = await binding.fetch(
       new Request(url, {
         method: cuerpo ? "POST" : "GET",
-        headers: { Authorization: auth, Accept: "application/json", ...(cuerpo ? { "Content-Type": "application/json" } : {}) },
+        headers: { Authorization: auth, Accept: "application/json", ...(cuerpo ? { "Content-Type": "application/json" } : {}), ...cabeceras },
         body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         redirect: "manual",
         signal: AbortSignal.timeout(espera),
@@ -56,8 +69,9 @@ export async function pedirServicio(binding, url, request, { cuerpo, errores = [
     return fallo(503, "servicio_no_disponible");
   }
   if (r.status === 401) fallo(401, "sin_sesion");
-  if (r.ok && d && d.ok === true) return d;
+  if (r.ok && d && typeof d === "object" && valida(d)) return d;
   if (r.status >= 400 && r.status < 500 && d && errores.includes(d.error)) fallo(r.status, d.error);
+  if (r.status === 429) fallo(429, "demasiados_intentos");
   console.error("arena servicio", new URL(url).pathname, r.status, d && d.error);
   return fallo(503, "servicio_no_disponible");
 }
@@ -73,7 +87,7 @@ export async function repartir(request, env, accion, { leer, acciones }) {
   try {
     return json({ ok: true, ...(await hacer(request, env)) });
   } catch (e) {
-    if (e instanceof Fallo) return json({ ok: false, error: e.error }, e.status);
+    if (e instanceof Fallo) return json({ ok: false, error: e.error, ...e.datos }, e.status);
     throw e;
   }
 }

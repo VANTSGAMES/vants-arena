@@ -75,14 +75,7 @@ export function iniciar(datos) {
     else if (muro) highlights(page, usuario, anterior.signal);
     else if (premios) recompensas(page, usuario, anterior.signal);
     else if (noticias) novedades(page, usuario, anterior.signal);
-    else cuenta(page, ruta, usuario, id, prefs);
-    const proveedor = location.hash.split('?')[1];
-    if (['twitch', 'kick', 'faceit'].includes(proveedor)) {
-      const boton = [...page.querySelectorAll('[data-provider]')].find(
-        (b) => b.dataset.provider.toLowerCase() === proveedor,
-      );
-      boton?.focus();
-    }
+    else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     document.title = 'VANTS · ' + page.querySelector('h1').textContent;
   }
   window.addEventListener('hashchange', rutaActual);

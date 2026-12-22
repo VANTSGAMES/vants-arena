@@ -4,7 +4,7 @@
 // Lo hace todo vants-integraciones (/mis-equipos y /equipos/...), que valida la sesión y los permisos. Aquí se
 // filtra lo que entra y lo que sale: nunca se devuelve el identificador de cuenta (sub) de nadie. A los
 // jugadores que el capitán puede retirar se les da un id propio de ese equipo, y el servidor lo resuelve.
-import { campo, fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { logo } from "./equipos.js";
 import { sha16 } from "./huella.js";
 
@@ -126,15 +126,9 @@ const acciones = {
   },
 
   async logo(request, env) {
-    const c = await leerCuerpo(request, IMAGEN_MAX + 1000).catch((e) => fallo(e.status, e.error === "cuerpo_grande" ? "imagen_grande" : e.error));
+    const c = await leerConImagen(request, IMAGEN_MAX);
     const slug = elegido(c);
-    if (c.quitar === true) await pedir(env, request, "/equipos/logo", { slug, quitar: true });
-    else {
-      const datos = typeof c.imagen === "string" && c.imagen.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
-      if (!datos) fallo(400, "imagen_invalida");
-      if (datos[1].length > IMAGEN_MAX) fallo(413, "imagen_grande");
-      await pedir(env, request, "/equipos/logo", { slug, imagen: c.imagen });
-    }
+    await pedir(env, request, "/equipos/logo", c.imagen ? { slug, imagen: c.imagen } : { slug, quitar: true });
     return conLista(env, request);
   },
 };

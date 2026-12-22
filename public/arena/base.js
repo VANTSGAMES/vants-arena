@@ -115,6 +115,11 @@ export function dialogoForm({ id, titulo, cuerpo, boton, cancelar = '', peligro 
   form.querySelector('input, select, textarea')?.focus();
   return d;
 }
+// Mensajes de error de una vista: { codigo: texto } → función que da el texto de un código, o uno general.
+export const mensajes = (textos) => {
+  const todos = { sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', ...textos };
+  return (codigo) => (Object.hasOwn(todos, codigo ?? '') ? todos[codigo] : 'No se pudo hacer. Inténtalo de nuevo en un momento.');
+};
 // Página de entrada que, al terminar, vuelve a esta sección de Arena (/entrar solo acepta secciones).
 export const entrarYVolver = (seccion = location.hash.slice(1)) => '/entrar?volver=' + encodeURIComponent('/#' + seccion);
 export async function salir() {

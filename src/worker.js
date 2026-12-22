@@ -2,6 +2,8 @@
 // Corre para todas las rutas (run_worker_first = true): atiende la web nueva y lo que esta no
 // tiene pasa al Worker `vants` antiguo (src/legado.js).
 import { json } from "./http.js";
+import { atenderAjustes } from "./ajustes.js";
+import { atenderConexiones } from "./conexiones.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
@@ -9,7 +11,7 @@ import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { manejarYo } from "./yo.js";
 import { redireccionWww, reenviarLegado } from "./legado.js";
-import { destinoAntiguo } from "./antiguas.js";
+import { conexiones, destinoAntiguo } from "./antiguas.js";
 
 import { leerCuenta } from "./cuenta.js";
 import { leerRanking } from "./ranking.js";
@@ -32,7 +34,6 @@ const enlaces = new Map([
   ["/es/raffles", "recompensas"],
   ["/es/news", "novedades"],
   ["/es/settings", "configuracion"],
-  ["/es/settings/connections", "configuracion/conexiones"],
   ["/es/settings/preferences", "configuracion/preferencias"],
   ["/es/settings/billing", "configuracion/plan"],
   ["/es/settings/security", "configuracion/seguridad"],
@@ -42,6 +43,8 @@ const enlaces = new Map([
 const CON_ACCIONES = [
   ["/api/arena/jugar", atenderJugar],
   ["/api/arena/mis-equipos", atenderMisEquipos],
+  ["/api/arena/ajustes", atenderAjustes],
+  ["/api/arena/conexiones", atenderConexiones],
 ];
 
 export default {
@@ -53,8 +56,9 @@ export default {
     if (www) return www;
 
     if (metodo === "GET" || metodo === "HEAD") {
-      const seccion = enlaces.get(url.pathname.replace(/\/$/, ""));
-      const destino = seccion ? "/#" + seccion : destinoAntiguo(url);
+      const ruta = url.pathname.replace(/\/$/, "");
+      const seccion = enlaces.get(ruta);
+      const destino = seccion ? "/#" + seccion : ruta === "/es/settings/connections" ? conexiones(url) : destinoAntiguo(url);
       if (destino) return Response.redirect(new URL(destino, url), 302);
     }
 

@@ -57,9 +57,15 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `unirse`, `salir`, `expulsar`, `codigo`, `logo`). Lo hace todo `vants-integraciones` (`/mis-equipos`, `/equipos/...`);
    aquí se filtra y nunca sale el `sub` de nadie: el capitán recibe un id propio de cada jugador. Si sale el último
    jugador, el servicio **borra el equipo**, también su ficha pública: por eso la vista pide escribir la etiqueta.
+   Configuración: `/api/arena/ajustes` (`src/ajustes.js`; GET y `POST /<acción>`: `nombre`, `foto`, `redes`) y
+   `/api/arena/conexiones` (`src/conexiones.js`; GET y `vincular`, `desconectar`, `canales`). El nombre lo guarda `vants`
+   (`/api/account/perfil`, que solo admite el origen vants.cc y limita por IP) y, si lo acepta, Arena actualiza el suyo.
+   La foto, las redes, los canales, Epic Games y Riot son de `vants-integraciones`; las demás cuentas, del vinculador de
+   `vants-functions` (`/fn/linker`). Al vincular se comprueba que la página es la oficial del proveedor, y la vuelta es a
+   `/es/settings/connections` o `/perfil/cuentas`, que abren Conexiones con el resultado (`?linked=` o `?linkerr=`).
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
-   `/api/arena/yo` lee los créditos y los equipos en vivo de `vants-integraciones`: `null` es que no respondió.
+   `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
    Antes de todo eso, en GET y HEAD: las direcciones de la referencia (`/es/...`, mapa `enlaces`) y las de la web
    anterior que ya tienen sección (`/torneos`, `/ranking`, `/equipos`, `/noticias`, `/registro`..., `src/antiguas.js`)
    redirigen con 302 a su sección. Lo que falta por portar, y desde dónde se abre, está en `docs/web-anterior.md`:
@@ -172,6 +178,9 @@ Pendiente:
     (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas
     recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`). Sin logros, amigos ni comentarios. La página
     suelta `/perfil` ya no existe y lleva allí.
+    Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
+    navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
+    cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
     Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)

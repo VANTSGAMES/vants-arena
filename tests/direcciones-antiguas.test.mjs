@@ -23,14 +23,19 @@ const CON_SECCION = {
     '/perfil/logros', '/perfil/estadisticas', '/workspace', '/nube'],
   '/#perfil?movimientos': ['/perfil/creditos'],
   '/#perfil/historial': ['/perfil/partidas'],
+  '/#configuracion': ['/perfil/ajustes'],
+  '/#configuracion/conexiones': ['/perfil/cuentas', '/es/settings/connections'],
+  // La vuelta de vincular una cuenta: Conexiones dice si salió bien o por qué no.
+  '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
+  '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
+  '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
   '/entrar': ['/registro', '/recuperar'],
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
 const SIN_SECCION = ['/torneos/crear', '/torneos/copa-cs2-enero', '/recargar', '/membresias',
   '/transacciones', '/soporte', '/descargas', '/terminos', '/privacidad', '/eula', '/clips', '/clips/publicar', '/marcas', '/riot',
-  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/ajustes', '/perfil/cuentas', '/perfil/cuentas?linked=epic',
-  '/perfil/creditos?youtube=ok'];
+  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/creditos?youtube=ok'];
 
 async function preparar(t) {
   const legado = [];

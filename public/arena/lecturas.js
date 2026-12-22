@@ -32,22 +32,6 @@ function importe(pago) {
 }
 
 export function listarCuenta(el, ruta) {
-  if (ruta === 'configuracion/conexiones') {
-    const lista = el.querySelector('[data-vinculos]');
-    consultar(lista, 'conexiones', (items) => {
-      lista.innerHTML = items.length
-        ? items
-            .map((i) => fila(esc(i.platform), esc(i.handle), '<span class="va-chip">Vinculada</span>'))
-            .join('')
-        : fila('Aún no tienes cuentas vinculadas', 'Elige un proveedor para consultar la disponibilidad.');
-      for (const b of el.querySelectorAll('[data-provider]')) {
-        if (items.some((i) => String(i.platform).toLowerCase() === b.dataset.provider.toLowerCase())) {
-          b.textContent = 'Vinculada';
-          b.disabled = true;
-        }
-      }
-    });
-  }
   if (ruta === 'configuracion/plan') {
     const lista = el.querySelector('[data-list="pagos"]');
     consultar(lista, 'pagos', (items) => {

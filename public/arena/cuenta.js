@@ -1,4 +1,5 @@
-import { vincular } from './vinculos.js';
+import { activarAjustes, filasPerfil, formRedes } from './ajustes.js';
+import { activarConexiones, vistaConexiones } from './conexiones.js';
 import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio } from './base.js';
 
 import { nombreJuego } from './juegos.js';
@@ -73,32 +74,9 @@ function opciones(lista, valor) {
   return lista.map((v) => `<option ${v === valor ? 'selected' : ''}>${esc(v)}</option>`).join('');
 }
 const pendiente = '<span class="va-chip">Pendiente de conexión</span>';
-function conexiones() {
-  const grupo = (titulo, lista) =>
-    `<h2>${titulo}</h2><section>${lista
-      .map(([red, detalle]) =>
-        fila(
-          `<span class="va-service"><i class="va-${red.toLowerCase()}">${red[0]}</i><span>${red}</span></span>`,
-          detalle,
-          `<button class="va-btn" data-provider="${red}">Vincular</button>`,
-        ),
-      )
-      .join('')}</section>`;
-  return `<h2>Cuentas vinculadas</h2><p>Administra tus cuentas externas y canales de transmisión.</p><section data-vinculos></section>
-    ${grupo('Comunidad', [
-      ['Discord', 'Comunidad de VANTS'],
-      ['Steam', 'Counter-Strike 2'],
-      ['FACEIT', 'Rango y partidas'],
-      ['Riot', 'League of Legends y VALORANT'],
-    ])}
-    ${grupo('Transmisión', [
-      ['Twitch', 'Canal de Twitch'],
-      ['Kick', 'Canal de Kick'],
-    ])}
-    <h2>URL de intercambio de Steam</h2><section>${fila('Intercambios', 'La recepción de objetos requiere la conexión con Steam.', pendiente)}</section>
+const contactos = () => `<h2>URL de intercambio de Steam</h2><section>${fila('Intercambios', 'La recepción de objetos requiere la conexión con Steam.', pendiente)}</section>
     <h2>Amigos</h2><section>${fila('Contactos y solicitudes', 'Consulta tus conversaciones desde el panel social.', '<button class="va-btn" data-social="amigos">Abrir amigos</button>')}
     ${['Solicitudes enviadas', 'Creadores que sigues', 'Usuarios bloqueados', 'Rivales evitados'].map((x) => fila(x, 'Sin datos sincronizados')).join('')}</section>`;
-}
 function preferencias(prefs) {
   const sonidos = [
     'Mensaje directo',
@@ -127,11 +105,12 @@ function miPerfil(u, prefs) {
   return `<h2>Perfil</h2><section class="va-profile">
     <div class="va-person">${avatar(u)}<div><h2>${esc(u.nick)}</h2><p>${u.conSesion ? 'Cuenta VANTS' : 'Vista de invitado'}</p></div>
     <a class="va-btn" href="${u.conSesion ? '#perfil' : '/entrar'}">${u.conSesion ? 'Ver mi perfil' : 'Entrar'} ${icono('ir')}</a></div>
-    ${fila('Nombre y foto', 'Se obtienen de tu perfil de jugador. La edición en línea está pendiente.')}
+    ${u.conSesion ? filasPerfil() : ''}
     ${fila('País', 'Preferencia de este dispositivo.', `<select aria-label="País" data-option="pais">${opciones(['Sin definir', 'Venezuela', 'Argentina', 'Bolivia', 'Brasil', 'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Ecuador', 'España', 'Estados Unidos', 'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Puerto Rico', 'República Dominicana', 'Uruguay', 'Otro'], prefs.pais)}</select>`)}
-    ${fila('Correo y fecha de nacimiento', 'Estos datos privados no se muestran en Arena.', pendiente)}
+    ${fila('Correo', 'Es privado: no lo ve ningún otro jugador.', u.datos?.jugador?.correoVerificado ? '<span class="va-chip">Verificado</span>' : '')}
     ${fila('Tu URL de perfil', 'La dirección pública estará disponible al habilitar perfiles públicos.')}</section>
-    <h2>Perfiles externos</h2><section>${fila('Enlaces externos', 'Administra las cuentas de juego y canales de streaming.', '<a class="va-btn" href="#configuracion/conexiones">Ver conexiones</a>')}</section>
+    ${u.conSesion ? formRedes() : ''}
+    <h2>Cuentas vinculadas</h2><section>${fila('Juegos y canales', 'Vincula o desconecta tus cuentas de juego y tus canales de directo.', '<a class="va-btn" href="#configuracion/conexiones">Ver conexiones</a>')}</section>
     <h2>Privacidad</h2><p>Las preferencias se guardan en este navegador. Tus vídeos locales permanecen privados.</p><section>
     ${control(prefs, 'comentarios', 'Comentarios', 'Permitir comentarios cuando se active el perfil público.')}
     ${control(prefs, 'highlights', 'Highlights', 'Permitir la selección de jugadas de tus partidas cuando esté disponible.')}
@@ -151,7 +130,7 @@ function contenido(ruta, u, prefs) {
     case 'configuracion':
       return miPerfil(u, prefs);
     case 'configuracion/conexiones':
-      return conexiones();
+      return vistaConexiones(u) + contactos();
     case 'configuracion/preferencias':
       return preferencias(prefs);
     case 'configuracion/plan':
@@ -180,7 +159,7 @@ function contenido(ruta, u, prefs) {
   }
 }
 
-export function cuenta(el, ruta, u, id, prefs) {
+export function cuenta(el, ruta, u, id, prefs, signal) {
   const config = ruta.startsWith('configuracion');
   const titulo = config ? 'Configuración' : 'Mi perfil';
   // El perfil, con sesión, abre con la portada (foto y nombre), como el perfil de la referencia.
@@ -193,6 +172,8 @@ export function cuenta(el, ruta, u, id, prefs) {
   if (u.conSesion) {
     listarCuenta(el, ruta);
     if (!config) cargarPerfil(el, ruta);
+    if (ruta === 'configuracion') activarAjustes(el, u, signal);
+    if (ruta === 'configuracion/conexiones') activarConexiones(el, signal);
   }
   const reintentar = el.querySelector('[data-reintentar]');
   if (reintentar) reintentar.onclick = () => location.reload();
@@ -246,8 +227,5 @@ export function cuenta(el, ruta, u, id, prefs) {
     avisar('Preferencias restablecidas en este dispositivo.');
   });
   el.querySelector('.va-exit')?.addEventListener('click', salir);
-  for (const b of el.querySelectorAll('[data-provider]')) {
-    b.onclick = () => vincular(b.dataset.provider);
-  }
   el.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }

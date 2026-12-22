@@ -69,32 +69,3 @@ test('los enlaces directos de configuración y clips abren su vista en Arena', a
     assert.equal(new URL(r.headers.get('location'), e.url).hash, '#' + hash);
   }
 });
-
-test('vinculación interactiva solo en el dominio final y con el destino oficial del proveedor', async () => {
-  const { iniciarVinculo } = await import('../public/arena/vinculos.js');
-  const enviados = [];
-  const pedir = async (url, op) => {
-    enviados.push([url, op.method, JSON.parse(op.body)]);
-    return Response.json({ url: 'https://id.twitch.tv/oauth2/authorize?state=prueba' });
-  };
-  const prueba = { origen: 'https://vants-web.vants.workers.dev', token: 'sesion', pedir };
-  await assert.rejects(iniciarVinculo('twitch', prueba));
-  assert.equal(enviados.length, 0);
-  const final = { ...prueba, origen: 'https://vants.cc' };
-  const url = await iniciarVinculo('twitch', final);
-  assert.equal(url, 'https://id.twitch.tv/oauth2/authorize?state=prueba');
-  assert.deepEqual(enviados, [
-    [
-      '/fn/linker/api/link/start',
-      'POST',
-      { platform: 'twitch', return_to: 'https://vants.cc/es/settings/connections' },
-    ],
-  ]);
-  await assert.rejects(iniciarVinculo('kick', final));
-  await assert.rejects(
-    iniciarVinculo('twitch', {
-      ...final,
-      pedir: async () => Response.json({ url: 'https://id.twitch.tv.ejemplo.test/oauth2/authorize' }),
-    }),
-  );
-});
