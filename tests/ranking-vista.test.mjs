@@ -1,11 +1,12 @@
 // La sección Ranking de Arena muestra el ranking real de la comunidad (GET /api/arena/ranking)
 // con la forma de la web de referencia: pestañas, cabecera, fila de datos, tabla y panel lateral.
-// Lo que todavía no existe en VANTS (puntos del día y de la semana) se dice tal cual.
+// El día y la semana cuentan los puntos de las partidas de Jugar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
+import { sembrarCarrera } from './helpers/carrera.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|222', name: 'Nombre de acceso' };
@@ -118,6 +119,32 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
 
   // Las pestañas no vuelven a pedir los datos.
   assert.equal(pedidas.length, 1);
+  assert.deepEqual(errores, []);
+});
+
+test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la semana', async (t) => {
+  const { e, page, vista, errores } = await preparar(t);
+  const panel = vista.getByRole('tabpanel');
+  await vista.getByRole('tab', { name: 'Día' }).click();
+  await panel.getByText('Nadie ha jugado hoy todavía').waitFor();
+  assert.equal(await panel.locator('.va-rk-tabla').getByRole('link', { name: 'Jugar' }).getAttribute('href'), '#cs2/play');
+
+  await sembrarCarrera(e);
+  await page.goto('about:blank');
+  await page.goto(baseNavegador(e) + '/#ranking?semana');
+  await vista.waitFor();
+  assert.equal(await vista.getByRole('tab', { name: 'Semana' }).getAttribute('aria-selected'), 'true');
+  const filas = panel.locator('ol.va-rk-lista > li');
+  await filas.first().waitFor();
+  assert.equal(await filas.count(), 2);
+  assert.match(await filas.nth(0).innerText(), /1[\s\S]*<b>Kira<\/b>[\s\S]*1 partida · 1 ganada[\s\S]*3\s*pts/i);
+  assert.equal(await filas.nth(0).locator('a').getAttribute('href'), '#u/' + 'a'.repeat(16));
+  assert.match(await filas.nth(1).innerText(), /2[\s\S]*Runa[\s\S]*1 partida · 0 ganadas[\s\S]*1\s*pt/i);
+  assert.equal(await filas.nth(1).locator('a').count(), 0);
+  const datos = await panel.locator('dl.va-rk-datos').innerText();
+  assert.match(datos, /2 jugadores/);
+  assert.match(datos, /Cierra en\s*\d+ (día|h|min)/i);
+  assert.match(await panel.locator('aside').innerText(), /ganar, 3/);
   assert.deepEqual(errores, []);
 });
 

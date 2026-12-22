@@ -1,7 +1,8 @@
 // Ranking de Arena con datos reales (GET /api/arena/ranking), con la forma de la web de
 // referencia: pestañas, cabecera, fila de datos, tabla y panel lateral. Textos y diseño propios.
-// Los puntos del día y de la semana llegarán con el buscador de VANTS: hasta entonces se dice así.
+// El día y la semana son los puntos de las partidas de Jugar.
 import { esc } from './base.js';
+import { puntos, quedan } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 
 const trazo = (d) =>
@@ -41,6 +42,11 @@ const PESTANAS = [
   },
 ];
 
+const PUNTOS = [
+  'Jugar suma 1 punto y ganar, 3.',
+  'A igual puntos, va delante quien más ha ganado.',
+  'Una partida apuntada nada más formarse no cuenta.',
+];
 const REGLAS = {
   cs2: [
     'Primero el ELO de FACEIT; a igual ELO, el nivel.',
@@ -52,8 +58,8 @@ const REGLAS = {
     'Si tienes varias cuentas de Discord vinculadas, cuenta la de mejor rango.',
     'Solo aparecen los miembros que siguen en el Discord de VANTS.',
   ],
-  dia: ['Se activa con la primera temporada del buscador de VANTS.'],
-  semana: ['Se activa con la primera temporada del buscador de VANTS.'],
+  dia: ['El día empieza a las 00:00, hora de Venezuela.', ...PUNTOS],
+  semana: ['La semana va de lunes a domingo, hora de Venezuela.', ...PUNTOS],
 };
 
 const DISCORD = 'https://discord.gg/7HdrQffZUj';
@@ -114,6 +120,16 @@ function filaValorant(j) {
   )}</li>`;
 }
 
+const veces = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
+function filaJugar(j) {
+  return `<li data-pos="${j.pos}">${contenedor(
+    j,
+    `<span class="va-rk-pos">${j.pos}</span>${avatar(j)}
+    <span class="va-rk-quien"><span class="va-rk-nombre">${esc(j.nombre)}</span><span class="va-rk-sub">${veces(j.jugadas, 'partida', 'partidas')} · ${veces(j.ganadas, 'ganada', 'ganadas')}</span></span>
+    <span class="va-rk-elo va-rk-puntos">${numero(j.puntos)}<small>${puntos(j.puntos)}</small></span>`,
+  )}</li>`;
+}
+
 const celda = (icono, etiqueta, valor, detalle) =>
   `<div><dt>${trazo(ICONOS[icono])}${etiqueta}</dt><dd><strong>${valor}</strong><span>${detalle}</span></dd></div>`;
 
@@ -127,6 +143,14 @@ function filaDatos(id, fuente) {
       ${celda('grupo', 'En la tabla', cuantos, 'Con FACEIT vinculado')}
       ${celda('corona', 'Arriba del todo', primero ? esc(primero.nombre) : 'Todavía nadie', primero?.elo != null ? `${numero(primero.elo)} ELO` : '—')}
       ${celda('reloj', 'Actualizado', hace(fuente.actualizado), 'Datos de FACEIT')}
+    </dl>`;
+  }
+  if (enJugar(id)) {
+    return `<dl class="va-rk-datos">
+      ${celda('medida', 'Se mide', 'Puntos', 'Jugar 1 · Ganar 3')}
+      ${celda('grupo', 'En la tabla', veces(fuente.total, 'jugador', 'jugadores'), 'Con partidas en VANTS')}
+      ${celda('corona', 'Arriba del todo', primero ? esc(primero.nombre) : 'Todavía nadie', primero ? `${numero(primero.puntos)} ${puntos(primero.puntos)}` : '—')}
+      ${celda('reloj', 'Cierra en', quedan(fuente.hasta), 'Hora de Venezuela')}
     </dl>`;
   }
   return `<dl class="va-rk-datos">
@@ -145,19 +169,14 @@ const vacio = (icono, titulo, texto, extra = '', rol = '') =>
     <p>${texto}</p>${extra}
   </div>`;
 
+const enJugar = (id) => id === 'dia' || id === 'semana';
+const fuenteDe = (id, datos) => (enJugar(id) ? datos?.carrera?.[id] : datos?.[id]);
+
 function tabla(id, estado, datos) {
-  if (id === 'dia' || id === 'semana') {
-    return vacio(
-      id,
-      'Llega con el buscador de VANTS',
-      'Cuando abra el buscador de VANTS, cada partida sumará puntos en esta tabla. Mientras tanto, mira quién manda en FACEIT y VALORANT.',
-      '<button type="button" class="va-rk-secundario" data-ir="cs2">Ver ranking FACEIT</button>',
-    );
-  }
   if (estado === 'cargando') {
     return `<div class="va-rk-esqueleto" aria-hidden="true">${'<span></span>'.repeat(6)}</div><p class="va-rk-oculto" role="status">Cargando el ranking…</p>`;
   }
-  const fuente = datos?.[id];
+  const fuente = fuenteDe(id, datos);
   if (estado === 'error' || !fuente) {
     return vacio(
       'aviso',
@@ -165,6 +184,14 @@ function tabla(id, estado, datos) {
       'Vuelve a intentarlo en un momento.',
       '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>',
       'alert',
+    );
+  }
+  if (!fuente.jugadores.length && enJugar(id)) {
+    return vacio(
+      id,
+      `Nadie ha jugado ${id === 'dia' ? 'hoy' : 'esta semana'} todavía`,
+      'Juega una partida en VANTS y apunta el resultado: la primera te pone en cabeza.',
+      '<a class="va-rk-secundario" href="#cs2/play">Jugar</a>',
     );
   }
   if (!fuente.jugadores.length) {
@@ -176,13 +203,17 @@ function tabla(id, estado, datos) {
         : 'Cuando el bot de VANTS lea tu rango en Discord, aparecerás aquí.',
     );
   }
-  const fila = id === 'cs2' ? filaCs2 : filaValorant;
+  const fila = enJugar(id) ? filaJugar : id === 'cs2' ? filaCs2 : filaValorant;
   return `<ol class="va-rk-lista">${fuente.jugadores.map(fila).join('')}</ol>`;
 }
 
 function lateral(id, conSesion) {
   let tarjeta;
-  if (id === 'valorant') {
+  if (enJugar(id) && conSesion) {
+    tarjeta = `<h2>Súmate a la carrera</h2>
+      <p>Busca partida en VANTS, juégala y apunta el resultado: los puntos salen aquí enseguida.</p>
+      <a class="va-rk-cta" href="#cs2/play">Jugar</a>`;
+  } else if (id === 'valorant') {
     tarjeta = `<h2>¿No sales en la tabla?</h2>
       <p>El rango se lee con el bot de VANTS en Discord: entra al servidor y vincula Discord a tu cuenta VANTS.</p>
       <a class="va-rk-cta" href="${DISCORD}" target="_blank" rel="noopener noreferrer">${trazo(ICONOS.discord)}<span>Entrar al Discord</span></a>
@@ -193,7 +224,7 @@ function lateral(id, conSesion) {
       <a class="va-rk-cta" href="#configuracion/conexiones?faceit">Vincular FACEIT</a>`;
   } else {
     tarjeta = `<h2>Entra para salir en la tabla</h2>
-      <p>Con tu cuenta VANTS y FACEIT vinculado apareces aquí con tu ELO.</p>
+      <p>${enJugar(id) ? 'Con tu cuenta VANTS buscas partida, y cada una que juegues suma aquí.' : 'Con tu cuenta VANTS y FACEIT vinculado apareces aquí con tu ELO.'}</p>
       <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
       <p class="va-rk-otros">¿Tienes cuenta con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>`;
   }
@@ -204,7 +235,7 @@ function lateral(id, conSesion) {
 }
 
 export function ranking(page, usuario, signal) {
-  let actual = 'cs2';
+  let actual = PESTANAS.find((p) => p.id === location.hash.split('?')[1])?.id ?? 'cs2';
   let estado = 'cargando';
   let datos = null;
 
@@ -220,7 +251,7 @@ export function ranking(page, usuario, signal) {
 
   function pintar() {
     const p = PESTANAS.find((x) => x.id === actual);
-    const fuente = datos?.[actual];
+    const fuente = fuenteDe(actual, datos);
     // div y no header: la demo fija todos los header arriba al desplazar.
     panel.innerHTML = `<div class="va-rk-cabecera">
         <span class="va-rk-icono">${trazo(ICONOS[actual === 'dia' || actual === 'semana' ? actual : 'trofeo'])}</span>
@@ -230,11 +261,10 @@ export function ranking(page, usuario, signal) {
       </div>
       ${estado === 'listo' && fuente ? filaDatos(actual, fuente) : ''}
       <div class="va-rk-cuerpo">
-        <div class="va-rk-tabla" aria-busy="${estado === 'cargando' && (actual === 'cs2' || actual === 'valorant')}">${tabla(actual, estado, datos)}</div>
+        <div class="va-rk-tabla" aria-busy="${estado === 'cargando'}">${tabla(actual, estado, datos)}</div>
         ${lateral(actual, !!usuario.conSesion)}
       </div>`;
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
-    panel.querySelector('[data-ir]')?.addEventListener('click', (e) => elegir(e.currentTarget.dataset.ir, true));
     // Si una foto no carga se ve la inicial del jugador.
     for (const img of panel.querySelectorAll('img.va-rk-avatar')) {
       img.addEventListener('error', () => img.replaceWith(document.createRange().createContextualFragment(inicial(img.dataset.inicial))), { once: true });

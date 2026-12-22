@@ -31,6 +31,7 @@ const TABLAS = [
     id TEXT PRIMARY KEY, modo TEXT NOT NULL, region TEXT NOT NULL, mapa TEXT NOT NULL,
     estado TEXT NOT NULL DEFAULT 'en_juego', puntos_a INTEGER, puntos_b INTEGER,
     reportada_por TEXT, creada TEXT NOT NULL, terminada TEXT)`,
+  `CREATE INDEX IF NOT EXISTS arena_partidas_terminadas ON arena_partidas (terminada) WHERE estado = 'terminada'`,
   `CREATE TABLE IF NOT EXISTS arena_partida_jugadores (
     partida TEXT NOT NULL, sub TEXT NOT NULL, equipo INTEGER NOT NULL, nick TEXT NOT NULL, foto TEXT,
     PRIMARY KEY (partida, sub))`,

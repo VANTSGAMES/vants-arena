@@ -32,7 +32,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `/api/arena/novedades` y `/api/arena/novedades/<slug>` → solo GET (`src/salud.js`, `src/yo.js`,
    `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`,
    `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
-   devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
+   devuelve solo lo que se muestra (sin XP antigua ni identificadores internos), junto con la carrera del día y de la semana
+   (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar, de lunes a domingo con la hora de
+   Venezuela. La carrera no promete premios: qué se gana, y cuándo, lo decide el propietario. Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
    de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips). Los
@@ -210,12 +212,12 @@ Pendiente:
     Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
     comunidad), cabecera y barra inferior del móvil, y pie para todos (`public/arena/invitado.js`,
     `interfaz.css`, `html[data-va-sesion]`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
-    CS2 y rango de VALORANT; Día y Semana esperan al buscador de VANTS y lo dicen. Torneos con datos reales
+    CS2, rango de VALORANT, y Día y Semana con los puntos de Jugar (`#ranking?semana`). Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (inscripciones y torneos propuestos, recursos de
     cuenta `inscripciones` y `propuestos`) y Finalizados; la ficha con su cuadro y la inscripción en
     `#torneos?<slug>` (`torneo.js`) y «Proponer torneo» en `#torneos?proponer` (`proponer.js`). Inicio con datos reales
-    (`public/arena/inicio.js`): cifras, modos, directos, torneos, jugadas recientes y los dos rankings; sin
-    sorteos ni rachas porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
+    (`public/arena/inicio.js`): cifras, modos, directos, la carrera de la semana (`carrera.js`), torneos,
+    jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
     crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
     sesión a través de `pedirArena` (`public/arena/api.js`, que renueva el acceso) y preguntan con `dialogoForm`

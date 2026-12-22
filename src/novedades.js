@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-carrera",
+    fecha: "2026-12-22T22:45:00Z",
+    titulo: "Carrera de la semana: tus partidas en VANTS ya suman puntos",
+    resumen: "Cada partida que juegas y apuntas suma: 1 punto por jugar y 3 por ganar. Mira quién va delante en Inicio y en las tablas del día y de la semana del Ranking. El lunes se empieza de cero.",
+    enlace: "#ranking?semana",
+    arte: "crown",
+  },
+  {
     id: "mejora-amigos",
     fecha: "2026-12-22T22:38:00Z",
     titulo: "Amigos, seguidores, mensajes privados y un buscador de verdad",

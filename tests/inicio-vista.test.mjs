@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
+import { sembrarCarrera } from './helpers/carrera.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|444', name: '<b>Runa</b>' };
@@ -155,6 +156,31 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
 
   assert.doesNotMatch(await texto(vista), /de ejemplo|de prueba|Nexo|VANTS Studio|Valorant Open|USDC|\bxp\b/i);
   assert.deepEqual(pedidas.sort(), ['/api/arena/inicio', '/api/arena/ranking', '/api/arena/torneos']);
+  assert.deepEqual(errores, []);
+});
+
+test('la carrera semanal enseña a los tres primeros, los puestos libres y cuánto queda', async (t) => {
+  const { e, page, vista, errores } = await preparar(t);
+  const carrera = bloque(vista, 'carrera');
+  await listo(carrera);
+  assert.match(await texto(carrera), /Nadie ha jugado todavía esta semana/);
+  assert.equal(await carrera.locator('li').filter({ hasText: 'Libre' }).count(), 6);
+
+  await sembrarCarrera(e);
+  await page.reload();
+  await listo(carrera);
+  assert.match(await texto(carrera), /En curso.*2 jugadores en carrera esta semana.*Cierra en \d+ (día|h|min)/);
+  const [semana, duelos] = [carrera.locator('[data-tabla="semana"]'), carrera.locator('[data-tabla="duelos"]')];
+  assert.match(await texto(semana.locator('li').nth(0)), /1.*<b>Kira<\/b>.*3 pts/);
+  assert.equal(await semana.locator('li').nth(0).locator('a[data-jugador]').getAttribute('href'), '#u/' + 'a'.repeat(16));
+  assert.match(await texto(semana.locator('li').nth(1)), /2.*Runa.*1 pt/);
+  assert.match(await texto(semana.locator('li').nth(2)), /3.*Libre/);
+  assert.equal(await semana.getByRole('link', { name: 'Ver tabla' }).getAttribute('href'), '#ranking?semana');
+  assert.match(await texto(duelos.locator('li').nth(0)), /<b>Kira<\/b>/);
+  assert.equal(await duelos.getByRole('link', { name: 'Jugar un duelo' }).getAttribute('href'), '#cs2/play');
+  // Los siete días, y hoy con la hora.
+  assert.equal(await carrera.locator('.va-ca-dias > *').count(), 7);
+  assert.match(await texto(carrera.locator('.va-ca-dias [aria-current]')), /^(lun|mar|mié|jue|vie|sáb|dom) \d{2}:\d{2}$/i);
   assert.deepEqual(errores, []);
 });
 
