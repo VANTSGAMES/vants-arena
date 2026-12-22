@@ -1,0 +1,91 @@
+// Las direcciones de la web anterior que ya tienen sección en la nueva (las que siguen en Google, en
+// Discord, en los avisos y en los correos de VANTS) abren esa sección y no llegan al Worker `vants`.
+// Las que todavía no la tienen siguen pasando: cada una se quita de aquí cuando se porta.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Response } from 'miniflare';
+import { crearEntorno } from './helpers/entorno.mjs';
+
+const CON_SECCION = {
+  '/#torneos': ['/torneos', '/torneos/competir', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/bracket', '/ligas',
+    '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments'],
+  '/#torneos?finalizados': ['/resultados'],
+  '/#torneos?mios': ['/mi-calendario', '/perfil/torneos'],
+  '/#ranking': ['/clasificacion', '/ranking', '/rankings', '/rangos', '/ranked', '/rankeds', '/jugadores', '/jugadores/feiss'],
+  '/#equipos': ['/equipos', '/equipos/meta-sports', '/equipo-vants', '/sala', '/comunidad/lfg'],
+  '/#novedades': ['/noticias', '/eventos', '/comunidad/eventos', '/noticias/No%20vale'],
+  '/#novedades?temporada-4': ['/noticias/temporada-4'],
+  '/#inicio': ['/comunidad', '/comunidad/foro', '/comunidad/votaciones', '/en-vivo', '/streams', '/creadores'],
+  '/#recompensas': ['/inventario', '/comunidad/misiones'],
+  '/#perfil': ['/resumen', '/estadisticas', '/progreso', '/track', '/track/mis-estadisticas', '/logros', '/insignias',
+    '/perfil/logros', '/perfil/estadisticas', '/workspace', '/nube'],
+  '/#perfil?movimientos': ['/perfil/creditos'],
+  '/#configuracion': ['/perfil/ajustes'],
+  '/#configuracion/conexiones': ['/perfil/cuentas'],
+  '/entrar': ['/registro', '/recuperar'],
+};
+
+// Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
+const SIN_SECCION = ['/torneos/crear', '/torneos/copa-cs2-enero', '/mi-equipo', '/mi-equipo/plantilla', '/recargar', '/membresias',
+  '/transacciones', '/soporte', '/descargas', '/terminos', '/privacidad', '/eula', '/clips', '/clips/publicar', '/marcas', '/riot',
+  '/control', '/publicar', '/u/a8a8e1459d18d86b', '/perfil/cuentas?epic=ok', '/perfil/creditos?youtube=ok'];
+
+async function preparar(t) {
+  const legado = [];
+  const e = await crearEntorno({
+    web: true,
+    legado: { fetch: (r) => { const u = new URL(r.url); legado.push(u.pathname + u.search); return new Response('antigua'); } },
+  });
+  t.after(() => e.dispose());
+  return { e, legado, pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
+}
+
+test('las direcciones antiguas con sección nueva la abren en los dos dominios, sin pasar por vants', async (t) => {
+  const { legado, pedir } = await preparar(t);
+  for (const host of ['vants.cc', 'arena.vants.cc']) {
+    for (const [destino, rutas] of Object.entries(CON_SECCION)) {
+      for (const ruta of rutas) {
+        for (const metodo of ['GET', 'HEAD']) {
+          const r = await pedir(`https://${host}${ruta}`, { method: metodo });
+          assert.equal(r.status, 302, `${metodo} ${host}${ruta}`);
+          assert.equal(r.headers.get('location'), `https://${host}${destino}`, ruta);
+        }
+      }
+    }
+  }
+  const conBarra = await pedir('https://vants.cc/torneos/');
+  assert.equal(conBarra.headers.get('location'), 'https://vants.cc/#torneos');
+  assert.deepEqual(legado, []);
+});
+
+test('las que aún no tienen sección siguen abriendo la página anterior', async (t) => {
+  const { legado, pedir } = await preparar(t);
+  for (const ruta of SIN_SECCION) {
+    const r = await pedir('https://vants.cc' + ruta);
+    assert.equal(r.status, 200, ruta);
+    assert.equal(await r.text(), 'antigua', ruta);
+  }
+  assert.deepEqual(legado, SIN_SECCION);
+});
+
+test('solo se redirigen las lecturas', async (t) => {
+  const { pedir } = await preparar(t);
+  const r = await pedir('https://vants.cc/torneos', { method: 'POST' });
+  assert.notEqual(r.status, 302);
+});
+
+test('el mapa del sitio y robots.txt son de la web nueva y no anuncian páginas que redirigen', async (t) => {
+  const { e, legado, pedir } = await preparar(t);
+  const robots = await (await pedir('https://vants.cc/robots.txt')).text();
+  assert.match(robots, /^Sitemap: https:\/\/vants\.cc\/sitemap\.xml$/m);
+  assert.match(robots, /^Disallow: \/api\/$/m);
+  const mapa = await pedir('https://vants.cc/sitemap.xml');
+  assert.match(mapa.headers.get('content-type'), /xml/);
+  const direcciones = [...(await mapa.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(direcciones.includes('https://vants.cc/'));
+  assert.deepEqual(legado, []);
+  for (const d of direcciones) {
+    const r = await e.mf.dispatchFetch(d, { redirect: 'manual' });
+    assert.equal(r.status, 200, d);
+  }
+});

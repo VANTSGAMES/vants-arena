@@ -8,6 +8,7 @@ import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { manejarYo } from "./yo.js";
 import { redireccionWww, reenviarLegado } from "./legado.js";
+import { destinoAntiguo } from "./antiguas.js";
 
 import { leerCuenta } from "./cuenta.js";
 import { leerRanking } from "./ranking.js";
@@ -45,9 +46,10 @@ export default {
     const www = redireccionWww(url);
     if (www) return www;
 
-    const destino = enlaces.get(url.pathname.replace(/\/$/, ""));
-    if (destino && (metodo === "GET" || metodo === "HEAD")) {
-      return Response.redirect(new URL("/#" + destino, url), 302);
+    if (metodo === "GET" || metodo === "HEAD") {
+      const seccion = enlaces.get(url.pathname.replace(/\/$/, ""));
+      const destino = seccion ? "/#" + seccion : destinoAntiguo(url);
+      if (destino) return Response.redirect(new URL(destino, url), 302);
     }
 
     if (esRutaAuth(url.pathname)) return reenviarAuth(request, env);
