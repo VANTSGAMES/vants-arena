@@ -8994,7 +8994,7 @@ dialog.va .va-bu-campo [data-close] {
   border: 1px dashed #3a3a3e;
   background: none;
 }
-#va-page .va-ca li > :is(a, span) {
+#va-page .va-ca section li > :is(a, span) {
   display: block;
   flex: 0 1 auto;
   min-width: 0;
