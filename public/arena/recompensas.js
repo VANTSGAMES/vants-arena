@@ -253,7 +253,7 @@ export function recompensas(page, usuario, signal) {
     const [primero, ...otros] = carrera.creditos;
     ganar.push(boleto({
       arte: 'duo', cinta: `+${entero(primero)} créditos`, tipo: 'Cada semana', nombre: 'Carrera de la semana', linea: 'Se abona solo cada lunes',
-      cifra: `+${entero(primero)}`, unidad: 'créditos al primero', etiqueta: 'Al segundo y al tercero', valor: otros.map((n) => `+${entero(n)}`).join(' y '),
+      cifra: `+${entero(primero)}`, unidad: 'al primero', etiqueta: 'Segundo y tercero', valor: otros.map((n) => `+${entero(n)}`).join(' y '),
       nota: `Con ${carrera.rivales} rivales distintos`, accion: enlace('#ranking?semana', 'Ver la carrera'),
     }));
     ganar.push(boleto({

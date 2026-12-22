@@ -128,6 +128,9 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   assert.match(textos[6], /Bono diario[\s\S]*\+10[\s\S]*50[\s\S]*\+2 por día de racha[\s\S]*hasta \+12/);
   assert.equal(await tarjetas(ganar).nth(3).getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
   assert.equal(await tarjetas(ganar).nth(4).getByRole('link', { name: 'Entra para subir' }).getAttribute('href'), '/entrar');
+  // Los datos de una tarjeta caben en cuatro líneas, sin apretarse en una columna estrecha.
+  const altos = await tarjetas(ganar).locator('.va-rc-cuando').evaluateAll((datos) => datos.map((d) => Math.round(d.getBoundingClientRect().height)));
+  assert.ok(altos.every((alto) => alto <= 80), 'altos: ' + altos);
   assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver la carrera' }).getAttribute('href'), '#ranking?semana');
   assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Entra para reclamar' }).getAttribute('href'), '/entrar');
 
