@@ -42,6 +42,7 @@ const trazos = {
   puntos: 'M12 4v1m0 6v1m0 6v1',
   ayuda: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
   play: 'M6 3v18l15-9z',
+  chispa: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7Z',
   pausa: 'M8 4v16M16 4v16',
 };
 export function icono(nombre) {

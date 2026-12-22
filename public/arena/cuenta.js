@@ -2,6 +2,7 @@ import { vincular } from './vinculos.js';
 import { avatar, cabecera, cerrar, dialogo, esc, fila, icono, salir, tabs, vacio } from './base.js';
 
 import { listarCuenta } from './lecturas.js';
+import { cargarPerfil, portada, resumen } from './perfil.js';
 
 const ajustes = [
   ['configuracion', 'Perfil', 'usuario'],
@@ -14,8 +15,8 @@ const perfil = [
   ['perfil', 'Resumen', 'usuario'],
   ['perfil/analisis', 'Análisis', 'datos'],
   ['perfil/historial', 'Historial', 'historia'],
-  ['equipos/mios', 'Mis equipos', 'grupo'],
   ['cs2/clips/manage', 'Highlights', 'clips'],
+  ['equipos/mios', 'Mis equipos', 'grupo'],
 ];
 export const rutasCuenta = [...ajustes, ...perfil].map(([ruta]) => ruta);
 const enlace = ([url, nombre, icon]) => `<a href="${url}">${icono(icon)}${nombre}${icono('ir')}</a>`;
@@ -159,72 +160,26 @@ function contenido(ruta, u, prefs) {
     case 'perfil/analisis':
       return `<h2>Análisis</h2><section>${fila('Rango', 'La importación de rango requiere FACEIT y está pendiente de sincronización.', '<a class="va-btn" href="#configuracion/conexiones?faceit">Ver FACEIT</a>')}${fila('Equipos', equipos?.length?.toString() ?? 'Sin datos') + fila('Créditos', saldo?.toString() ?? 'Sin datos') + fila('Racha de créditos', u.datos?.creditos?.racha?.toString() ?? 'Sin datos')}</section>`;
     case 'perfil/historial':
-      return `<h2>Historial de partidas</h2><section>${vacio('historia', 'Sin partidas sincronizadas', 'Cuando haya resultados disponibles aparecerán aquí.')}</section>`;
+      return `<h2>Historial de partidas</h2><section data-list="historial">${vacio('historia', 'Sin partidas sincronizadas', 'Cuando haya resultados disponibles aparecerán aquí.')}</section>`;
     default:
       return resumen(u);
   }
 }
 
-// Resumen del perfil: los datos de tu cuenta VANTS (/api/arena/yo), dentro de Arena.
-const JUEGOS = { cs2: 'CS2', valorant: 'VALORANT', lol: 'LoL', fortnite: 'Fortnite', freefire: 'Free Fire', 'free-fire': 'Free Fire', warzone: 'Warzone', bloodstrike: 'Blood Strike', 'blood-strike': 'Blood Strike' };
-const ROLES = { capitan: 'Capitán', miembro: 'Miembro', suplente: 'Suplente', coach: 'Coach', entrenador: 'Entrenador' };
-const numero = (n) => Number(n || 0).toLocaleString('es-ES');
-function fechaCorta(s) {
-  const texto = String(s || '');
-  const d = new Date(texto.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(texto) ? '' : 'Z'));
-  return isNaN(d) ? texto : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-function movimiento(m) {
-  const delta = Number(m.delta) || 0;
-  return `<li><div><b>${esc(String(m.motivo || 'Movimiento').replace(/_/g, ' '))}</b><small>${esc(fechaCorta(m.creado))}</small></div>
-    <span class="va-pf-delta" data-signo="${delta >= 0 ? 'mas' : 'menos'}">${delta >= 0 ? '+' : '−'}${numero(Math.abs(delta))}</span></li>`;
-}
-function equipo(e) {
-  const juego = String(e.juego || '').toLowerCase();
-  const rol = String(e.rol || '').toLowerCase();
-  return `<li><div><b>${esc(e.slug)}</b>${juego ? `<span class="va-pf-chip">${esc(JUEGOS[juego] || juego.toUpperCase())}</span>` : ''}${rol ? `<span class="va-pf-chip" data-rol="${esc(rol)}">${esc(ROLES[rol] || rol.charAt(0).toUpperCase() + rol.slice(1))}</span>` : ''}</div>
-    ${e.unido ? `<small>desde ${esc(fechaCorta(e.unido))}</small>` : ''}</li>`;
-}
-function resumen(u) {
-  if (!u.conSesion)
-    return `<div class="va-pf">${vacio('usuario', 'Entra para ver tu perfil', 'Tus créditos, tu racha y tus equipos están en tu cuenta VANTS.')}
-      <p class="va-pf-entrar"><a class="va-btn va-accent" href="/entrar">Entrar</a></p></div>`;
-  const persona = `<section class="va-pf-persona">${avatar(u)}<div><p>Cuenta VANTS</p><h2>${esc(u.nick)}</h2></div>
-    <a class="va-btn" href="#configuracion">Editar perfil</a></section>`;
-  const d = u.datos;
-  if (!d)
-    return `<div class="va-pf">${persona}<div class="va-pf-aviso" role="alert"><p>No se pudieron cargar los datos de tu cuenta.</p>
-      <button class="va-btn" type="button" data-reintentar>Reintentar</button></div></div>`;
-  const c = d.creditos;
-  const equipos = Array.isArray(d.equipos) ? d.equipos : [];
-  const movimientos = c && Array.isArray(c.movimientos) ? c.movimientos : [];
-  const racha = Number(c?.racha) || 0;
-  const bienvenida =
-    d.nuevo || (!c && !equipos.length)
-      ? `<p class="va-pf-bienvenida">¡Bienvenido a VANTS, ${esc(u.nick)}! Tu cuenta está lista: aquí verás tus créditos y tus equipos en cuanto los tengas.</p>`
-      : '';
-  return `<div class="va-pf">${persona}${bienvenida}<div class="va-pf-rejilla">
-    <section class="va-pf-creditos"><div class="va-pf-titulo"><h2>Créditos</h2><a href="#recompensas">Ganar créditos</a></div>
-      <div class="va-pf-cifras">
-        <p class="va-pf-saldo">${c ? `<b>${numero(c.saldo)}</b><span>créditos</span>` : '<b>Sin créditos</b><span>todavía</span>'}</p>
-        <p class="va-pf-racha"><b>${c ? racha + (racha === 1 ? ' día' : ' días') : '—'}</b><span>de racha</span></p>
-      </div>
-      <h3 id="va-pf-movimientos" tabindex="-1">Últimos movimientos</h3>
-      ${movimientos.length ? `<ol class="va-pf-movimientos">${movimientos.map(movimiento).join('')}</ol>` : '<p class="va-pf-vacio">Todavía no hay movimientos.</p>'}
-    </section>
-    <section class="va-pf-equipos"><div class="va-pf-titulo"><h2>Equipos</h2><a href="#equipos">Ver equipos</a></div>
-      ${equipos.length ? `<ul>${equipos.map(equipo).join('')}</ul>` : '<p class="va-pf-vacio">Aún no estás en ningún equipo.</p><p><a class="va-btn" href="#equipos">Explorar equipos</a></p>'}
-    </section></div></div>`;
-}
 export function cuenta(el, ruta, u, id, prefs) {
   const config = ruta.startsWith('configuracion');
   const titulo = config ? 'Configuración' : 'Mi perfil';
+  // El perfil, con sesión, abre con la portada (foto y nombre), como el perfil de la referencia.
+  const conPortada = !config && u.conSesion;
   el.innerHTML =
-    cabecera(config ? 'ajustes' : 'usuario', titulo) +
-    tabs(config ? ajustes : perfil, ruta, titulo) +
+    (conPortada ? portada(u) : cabecera(config ? 'ajustes' : 'usuario', titulo)) +
+    tabs(config ? ajustes : perfil, ruta, titulo).replace('<nav', conPortada ? '<nav class="va-pf-nav"' : '<nav') +
     '<div class="va-note" role="status" hidden></div>' +
     contenido(ruta, u, prefs);
-  if (u.conSesion) listarCuenta(el, ruta);
+  if (u.conSesion) {
+    listarCuenta(el, ruta);
+    if (!config) cargarPerfil(el, ruta);
+  }
   const reintentar = el.querySelector('[data-reintentar]');
   if (reintentar) reintentar.onclick = () => location.reload();
   // «Ver movimientos» (#perfil?movimientos) deja la lista de movimientos a la vista.

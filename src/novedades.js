@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-perfil-portada",
+    fecha: "2026-12-22T00:45:00Z",
+    titulo: "Un perfil nuevo, con portada y tu año en VANTS",
+    resumen: "Mi perfil estrena portada con tu foto y tus conexiones, tus mejores jugadas, tu sello de juego, tu actividad del año, tus créditos y tus equipos.",
+    enlace: "#perfil",
+    arte: "venue",
+  },
+  {
     id: "mejora-perfil",
     fecha: "2026-12-22T00:13:00Z",
     titulo: "Tu perfil, dentro de Arena",

@@ -145,8 +145,11 @@ Pendiente:
     e Historial (lo abonado y los sorteos finalizados); el canje de PASE S4 y de códigos sigue en `/recargar` de `vants`.
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren `/torneos/<slug>` y los eventos su enlace.
-    Mi perfil dentro de Arena (`#perfil`, resumen en `public/arena/cuenta.js`): créditos, racha, últimos movimientos
-    (`#perfil?movimientos`) y equipos de `/api/arena/yo`; la página suelta `/perfil` ya no existe y lleva allí.
+    Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
+    con foto, nombre y conexiones, pestañas, y dos columnas: tus jugadas (recurso `clips`), tu sello y tu año en VANTS
+    (recurso `historial`); tu cuenta, créditos VANTS con los últimos movimientos (`#perfil?movimientos`), partidas
+    recientes y tus equipos (`/api/arena/yo` y recurso `conexiones`). Sin logros, amigos ni comentarios. La página
+    suelta `/perfil` ya no existe y lleva allí.
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).
