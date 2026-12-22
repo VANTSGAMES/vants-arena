@@ -150,6 +150,8 @@ test('crear un equipo desde la cabecera', async (t) => {
 
 test('al volver atrás con un diálogo abierto, se cierra y la dirección es la de la otra sección', async (t) => {
   const { e, page } = await preparar(t, { ruta: '/#ranking' });
+  // Con Arena ya en marcha: si se cambia de dirección mientras arranca, la vista se pinta dos veces.
+  await page.locator('#va-page[data-route="ranking"]').waitFor();
   await page.goto(baseNavegador(e) + '/#equipos?crear');
   const d = page.getByRole('dialog', { name: 'Crear equipo' });
   await d.waitFor();
