@@ -44,11 +44,13 @@ const REDES = [
 const ENLACES = [
   ['Jugar', '/es/cs2/play'],
   ['Ranking', '/es/cs2/rankings'],
-  ['VANTS PC', 'https://vants.cc/descargas'],
-  ['Soporte', '/soporte'],
+  ['VANTS PC', '/descargas'],
+  ['Soporte', '/#soporte'],
+  ['Marcas', '/marcas'],
 ];
 
-export function pie(anio = new Date().getFullYear()) {
+// `demo`: dentro de Arena aún hay partes con datos de ejemplo y el pie lo avisa; las páginas públicas no las tienen.
+export function pie({ demo = true } = {}) {
   const f = document.createElement('footer');
   f.id = 'va-pie';
   f.className = 'va wrap';
@@ -63,7 +65,7 @@ export function pie(anio = new Date().getFullYear()) {
 </div>
 <nav class="va-pie-enlaces" aria-label="Enlaces de VANTS">${enlaces}</nav>
 <div class="va-pie-legal">
-  <p>© ${anio} VANTS. Todos los derechos reservados. · Vista previa: algunos datos son de ejemplo.</p>
+  <p>© ${new Date().getFullYear()} VANTS. Todos los derechos reservados.${demo ? ' · Vista previa: algunos datos son de ejemplo.' : ''}</p>
   <nav aria-label="Textos legales"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav>
 </div>`;
   return f;

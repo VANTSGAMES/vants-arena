@@ -19,8 +19,9 @@ const REDES = [
 const ENLACES = [
   ['Jugar', '/es/cs2/play'],
   ['Ranking', '/es/cs2/rankings'],
-  ['VANTS PC', 'https://vants.cc/descargas'],
-  ['Soporte', '/soporte'],
+  ['VANTS PC', '/descargas'],
+  ['Soporte', '/#soporte'],
+  ['Marcas', '/marcas'],
   ['Términos', '/terminos'],
   ['Privacidad', '/privacidad'],
 ];

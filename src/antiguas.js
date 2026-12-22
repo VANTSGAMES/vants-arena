@@ -22,6 +22,9 @@ const EXACTAS = new Map(
     ],
     "/#perfil/historial": ["/perfil/partidas"],
     "/#configuracion": ["/perfil/ajustes"],
+    "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/guia", "/servicios"],
+    "/descargas": ["/descargar"],
+    "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );

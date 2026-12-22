@@ -47,7 +47,7 @@ export function menu(u) {
       ['#recompensas?codigo', 'Ingresar código', 'mas'],
     ])}
     ${zona('Ayuda', [
-      ['#reportes', 'Disputas', 'seguridad'],
+      ['#soporte?disputa', 'Disputas', 'seguridad'],
       ['#soporte', 'Soporte', 'ayuda'],
       ['#configuracion', 'Opciones', 'ajustes'],
     ])}
@@ -141,7 +141,7 @@ function contenido(ruta, u, prefs) {
       return `<h2>Seguridad</h2><section>${fila('Acceso a la cuenta', 'Correo con código, Google, Discord o Steam.', '<a class="va-btn" href="/entrar">Métodos de acceso</a>')}</section>
       <h2>Sesiones</h2><section>${fila(esc(location.hostname), u.conSesion ? 'Sesión actual en este navegador' : 'Navegación como invitado', u.conSesion ? '<button class="va-btn va-exit">Cerrar sesión</button>' : '<a class="va-btn" href="/entrar">Entrar</a>')}</section>
       <h2>Privacidad y datos</h2><section>${fila('Preferencias locales', 'Puedes restablecer las opciones de este navegador sin borrar los vídeos.', '<button class="va-btn" data-reset>Restablecer</button>')}
-      ${fila('Datos de tu cuenta', 'Para consultas sobre privacidad, visita el centro de ayuda.', '<a href="#soporte" class="va-btn">Soporte</a>')}</section>`;
+      ${fila('Datos de tu cuenta', 'Para verlos, corregirlos o borrarlos, escribe al equipo de VANTS.', '<a href="#soporte?cuenta" class="va-btn">Soporte</a>')}</section>`;
     case 'equipos/mios':
       return `<h2>Mis equipos</h2><section>${
         equipos?.length

@@ -3512,6 +3512,179 @@ small.endtime {
   }
 }
 
+/* Soporte (soporte.js): consultas al equipo de VANTS y ayuda rápida. */
+#va-page .va-so {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+#va-page .va-so h2 {
+  margin: 0 0 12px;
+}
+#va-page .va-so section + h2 {
+  margin-top: 28px;
+}
+#va-page .va-so ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-so li + li,
+#va-page .va-so-contacto > * + * {
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-so small,
+#va-page .va-so-nota {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-so-nota {
+  padding: 20px 22px;
+}
+#va-page .va-so-nota + .va-btn {
+  margin: 0 22px 20px;
+}
+#va-page .va-so-form {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px;
+}
+#va-page .va-so-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#va-page .va-so-form legend {
+  padding: 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-so-temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+#va-page .va-so-temas label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #131316;
+  cursor: pointer;
+}
+#va-page .va-so-temas label:hover {
+  border-color: #3a3a40;
+}
+#va-page .va-so-temas label:has(:checked) {
+  border-color: var(--lime);
+}
+#va-page .va-so-temas label:has(:checked) svg {
+  color: var(--lime);
+}
+#va-page .va-so-temas label:has(:focus-visible) {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#va-page .va-so-temas input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#va-page .va-so :is(b, small) {
+  display: block;
+}
+#va-page .va-so-form .va-jg-campo {
+  margin: 0;
+}
+#va-page .va-so-form textarea {
+  min-height: 132px;
+  padding: 11px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+  background: #0f0f12;
+  color: var(--ink);
+  font: 500 14px/1.5 Inter, sans-serif;
+  resize: vertical;
+}
+#va-page .va-so-form [aria-invalid='true'] {
+  border-color: #ff6b6b;
+}
+#va-page .va-so-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#va-page .va-so-entrar {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 22px;
+}
+#va-page .va-so summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+#va-page .va-so summary::-webkit-details-marker {
+  display: none;
+}
+#va-page .va-so summary:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+#va-page .va-so details p {
+  padding: 0 22px 16px;
+  color: var(--soft);
+  white-space: pre-line;
+}
+#va-page .va-so [data-estado='resuelta'] {
+  background: #1d2c0f;
+  color: var(--lime);
+}
+#va-page .va-so [data-ayuda] a {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px;
+  font-weight: 500;
+}
+#va-page .va-so [data-ayuda] svg {
+  width: 15px;
+  height: 15px;
+  color: var(--soft);
+}
+#va-page .va-so-contacto > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+}
+#va-page .va-so-contacto > * > svg {
+  color: var(--soft);
+}
+@media (max-width: 900px) {
+  #va-page .va-so {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Highlights (highlights.js): un highlight por pantalla, como la referencia. En el escritorio, el
    vídeo 16:9 con sus controles y debajo autor, acciones, título y datos; en el móvil, el vídeo a
    toda la altura con los datos encima y las acciones en botones redondos a la derecha. */

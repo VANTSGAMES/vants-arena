@@ -1,0 +1,453 @@
+/* Páginas públicas fuera de Arena: textos legales, VANTS PC, Riot y Marcas. Van con interfaz.css, de donde salen los
+   colores, los botones, los campos y el pie. */
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-500-normal.woff2);
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-600-normal.woff2);
+  font-weight: 600;
+}
+@font-face {
+  font-family: Chakra;
+  src: url(/ui/chakra-petch-latin-700-normal.woff2);
+  font-weight: 700 900;
+}
+@font-face {
+  font-family: Inter;
+  src: url(/ui/inter-latin-400-normal.woff2);
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 700;
+  src: url(/ui/inter-latin-700-normal.woff2);
+}
+html {
+  color-scheme: dark;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+.va-doc {
+  margin: 0;
+  background: #000;
+}
+.va-doc *,
+.va-doc *::before,
+.va-doc *::after {
+  box-sizing: border-box;
+}
+.va-doc :is(.va-doc-cabecera > div, main, footer#va-pie.wrap) {
+  width: min(1120px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.va-doc-cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--edge);
+  background: #000000e6;
+  backdrop-filter: blur(10px);
+}
+.va-doc-cabecera > div {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 64px;
+}
+.va-doc-cabecera .va-doc-marca {
+  gap: 10px;
+  font: 700 20px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 2px;
+}
+.va-doc-cabecera nav {
+  display: flex;
+  gap: 22px;
+  margin-right: auto;
+}
+.va-doc-cabecera nav a {
+  color: var(--soft);
+}
+.va-doc-cabecera nav a:hover {
+  color: #fff;
+}
+.va-doc a {
+  text-decoration: none;
+}
+.va-doc a:focus-visible,
+.va-doc button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.va-doc main {
+  padding: 40px 0 0;
+  font-size: 15px;
+}
+.va-doc main h1 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+.va-doc main :is(p, li) {
+  color: #c9c9ce;
+  line-height: 1.65;
+}
+.va-doc main b {
+  color: #f2f2f4;
+}
+.va-doc main :is(p, li, small) a:not(.va-btn) {
+  display: inline;
+  font: inherit;
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.va-doc code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #1b1b1f;
+  font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace;
+}
+.va-doc .va-doc-nota {
+  margin-top: 18px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+/* VANTS PC, Riot y Marcas */
+.va-doc-hero {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 360px;
+  padding: 48px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: linear-gradient(90deg, #000 30%, #0000 85%), var(--arte, linear-gradient(120deg, #0e0e10, #2a0b12)) right center / cover #000;
+}
+.va-doc-hero .va-doc-ceja {
+  margin-bottom: 14px;
+  color: var(--lime);
+  font-weight: 600;
+  font-size: 13px;
+}
+.va-doc-hero h1 + p {
+  max-width: 46ch;
+  margin-top: 16px;
+  font-size: 17px;
+}
+.va-doc .va-doc-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.va-doc main .va-doc-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.va-doc-tarjetas > li,
+.va-doc-niveles > ul > li,
+.va-doc-bloque {
+  padding: 24px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+}
+.va-doc-tarjetas svg {
+  width: 24px;
+  height: 24px;
+  color: var(--lime);
+}
+.va-doc-tarjetas h2 {
+  margin: 14px 0 6px;
+}
+.va-doc-bloque,
+.va-doc-dos {
+  margin-top: 16px;
+}
+.va-doc-dos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.va-doc-dos > .va-doc-bloque {
+  margin: 0;
+}
+.va-doc-bloque > h2 {
+  margin-bottom: 12px;
+  font-size: 21px;
+}
+.va-doc-bloque > :is(ul, ol) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.va-doc-bloque > :is(ul, ol) + p {
+  margin-top: 14px;
+}
+.va-doc-aviso {
+  border-color: #ff193b59;
+  background: #ff193b12;
+}
+.va-doc-bloque > .va-doc-pasos {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.va-doc-pasos li {
+  counter-increment: paso;
+}
+.va-doc-pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: #1c1c20;
+  color: var(--lime);
+  font-weight: 700;
+}
+.va-doc-pasos p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.va-doc-niveles {
+  margin-top: 40px;
+}
+.va-doc-niveles > h2 {
+  margin-bottom: 14px;
+  font-size: 24px;
+}
+.va-doc-niveles > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.va-doc-niveles > ul > li {
+  display: flex;
+  flex-direction: column;
+}
+.va-doc-niveles small {
+  color: var(--soft);
+}
+.va-doc-niveles h3 {
+  margin: 2px 0 12px;
+  font-size: 21px;
+}
+.va-doc-niveles li ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.va-doc-niveles .va-btn {
+  margin-top: auto;
+}
+.va-doc-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px 18px;
+  margin-top: 18px;
+}
+.va-doc-form[hidden] {
+  display: none;
+}
+.va-doc-form .va-jg-campo {
+  margin: 0;
+}
+.va-doc-ancho {
+  grid-column: 1 / -1;
+}
+.va-doc-form textarea {
+  padding: 11px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+  background: #0f0f12;
+  color: var(--ink);
+  font: 500 14px/1.5 Inter, sans-serif;
+  resize: vertical;
+}
+.va-doc-enviar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.va-doc-enviar small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-doc .va-doc-form .va-jg-error {
+  color: #ff8a8a;
+}
+.va-doc :is(.va-doc-hecho, .va-jg-error):empty {
+  display: none;
+}
+.va-doc .va-doc-hecho {
+  margin-top: 16px;
+  color: var(--lime);
+}
+.va-doc-hecho:focus {
+  outline: none;
+}
+/* Campo trampa contra el correo basura: las personas no lo ven. */
+.va-doc-trampa {
+  position: absolute;
+  left: -9999px;
+}
+
+/* Textos legales: el índice a un lado y el texto al otro. */
+.va-doc-legal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 0 56px;
+}
+.va-doc-legal > :is(h1, .va-doc-fecha) {
+  grid-column: 1 / -1;
+}
+.va-doc-legal > .va-doc-fecha {
+  margin: 10px 0 32px;
+  color: var(--soft);
+}
+.va-doc-legal nav {
+  grid-column: 2;
+  align-self: start;
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+}
+.va-doc-legal nav ol {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 13px;
+}
+.va-doc-legal nav li::marker {
+  color: #6f6f76;
+}
+.va-doc main.va-doc-legal nav li {
+  line-height: 1.4;
+}
+.va-doc main.va-doc-legal nav a {
+  color: #c9c9ce;
+  text-decoration: none;
+}
+.va-doc main.va-doc-legal nav a:hover {
+  color: var(--lime);
+}
+.va-doc-legal article {
+  grid-column: 1;
+  grid-row: 3;
+  min-width: 0;
+}
+.va-doc-legal h2 {
+  margin: 40px 0 12px;
+  font-size: 18px;
+}
+.va-doc-legal h2 .num {
+  margin-right: 6px;
+  color: var(--lime);
+}
+.va-doc-legal article :is(p, ul) {
+  margin: 0 0 14px;
+}
+.va-doc-legal article ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+}
+.va-doc-legal .table-wrap {
+  overflow-x: auto;
+  margin: 0 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.va-doc-legal table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.va-doc-legal :is(th, td) {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--edge);
+  text-align: left;
+  vertical-align: top;
+}
+.va-doc-legal th {
+  background: #131316;
+  color: var(--ink);
+}
+.va-doc-legal td {
+  color: #c9c9ce;
+}
+.va-doc-legal tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .va-doc-cabecera nav {
+    display: none;
+  }
+  .va-doc-cabecera > div {
+    justify-content: space-between;
+  }
+  .va-doc-legal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .va-doc-legal :is(nav, article) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .va-doc-legal nav {
+    position: static;
+    max-height: none;
+    margin-bottom: 26px;
+  }
+}
+@media (max-width: 640px) {
+  .va-doc main {
+    padding-top: 20px;
+  }
+  .va-doc :is(.va-doc-cabecera > div, main, footer#va-pie.wrap) {
+    width: calc(100% - 28px);
+  }
+  .va-doc-hero {
+    min-height: 0;
+    padding: 30px 22px;
+    background: linear-gradient(180deg, #000000a6, #000000e0), var(--arte, linear-gradient(120deg, #0e0e10, #2a0b12)) right center / cover #000;
+  }
+  .va-doc-bloque,
+  .va-doc-tarjetas > li,
+  .va-doc-niveles > ul > li {
+    padding: 20px 18px;
+  }
+}

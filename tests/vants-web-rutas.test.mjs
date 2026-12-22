@@ -81,7 +81,7 @@ test('un método que la ruta no admite recibe 405 sin llegar al servicio', async
 test('las páginas que Arena no tiene siguen llegando a la web anterior con su host', async (t) => {
   const e = await entorno(t);
   for (const base of [sitio, arena]) {
-    for (const ruta of ['/control', '/publicar', '/riot', '/ai/', '/pro/usuario', '/maps/config', '/lxic/g/collect', '/manifest.webmanifest', '/kick/']) {
+    for (const ruta of ['/control', '/publicar', '/ai/', '/pro/usuario', '/maps/config', '/lxic/g/collect', '/manifest.webmanifest', '/kick/']) {
       const r = await e.pedir(ruta, {}, base);
       assert.equal(r.status, 200, base + ruta);
       assert.deepEqual(e.llamadas.splice(0), [['web', base + ruta, 'GET']], base + ruta);
