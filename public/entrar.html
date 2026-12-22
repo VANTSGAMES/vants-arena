@@ -184,7 +184,7 @@ input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-seri
   }
 
   if (window.VantsSesion) {
-    window.VantsSesion.restaurar().then(function (s) { if (s) location.replace("/perfil"); });
+    window.VantsSesion.restaurar().then(function (s) { if (s) location.replace("/#perfil"); });
   }
 
   function enviar(ruta, datos) {
@@ -239,7 +239,7 @@ input[name="code"] { letter-spacing: .5em; font: 800 22px/1 Ox, Inter, sans-seri
     mostrarAviso("");
     ocupado(formCodigo, true);
     enviar("/auth/email/verify", { email: correo, code: codigo }).then(function (res) {
-      if (res.ok) { location.replace("/perfil"); return; }
+      if (res.ok) { location.replace("/#perfil"); return; }
       ocupado(formCodigo, false);
       mostrarAviso(mensajeEmail(res));
       formCodigo.code.select();

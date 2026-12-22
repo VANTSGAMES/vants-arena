@@ -27,7 +27,7 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
       const menu = page.locator('dialog.drawer[open]');
       assert.match(await menu.innerText(), /Jhoan/i);
       assert.doesNotMatch(await menu.innerText(), /FEISS|logros|insignias/i);
-      assert.equal(await enlace(menu, 'Perfil').getAttribute('href'), '/perfil');
+      assert.equal(await enlace(menu, 'Perfil').getAttribute('href'), '#perfil');
       await enlace(menu, 'Mis equipos').click();
       await panel.getByText('los-v').waitFor();
       assert.doesNotMatch(await panel.innerText(), /OtroJugador/);
