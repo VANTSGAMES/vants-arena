@@ -39,7 +39,7 @@ async function leer(binding, url) {
   }
 }
 
-function clip(c) {
+export function clip(c) {
   const id = c && (ARCHIVO.exec(c.video) || ARCHIVO.exec(c.url))?.[1];
   if (!id) return null;
   const portada = c && PORTADA.exec(c.miniatura)?.[1] === id ? "/int/clips/mini/" + id : null;

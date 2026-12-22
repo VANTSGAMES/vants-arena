@@ -6,6 +6,7 @@ import { atenderAjustes } from "./ajustes.js";
 import { atenderCanje } from "./canje.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
+import { atenderFicha, leerJugador, servirPortada } from "./fichas.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderLogros } from "./logros.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
@@ -47,6 +48,7 @@ const enlaces = new Map([
 ]);
 
 const CON_ACCIONES = [
+  ["/api/arena/ficha", atenderFicha],
   ["/api/arena/jugar", atenderJugar],
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
@@ -99,6 +101,12 @@ export default {
         }
         if (url.pathname.startsWith("/api/arena/novedades/")) {
           return await leerAnuncio(env, url.pathname.slice("/api/arena/novedades/".length));
+        }
+        if (url.pathname.startsWith("/api/arena/jugador/")) {
+          return await leerJugador(env, url.pathname.slice("/api/arena/jugador/".length));
+        }
+        if (url.pathname.startsWith("/api/arena/portada/")) {
+          return await servirPortada(env, url.pathname.slice("/api/arena/portada/".length));
         }
         if (url.pathname.startsWith("/api/arena/overlay/")) {
           return await leerOverlay(request, env, url.pathname.slice("/api/arena/overlay/".length));
