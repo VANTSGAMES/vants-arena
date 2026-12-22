@@ -55,8 +55,6 @@ function dialogoPase({ saldo, pase }, hacer) {
 // nuevo si se sabe.
 export function canje({ avisar, alCambiar, signal }) {
   let ocupado = false;
-  // Al cambiar de vista (el botón de atrás), el diálogo se va con ella.
-  const conVista = (d) => signal.addEventListener('abort', () => d.close(), { once: true });
 
   async function pase(boton) {
     if (ocupado) return;
@@ -66,7 +64,7 @@ export function canje({ avisar, alCambiar, signal }) {
     try {
       const actual = await pedirArena('canje', { signal });
       if (signal.aborted) return;
-      conVista(dialogoPase(actual, async () => {
+      dialogoPase(actual, async () => {
         try {
           const { dias, hasta, saldo } = await pedirArena('canje/pase', { cuerpo: {} });
           alCambiar(saldo);
@@ -75,7 +73,7 @@ export function canje({ avisar, alCambiar, signal }) {
           alCambiar();
           throw e;
         }
-      }));
+      });
     } catch (e) {
       if (!signal.aborted) avisar(mensaje(e?.codigo));
     } finally {
@@ -86,7 +84,7 @@ export function canje({ avisar, alCambiar, signal }) {
 
   function codigo(escrito = '') {
     avisar('');
-    conVista(dialogoForm({
+    dialogoForm({
       id: 'va-canje-codigo',
       titulo: 'Canjear un código VANTS',
       cuerpo: `<p>Los códigos los da VANTS en sus sorteos, eventos y avisos. Cada uno vale una vez por cuenta.</p>
@@ -101,7 +99,7 @@ export function canje({ avisar, alCambiar, signal }) {
         if (creditos) alCambiar();
         avisar(creditos ? `Código canjeado: +${entero(creditos)} créditos.` : 'Código canjeado. No daba créditos: su premio era de la web anterior.');
       },
-    }));
+    });
   }
 
   return { pase, codigo };
