@@ -3,8 +3,9 @@
 // de CS2 y VALORANT. Textos, títulos y diseño propios. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar».
-// VANTS no tiene sorteos ni rachas semanales: esos bloques de la referencia no se inventan.
+// La carrera de la semana sale de las partidas de Jugar. VANTS no tiene sorteos: ese bloque de la referencia no se inventa.
 import { esc } from './base.js';
+import { carrera } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { tarjeta } from './torneos.js';
 
@@ -15,6 +16,7 @@ const ICONOS = {
   jugadores: 'M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6m1 4q4 0 4 6',
   directo:
     'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10 M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16',
+  meta: 'M5 21V4 M5 4q4-2 7 0t7 0v10q-4 2-7 0t-7 0',
   trofeo: 'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6v4H9z',
   modos: 'M14.5 17.5 3 6V3h3l11.5 11.5 M13 19l6-6 M16 16l4 4 M19 21l2-2 M9.5 14.5 3 21 M6 18l-2-2',
   clips: 'M3 7l17-5 1 4L4 11Zm1 4h17v10H4zM8 6l3 3m3-5 3 3',
@@ -107,6 +109,10 @@ function plantilla(usuario) {
         ${cabecera('directo', 'En directo', 'Canales de Twitch y Kick de la comunidad de VANTS.')}
         <div data-bloque="directos">${cargando(2, 74)}</div>
       </div>
+    </div>
+    <div class="va-in-fila" data-bloque="carrera">
+      ${cabecera('meta', 'Carrera de la semana', 'De lunes a domingo, con las partidas que juegas en VANTS. Cada lunes se empieza de cero.')}
+      <div data-cuerpo>${cargando(1, 300)}</div>
     </div>
     <div class="va-in-fila" data-bloque="torneos">
       ${cabecera('trofeo', 'Torneos con premio', 'Torneos de CS2 y VALORANT publicados en VANTS; primero los que se están jugando.', ver('#torneos', 'Ver torneos'))}
@@ -262,7 +268,13 @@ function ranking(id, { ranking: datos }) {
 
 /* ------------------------------------------------------------------ vista */
 
+function deLaSemana({ ranking: datos }) {
+  if (datos === undefined) return cargando(1, 300);
+  return datos?.carrera ? carrera(datos.carrera.semana) : fallo('No se pudo cargar la carrera', 'ranking');
+}
+
 const BLOQUES = {
+  carrera: deLaSemana,
   cifras: cifras,
   directos: directos,
   torneos: torneos,
@@ -273,7 +285,7 @@ const BLOQUES = {
 const DEPENDE = {
   inicio: ['cifras', 'directos', 'jugadas'],
   torneos: ['cifras', 'torneos'],
-  ranking: ['ranking-cs2', 'ranking-valorant'],
+  ranking: ['carrera', 'ranking-cs2', 'ranking-valorant'],
 };
 
 async function leer(url, signal) {

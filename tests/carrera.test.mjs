@@ -1,0 +1,93 @@
+// La carrera de la semana y la del día: los puntos de las partidas terminadas en Jugar, dentro de GET /api/arena/ranking.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { tramos } from '../src/carrera.js';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { crearIntFalso } from './helpers/int-falso.mjs';
+import { entrar, JHOAN, OTRO } from './helpers/chat-falso.mjs';
+
+const MINUTO = 60000;
+const iso = (ms) => new Date(ms).toISOString();
+
+test('el día y la semana van con la hora de Venezuela, y la semana empieza el lunes', () => {
+  const en = (fecha) => {
+    const t = tramos(Date.parse(fecha));
+    return [t.dia.desde, t.dia.hasta, t.semana.desde, t.semana.hasta];
+  };
+  const semana = ['2026-12-21T04:00:00.000Z', '2026-12-28T04:00:00.000Z'];
+  assert.deepEqual(en('2026-12-22T11:48:00Z'), ['2026-12-22T04:00:00.000Z', '2026-12-23T04:00:00.000Z', ...semana]);
+  assert.deepEqual(en('2026-12-21T04:00:00Z'), ['2026-12-21T04:00:00.000Z', '2026-12-22T04:00:00.000Z', ...semana]);
+  assert.deepEqual(en('2026-12-28T03:59:59Z'), ['2026-12-27T04:00:00.000Z', '2026-12-28T04:00:00.000Z', ...semana]);
+});
+
+async function preparar(t) {
+  const int = crearIntFalso();
+  const e = await crearEntorno({ int });
+  t.after(() => e.dispose());
+  const sql = (texto, ...v) => e.db.prepare(texto).bind(...v).run();
+  let n = 0;
+  // La partida la forman `a` contra `b`, y se apunta `minutos` después.
+  const partida = async ({ modo = 'duelo', a, b, puntos = [13, 5], fin, minutos = 30, estado = 'terminada' }) => {
+    const id = 'p' + ++n;
+    await sql("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES (?, ?, 'latam-norte', 'Mirage', ?, ?, ?, ?, ?)",
+      id, modo, estado, ...puntos, iso(fin - minutos * MINUTO), iso(fin));
+    for (const [equipo, quienes] of [[1, a], [2, b]])
+      for (const sub of quienes) await sql('INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES (?, ?, ?, ?)', id, sub, equipo, 'Nick ' + sub.slice(-1));
+  };
+  const leer = async () => {
+    const texto = await (await fetch(e.url + '/api/arena/ranking')).text();
+    return { texto, c: JSON.parse(texto).carrera };
+  };
+  return { e, sql, partida, leer };
+}
+
+test('jugar suma uno y ganar suma tres, sin enseñar de quién es cada cuenta', async (t) => {
+  const { e, sql, partida, leer } = await preparar(t);
+  const vacia = (await leer()).c;
+  assert.deepEqual([vacia.semana.total, vacia.semana.jugadores, vacia.semana.duelos, vacia.dia.total, vacia.dia.jugadores], [0, [], [], 0, []]);
+
+  const jhoan = await entrar(e, JHOAN);
+  const otro = await entrar(e, OTRO);
+  const { alias } = (await jhoan.pedir('yo')).d.ficha;
+  await otro.pedir('yo');
+  const { pid } = (await jhoan.pedir('tarjeta/' + alias)).d.jugador;
+  await sql('UPDATE arena_fichas SET oculta = 1 WHERE pid <> ?', pid);
+
+  const hoy = Date.parse(vacia.dia.desde);
+  const lunes = Date.parse(vacia.semana.desde);
+  const sinFicha = 'google-oauth2|777';
+  await partida({ a: [JHOAN.sub], b: [OTRO.sub], fin: hoy });
+  await partida({ modo: 'pareja', a: [JHOAN.sub, sinFicha], b: [OTRO.sub, 'google-oauth2|8'], puntos: [4, 9], fin: hoy });
+  await partida({ a: [JHOAN.sub], b: [sinFicha], puntos: [12, 12], fin: hoy });
+  // No cuentan: la de la semana pasada, la que no se jugó y la que se apuntó nada más formarse.
+  await partida({ a: [OTRO.sub], b: [JHOAN.sub], fin: lunes - 1000 });
+  await partida({ a: [OTRO.sub], b: [JHOAN.sub], fin: hoy, estado: 'sin_resultado' });
+  await partida({ a: [OTRO.sub], b: [JHOAN.sub], fin: hoy, minutos: 4 });
+
+  const { c, texto } = await leer();
+  const [primero, segundo, tercero, cuarto] = c.semana.jugadores;
+  assert.equal(c.semana.total, 4);
+  assert.deepEqual([primero.pos, primero.pid, primero.puntos, primero.jugadas, primero.ganadas], [1, pid, 5, 3, 1]);
+  assert.equal(primero.nombre, 'Jhoan'); // el de su ficha, no el que tenía al jugar
+  // El que tiene el perfil oculto sale con su nombre, sin enlace a su perfil.
+  assert.deepEqual([segundo.pos, segundo.puntos, segundo.pid], [2, 4, undefined]);
+  assert.deepEqual([tercero.nombre, tercero.puntos, tercero.ganadas, tercero.pid], ['Nick 8', 3, 1, undefined]);
+  assert.deepEqual([cuarto.nombre, cuarto.puntos, cuarto.jugadas], ['Nick 7', 2, 2]);
+  assert.deepEqual(c.dia.jugadores, c.semana.jugadores);
+  // Los duelos llevan su propia cuenta.
+  assert.deepEqual(c.semana.duelos.map((j) => [j.nombre, j.puntos, j.jugadas]), [['Jhoan', 4, 2], [segundo.nombre, 1, 1], ['Nick 7', 1, 1]]);
+  assert.doesNotMatch(texto, /google-oauth2|"sub"/);
+});
+
+test('las dos cuentas de una persona suman juntas', async (t) => {
+  const { e, sql, partida, leer } = await preparar(t);
+  const jhoan = await entrar(e, JHOAN);
+  const { alias } = (await jhoan.pedir('yo')).d.ficha;
+  const { pid } = (await jhoan.pedir('tarjeta/' + alias)).d.jugador;
+  await sql("INSERT INTO arena_accesos (sub, pid) VALUES ('steam|1', ?)", pid);
+  const hoy = Date.parse((await leer()).c.dia.desde);
+  await partida({ a: [JHOAN.sub], b: ['google-oauth2|8'], fin: hoy });
+  await partida({ a: ['google-oauth2|8'], b: ['steam|1'], puntos: [2, 13], fin: hoy });
+  const { semana } = (await leer()).c;
+  assert.deepEqual(semana.jugadores.map((j) => [j.pid, j.puntos]), [[pid, 6], [undefined, 2]]);
+});

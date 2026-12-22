@@ -1,7 +1,8 @@
 // GET /api/arena/ranking — ranking real de la comunidad para la Arena.
-// Lee las dos tablas públicas de vants-integraciones (FACEIT de CS2 y rango de VALORANT) y
-// devuelve solo lo que se muestra. La XP antigua, los identificadores internos y los equipos
+// Lee las dos tablas públicas de vants-integraciones (FACEIT de CS2 y rango de VALORANT) y la carrera
+// de Jugar (src/carrera.js), y devuelve solo lo que se muestra. La XP antigua, los identificadores internos y los equipos
 // no salen. Al servicio no se le pasan cookies, cabeceras ni parámetros del cliente.
+import { leerCarrera } from "./carrera.js";
 import { json } from "./http.js";
 
 const MAXIMO = 100;
@@ -84,9 +85,16 @@ async function leerFuente(env, [url, clave, elegir]) {
 }
 
 export async function leerRanking(env) {
-  const [cs2, valorant] = await Promise.all([leerFuente(env, FUENTES.cs2), leerFuente(env, FUENTES.valorant)]);
-  if (!cs2 && !valorant) return json({ ok: false, error: "servicio_no_disponible" }, 503);
-  return new Response(JSON.stringify({ ok: true, cs2, valorant }), {
+  const [cs2, valorant, carrera] = await Promise.all([
+    leerFuente(env, FUENTES.cs2),
+    leerFuente(env, FUENTES.valorant),
+    leerCarrera(env).catch((e) => {
+      console.error("arena carrera", (e && e.stack) || e);
+      return null;
+    }),
+  ]);
+  if (!cs2 && !valorant && !carrera) return json({ ok: false, error: "servicio_no_disponible" }, 503);
+  return new Response(JSON.stringify({ ok: true, cs2, valorant, carrera }), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
   });
 }
