@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-premios",
+    fecha: "2026-12-22T23:18:00Z",
+    titulo: "La carrera de la semana ya da créditos VANTS",
+    resumen: "Cada lunes, los tres primeros se llevan 150, 100 y 50 créditos. Se abonan solos: basta con haber jugado contra tres rivales distintos durante la semana.",
+    enlace: "#ranking?semana",
+    arte: "crown",
+  },
+  {
     id: "mejora-invitar",
     fecha: "2026-12-22T22:55:00Z",
     titulo: "Invita a tus amigos a la sala con un clic",

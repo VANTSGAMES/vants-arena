@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tramos } from '../src/carrera.js';
+import { leerRanking } from '../src/ranking.js';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { entrar, JHOAN, OTRO } from './helpers/chat-falso.mjs';
@@ -73,7 +74,7 @@ test('jugar suma uno y ganar suma tres, sin enseñar de quién es cada cuenta', 
   assert.deepEqual([segundo.pos, segundo.puntos, segundo.pid], [2, 4, undefined]);
   assert.deepEqual([tercero.nombre, tercero.puntos, tercero.ganadas, tercero.pid], ['Nick 8', 3, 1, undefined]);
   assert.deepEqual([cuarto.nombre, cuarto.puntos, cuarto.jugadas], ['Nick 7', 2, 2]);
-  assert.deepEqual(c.dia.jugadores, c.semana.jugadores);
+  assert.deepEqual(c.dia.jugadores, c.semana.jugadores.map(({ premio, faltan, ...j }) => j));
   // Los duelos llevan su propia cuenta.
   assert.deepEqual(c.semana.duelos.map((j) => [j.nombre, j.puntos, j.jugadas]), [['Jhoan', 4, 2], [segundo.nombre, 1, 1], ['Nick 7', 1, 1]]);
   assert.doesNotMatch(texto, /google-oauth2|"sub"/);
@@ -90,4 +91,66 @@ test('las dos cuentas de una persona suman juntas', async (t) => {
   await partida({ a: ['google-oauth2|8'], b: ['steam|1'], puntos: [2, 13], fin: hoy });
   const { semana } = (await leer()).c;
   assert.deepEqual(semana.jugadores.map((j) => [j.pid, j.puntos]), [[pid, 6], [undefined, 2]]);
+});
+
+test('cobran los tres primeros que se han enfrentado a tres rivales distintos', async (t) => {
+  const { partida, leer } = await preparar(t);
+  const { carrera, hoy } = await leer().then(({ c }) => ({ carrera: c, hoy: Date.parse(c.dia.desde) }));
+  assert.deepEqual(carrera.premios, { creditos: [150, 100, 50], rivales: 3 });
+  // 1 gana cinco veces, siempre al mismo; 2 gana a tres distintos; 3 pierde con tres distintos.
+  for (let i = 0; i < 5; i++) await partida({ a: ['steam|1'], b: ['steam|9'], fin: hoy });
+  for (const rival of [4, 5, 6]) await partida({ a: ['steam|2'], b: ['steam|' + rival], fin: hoy });
+  for (const rival of [4, 5, 6]) await partida({ a: ['steam|3'], b: ['steam|' + rival], puntos: [1, 13], fin: hoy });
+  const { c } = await leer();
+  assert.deepEqual(c.semana.jugadores.slice(0, 2).map((j) => [j.nombre, j.puntos, j.premio, j.faltan]), [['Nick 1', 15, undefined, 2], ['Nick 2', 9, 150, undefined]]);
+  assert.deepEqual(c.semana.jugadores.filter((j) => j.premio).map((j) => [j.nombre, j.premio]), [['Nick 2', 150], ['Nick 3', 100]]);
+  assert.ok([...c.dia.jugadores, ...c.semana.duelos].every((j) => !('premio' in j || 'faltan' in j)), 'solo se premia la semana entera');
+});
+
+test('al cerrar la semana se piden los premios una vez, y si el servicio falla se vuelve a intentar', async (t) => {
+  const { e, partida } = await preparar(t);
+  const lunes = Date.parse('2026-12-28T04:00:00Z');
+  await fetch(e.url + '/api/arena/ranking'); // crea las tablas
+  for (const rival of [4, 5, 6]) await partida({ a: ['steam|2'], b: ['steam|' + rival], fin: lunes - 1000 });
+  for (const rival of [4, 5, 6]) await partida({ a: ['steam|3'], b: ['steam|' + rival], puntos: [1, 13], fin: lunes - 7 * 86400000 });
+  // Ya es de la semana nueva: no cuenta para la que se cierra.
+  for (const rival of [4, 5, 6]) await partida({ a: ['steam|7'], b: ['steam|' + rival], fin: lunes });
+
+  const pedidos = [];
+  let estado = 200;
+  const env = {
+    DB: e.db,
+    VANTS_INT: {
+      async fetch(request) {
+        const { hostname, pathname } = new URL(request.url);
+        if (hostname !== 'interno') return new Response('no', { status: 502 });
+        pedidos.push([request.method, pathname, await request.json()]);
+        return Response.json({ ok: estado === 200 }, { status: estado });
+      },
+    },
+  };
+  const visita = async (ahora) => {
+    t.mock.timers.setTime(ahora);
+    const tareas = [];
+    assert.equal((await leerRanking(env, { waitUntil: (p) => tareas.push(p) })).status, 200);
+    await Promise.all(tareas);
+    return pedidos.splice(0);
+  };
+  t.mock.method(console, 'error', () => {});
+  t.mock.timers.enable({ apis: ['Date'], now: lunes });
+
+  assert.deepEqual(await visita(lunes - 1000), [], 'la semana sigue abierta, y las de antes de haber premios no se pagan');
+  estado = 502;
+  const pedido = ['POST', '/premios/carrera', { semana: '2026-12-21', ganadores: [{ sub: 'steam|2', creditos: 150 }, { sub: 'steam|3', creditos: 100 }] }];
+  assert.deepEqual(await visita(lunes), [pedido]);
+  estado = 200;
+  assert.deepEqual(await visita(lunes + 1000), [pedido]);
+  assert.deepEqual(await visita(lunes + 2000), []);
+  const { pagarSemana } = await import('../src/carrera.js?otro-proceso');
+  await pagarSemana(env, lunes + 3000);
+  assert.deepEqual(pedidos, [], 'otro proceso también sabe que está pagada');
+  // Una semana sin nadie que cobre se cierra sin pedir nada.
+  await e.db.prepare('DELETE FROM arena_partida_jugadores').run();
+  assert.deepEqual(await visita(lunes + 7 * 86400000), []);
+  assert.deepEqual((await e.db.prepare('SELECT semana FROM arena_carrera_pagos ORDER BY semana').all()).results.map((f) => f.semana), ['2026-12-21', '2026-12-28']);
 });

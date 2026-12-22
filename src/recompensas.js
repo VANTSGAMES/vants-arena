@@ -7,6 +7,8 @@
 //   (repo VANTSGAMES/VANTS-web). Si cambian allí, se cambian aquí.
 // Lo de cada cuenta (créditos, racha, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
 // No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
+import { PREMIOS, RIVALES } from "./carrera.js";
+
 const MAXIMO = 12;
 
 const REGLAS = {
@@ -18,6 +20,7 @@ const REGLAS = {
     { motivo: "clip", creditos: 5 }, // clip publicado
   ],
   clipsDia: 3,
+  carrera: { creditos: PREMIOS, rivales: RIVALES }, // la única que no es una copia: es de src/carrera.js
   // Bono diario: de 10 (Gratis) a 50 (Socio) según el plan, +2 por cada día de racha hasta +12.
   bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
   pase: { coste: 500, dias: 7 }, // créditos por días de PASE S4

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { sembrarCarrera } from './helpers/carrera.mjs';
+import { sembrarCarrera, sembrarPremio } from './helpers/carrera.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|222', name: 'Nombre de acceso' };
@@ -137,14 +137,20 @@ test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la 
   const filas = panel.locator('ol.va-rk-lista > li');
   await filas.first().waitFor();
   assert.equal(await filas.count(), 2);
-  assert.match(await filas.nth(0).innerText(), /1[\s\S]*<b>Kira<\/b>[\s\S]*1 partida · 1 ganada[\s\S]*3\s*pts/i);
+  assert.match(await filas.nth(0).innerText(), /1[\s\S]*<b>Kira<\/b>[\s\S]*1 partida · 1 ganada · le faltan 2 rivales[\s\S]*3\s*pts/i);
   assert.equal(await filas.nth(0).locator('a').getAttribute('href'), '#u/' + 'a'.repeat(16));
   assert.match(await filas.nth(1).innerText(), /2[\s\S]*Runa[\s\S]*1 partida · 0 ganadas[\s\S]*1\s*pt/i);
   assert.equal(await filas.nth(1).locator('a').count(), 0);
   const datos = await panel.locator('dl.va-rk-datos').innerText();
   assert.match(datos, /2 jugadores/);
   assert.match(datos, /Cierra en\s*\d+ (día|h|min)/i);
-  assert.match(await panel.locator('aside').innerText(), /ganar, 3/);
+  assert.match(await panel.locator('aside').innerText(), /ganar, 3[\s\S]*150, 100 y 50 créditos VANTS[\s\S]*3 rivales distintos/);
+  assert.equal(await panel.getByText('+150 créditos').count(), 0);
+  await sembrarPremio(e);
+  await page.reload();
+  assert.match(await filas.filter({ hasText: '+150 créditos' }).innerText(), /Kira[\s\S]*3 partidas · 3 ganadas · \+150 créditos/);
+  await vista.getByRole('tab', { name: 'Día' }).click();
+  assert.doesNotMatch(await panel.innerText(), /créditos/, 'el día no da premios');
   assert.deepEqual(errores, []);
 });
 
