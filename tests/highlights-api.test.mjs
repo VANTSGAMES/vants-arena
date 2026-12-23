@@ -187,6 +187,29 @@ test('un clip de Allstar lleva a su autor, y los destacados salen marcados y sin
   assert.equal('siguiente' in datos, false);
 });
 
+test('el nombre, la foto y si hay enlace al perfil salen de la ficha del jugador', async (t) => {
+  const { e, s } = await entorno(t);
+  s.clips = [];
+  s.videos = [];
+  const [con, oculto, sinNada, sinFicha] = ['a1', 'b2', 'c3', 'd4'].map((x) => x.repeat(8));
+  await fetch(e.url + '/api/arena/jugador/' + con); // crea las tablas
+  const alta = "INSERT INTO arena_fichas (pid, alias, nick, foto, oculta, creada, actualizada) VALUES (?, ?, ?, ?, ?, '2026-12-01', '2026-12-01')";
+  await e.db.prepare(alta).bind(con, 'ana', 'Ana Nueva', 'https://img.test/nueva.png', 0).run();
+  await e.db.prepare(alta).bind(oculto, 'beto', 'Beto', null, 1).run();
+  s.allstar = [
+    allstar({ url: N(1), autor: 'Ana', pid: con, avatar: 'https://img.test/vieja.png' }), allstar({ url: N(2), autor: null, pid: oculto }),
+    allstar({ url: N(3), autor: null, pid: sinNada }), allstar({ url: N(4), autor: 'Dani', pid: sinFicha }), allstar({ url: N(5) }),
+  ];
+  const { highlights } = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.deepEqual(highlights.map((h) => [h.autor, h.jugador, h.avatar]), [
+    ['Ana Nueva', con, 'https://img.test/nueva.png'],
+    ['Beto', undefined, undefined], // su perfil está oculto
+    ['Jugador de VANTS', undefined, undefined], // todavía no tiene perfil
+    ['Dani', sinFicha, undefined],
+    [undefined, undefined, undefined],
+  ]);
+});
+
 test('«Cargar más» pide los que siguen, y ninguno se queda por el camino', async (t) => {
   const { e, s } = await entorno(t);
   const cursor = '2026-12-01T10:00:00Z_abc123';

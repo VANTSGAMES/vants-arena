@@ -101,9 +101,24 @@ const deAllstar = (lista) => (Array.isArray(lista) ? lista.map(clipAllstar) : []
 export const porFecha = (a, b) => (Date.parse(b.fecha) || Infinity) - (Date.parse(a.fecha) || Infinity) || 0;
 const COMUNIDAD = "https://int.vants.cc/allstar/comunidad";
 
-function responder(highlights, siguiente) {
+// El nombre y la foto de un jugador son los de su ficha de Arena, y solo hay enlace a su perfil si lo tiene y no está oculto.
+async function conFicha(env, highlights) {
+  const pids = [...new Set(highlights.map((h) => h.jugador).filter(Boolean))];
+  if (!pids.length) return highlights;
+  const { results } = await env.DB.prepare("SELECT pid, nick, foto, oculta FROM arena_fichas WHERE pid IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(pids)).all().catch(() => ({ results: [] })); // la tabla se crea con la primera ficha
+  const fichas = new Map(results.map((f) => [f.pid, f]));
+  return highlights.map((h) => {
+    if (!h.jugador) return h;
+    const f = fichas.get(h.jugador);
+    const enlace = f ? !f.oculta : !!h.autor;
+    return limpio({ ...h, autor: f?.nick ?? h.autor ?? "Jugador de VANTS", avatar: f ? f.foto : h.avatar ?? null, jugador: enlace ? h.jugador : null });
+  });
+}
+
+async function responder(env, highlights, siguiente) {
   const vistos = new Set();
-  const unicos = highlights.filter((h) => h && !vistos.has(h.id) && vistos.add(h.id));
+  const unicos = await conFicha(env, highlights.filter((h) => h && !vistos.has(h.id) && vistos.add(h.id)));
   return new Response(JSON.stringify({ ok: true, highlights: unicos, ...(CURSOR.test(siguiente) && { siguiente }) }), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
   });
@@ -113,7 +128,7 @@ function responder(highlights, siguiente) {
 export async function leerHighlights(env, antes = null) {
   if (CURSOR.test(antes)) {
     const mas = await leer(env.VANTS_INT, `${COMUNIDAD}?antes=${encodeURIComponent(antes)}`);
-    return mas ? responder(deAllstar(mas.clips), mas.siguiente) : json({ ok: false, error: "servicio_no_disponible" }, 503);
+    return mas ? responder(env, deAllstar(mas.clips), mas.siguiente) : json({ ok: false, error: "servicio_no_disponible" }, 503);
   }
   const [clips, allstar, youtube] = await Promise.all([
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
@@ -127,5 +142,5 @@ export async function leerHighlights(env, antes = null) {
     ...deAllstar(allstar?.clips),
   ].filter(Boolean);
   const videos = Array.isArray(youtube?.videos) ? youtube.videos.map(videoYoutube) : [];
-  return responder([...jugadas.sort(porFecha), ...videos.slice(0, Math.max(0, MAXIMO - jugadas.length))], allstar?.siguiente);
+  return responder(env, [...jugadas.sort(porFecha), ...videos.slice(0, Math.max(0, MAXIMO - jugadas.length))], allstar?.siguiente);
 }
