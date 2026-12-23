@@ -278,7 +278,7 @@ Pendiente:
     reproductor (`public/arena/allstar.js`), que solo se carga al pulsar. Cada clip gasta créditos de Allstar.
     **Pedir un clip no es gratis**: solo con un plan de pago (decisión del propietario). Se pide en «Tus clips»
     (`public/arena/clips.js`) pegando el enlace de descarga que da Steam (`replayN.valve.net`); `/api/arena/clips`
-    (`src/clips.js`) lo pasa a `vants-integraciones` (`/allstar/pedir` y `/allstar/mios`), que comprueba el plan y el
-    límite (3 cada siete días con PRO, 6 con CREATOR o SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`.
-    Falta: las partidas de FACEIT (permiso de descargas de FACEIT) y pedir la jugada de un jugador concreto (hay que
-    leer el manual de Allstar, que pide iniciar sesión).
+    (`src/clips.js`) lo pasa a `vants-integraciones` (`/allstar/pedir` y `/allstar/mios`), que comprueba el plan, el
+    Steam vinculado (Allstar busca al jugador por su SteamID) y el límite (3 cada siete días con PRO, 6 con CREATOR o
+    SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`.
+    Falta: las partidas de FACEIT (permiso de descargas de FACEIT).

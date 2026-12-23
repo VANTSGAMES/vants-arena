@@ -67,7 +67,7 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
     <ul>${p.da.map((t) => ventaja(t)).join('')}
       ${ventaja(`Bono diario de ${p.bono} créditos`, `<small>Hasta ${p.bono + RACHA} si entras siete días seguidos</small>`)}
       ${ventaja(`Guarda hasta ${p.tope} créditos`)}
-      ${p.clips ? ventaja(`${p.clips} clips a la semana de tus partidas de CS2`, '<small>El vídeo de la mejor jugada, creado con Allstar</small>') : ''}</ul>
+      ${p.clips ? ventaja(`${p.clips} clips a la semana de tus partidas de CS2`, '<small>El vídeo de tu mejor jugada, creado con Allstar</small>') : ''}</ul>
     ${botones(p, conSesion)}
   </article>`;
 

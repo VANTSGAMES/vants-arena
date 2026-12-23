@@ -30,7 +30,7 @@ test('con un plan de pago pides el clip de una partida, ves que se está creando
   await lista(vista).getByText('Todavía no tienes clips').waitFor();
   await vista.getByRole('button', { name: 'Pedir clip' }).click();
   // Antes de pedirlo se sabe qué sale, dónde se ve y de dónde sacar el enlace.
-  assert.match(await dialogo.innerText(), /mejor jugada de la partida[\s\S]*aunque no sea tuya[\s\S]*Highlights/i);
+  assert.match(await dialogo.innerText(), /con tu cuenta de Steam[\s\S]*tu mejor jugada[\s\S]*Highlights/i);
   const steam = dialogo.getByRole('link', { name: 'tus partidas en Steam' });
   assert.equal(await steam.getAttribute('href'), 'https://steamcommunity.com/my/gcpd/730/?tab=matchhistorypremier');
   assert.equal(await steam.getAttribute('target'), '_blank');
@@ -72,6 +72,13 @@ test('sin plan de pago se dice cómo conseguirlo y no hay botón', async (t) => 
   const { vista } = await preparar(t, { inicial: { limite: 0 } });
   assert.match(await vista.innerText(), /3 clips a la semana con PRO y 6 con CREATOR/);
   assert.equal(await vista.getByRole('link', { name: 'Ver planes' }).getAttribute('href'), '#planes');
+  assert.equal(await vista.getByRole('button', { name: 'Pedir clip' }).count(), 0);
+});
+
+test('sin Steam vinculado se lleva a vincularlo antes de pedir', async (t) => {
+  const { vista } = await preparar(t, { inicial: { steam: false } });
+  assert.match(await vista.innerText(), /Vincula tu cuenta de Steam/);
+  assert.equal(await vista.getByRole('link', { name: 'Vincular Steam' }).getAttribute('href'), '#configuracion/conexiones?steam');
   assert.equal(await vista.getByRole('button', { name: 'Pedir clip' }).count(), 0);
 });
 

@@ -17,9 +17,10 @@ const mensaje = mensajes({
   sin_sesion: 'Tu sesión ha terminado. Vuelve a entrar para pedir el clip.',
   demo_invalida: 'Ese no es el enlace de descarga de una partida de Steam. Empieza por http://replay y acaba en .dem.bz2.',
   demo_caducada: 'Esa partida ya no está en los servidores de Valve. Prueba con una más reciente.',
-  demo_rechazada: 'Allstar no ha podido leer esa partida. Prueba con otra: esta no cuenta en tu límite.',
+  demo_rechazada: 'Allstar no ha podido leer esa partida o no te ha encontrado en ella. Prueba con otra: esta no cuenta en tu límite.',
   ya_pedida: 'Ya has pedido el clip de esa partida.',
   limite_semanal: 'Ya has pedido todos tus clips de esta semana.',
+  steam_requerido: 'Vincula tu cuenta de Steam en Configuración para que Allstar encuentre tus jugadas.',
   plan_requerido: 'Pedir clips va con los planes PRO y CREATOR.',
 });
 
@@ -96,11 +97,11 @@ function pedirClip(alPedirlo) {
     id: 'va-pedir-clip',
     titulo: 'Pedir clip',
     cuerpo: `<ol class="va-clips-pasos">
-        <li>Abre <a href="${PARTIDAS}" target="_blank" rel="noopener noreferrer">tus partidas en Steam</a> y busca una reciente.</li>
+        <li>Abre <a href="${PARTIDAS}" target="_blank" rel="noopener noreferrer">tus partidas en Steam</a> y busca una reciente en la que jugaras.</li>
         <li>En su botón de descarga, haz clic derecho y copia la dirección del enlace.</li>
         <li>Pégala aquí.</li></ol>
       <label>Enlace de la partida<input name="demo" required maxlength="300" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://replay….valve.net/730/….dem.bz2"></label>
-      <p>Allstar hace el vídeo de la mejor jugada de la partida, aunque no sea tuya. Lo verás aquí y también saldrá en Highlights. Las partidas de FACEIT todavía no valen.</p>`,
+      <p>Allstar te busca en la partida con tu cuenta de Steam y hace el vídeo de tu mejor jugada. Lo verás aquí y también saldrá en Highlights. Las partidas de FACEIT todavía no valen.</p>`,
     boton: 'Pedir clip',
     cancelar: 'Cancelar',
     valido: ({ demo }) => demo.trim() !== '',
@@ -118,11 +119,13 @@ const cuantos = (n) => `${n} ${n === 1 ? 'clip' : 'clips'}`;
 // Lo que puedes pedir. `c` es lo que dice /api/arena/clips, o null si no se sabe (sin sesión o con fallo).
 function cupo(caja, c, alPedir) {
   const quedan = c ? c.limite - c.usados : 0;
-  let texto = 'El vídeo de la mejor jugada de una partida: 3 clips a la semana con PRO y 6 con CREATOR.';
-  if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${cuantos(quedan)} esta semana.`;
+  const sinSteam = quedan > 0 && !c.steam;
+  let texto = 'El vídeo de tu mejor jugada en una partida: 3 clips a la semana con PRO y 6 con CREATOR.';
+  if (sinSteam) texto = 'Vincula tu cuenta de Steam para que Allstar encuentre tus jugadas.';
+  else if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${cuantos(quedan)} esta semana.`;
   else if (c?.limite) texto = `Ya has pedido ${c.limite === 1 ? 'tu clip' : `tus ${c.limite} clips`} de esta semana.${c.vuelve ? ` Podrás pedir otro el ${DIA.format(new Date(c.vuelve))}.` : ''}`;
   caja.innerHTML = `<img src="/ui/cs2.webp" alt=""><div><strong>Clips de tus partidas de CS2</strong><p>${texto}</p></div>
-    ${quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
+    ${sinSteam ? '<a href="#configuracion/conexiones?steam" class="va-btn va-accent">Vincular Steam</a>' : quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
   caja.querySelector('button')?.addEventListener('click', alPedir);
 }
 

@@ -31,7 +31,7 @@ test('GET: lo que te queda y tus clips, solo con enlaces de Allstar', async (t) 
   ] });
   const r = await pedir('clips');
   assert.deepEqual([r.status, r.cache], [200, 'no-store']);
-  assert.deepEqual(r.d, { ok: true, limite: 3, usados: 3, vuelve: '2026-12-30T05:00:00.000Z', clips: [
+  assert.deepEqual(r.d, { ok: true, limite: 3, usados: 3, steam: true, vuelve: '2026-12-30T05:00:00.000Z', clips: [
     { estado: 'creando', fecha: '2026-12-23T05:00:00.000Z' },
     { estado: 'listo', fecha: '2026-12-22T23:20:01.000Z', titulo: 'Nuke 3K', poster: LISTO.miniatura, enlace: LISTO.url, id: 'allstar-6b2b0343cbbdb485ae3f0dc5' },
     { estado: 'listo', fecha: '2026-12-22T23:20:01.000Z', titulo: 'Nuke 3K', enlace: LISTO.url.replace('6b2b', '7c2b'), id: 'allstar-7c2b0343cbbdb485ae3f0dc5' },
@@ -43,7 +43,7 @@ test('POST pedir: pasa el enlace y enseña por qué no, si no se puede', async (
   const { estado, pedir } = await crear(t);
   assert.deepEqual((await pedir('clips/pedir', { demo: ` ${DEMO} `, sub: 'otro' })).d, { ok: true });
   assert.deepEqual(estado.pedidas, [DEMO]);
-  for (const [codigo, status] of [['demo_invalida', 400], ['plan_requerido', 403], ['ya_pedida', 409], ['demo_caducada', 410], ['demo_rechazada', 422], ['limite_semanal', 429]]) {
+  for (const [codigo, status] of [['demo_invalida', 400], ['plan_requerido', 403], ['steam_requerido', 409], ['ya_pedida', 409], ['demo_caducada', 410], ['demo_rechazada', 422], ['limite_semanal', 429]]) {
     estado.rechazo = [codigo, status];
     const r = await pedir('clips/pedir', { demo: DEMO });
     assert.deepEqual([r.status, r.d], [status, { ok: false, error: codigo }]);

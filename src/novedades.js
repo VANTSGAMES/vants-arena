@@ -17,7 +17,7 @@ const MEJORAS = [
     id: "mejora-pedir-clips",
     fecha: "2026-12-23T05:45:00Z",
     titulo: "Pide el clip de tus partidas de CS2",
-    resumen: "Pega el enlace de una partida de Steam y Allstar hace el vídeo de la mejor jugada. Tienes 3 clips a la semana con PRO y 6 con CREATOR.",
+    resumen: "Pega el enlace de una partida de Steam y Allstar hace el vídeo de tu mejor jugada. Tienes 3 clips a la semana con PRO y 6 con CREATOR.",
     enlace: "#cs2/clips/manage",
     arte: "player",
   },
