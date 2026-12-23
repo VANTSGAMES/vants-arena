@@ -4,10 +4,13 @@ compatibility_date = "2026-08-01"
 account_id = "8f2424e95fec4860e19257226f209fbc"
 
 # Dominios: vants.cc, www.vants.cc (redirige a vants.cc) y arena.vants.cc apuntan a este Worker.
+# fn.vants.cc solo recoge la vuelta de FACEIT al vincular una cuenta y la pasa a vants.cc. No quitarlo mientras
+# FACEIT tenga guardada esa dirección: sin él, nadie puede vincular su FACEIT.
 routes = [
   { pattern = "vants.cc", custom_domain = true },
   { pattern = "www.vants.cc", custom_domain = true },
   { pattern = "arena.vants.cc", custom_domain = true },
+  { pattern = "fn.vants.cc", custom_domain = true },
 ]
 
 [assets]

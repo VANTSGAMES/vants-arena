@@ -77,6 +77,10 @@ const SERVICIOS = [
   },
 ];
 
+// La vuelta de vincular una cuenta. FACEIT devuelve al jugador a la dirección que tiene guardada, que es la de
+// fn.vants.cc, aunque el vinculador pida la de vants.cc; sin ese dominio la cuenta nunca llegaba a vincularse.
+const VUELTA_VINCULAR = "/fn/linker/api/link/callback";
+
 function desconocida() {
   return json({ ok: false, error: "no_encontrado" }, 404);
 }
@@ -117,6 +121,14 @@ export default {
     if (hostname === "www.vants.cc") {
       if (!lectura) return metodoIncorrecto("GET, HEAD");
       return Response.redirect("https://vants.cc" + pathname + url.search, 301);
+    }
+    if (hostname === "fn.vants.cc") {
+      if (request.method !== "GET" || pathname !== VUELTA_VINCULAR) return desconocida();
+      // La consulta lleva un código de un solo uso: ni caché ni Referer.
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://vants.cc" + pathname + url.search, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+      });
     }
     const prueba = hostname === "vants-web.vants.workers.dev";
     if (!prueba && hostname !== "vants.cc" && hostname !== "arena.vants.cc") return desconocida();

@@ -10,6 +10,7 @@ delega el resto en la Arena de `src/worker.js`. Es el único archivo de desplieg
 | --- | --- |
 | vants.cc y arena.vants.cc | Arena, login (`/auth/*` de la lista), descubrimiento OIDC, `/api/arena/*` y la lista cerrada de rutas antiguas. Las páginas que Arena no tiene pasan al Worker `vants` con su host. |
 | www.vants.cc | GET y HEAD redirigen (301) a vants.cc con la consulta. Las escrituras reciben 405. |
+| fn.vants.cc | Solo `GET /fn/linker/api/link/callback` (la vuelta de FACEIT al vincular) redirige (302) a vants.cc con la consulta. Lo demás, 404. |
 | vants-web.vants.workers.dev | Portada, estáticos y salud. Sin sesión, sin API de jugador y sin rutas antiguas. |
 | Cualquier otro | 404. |
 
