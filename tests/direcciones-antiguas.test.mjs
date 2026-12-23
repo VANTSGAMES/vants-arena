@@ -34,6 +34,11 @@ const CON_SECCION = {
   '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
   '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
+  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig'],
+  // La vuelta de Stripe.
+  '/#planes?pago=hecho': ['/membresias?paid=pro', '/transacciones?paid=pase'],
+  '/#planes?pago=cancelado': ['/membresias?paid=cancel', '/transacciones?paid=cancel'],
+  '/#configuracion/plan': ['/transacciones'],
   '/entrar': ['/registro', '/recuperar'],
   '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
   '/descargas': ['/descargar'],
@@ -41,8 +46,7 @@ const CON_SECCION = {
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
-const SIN_SECCION = ['/recargar', '/membresias',
-  '/transacciones', '/clips', '/clips/publicar',
+const SIN_SECCION = ['/tienda', '/clips', '/clips/publicar',
   '/control', '/publicar', '/perfil/creditos?youtube=ok'];
 
 async function preparar(t) {

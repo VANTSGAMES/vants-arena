@@ -9,6 +9,7 @@ import { torneos } from './torneos.js';
 import { inicio } from './inicio.js';
 import { equipos } from './equipos.js';
 import { highlights } from './highlights.js';
+import { planes } from './planes.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
 import { jugador, rutaJugador } from './jugador.js';
@@ -73,11 +74,12 @@ export function iniciar(datos) {
     const plantillas = ruta === 'equipos';
     const muro = ruta === 'cs2/clips';
     const premios = ruta === 'recompensas';
+    const tarifas = ruta === 'planes';
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || noticias || ayuda || !!ficha || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || !!ficha || rutasCuenta.includes(ruta);
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
@@ -92,6 +94,7 @@ export function iniciar(datos) {
     else if (plantillas) equipos(page, usuario, anterior.signal);
     else if (muro) highlights(page, usuario, anterior.signal);
     else if (premios) recompensas(page, usuario, anterior.signal);
+    else if (tarifas) planes(page, usuario, anterior.signal);
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);

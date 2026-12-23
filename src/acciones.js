@@ -23,6 +23,12 @@ const sesionDe = (request) => {
 // Texto de un formulario: sin espacios a los lados y nunca más largo que `max`.
 export const campo = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+// Los servicios guardan las fechas en UTC sin decirlo ("2026-12-29 10:00:00"). Sale en ISO, o null si no es una fecha.
+export function fechaDeServicio(v) {
+  const ms = typeof v === "string" ? Date.parse(/[TZ]/.test(v) ? v : v.replace(" ", "T") + "Z") : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
 // Cuerpo JSON (un objeto) de como mucho `max` caracteres.
 export async function leerCuerpo(request, max = 4000) {
   if (Number(request.headers.get("Content-Length")) > max * 4) fallo(413, "cuerpo_grande");

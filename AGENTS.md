@@ -254,6 +254,11 @@ Pendiente:
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
     Soporte de verdad (`#soporte`, `public/arena/soporte.js`): enviar una consulta, ver las tuyas con su estado y ayuda
     rápida; `#soporte?disputa` (y `?cuenta`, `?torneos`, `?pagos`…) llega con el tema elegido.
+    Planes (`#planes`, `public/arena/planes.js`; tu plan, en `/api/arena/planes`, `src/planes.js`, y en Configuración → Plan y
+    pagos): solo se enseña lo que cada plan da ya en esta web. **La compra está cerrada**: `vants-functions` cobra, pero no
+    activa el plan en ninguna cuenta (D1 rechaza su INSERT), da 30 días de PASE S4 en vez de 180 y no registra las
+    renovaciones. El arreglo está en `VANTS-web` (`script/ci/parchear-pagos.mjs`, workflow `functions-pagos.yml`) y lo
+    publica solo el propietario. Hasta entonces no se pone ningún botón de compra. La vuelta de Stripe (`/membresias?paid=…`) abre `#planes?pago=hecho` o `?pago=cancelado`.
     Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
@@ -268,4 +273,6 @@ Pendiente:
     `VANTS-web`), recibe los avisos en `vants.cc/int/allstar/webhook` y guarda su estado en `integ_allstar_clips`. Los
     listos salen en Highlights (`/allstar/clips`, interna) mezclados por fecha con los de la comunidad, en su
     reproductor (`public/arena/allstar.js`), que solo se carga al pulsar. Cada clip gasta créditos de Allstar.
+    **Pedir un clip no es gratis**: solo con un plan de pago (decisión del propietario). Quien haga la ruta para pedirlos
+    comprueba el plan en el servidor antes de llamar a `crearClip`.
     Falta: desde dónde se pide y de qué partidas (hace falta un enlace público a la demo).

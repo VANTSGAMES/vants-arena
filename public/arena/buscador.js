@@ -13,6 +13,7 @@ const SECCIONES = [
   ['Highlights', 'cs2/clips', 'clips'],
   ['Recompensas', 'recompensas', 'regalo'],
   ['Canjear un código', 'recompensas?codigo', 'regalo'],
+  ['Planes', 'planes', 'medalla'],
   ['Novedades', 'novedades', 'campana'],
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],

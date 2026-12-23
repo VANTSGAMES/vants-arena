@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-planes",
+    fecha: "2026-12-23T01:10:00Z",
+    titulo: "Planes: compara lo que te da cada uno",
+    resumen: "Compara Gratis, PASE S4, VANTS PRO y VANTS CREATOR con lo que dan hoy en la web, mira cuál tienes y revisa tus compras en Plan y pagos. La compra con tarjeta se abrirá muy pronto.",
+    enlace: "#planes",
+    arte: "store",
+  },
+  {
     id: "mejora-allstar",
     fecha: "2026-12-22T23:30:00Z",
     titulo: "Las mejores jugadas de CS2, ahora en Highlights",
