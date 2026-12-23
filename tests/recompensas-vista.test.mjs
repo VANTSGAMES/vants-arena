@@ -101,7 +101,7 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   const panel = vista.getByRole('tabpanel');
   const sorteos = seccion(panel, 'Sorteos');
   await tarjetas(sorteos).first().waitFor();
-  assert.deepEqual((await panel.locator('h2').allTextContents()).map((s) => s.trim()), ['Sorteos', 'Gana créditos', 'Canjea tus créditos']);
+  assert.deepEqual((await panel.locator('h2').allTextContents()).map((s) => s.trim()), ['Sorteos', 'Gana créditos', 'Canjea un código']);
 
   assert.equal(await tarjetas(sorteos).count(), 1, 'solo los sorteos próximos, sin otros eventos');
   const sorteo = tarjetas(sorteos).first();
