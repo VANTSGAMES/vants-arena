@@ -75,8 +75,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const metodo = request.method.toUpperCase();
-    // Las rutas de la cuenta no se atienden en workers.dev, salvo en la vista previa, que no toca nada real.
-    const sinCuenta = url.hostname.endsWith(".workers.dev") && !env.VISTA_PREVIA;
 
     const www = redireccionWww(url);
     if (www) return www;
@@ -94,7 +92,7 @@ export default {
     // Rutas de la cuenta que también hacen cosas: consulta GET y acciones POST, con la sesión en Authorization.
     for (const [base, atender] of CON_ACCIONES) {
       if (url.pathname !== base && !url.pathname.startsWith(base + "/")) continue;
-      if (sinCuenta) return json({ ok: false, error: "no_encontrado" }, 404);
+      if (url.hostname.endsWith(".workers.dev")) return json({ ok: false, error: "no_encontrado" }, 404);
       try {
         return await atender(request, env, url.pathname.slice(base.length + 1));
       } catch (e) {
@@ -107,7 +105,7 @@ export default {
       if (metodo !== "GET") return json({ ok: false, error: "Solo GET" }, 405);
       try {
         if (url.pathname.startsWith("/api/arena/cuenta/")) {
-          if (sinCuenta) return json({ ok: false, error: "no_encontrado" }, 404);
+          if (url.hostname.endsWith(".workers.dev")) return json({ok:false,error:"no_encontrado"},404);
           return await leerCuenta(request, env, url.pathname.slice("/api/arena/cuenta/".length));
         }
         if (url.pathname.startsWith("/api/arena/novedades/")) {

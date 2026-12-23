@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-clips-allstar",
+    fecha: "2026-12-23T09:59:00Z",
+    titulo: "Tus clips de Allstar salen solos en VANTS",
+    resumen: "Vincula Steam y Discord en Conexiones y entra en el servidor de VANTS: tus clips de CS2 en Allstar aparecen en Highlights y en tu perfil. Puedes ocultar los que quieras.",
+    enlace: "#cs2/clips",
+    arte: "player",
+  },
+  {
     id: "mejora-pedir-clips",
     fecha: "2026-12-23T05:45:00Z",
     titulo: "Pide el clip de tus partidas de CS2",
