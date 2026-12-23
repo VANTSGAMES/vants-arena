@@ -1200,6 +1200,27 @@ dialog.va [data-close]:not(.va-btn) {
   width: 48px;
   height: 48px;
 }
+.va-allstar-tuyos {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.va-allstar-tuyos[hidden] {
+  display: none;
+}
+.va-allstar-tuyos > div:nth-child(2) {
+  flex: 1 1 240px;
+}
+.va-allstar-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.va-library [data-oculto] .va-clip-video {
+  opacity: 0.45;
+}
+.va-library [role='status']:empty {
+  display: none;
+}
 .va-clips-pasos {
   margin: 14px 0 0;
   padding-left: 20px;
@@ -3780,6 +3801,10 @@ small.endtime {
   height: 22px;
   object-fit: contain;
 }
+#va-page .va-cx-logo svg {
+  width: 22px;
+  height: 22px;
+}
 #va-page .va-cx-reintentar {
   margin-top: 12px;
 }
@@ -3804,9 +3829,13 @@ small.endtime {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) auto;
   }
-  #va-page .va-cx-cuenta > .va-chip + .va-btn {
+  #va-page .va-cx-cuenta > .va-chip + .va-btn,
+  #va-page .va-cx-allstar > .va-btn {
     grid-column: 2 / -1;
     justify-self: start;
+  }
+  #va-page .va-cx-allstar > div {
+    grid-column: 2 / -1;
   }
 }
 
@@ -4303,6 +4332,24 @@ small.endtime {
   flex: none;
   margin: 12px 0 0;
 }
+#va-page .va-hl-filtros {
+  flex: none;
+  margin-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#va-page .va-hl-filtros[hidden] {
+  display: none;
+}
+#va-page .va-hl-filtros button {
+  flex: none;
+}
+.va-hl-mas {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  scroll-snap-align: start;
+}
 .va-hl-panel {
   display: flex;
   flex: 1;
@@ -4339,6 +4386,9 @@ small.endtime {
   display: grid;
   gap: 16px;
   width: min(100%, 1048px, calc((100dvh - 260px) * 16 / 9));
+}
+.va-hl-filtros:not([hidden]) + .va-hl-panel .va-hl-marco {
+  width: min(100%, 1048px, calc((100dvh - 306px) * 16 / 9));
 }
 .va-hl-video {
   position: relative;
@@ -4515,6 +4565,17 @@ small.endtime {
   gap: 12px;
   min-width: 0;
 }
+.va-hl-autor a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.va-hl-autor a:hover b {
+  color: var(--lime);
+}
 .va-hl-autor b {
   overflow: hidden;
   font:
@@ -4616,6 +4677,15 @@ small.endtime {
     600 12px Chakra,
     sans-serif;
 }
+.va-hl-destacado {
+  padding: 3px 8px;
+  color: #0a0a0b;
+  background: var(--lime);
+  border-radius: 4px;
+  font:
+    700 12px Chakra,
+    sans-serif;
+}
 #va-page .va-hl-meta {
   margin: 0;
   color: var(--soft);
@@ -4685,15 +4755,17 @@ small.endtime {
   #va-page section.va-hl {
     height: calc(100dvh - 135px);
   }
-  .va-hl-marco {
-    width: min(100%, calc((100dvh - 365px) * 16 / 9));
+  .va-hl-marco,
+  .va-hl-filtros:not([hidden]) + .va-hl-panel .va-hl-marco {
+    width: min(100%, calc((100dvh - 411px) * 16 / 9));
   }
 }
 @media (max-width: 700px) {
   .va-hl-item {
     padding: 8px 0;
   }
-  .va-hl-marco {
+  .va-hl-marco,
+  .va-hl-filtros:not([hidden]) + .va-hl-panel .va-hl-marco {
     position: relative;
     display: block;
     width: 100%;
@@ -5786,6 +5858,12 @@ small.endtime {
   list-style: none;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
+}
+#va-page [data-pf='allstar']:not(:empty) {
+  margin-bottom: 16px;
+}
+#va-page [data-pf='allstar']:not(:empty) + [data-pf='jugadas']:has(> .va-pf-vacio) {
+  display: none;
 }
 #va-page .va-pf-clips li {
   position: relative;
@@ -8011,7 +8089,7 @@ dialog.va-lg-detalle .va-lg-insignia {
   overflow: hidden;
   background: #0f0f11;
 }
-#va-page .va-fi-video video {
+#va-page .va-fi-video :is(video, img) {
   display: block;
   width: 100%;
   height: 100%;

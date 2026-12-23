@@ -1,10 +1,11 @@
-// Tus clips (#cs2/clips/manage). Dos tipos:
+// Tus clips (#cs2/clips/manage). Tres tipos:
+// - Los que ya tienes en Allstar: salen solos, y aquí se ocultan uno a uno o todos (conectarlo: Configuración › Conexiones).
 // - Los de tus partidas de CS2, que crea y guarda Allstar: se piden aquí con el enlace de descarga que da Steam
 //   (/api/arena/clips, src/clips.js) y se ven solo en su reproductor. Van con los planes de pago.
 // - Los que publicas desde VANTS PC (/api/arena/cuenta/clips). Desde la web no se suben vídeos.
 // El editor que hubo aquí guardaba los vídeos solo en el navegador (IndexedDB «vants-arena-clips»). Quien los tenga
 // los sigue viendo aquí para descargarlos o borrarlos.
-import { reproductorAllstar } from './allstar.js';
+import { buscarClips, conectado, plural, porQueNo, reproductorAllstar, textoConexion, textoNuevos } from './allstar.js';
 import { pedirArena } from './api.js';
 import { cabecera, dialogoForm, entrarYVolver, esc, icono, mensajes, tabs, vacio } from './base.js';
 
@@ -115,26 +116,45 @@ function pedirClip(alPedirlo) {
   d.querySelector('ol a').addEventListener('click', (e) => e.stopPropagation());
 }
 
-const cuantos = (n) => `${n} ${n === 1 ? 'clip' : 'clips'}`;
 // Lo que puedes pedir. `c` es lo que dice /api/arena/clips, o null si no se sabe (sin sesión o con fallo).
 function cupo(caja, c, alPedir) {
   const quedan = c ? c.limite - c.usados : 0;
   const sinSteam = quedan > 0 && !c.steam;
   let texto = 'El vídeo de tu mejor jugada en una partida: 3 clips a la semana con PRO y 6 con CREATOR.';
   if (sinSteam) texto = 'Vincula tu cuenta de Steam para que Allstar encuentre tus jugadas.';
-  else if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${cuantos(quedan)} esta semana.`;
+  else if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${plural(quedan)} esta semana.`;
   else if (c?.limite) texto = `Ya has pedido ${c.limite === 1 ? 'tu clip' : `tus ${c.limite} clips`} de esta semana.${c.vuelve ? ` Podrás pedir otro el ${DIA.format(new Date(c.vuelve))}.` : ''}`;
   caja.innerHTML = `<img src="/ui/cs2.webp" alt=""><div><strong>Clips de tus partidas de CS2</strong><p>${texto}</p></div>
     ${sinSteam ? '<a href="#configuracion/conexiones?steam" class="va-btn va-accent">Vincular Steam</a>' : quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
   caja.querySelector('button')?.addEventListener('click', alPedir);
 }
 
-function deAllstar(c, i) {
-  if (c.estado === 'listo') {
-    return `<section><div class="va-clip-video">${c.poster ? `<img src="${esc(c.poster)}" alt="" loading="lazy">` : ''}
-        <button type="button" data-ver="${i}" aria-label="Ver ${esc(c.titulo)}">${icono('play')}</button></div>
-      <div><small>CS2 · Creado con Allstar</small><h3>${esc(c.titulo)}</h3></div></section>`;
-  }
+// Tu conexión con Allstar y lo que se puede hacer con tus clips de allí. Sin saber cómo está, no sale.
+function tarjetaAllstar(caja, c) {
+  caja.hidden = !c;
+  if (!c) return;
+  const lista = conectado(c);
+  const detalle = `${lista ? '' : 'Si usas Allstar, tus jugadas de CS2 salen solas aquí, en tu perfil y en Highlights. '}${textoConexion(c)}`;
+  caja.innerHTML = `<span class="va-cx-logo">${icono('clips')}</span>
+    <div><strong>Tus clips de Allstar</strong><p>${detalle}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
+    <div class="va-allstar-botones">${
+      lista
+        ? `${c.clips ? `<button type="button" class="va-btn" data-todos>${c.visible ? 'Ocultar todos' : 'Mostrarlos'}</button>` : ''}<button type="button" class="va-btn va-accent" data-traer>Buscar clips</button>`
+        : '<a class="va-btn va-accent" href="#configuracion/conexiones?allstar">Conectar Allstar</a>'
+    }</div>`;
+}
+
+const deAllstar = (c, i, pie, resto = '') => `<section${c.visible === false ? ' data-oculto' : ''}>
+  <div class="va-clip-video">${c.poster ? `<img src="${esc(c.poster)}" alt="" loading="lazy">` : ''}
+    <button type="button" data-ver="${i}" aria-label="Ver ${esc(c.titulo)}">${icono('play')}</button></div>
+  <div><small>CS2 · ${pie}</small><h3>${esc(c.titulo)}</h3>${resto}</div></section>`;
+const visibilidad = (c) => [c.visible ? '' : 'Oculto: solo lo ves tú.', c.visible ? 'Ocultar' : 'Mostrar'];
+function propio(c, i) {
+  const [nota, boton] = visibilidad(c);
+  return deAllstar(c, i, 'Allstar', `<p role="status">${nota}</p><div class="va-actions"><button type="button" class="va-btn" data-visible="${i}">${boton}</button></div>`);
+}
+function pedido(c, i) {
+  if (c.estado === 'listo') return deAllstar(c, i, 'Creado con Allstar');
   const [titulo, detalle] = c.estado === 'fallo'
     ? ['Allstar no pudo crear este clip', 'No cuenta en tu límite: puedes pedir otro.']
     : ['Allstar está creando tu clip', 'Aparecerá aquí en cuanto esté listo. Puedes salir de esta página.'];
@@ -146,35 +166,92 @@ const deCuenta = (c) => `<section>${c.url ? `<video preload="none" playsinline c
 async function misClips(el, signal) {
   const caja = el.querySelector('.va-mis-clips');
   const tarjeta = el.querySelector('.va-games');
+  const mia = el.querySelector('.va-allstar-tuyos');
   let reloj;
   let antes;
+  let allstar;
+  let conexion; // la última que se supo
+  let cuenta;
+  let clips = []; // los de Allstar, en el orden en que se pintan
+  const clave = () => JSON.stringify([allstar?.clips, allstar?.propios, cuenta]);
   signal.addEventListener('abort', () => clearTimeout(reloj), { once: true });
+
   async function cargar() {
     clearTimeout(reloj);
-    const [allstar, cuenta] = await Promise.all([
+    [allstar, cuenta] = await Promise.all([
       pedirArena('clips', { signal }).catch(() => null),
       pedirArena('cuenta/clips', { signal }).then((d) => d.items, () => null),
     ]);
     if (signal.aborted) return;
-    if (allstar || !antes) cupo(tarjeta, allstar, () => pedirClip(cargar));
+    if (allstar || !antes) {
+      cupo(tarjeta, allstar, () => pedirClip(cargar));
+      conexion = allstar?.conexion;
+      tarjetaAllstar(mia, conexion);
+    }
     if (allstar?.clips.some((c) => c.estado === 'creando')) reloj = setTimeout(cargar, ESPERA_MS);
     // Repintar cortaría el clip que se esté viendo: solo si algo ha cambiado.
-    const ahora = JSON.stringify([allstar?.clips, cuenta]);
-    if (ahora === antes) return;
-    antes = ahora;
-    const clips = allstar?.clips ?? [];
-    const todos = [...clips.map(deAllstar), ...(cuenta ?? []).map(deCuenta)];
+    if (clave() === antes) return;
+    antes = clave();
+    const pedidos = allstar?.clips ?? [];
+    clips = [...pedidos, ...(allstar?.propios ?? [])];
+    const todos = [...clips.map((c, i) => (i < pedidos.length ? pedido : propio)(c, i)), ...(cuenta ?? []).map(deCuenta)];
     const aviso = allstar && cuenta ? '' : '<p class="va-error" role="alert">No se pudieron cargar tus clips. Vuelve a abrir esta sección en un momento.</p>';
-    caja.innerHTML = aviso + (todos.length ? `<div class="va-library">${todos.join('')}</div>` : aviso ? '' : vacio('clips', 'Todavía no tienes clips', 'Los que pidas y los que publiques desde VANTS PC saldrán aquí.'));
+    caja.innerHTML = aviso + (todos.length ? `<div class="va-library">${todos.join('')}</div>` : aviso ? '' : vacio('clips', 'Todavía no tienes clips', 'Los que tengas en Allstar, los que pidas y los que publiques desde VANTS PC saldrán aquí.'));
     caja.setAttribute('aria-busy', 'false');
-    for (const b of caja.querySelectorAll('[data-ver]')) {
-      const c = clips[b.dataset.ver];
-      b.onclick = () => {
-        const marco = reproductorAllstar(c.enlace, { location: 'userProfile', titulo: c.titulo });
-        if (marco) b.parentElement.replaceChildren(marco);
-      };
-    }
   }
+
+  async function cambiarUno(boton) {
+    const c = clips[boton.dataset.visible];
+    const tarjetaClip = boton.closest('section');
+    const nota = tarjetaClip.querySelector('[role="status"]');
+    boton.disabled = true;
+    try {
+      await pedirArena('clips/visible', { cuerpo: { clip: c.id, visible: !c.visible } });
+      c.visible = !c.visible;
+      antes = clave();
+      [nota.textContent, boton.textContent] = visibilidad(c);
+      tarjetaClip.toggleAttribute('data-oculto', !c.visible);
+    } catch {
+      nota.textContent = 'No se pudo cambiar. Vuelve a intentarlo.';
+    }
+    boton.disabled = false;
+    boton.focus();
+  }
+
+  async function enTarjeta(boton, haciendo, hacer) {
+    const decir = (clase, texto) => (mia.querySelector(clase).textContent = texto);
+    decir('.va-aj-error', '');
+    decir('.va-aj-aviso', haciendo);
+    boton.disabled = true;
+    const que = boton.hasAttribute('data-traer') ? '[data-traer]' : '[data-todos]';
+    try {
+      const hecho = await hacer();
+      await cargar();
+      if (!signal.aborted) decir('.va-aj-aviso', hecho);
+    } catch (e) {
+      if (signal.aborted) return;
+      decir('.va-aj-aviso', '');
+      decir('.va-aj-error', porQueNo(e.codigo));
+    }
+    boton.disabled = false;
+    mia.querySelector(que)?.focus();
+  }
+
+  caja.addEventListener('click', (e) => {
+    const ver = e.target.closest('[data-ver]');
+    if (ver) {
+      const c = clips[ver.dataset.ver];
+      const marco = reproductorAllstar(c.enlace, { location: 'userProfile', titulo: c.titulo });
+      if (marco) ver.parentElement.replaceChildren(marco);
+    }
+    const visible = e.target.closest('[data-visible]');
+    if (visible) cambiarUno(visible);
+  });
+  mia.addEventListener('click', (e) => {
+    const boton = e.target.closest('button');
+    if (boton?.hasAttribute('data-traer')) enTarjeta(boton, 'Buscando tus clips…', async () => textoNuevos((await buscarClips()).nuevos));
+    else if (boton) enTarjeta(boton, '', () => pedirArena('clips/visible', { cuerpo: { visible: !conexion.visible } }).then(() => ''));
+  });
   await cargar();
 }
 
@@ -190,6 +267,7 @@ export function biblioteca(el, cuenta, usuario, signal) {
       'Secciones de highlights',
     ) +
     `<section class="va-games"></section>
+    <section class="va-games va-allstar-tuyos" aria-label="Tus clips de Allstar" hidden></section>
     <h2>Tus clips</h2>
     <div class="va-mis-clips" aria-busy="${usuario.conSesion}">${
       usuario.conSesion

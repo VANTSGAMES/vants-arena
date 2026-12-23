@@ -1,7 +1,7 @@
 // La sección Highlights de Arena muestra los clips reales (GET /api/arena/highlights) con la forma de
 // la web de referencia: un muro vertical con un highlight por pantalla, el título de la página oculto,
 // el reproductor, autor y juego, «Compartir», el enlace al vídeo, y las flechas arriba y abajo para
-// pasar de uno a otro. YouTube y Allstar no se cargan hasta que se pulsa reproducir.
+// pasar de uno a otro. Se filtra por juego y destacados, y «Cargar más» trae los anteriores. YouTube y Allstar no se cargan hasta que se pulsa reproducir.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -28,6 +28,8 @@ const datosIniciales = () => ({
   ],
   videos: [{ id: 'D9e9QhXmWkg', titulo: 'El mejor centinela de Valorant #shorts', fecha: '2026-09-01T13:19:51+00:00' }],
   allstar: [],
+  extra: {}, // destacados y siguiente
+  mas: null, // la página siguiente
   falla: false,
 });
 
@@ -42,8 +44,9 @@ async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', 
     if (camino === '/clips/comunidad') {
       return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.clips });
     }
-    if (camino === '/allstar/clips') {
-      return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.allstar });
+    if (camino === '/allstar/comunidad') {
+      if (new URL(request.url).searchParams.has('antes')) return datos.mas ? Response.json({ ok: true, ...datos.mas }) : new Response('caído', { status: 502 });
+      return datos.falla ? new Response('caído', { status: 502 }) : Response.json({ ok: true, clips: datos.allstar, ...datos.extra });
     }
     return original(request);
   };
@@ -207,6 +210,71 @@ test('un clip de Allstar se ve en su reproductor, que solo se carga al pulsar y 
   assert.deepEqual(errores, []);
 });
 
+const deJugador = (n, extra = {}) => ({
+  url: ALLSTAR.replace('6b2b0343cbbdb485ae3f0dc5', 'clip' + n), titulo: 'Jugada ' + n, juego: 'cs2', creado: `2026-12-${String(23 - n).padStart(2, '0')}T10:00:00Z`,
+  autor: '<i>Ana</i>', pid: 'a1'.repeat(8), avatar: 'https://img.test/ana.png', ...extra,
+});
+
+test('el clip de un jugador dice de quién es y lleva a su perfil', async (t) => {
+  const { page, vista, errores } = await preparar(t, {
+    cambiar: (d) => Object.assign(d, { allstar: [deJugador(1), deJugador(2, { avatar: null, pid: null })], clips: [], videos: [] }),
+    antes: (p) => p.route('https://img.test/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' })),
+  });
+  const items = vista.locator('.va-hl-lista > li');
+  await items.first().waitFor();
+  const autor = items.nth(0).getByRole('link', { name: '<i>Ana</i>' });
+  assert.equal(await autor.getAttribute('href'), '#u/' + 'a1'.repeat(8));
+  assert.equal(await items.nth(0).locator('.va-hl-avatar img').getAttribute('src'), 'https://img.test/ana.png');
+  assert.match(await texto(vista.locator('.va-hl-estado')), /Jugada 1 de <i>Ana<\/i>$/);
+  // Sin perfil no hay enlace, y sin foto van sus iniciales.
+  assert.equal(await items.nth(1).locator('.va-hl-autor a').count(), 0);
+  assert.equal(await texto(items.nth(1).locator('.va-hl-avatar')), '<');
+  assert.equal(await vista.getByRole('group', { name: 'Filtrar highlights' }).count(), 0, 'con un solo juego no hay nada que filtrar');
+  await autor.click();
+  await page.waitForFunction(() => location.hash.startsWith('#u/'));
+  assert.deepEqual(errores, []);
+});
+
+test('se filtra por destacados y por juego', async (t) => {
+  const { page, vista } = await preparar(t, { cambiar: (d) => Object.assign(d, { allstar: [deJugador(1), deJugador(2)], extra: { destacados: [deJugador(2)] } }) });
+  const filtros = vista.getByRole('group', { name: 'Filtrar highlights' });
+  await filtros.waitFor();
+  assert.deepEqual(await filtros.getByRole('button').allTextContents(), ['Todos', 'Destacados', 'CS2', 'VALORANT']);
+  const titulos = () => vista.locator('.va-hl-lista > li h2').allTextContents();
+  assert.equal((await titulos()).length, 5);
+  assert.equal(await texto(vista.locator('.va-hl-item', { hasText: 'Jugada 2' }).locator('.va-hl-destacado')), 'Destacado');
+  await filtros.getByRole('button', { name: 'Destacados' }).click();
+  assert.deepEqual(await titulos(), ['Jugada 2']);
+  assert.equal(await filtros.getByRole('button', { name: 'Destacados' }).getAttribute('aria-pressed'), 'true');
+  assert.match(await texto(vista.locator('.va-hl-estado')), /^Highlight 1 de 1/);
+  await filtros.getByRole('button', { name: 'VALORANT' }).click();
+  assert.deepEqual(await titulos(), ['Clutch 1v3', 'El mejor centinela de Valorant']);
+  await filtros.getByRole('button', { name: 'Todos' }).click();
+  assert.equal((await titulos()).length, 5);
+  assert.equal(new URL(page.url()).hash, '#cs2/clips?allstar-clip1');
+});
+
+test('al final, «Cargar más» trae los anteriores sin repetir; si falla se puede volver a intentar', async (t) => {
+  const { page, vista, datos, pedidas, errores } = await preparar(t, {
+    cambiar: (d) => Object.assign(d, { clips: [], videos: [], allstar: [deJugador(1), deJugador(2)], extra: { siguiente: '2026-12-21T10:00:00Z_clip2' } }),
+  });
+  await vista.locator('.va-hl-item').first().waitFor();
+  const mas = vista.getByRole('button', { name: 'Cargar más' });
+  await page.locator('body').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown'); // detrás del último está el botón
+  await page.waitForFunction(() => document.querySelector('.va-hl-mas')?.getBoundingClientRect().top < innerHeight / 2);
+  await mas.click();
+  await vista.getByText('No se pudieron cargar más').waitFor();
+  datos.mas = { clips: [deJugador(2), deJugador(3)], siguiente: null };
+  await mas.click();
+  await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 3 de 3 · Jugada 3'));
+  assert.deepEqual(await vista.locator('.va-hl-item h2').allTextContents(), ['Jugada 1', 'Jugada 2', 'Jugada 3']);
+  assert.equal(await mas.count(), 0, 'ya no hay más');
+  assert.equal(new URL(pedidas.at(-1)).searchParams.get('antes'), '2026-12-21T10:00:00Z_clip2');
+  assert.deepEqual(errores, []);
+});
+
 test('con sesión aparece «Tus clips»', async (t) => {
   const { vista } = await preparar(t, { sesion: true });
   await vista.locator('.va-hl-lista > li').first().waitFor();
@@ -257,4 +325,7 @@ test('en el móvil el vídeo ocupa el ancho y no hay desbordamiento', async (t) 
   const reproductor = await primero.locator('.va-hl-video').boundingBox();
   assert.ok(Math.abs(reproductor.width - lista.width) <= 1, 'el vídeo ocupa el ancho de la lista');
   assert.ok(await primero.getByRole('button', { name: 'Compartir' }).isVisible());
+  // Con los filtros, el highlight sigue cabiendo entero entre la cabecera y la barra de abajo.
+  const filtros = await vista.getByRole('group', { name: 'Filtrar highlights' }).boundingBox();
+  assert.ok(filtros.y + filtros.height <= lista.y + 1 && lista.y + lista.height <= 844 - 58);
 });

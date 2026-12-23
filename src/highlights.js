@@ -2,7 +2,8 @@
 // - Primero los clips públicos que sube la comunidad desde VANTS PC (vants-integraciones
 //   /clips/comunidad). Solo se aceptan archivos de VANTS (/clips/archivo/<id>) y se sirven desde
 //   /int de la web (int.vants.cc ya no es público). La portada, solo si es la del mismo clip.
-// - Con ellos, por fecha, las jugadas de CS2 creadas con Allstar (vants-integraciones /allstar/clips).
+// - Con ellos, por fecha, las jugadas de CS2 que los jugadores tienen en Allstar (vants-integraciones
+//   /allstar/comunidad): con su autor, los destacados marcados y, si hay más, `siguiente` para pedirlas con ?antes=.
 // - Detrás, los últimos vídeos del YouTube de VANTS (Worker antiguo, /api/youtube/ultimos).
 // Solo los campos que se pintan. No se pasan cookies, cabeceras ni parámetros del cliente.
 import { json } from "./http.js";
@@ -10,6 +11,8 @@ import { json } from "./http.js";
 const MAXIMO = 24;
 const ARCHIVO = /^https:\/\/(?:vants\.cc\/int|int\.vants\.cc)\/clips\/archivo\/([0-9a-f]{32})$/;
 const PORTADA = /^https:\/\/(?:vants\.cc\/int|int\.vants\.cc)\/clips\/mini\/([0-9a-f]{32})$/;
+const PID = /^[0-9a-f]{16}$/;
+const CURSOR = /^[\dTZ:-]{20}_[A-Za-z0-9]{1,40}$/; // el `siguiente` de /allstar/comunidad
 const MINIATURA_ALLSTAR = /^https:\/\/media\d*\.allstar\.gg\/[\w./-]+$/;
 // El juego de un vídeo de YouTube se deduce del nombre del juego en el título, nada más.
 const JUEGOS = [
@@ -28,7 +31,7 @@ const fecha = (v) => {
 };
 const limpio = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null));
 
-async function leer(binding, url) {
+export async function leer(binding, url) {
   try {
     const r = await binding.fetch(
       new Request(url, { headers: { Accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(8000) }),
@@ -57,7 +60,7 @@ export function clip(c) {
   });
 }
 
-// `url` es el reproductor que manda Allstar: se usa tal cual. No se sabe de qué jugador es la jugada.
+// `url` es el reproductor que manda Allstar: se usa tal cual. Sin autor si no se sabe de quién es la jugada.
 export function clipAllstar(c) {
   if (!c || !URL.canParse(c.url)) return null;
   const url = new URL(c.url);
@@ -67,7 +70,10 @@ export function clipAllstar(c) {
     id: "allstar-" + id,
     fuente: "allstar",
     titulo: texto(c.titulo, 100) || "Jugada de CS2",
-    juego: "cs2", // solo se piden clips de CS2 (crearClip)
+    autor: texto(c.autor, 40),
+    jugador: PID.test(c.pid) ? c.pid : null, // su perfil
+    avatar: typeof c.avatar === "string" && c.avatar.startsWith("https://") ? c.avatar : null,
+    juego: "cs2", // VANTS solo lee y pide clips de CS2
     fecha: fecha(c.creado),
     poster: MINIATURA_ALLSTAR.test(c.miniatura) ? c.miniatura : null,
     enlace: url.href,
@@ -91,27 +97,35 @@ function videoYoutube(v) {
   });
 }
 
-export async function leerHighlights(env) {
+const deAllstar = (lista) => (Array.isArray(lista) ? lista.map(clipAllstar) : []).filter(Boolean);
+export const porFecha = (a, b) => (Date.parse(b.fecha) || Infinity) - (Date.parse(a.fecha) || Infinity) || 0;
+const COMUNIDAD = "https://int.vants.cc/allstar/comunidad";
+
+function responder(highlights, siguiente) {
+  const vistos = new Set();
+  const unicos = highlights.filter((h) => h && !vistos.has(h.id) && vistos.add(h.id));
+  return new Response(JSON.stringify({ ok: true, highlights: unicos, ...(CURSOR.test(siguiente) && { siguiente }) }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
+  });
+}
+
+// `antes`: el `siguiente` de la página anterior. Solo siguen los de Allstar; de lo demás está todo en la primera.
+export async function leerHighlights(env, antes = null) {
+  if (CURSOR.test(antes)) {
+    const mas = await leer(env.VANTS_INT, `${COMUNIDAD}?antes=${encodeURIComponent(antes)}`);
+    return mas ? responder(deAllstar(mas.clips), mas.siguiente) : json({ ok: false, error: "servicio_no_disponible" }, 503);
+  }
   const [clips, allstar, youtube] = await Promise.all([
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
-    leer(env.VANTS_INT, "https://int.vants.cc/allstar/clips"),
+    leer(env.VANTS_INT, COMUNIDAD),
     leer(env.VANTS_WEB, "https://vants.cc/api/youtube/ultimos"),
   ]);
   if (!clips && !allstar && !youtube) return json({ ok: false, error: "servicio_no_disponible" }, 503);
-  const vistos = new Set();
   const jugadas = [
-    ...(Array.isArray(clips?.clips) ? clips.clips.map(clip) : []),
-    ...(Array.isArray(allstar?.clips) ? allstar.clips.map(clipAllstar) : []),
-  ]
-    .filter(Boolean)
-    .sort((a, b) => (Date.parse(b.fecha) || Infinity) - (Date.parse(a.fecha) || Infinity) || 0);
-  const highlights = [
-    ...jugadas,
-    ...(Array.isArray(youtube?.videos) ? youtube.videos.map(videoYoutube) : []),
-  ]
-    .filter((h) => h && !vistos.has(h.id) && vistos.add(h.id))
-    .slice(0, MAXIMO);
-  return new Response(JSON.stringify({ ok: true, highlights }), {
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
-  });
+    ...(Array.isArray(clips?.clips) ? clips.clips.map(clip).slice(0, MAXIMO) : []),
+    ...deAllstar(allstar?.destacados).map((c) => ({ ...c, destacado: true })),
+    ...deAllstar(allstar?.clips),
+  ].filter(Boolean);
+  const videos = Array.isArray(youtube?.videos) ? youtube.videos.map(videoYoutube) : [];
+  return responder([...jugadas.sort(porFecha), ...videos.slice(0, Math.max(0, MAXIMO - jugadas.length))], allstar?.siguiente);
 }

@@ -159,6 +159,9 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
   push a `main`: `npm ci && npm run test:worker` y, si pasa, `npx wrangler deploy`.
 - GitHub Actions («Pruebas arena», `.github/workflows/pruebas.yml`) corre `npm test` completo en cada
   push y en cada PR. No despliega.
+- **Vista previa**: https://vants-arena-preview.vants.workers.dev, con su propio servicio (`vants-integraciones-preview`) y
+  su propia base (`vants-preview-db`), sin nada de producción: ni dominio, ni datos, ni claves (`wrangler.preview.toml`,
+  `src/vista-previa.js`). La publica el flujo «Vista previa · clips de Allstar» de `VANTS-web`. Solo se entra con Steam.
 - **Ningún agente despliega a mano** ni guarda tokens de Cloudflare en el repo o en GitHub: no hacen falta.
 
 ## Reglas que no se rompen
@@ -283,3 +286,11 @@ Pendiente:
     Steam vinculado (Allstar busca al jugador por su SteamID) y el límite (3 cada siete días con PRO, 6 con CREATOR o
     SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`.
     Falta: las partidas de FACEIT (permiso de descargas de FACEIT).
+    **En la vista previa, sin lanzar** (rama `claude/clips-automaticos` de los dos repositorios): los clips que cada jugador
+    ya tiene en su cuenta de Allstar salen solos, y eso no cuesta créditos. `vants-integraciones`
+    (`integraciones/src/clipsAllstar.js`) los lee por su SteamID y los guarda en `player_integrations` y `player_clips`;
+    solo de quien tiene Steam y Discord vinculados en la misma cuenta y está en el servidor de Discord. La web los pide en
+    `/allstar/comunidad`: en Highlights con autor, filtros, destacados y «Cargar más» (`src/highlights.js`), y en el perfil
+    (`src/fichas.js`). «Conectar Allstar» está en Configuración › Conexiones y en «Tus clips» se buscan y se ocultan
+    (`/api/arena/clips/revisar` y `/visible`). VANTS nunca pide la contraseña de Allstar. Al lanzarlo, primero el servicio y
+    después la web.

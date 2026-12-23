@@ -1,9 +1,11 @@
 // La pestaña Conexiones de Configuración (#configuracion/conexiones): tus cuentas de otras plataformas y los canales
-// de directo que vigila VANTS. Datos y acciones: /api/arena/conexiones (src/conexiones.js).
+// de directo que vigila VANTS; y «Conectar Allstar», que dice qué falta para que tus clips salgan solos.
+// Datos y acciones: /api/arena/conexiones (src/conexiones.js).
 // Vincular lleva a la página del proveedor, que al terminar vuelve aquí con ?linked=<red> o ?linkerr=<motivo>.
 // Con ?<red> (#configuracion/conexiones?faceit) se abre con esa cuenta a la vista.
+import { buscarClips, porQueNo as porQueNoAllstar, textoConexion, textoNuevos } from './allstar.js';
 import { pedirArena } from './api.js';
-import { dialogoForm, entrarYVolver, esc, mensajes } from './base.js';
+import { dialogoForm, entrarYVolver, esc, icono, mensajes } from './base.js';
 import { logoRed, nombreRed } from './redes.js';
 
 const RUTA = 'configuracion/conexiones';
@@ -19,6 +21,7 @@ const CUENTAS = {
 };
 // Con estas también se entra en VANTS: vinculadas llevan a esta cuenta.
 const DE_ENTRADA = ['steam', 'discord'];
+const DISCORD = 'https://discord.gg/7HdrQffZUj';
 const mensaje = mensajes({});
 // La vuelta de los proveedores es siempre a vants.cc, y la sesión de arena.vants.cc no vale allí.
 const EN_VANTS = location.hostname === 'arena.vants.cc' ? `https://vants.cc/#${RUTA}` : '';
@@ -44,6 +47,27 @@ const filaCuenta = (c) => `<div class="va-row va-cx-cuenta" data-red="${c.red}" 
     <div><strong>${nombreRed(c.red)}</strong><p>${detalle(c)}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
     ${accion(c)}
   </div>`;
+// Tu conexión con Allstar: undefined mientras se comprueba, null si no se sabe.
+function filaAllstar(c) {
+  const ir = (red) => `<button type="button" class="va-btn" data-ir="${red}">Ir a ${nombreRed(red)}</button>`;
+  const fuera = (url, texto) => `<a class="va-btn" href="${url}" target="_blank" rel="noopener noreferrer">${texto}</a>`;
+  const buscar = '<button type="button" class="va-btn" data-traer>Buscar clips</button>';
+  const hacer = {
+    sin_steam: ir('steam'),
+    otra_cuenta: ir('steam'),
+    sin_discord: ir('discord'),
+    fuera_servidor: fuera(DISCORD, 'Entrar en el Discord'),
+    pendiente: buscar,
+    error: buscar,
+    sin_clips: fuera('https://allstar.gg/connectedaccounts', 'Abrir Allstar') + buscar,
+    conectado: '<span class="va-chip">Conectado</span><a class="va-btn" href="#cs2/clips/manage">Ver tus clips</a>',
+  };
+  return `<div class="va-row va-cx-cuenta va-cx-allstar" data-red="allstar" tabindex="-1">
+    <span class="va-cx-logo">${icono('clips')}</span>
+    <div><strong>Allstar</strong><p>${c === undefined ? 'Comprobando…' : textoConexion(c)}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
+    ${hacer[c?.estado] ?? ''}
+  </div>`;
+}
 const todas = (estado) => Object.keys(CUENTAS).map((red) => ({ red, estado }));
 
 export const vistaConexiones = (usuario) =>
@@ -52,6 +76,8 @@ export const vistaConexiones = (usuario) =>
     <p class="va-aj-aviso" data-cx="hecho" role="status"></p><p class="va-aj-error" data-cx="error" role="alert"></p>
     <section data-cx="cuentas">${todas('espera').map(filaCuenta).join('')}</section>
     <button type="button" class="va-btn va-cx-reintentar" data-cx="reintentar" hidden>Reintentar</button>
+    <h2>Conectar Allstar</h2><p>Allstar graba tus mejores jugadas de CS2. Los clips que tengas allí salen solos en tu perfil y en Highlights.</p>
+    <section data-cx="allstar">${filaAllstar()}</section>
     <h2>Canales de directo</h2><p>Cuando emitas, tu directo sale en la portada de VANTS y se anuncia en el canal #directos de Discord. Sin canal, no se publica nada.</p>
     <section><form class="va-aj-form" aria-label="Canales de directo" novalidate>
       <fieldset disabled>${['twitch', 'kick']
@@ -91,7 +117,8 @@ export function activarConexiones(el, signal) {
   const form = el.querySelector('form.va-aj-form');
   const campos = form.querySelector('fieldset');
   const guardar = form.querySelector('[type="submit"]');
-  const deRed = (red) => lista.querySelector(`[data-red="${red}"]`);
+  const cajaAllstar = el.querySelector('[data-cx="allstar"]');
+  const deRed = (red) => el.querySelector(`[data-red="${red}"]`);
   let cuentas = [];
 
   // Con qué se ha llegado. El resultado de vincular se dice una vez: al recargar ya no sale.
@@ -120,7 +147,7 @@ export function activarConexiones(el, signal) {
     const cuenta = cuentas.find((c) => c.red === red);
     if (cuenta?.estado === 'vinculada') el.querySelector('[data-cx="hecho"]').textContent = `Cuenta de ${nombreRed(red)} vinculada.`;
     else if (cuenta?.estado === 'libre') el.querySelector('[data-cx="error"]').textContent = porQueNo('');
-    const pedida = Object.keys(CUENTAS).find((r) => q.has(r));
+    const pedida = [...Object.keys(CUENTAS), 'allstar'].find((r) => q.has(r));
     if (pedida) {
       deRed(pedida).scrollIntoView({ block: 'center' });
       enfocar(pedida);
@@ -138,6 +165,7 @@ export function activarConexiones(el, signal) {
     }
     cuentas = d?.cuentas ?? todas('desconocido');
     lista.innerHTML = cuentas.map(filaCuenta).join('');
+    cajaAllstar.innerHTML = filaAllstar(d?.allstar ?? null);
     // Sin haberlos leído no se pueden guardar: se borraría el que tenías.
     campos.disabled = guardar.disabled = !d?.canales;
     if (d?.canales) pintarCanales(d.canales);
@@ -147,6 +175,29 @@ export function activarConexiones(el, signal) {
       recibir(llegada);
       llegada = new URLSearchParams();
     }
+  }
+
+  async function buscar() {
+    const boton = deRed('allstar').querySelector('[data-traer]');
+    escribir(deRed('allstar'), 'Buscando tus clips…');
+    boton.disabled = true;
+    try {
+      const d = await buscarClips();
+      if (signal.aborted) return;
+      cajaAllstar.innerHTML = filaAllstar(d.conexion);
+      enfocar('allstar');
+      avisar('allstar', textoNuevos(d.nuevos));
+    } catch (e) {
+      if (signal.aborted) return;
+      boton.disabled = false;
+      boton.focus();
+      avisar('allstar', porQueNoAllstar(e.codigo), true);
+    }
+  }
+  // Al desconectar Steam o Discord cambia lo que falta para Allstar.
+  async function revisarAllstar() {
+    const d = await pedirArena('conexiones', { signal }).catch(() => null);
+    if (d) cajaAllstar.innerHTML = filaAllstar(d.allstar);
   }
 
   async function irAlProveedor(red, extra) {
@@ -208,6 +259,7 @@ export function activarConexiones(el, signal) {
       deRed(red).outerHTML = filaCuenta(libre);
       enfocar(red);
       avisar(red, `Cuenta de ${nombre} desconectada.`);
+      if (DE_ENTRADA.includes(red)) revisarAllstar();
     });
   }
 
@@ -215,6 +267,13 @@ export function activarConexiones(el, signal) {
     const red = e.target.closest('[data-red]')?.dataset.red;
     if (e.target.closest('[data-vincular]')) vincular(red);
     else if (e.target.closest('[data-desconectar]')) desconectar(red);
+  });
+  cajaAllstar.addEventListener('click', (e) => {
+    const red = e.target.closest('[data-ir]')?.dataset.ir;
+    if (red) {
+      deRed(red).scrollIntoView({ block: 'center' });
+      (deRed(red).querySelector('.va-btn') ?? deRed(red)).focus();
+    } else if (e.target.closest('[data-traer]')) buscar();
   });
   reintentar.onclick = cargar;
   form.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));

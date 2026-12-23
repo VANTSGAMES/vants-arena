@@ -22,9 +22,12 @@ export const PERFIL = {
   ],
 };
 
+// Los clips que ese jugador tiene en Allstar (/allstar/comunidad?pid=).
+export const DE_ALLSTAR = { url: 'https://allstar.gg/iframe?clip=6b2b0343cbbdb485ae3f0dc5&known=true&platform=VANTSGG&useCase=POTG', titulo: 'Nuke 3K', miniatura: 'https://media2.allstar.gg/a/thumbs/b_thumb.jpg', juego: 'cs2', creado: '2026-12-22T23:20:01Z', autor: 'feis', pid: PID };
+
 export function montarFichas(int, { inicial, perfil = PERFIL, dueno = false, membresia = { plan: null, activo: false } } = {}) {
   const estado = montarLogros(int, inicial);
-  Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/rol': { owner: dueno, nick: 'x' }, '/membresia': membresia });
+  Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/rol': { owner: dueno, nick: 'x' }, '/membresia': membresia, '/allstar/comunidad': { clips: [DE_ALLSTAR] } });
   estado.torneos = []; // los finalizados que publica `vants`
   const cuadros = estado.vants;
   estado.vants = async (request) => {

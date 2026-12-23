@@ -5,8 +5,8 @@
 import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
 import {
-  accion, activarCabecera, activarClips, actividad, analisis, cabecera, cabeza, canal, enElAnio, historial, leerFicha, numero, olvidarFicha,
-  partidas, plural, redes, sello,
+  accion, activarCabecera, activarClips, actividad, analisis, cabecera, cabeza, canal, clips, enElAnio, historial, leerFicha, numero,
+  olvidarFicha, partidas, plural, redes, sello,
 } from './ficha.js';
 import { consultar } from './lecturas.js';
 import { nombreRed } from './redes.js';
@@ -75,6 +75,7 @@ export function resumen(u) {
   const principal = `
     <section class="va-pf-bloque" data-bloque="jugadas">
       ${cabeza('clips', 'Tus mejores jugadas', 'Los clips de tu cuenta de VANTS.', accion('#cs2/clips/manage', 'Ver todos'))}
+      <div data-pf="allstar"></div>
       <div data-pf="jugadas"><p class="va-pf-cargando">Cargando tus jugadas…</p></div>
     </section>
     <section class="va-pf-bloque" data-bloque="sello">
@@ -158,15 +159,21 @@ function pintarJugadas(caja, items) {
   for (const b of caja.querySelectorAll('.va-pf-play')) b.onclick = () => ver(b);
 }
 
-// Lo que sale de la ficha: tus partidas de VANTS y de FACEIT, tu sello y tu año.
+// La ficha se pinta otra vez al ponerse al día: solo cambia lo que es distinto, para no cortar el clip que se esté viendo.
+const pintadas = new WeakMap();
+function ponerEn(caja, html) {
+  if (!caja || pintadas.get(caja) === html) return;
+  pintadas.set(caja, html);
+  caja.innerHTML = html;
+}
+// Lo que sale de la ficha: tus partidas de VANTS y de FACEIT, tu sello, tu año y tus clips de Allstar.
 function pintarFicha(el, d) {
-  const poner = (nombre, html) => {
-    const caja = el.querySelector(`[data-pf="${nombre}"]`);
-    if (caja) caja.innerHTML = html;
-  };
+  const poner = (nombre, html) => ponerEn(el.querySelector(`[data-pf="${nombre}"]`), html);
   poner('sello', sello(d, true));
   poner('total', `${plural(enElAnio(d.dias), 'partida', 'partidas')} en los últimos 12 meses`);
   poner('actividad', actividad(d.dias));
+  const deAllstar = d.clips.filter((c) => c.fuente === 'allstar');
+  poner('allstar', deAllstar.length ? clips(deAllstar, { tope: 3 }) : '');
   poner('partidas', d.partidas.length ? partidas(d.partidas, 5) : '<p class="va-pf-vacio">Aún no has jugado partidas en VANTS.</p>');
 }
 const VISTAS = { 'perfil/canal': canal, 'perfil/analisis': analisis, 'perfil/historial': historial };
@@ -208,7 +215,7 @@ async function cargarFicha(el, ruta, u, signal, repintar) {
   el.querySelector('.va-pf-redes').innerHTML = redes(d.jugador.redes);
   const pintar = (datos) => {
     const vista = el.querySelector('[data-pf="vista"]');
-    if (vista) vista.innerHTML = VISTAS[ruta](datos, { propia: true });
+    if (vista) ponerEn(vista, VISTAS[ruta](datos, { propia: true }));
     else pintarFicha(el, datos);
   };
   pintar(d);
@@ -243,6 +250,7 @@ export function cargarPerfil(el, ruta, u, signal, repintar) {
       conexiones.textContent = 'No se pudieron cargar';
     },
   );
+  activarClips(el.querySelector('[data-pf="allstar"]'));
   const jugadas = el.querySelector('[data-pf="jugadas"]');
   consultar(el, 'clips', (items) => pintarJugadas(jugadas, items), () => {
     jugadas.innerHTML = fallo('No se pudieron cargar tus jugadas.');

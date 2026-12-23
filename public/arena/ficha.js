@@ -2,6 +2,7 @@
 // cualquiera en #u/<dirección> (jugador.js): cabecera con portada, y lo que hay en Canal, Resumen, Análisis, Historial y
 // Highlights. Todo son funciones que dan HTML a partir de la respuesta de /api/arena/ficha o /api/arena/jugador/<dirección>
 // (src/fichas.js). `propia` es que lo mira su dueño: cambia cómo se le habla y qué se le ofrece cuando algo está vacío.
+import { reproductorAllstar } from './allstar.js';
 import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
 import { nombreJuego } from './juegos.js';
@@ -158,20 +159,35 @@ function comoJuega(d, propia) {
     ${d.partidas.length ? partidas(d.partidas) : ''}`;
 }
 
+// Los de Allstar se ven en su reproductor, que no se carga hasta que se pulsa.
 export function clips(lista, { tope = 12 } = {}) {
+  const video = (c) =>
+    c.fuente === 'allstar'
+      ? c.poster ? `<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''
+      : `<video preload="none" playsinline${c.poster ? ` poster="${esc(c.poster)}"` : ''} src="${esc(c.video)}"></video>`;
   return `<ul class="va-fi-clips">${lista.slice(0, tope).map((c) => `<li>
-    <div class="va-fi-video"><video preload="none" playsinline${c.poster ? ` poster="${esc(c.poster)}"` : ''} src="${esc(c.video)}"></video>
+    <div class="va-fi-video"${c.fuente === 'allstar' ? ` data-allstar="${esc(c.enlace)}" data-titulo="${esc(c.titulo)}"` : ''}>${video(c)}
       <button type="button" class="va-fi-play" aria-label="Ver ${esc(c.titulo)}">${icono('play')}</button><b>${esc(c.titulo)}</b></div>
-    <small>${[c.juego ? esc(nombreJuego(c.juego)) : '', c.fecha ? haceCuanto(c.fecha) : ''].filter(Boolean).join(' · ')}</small></li>`).join('')}</ul>`;
+    <small>${[c.juego ? esc(nombreJuego(c.juego)) : '', c.fuente === 'allstar' ? 'Allstar' : '', c.fecha ? haceCuanto(c.fecha) : ''].filter(Boolean).join(' · ')}</small></li>`).join('')}</ul>`;
 }
-// Los controles del vídeo salen al darle a ver, para que no tapen el título.
+// Se ve uno a la vez. Los controles del vídeo salen al darle a ver, para que no tapen el título.
 export function activarClips(el) {
+  const portadas = new Map(); // los de Allstar que se están viendo y lo que había antes
   el.addEventListener('click', (e) => {
     const boton = e.target.closest('.va-fi-play');
     if (!boton) return;
     const caja = boton.closest('.va-fi-video');
-    const video = caja.querySelector('video');
     for (const otro of el.querySelectorAll('.va-fi-viendo video')) otro.pause();
+    for (const [otra, portada] of portadas) otra.replaceChildren(...portada);
+    portadas.clear();
+    if (caja.dataset.allstar) {
+      const marco = reproductorAllstar(caja.dataset.allstar, { location: 'userProfile', titulo: caja.dataset.titulo });
+      if (!marco) return;
+      portadas.set(caja, [...caja.childNodes]);
+      caja.replaceChildren(marco);
+      return;
+    }
+    const video = caja.querySelector('video');
     caja.classList.add('va-fi-viendo');
     boton.remove();
     video.controls = true;
@@ -287,7 +303,7 @@ export function resumen(d, { base }) {
     <div class="va-pf-principal">
       ${bloque('sello', cabeza('chispa', 'Su sello', 'El mapa, el modo y el día en los que más juega.') + sello(d, false))}
       ${bloque('actividad', cabeza('datos', 'Su año en VANTS', `${plural(enElAnio(d.dias), 'partida', 'partidas')} en los últimos 12 meses`) + actividad(d.dias))}
-      ${bloque('jugadas', cabeza('clips', 'Sus mejores jugadas', 'Lo último que ha subido a VANTS.', d.clips.length ? accion(`${base}/highlights`, 'Ver todas') : '') + (d.clips.length ? clips(d.clips, { tope: 3 }) : nada('Todavía no ha subido jugadas.')))}
+      ${bloque('jugadas', cabeza('clips', 'Sus mejores jugadas', 'Sus últimos clips en VANTS.', d.clips.length ? accion(`${base}/highlights`, 'Ver todas') : '') + (d.clips.length ? clips(d.clips, { tope: 3 }) : nada('Todavía no ha subido jugadas.')))}
     </div>
     <div class="va-pf-lateral">
       ${bloque('juego', cabeza('datos', 'Cómo juega', 'Su nivel y sus últimas partidas.', accion(`${base}/historial`, 'Historial')) + comoJuega(d, false))}
