@@ -44,7 +44,7 @@ export const contratos = {
     null,
     {
       saldo: 120, tope: 250, racha: 4, bono_hoy: false, bono_base: 15,
-      plan: { id: 'pase', renueva: 'privado' }, movimientos: [{ ref: 'interno' }], costes: { subir_youtube: { base: 12 } },
+      plan: { id: 'pro', renueva: 'privado' }, movimientos: [{ ref: 'interno' }], costes: { subir_youtube: { base: 12 } },
     },
   ],
 };

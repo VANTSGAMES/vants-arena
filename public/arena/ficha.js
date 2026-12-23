@@ -14,7 +14,7 @@ const VALE_MS = 60000;
 const SEMANAS = 53;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const MODOS = { duelo: 'Duelo', pareja: 'Pareja', equipo: 'Escuadra' };
-const PLANES = { pase: 'PASE S4', pro: 'Plan PRO', creator: 'Plan CREATOR', socio: 'Socio VANTS' };
+const PLANES = { pro: 'Plan PRO', creator: 'Plan CREATOR', socio: 'Socio VANTS' };
 
 export const numero = (n, decimales = 0) => Number(n || 0).toLocaleString('es-ES', { maximumFractionDigits: decimales, useGrouping: 'always' });
 export const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;

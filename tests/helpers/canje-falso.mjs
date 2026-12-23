@@ -1,5 +1,4 @@
-// Doble del canje de vants-integraciones, con sus rutas, errores y reglas: GET /creditos, GET /recompensas (con lo que
-// cuesta el pase), POST /recompensas/pase y POST /codigos/canjear. Se monta sobre crearIntFalso(), que valida la sesión en /auth/me.
+// Doble del canje de vants-integraciones, con sus errores y reglas: GET /creditos y POST /codigos/canjear. Se monta sobre crearIntFalso(), que valida la sesión en /auth/me.
 import { Response } from 'miniflare';
 import { crearEntorno } from './entorno.mjs';
 import { crearIntFalso } from './int-falso.mjs';
@@ -13,11 +12,9 @@ export function montarCanje(int, inicial = {}) {
       plan: { id: 'gratis', nombre: 'Gratis', activo: false, owner: false, origen: null, caduca: null },
       movimientos: [{ delta: 5, motivo: 'interno', ref: 'interno', creado: '2026-12-10 10:00:00' }],
     },
-    pase: { coste: 500, dias: 7 },
     codigos: new Map(), // CÓDIGO -> { tipo, valor } o { error, status }
     canjeados: new Set(),
     pedidas: [], // [método, ruta, cuerpo]
-    rechazo: null, // error con el que se rechaza el pase
     limite: false, // demasiados intentos fallidos con códigos
     caido: false,
     ...inicial,
@@ -25,14 +22,6 @@ export function montarCanje(int, inicial = {}) {
   const original = int.fetch;
   const rutas = {
     'GET /creditos': () => Response.json({ ok: true, ...estado.cuenta }),
-    'GET /recompensas': () => Response.json({ ok: true, premios: [], clips_dia: 3, pase: estado.pase, ganadas: [], total_reciente: 0 }),
-    'POST /recompensas/pase': () => {
-      if (estado.rechazo) return error(estado.rechazo, 409);
-      const { coste, dias } = estado.pase;
-      if (estado.cuenta.saldo < coste) return error('creditos_insuficientes', 402, { coste });
-      estado.cuenta.saldo -= coste;
-      return Response.json({ ok: true, dias, hasta: '2026-12-29 10:00:00', saldo: estado.cuenta.saldo });
-    },
     'POST /codigos/canjear': ({ codigo }) => {
       if (estado.limite) return error('demasiados_intentos', 429);
       const c = estado.codigos.get(codigo);

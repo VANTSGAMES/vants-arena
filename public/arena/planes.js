@@ -2,19 +2,18 @@
 // Configuración usa también `cargarPlan`.
 // - Solo se enseña lo que ya funciona aquí. Los créditos por plan son los de vants-integraciones (src/creditos.js) y los
 //   precios, los de Stripe. Lo de la web anterior que no existe en esta (cola prioritaria, overlays…) no se promete.
+// - Gratis no se cobra ni se guarda en el servidor: es el plan de toda cuenta sin suscripción. Elegirlo solo lo marca en este navegador.
 // - Los clips de tus partidas (Allstar) no son gratis: van con los planes de pago. Salen como «muy pronto» hasta que se puedan pedir.
 // - Se compra en la página de Stripe (/api/arena/planes/comprar). Con un plan de pago activo no se ofrece otro: se cobrarían los dos.
-// La vuelta de Stripe es #planes?pago=hecho o ?pago=cancelado (src/antiguas.js).
+// La vuelta de Stripe es #planes?pago=hecho o ?pago=cancelado (src/antiguas.js); #planes?gratis elige Gratis al entrar.
 import { pedirArena } from './api.js';
 import { entrarYVolver, icono, mensajes } from './base.js';
 
-export const NOMBRE_PLAN = { gratis: 'Gratis', pase: 'PASE S4', pro: 'VANTS PRO', creator: 'VANTS CREATOR', socio: 'SOCIO VANTS' };
+export const NOMBRE_PLAN = { gratis: 'Gratis', pro: 'VANTS PRO', creator: 'VANTS CREATOR', socio: 'SOCIO VANTS' };
 const RACHA = 12; // lo que suman al bono siete días seguidos
 const CATALOGO = [
   { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', bono: 10, tope: 100,
     da: ['Jugar, torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
-  { id: 'pase', lema: 'Un solo pago para la temporada.', precio: '7,99 €', cada: 'pago único', compra: [['', 'Comprar por 7,99 €']], bono: 15, tope: 250,
-    da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo PASE S4 en tu perfil'] },
   { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], bono: 20, tope: 500, clips: true,
     da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo PRO en tu perfil'] },
   { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], bono: 35, tope: 1000, clips: true,
@@ -29,6 +28,10 @@ const mensaje = mensajes({
   servicio_no_disponible: 'No se ha podido abrir el pago. No se ha cobrado nada: inténtalo de nuevo en un momento.',
   ya_tienes_plan: 'Ya tienes un plan de pago activo. Para cambiarlo, escribe a soporte.',
 });
+// Si en este navegador se ha elegido Gratis (sin almacenamiento, solo dura lo que la página).
+const ELEGIDO = 'va-plan-gratis';
+const gratisElegido = () => { try { return localStorage.getItem(ELEGIDO) === '1'; } catch { return false; } };
+const guardarGratis = () => { try { localStorage.setItem(ELEGIDO, '1'); } catch { /* sin almacenamiento */ } };
 const DIA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
 // Tu plan en una frase: { nombre, detalle }.
@@ -47,11 +50,13 @@ export async function cargarPlan(signal) {
 
 const ventaja = (texto, extra = '', signo = 'check') => `<li>${icono(signo)}<span>${texto}${extra}</span></li>`;
 const botones = (p, conSesion) => {
-  if (!p.compra) return '';
+  if (!p.compra) {
+    return `<div class="va-pl-botones">${conSesion ? '<button type="button" class="va-btn va-accent" data-gratis>Elegir Gratis</button>' : `<a class="va-btn va-accent" href="${entrarYVolver('planes?gratis')}">Elegir Gratis</a>`}</div>`;
+  }
   const comprar = conSesion
     ? p.compra.map(([periodo, texto], i) => `<button type="button" class="va-btn ${i ? '' : 'va-accent'}" data-comprar="${p.id}" data-periodo="${periodo}">${texto}</button>`).join('')
     : `<a class="va-btn va-accent" href="${entrarYVolver('planes')}">Entrar para comprar</a>`;
-  return `<div class="va-pl-botones">${comprar}${p.id === 'pase' ? '<a class="va-btn" href="#recompensas?canje">Canjear con créditos</a>' : ''}
+  return `<div class="va-pl-botones">${comprar}
       <p class="va-pl-error" role="alert" hidden></p></div>`;
 };
 const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}">
@@ -72,16 +77,23 @@ export function planes(page, usuario, signal) {
     <p class="va-pl-entrada">Competir en VANTS es gratis. Un plan te da más créditos cada día y te deja proponer tus propios torneos.</p>
     <p class="va-pl-pago" role="status"></p>
     <div class="va-pl-tuyo" data-tuyo role="status" hidden></div>
-    <p class="va-pl-nota" role="note">Pagas en la página segura de Stripe. PRO y CREATOR se renuevan solos cada mes o cada año hasta que pidas cancelar <a href="#soporte?pagos">escribiendo a soporte</a>. PASE S4 dura 180 días y no se renueva.</p>
+    <p class="va-pl-nota" role="note">Pagas en la página segura de Stripe. PRO y CREATOR se renuevan solos cada mes o cada año hasta que pidas cancelar <a href="#soporte?pagos">escribiendo a soporte</a>. Gratis no se paga nunca.</p>
     <div class="va-pl-lista">${CATALOGO.map((p) => tarjeta(p, usuario.conSesion)).join('')}</div>
     <p class="va-pl-pie"><b>SOCIO VANTS</b> no se compra: es por invitación, para quien construye VANTS con el equipo. ¿Dudas con un cobro? <a href="#soporte?pagos">Escribe a soporte</a>.</p>
   </section>`;
-  const pago = new URLSearchParams(location.hash.split('?')[1] ?? '').get('pago');
-  if (pago) {
+  const llegada = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  const pago = llegada.get('pago');
+  if (llegada.size) {
     history.replaceState(null, '', '#planes');
-    if (Object.hasOwn(PAGO, pago)) page.querySelector('.va-pl-pago').textContent = PAGO[pago];
+    if (pago && Object.hasOwn(PAGO, pago)) page.querySelector('.va-pl-pago').textContent = PAGO[pago];
   }
   if (!usuario.conSesion) return;
+  if (llegada.has('gratis')) guardarGratis();
+  page.querySelector('[data-gratis]').addEventListener('click', () => {
+    guardarGratis();
+    marcar(page, 'gratis');
+    page.querySelector('[data-id="gratis"] .va-btn').focus();
+  });
   tuPlan(page, signal).then((antes) => pago === 'hecho' && esperarPlan(page, signal, antes));
   const comprables = [...page.querySelectorAll('[data-comprar]')];
   const ocupar = (si) => comprables.forEach((b) => (b.disabled = si));
@@ -113,23 +125,28 @@ async function esperarPlan(page, signal, antes) {
   }
 }
 
+// Marca la tarjeta de tu plan. Con Gratis elegido, su botón pasa a llevar a jugar.
+function marcar(page, id) {
+  page.querySelector('[data-mio] .va-pl-marca')?.remove();
+  page.querySelector('[data-mio]')?.removeAttribute('data-mio');
+  const suya = page.querySelector(`[data-id="${id}"]`);
+  if (!suya) return;
+  suya.dataset.mio = '';
+  suya.querySelector('.va-pl-titulo').insertAdjacentHTML('beforeend', '<span class="va-pl-marca">Tu plan</span>');
+  const elegir = suya.querySelector('[data-gratis]');
+  if (elegir) elegir.outerHTML = '<a class="va-btn va-accent" href="#cs2/play">Jugar ahora</a>';
+}
+
 // Pinta tu plan y lo devuelve como texto, para saber si ha cambiado.
 async function tuPlan(page, signal) {
   const tuyo = page.querySelector('[data-tuyo]');
   try {
     const plan = await cargarPlan(signal);
     if (signal.aborted) return;
-    const dePago = plan.id !== 'gratis' && plan.id !== 'pase';
     const cambiar = plan.renueva ? ' Para cambiar de plan o cancelar, <a href="#soporte?pagos">escribe a soporte</a>.' : '';
     tuyo.innerHTML = `<span>Tu plan:</span> <b>${plan.nombre}</b>. <span>${plan.detalle}${cambiar}</span>`;
-    if (dePago) page.querySelectorAll('.va-pl-botones').forEach((b) => b.remove());
-    page.querySelector('[data-mio] .va-pl-marca')?.remove();
-    page.querySelector('[data-mio]')?.removeAttribute('data-mio');
-    const suya = !plan.total && page.querySelector(`[data-id="${plan.id}"]`);
-    if (suya) {
-      suya.dataset.mio = '';
-      suya.querySelector('.va-pl-titulo').insertAdjacentHTML('beforeend', '<span class="va-pl-marca">Tu plan</span>');
-    }
+    if (plan.id !== 'gratis') page.querySelectorAll('.va-pl-botones').forEach((b) => b.remove());
+    if (!plan.total && (plan.id !== 'gratis' || gratisElegido())) marcar(page, plan.id);
     tuyo.hidden = false;
     return plan.id + (plan.hasta ?? '');
   } catch {

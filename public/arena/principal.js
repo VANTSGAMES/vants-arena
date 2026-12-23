@@ -24,6 +24,7 @@ const MUDADAS = {
   billetera: 'perfil?movimientos',
   'perfil/rango': 'perfil/analisis',
   reportes: 'soporte?disputa',
+  pases: 'planes',
 };
 
 const estilos = document.createElement('link');

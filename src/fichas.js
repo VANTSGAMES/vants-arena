@@ -33,7 +33,7 @@ const FRASE_MAX = 120;
 const FRASE_FUNDADOR = "CEO & Founder at VANTS.";
 const IMAGEN_MAX = 400_000; // caracteres en base64
 const PARTIDAS = 30;
-const PLANES = ["pase", "pro", "creator", "socio"];
+const PLANES = ["pro", "creator", "socio"];
 const TOTALES = [
   "partidas", "victorias", "nivel", "elo", "kd", "adr", "cabezaMedia", "racha", "bajas", "cabezas", "asistencias", "mvps", "dobles", "triples",
   "cuatros", "aces", "unoContraUno", "unoContraDos", "entradas", "maxBajas", "maxAdr",

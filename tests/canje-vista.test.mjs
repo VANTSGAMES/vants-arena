@@ -1,4 +1,4 @@
-// El canje de Recompensas sin salir de Arena: créditos por días de PASE S4 y códigos VANTS (/api/arena/canje).
+// Canjear códigos VANTS en Recompensas sin salir de Arena (/api/arena/canje).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -24,63 +24,8 @@ async function preparar(t, { sesion = true, ruta = '/#recompensas', cuenta = {},
   const vista = page.locator('#va-page[data-route="recompensas"]');
   await vista.locator('ul.va-rc-lista > li').first().waitFor();
   await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
-  return { e, page, vista, estado, errores, canje: vista.locator('.va-rc-seccion', { has: page.getByRole('heading', { name: 'Canjea tus créditos' }) }) };
+  return { e, page, vista, estado, errores, canje: vista.locator('.va-rc-seccion', { has: page.getByRole('heading', { name: 'Canjea un código' }) }) };
 }
-const pedidas = (estado, ruta) => estado.pedidas.filter(([m, p]) => m === 'POST' && p === ruta);
-
-test('cambiar créditos por días de PASE S4: dice qué cuesta y qué te queda, y el saldo cambia en toda la web', async (t) => {
-  const { page, vista, estado, errores, canje } = await preparar(t, { cuenta: { saldo: 620 } });
-  await vista.locator('.va-rc-saldo').getByText('620').waitFor();
-  assert.equal(await vista.locator('a[href*="recargar"]').count(), 0, 'nada lleva a la web anterior');
-  await canje.getByRole('button', { name: 'Canjear', exact: true }).click();
-  const d = page.getByRole('dialog', { name: 'Canjear días de PASE S4' });
-  await d.waitFor();
-  assert.match(await d.innerText(), /500 créditos[\s\S]*7 días de PASE S4[\s\S]*Tienes 620[\s\S]*te quedan 120/i);
-  assert.equal(pedidas(estado, '/recompensas/pase').length, 0, 'todavía no se ha cobrado nada');
-  await d.getByRole('button', { name: 'Canjear', exact: true }).click();
-  await d.waitFor({ state: 'detached' });
-  await canje.getByRole('status').filter({ hasText: 'PASE S4 activo hasta el 29 dic 2026' }).waitFor();
-  await vista.locator('.va-rc-saldo').getByText('120').waitFor();
-  assert.equal(pedidas(estado, '/recompensas/pase').length, 1);
-  assert.equal(await canje.getByRole('button', { name: 'Canjear', exact: true }).evaluate((b) => b === document.activeElement), true, 'el foco vuelve al botón');
-
-  // El menú de la cuenta también enseña el saldo nuevo, sin recargar.
-  await page.locator('button.profile, button.feiss').first().click();
-  await page.locator('#va-account .va-balance').getByText('120', { exact: true }).waitFor();
-  assert.deepEqual(errores, []);
-});
-
-test('si ya tienes días, se suman; si no puedes canjear, dice por qué y no deja confirmar', async (t) => {
-  const { page, estado, canje } = await preparar(t, {
-    cuenta: { saldo: 620, plan: { id: 'pase', activo: true, owner: false, origen: 'creditos', caduca: '2027-01-03 10:00:00' } },
-  });
-  const abrirPase = async () => {
-    await canje.getByRole('button', { name: 'Canjear', exact: true }).click();
-    const d = page.getByRole('dialog', { name: 'Canjear días de PASE S4' });
-    await d.waitFor();
-    return d;
-  };
-  let d = await abrirPase();
-  assert.match(await d.innerText(), /se suman a los que ya tienes, hasta el 3 ene 2027/i);
-  await d.getByRole('button', { name: 'Cancelar' }).click();
-  await d.waitFor({ state: 'detached' });
-
-  const gratis = { id: 'gratis', activo: false, owner: false, origen: null, caduca: null };
-  for (const [cambio, texto] of [
-    [{ saldo: 120, plan: gratis }, /Tienes 120: te faltan 380/i],
-    [{ saldo: 620, plan: { id: 'pro', activo: true, owner: false, origen: 'stripe' } }, /Tu plan ya incluye el PASE S4/i],
-    [{ plan: { id: 'pase', activo: true, owner: false, origen: 'stripe' } }, /Ya tienes el PASE S4/i],
-    [{ plan: { id: 'socio', activo: true, owner: true, origen: 'owner' } }, /ya tiene acceso total/i],
-  ]) {
-    Object.assign(estado.cuenta, cambio);
-    d = await abrirPase();
-    assert.match(await d.innerText(), texto);
-    assert.equal(await d.getByRole('button', { name: 'Canjear', exact: true }).isDisabled(), true);
-    await page.keyboard.press('Escape');
-    await d.waitFor({ state: 'detached' });
-  }
-  assert.equal(pedidas(estado, '/recompensas/pase').length, 0);
-});
 
 test('un código VANTS suma sus créditos; si no vale, dice por qué y se puede corregir', async (t) => {
   const { page, vista, estado, errores, canje } = await preparar(t);
@@ -101,6 +46,10 @@ test('un código VANTS suma sus créditos; si no vale, dice por qué y se puede 
   await d.waitFor({ state: 'detached' });
   await canje.getByRole('status').filter({ hasText: 'Código canjeado: +250 créditos.' }).waitFor();
   await vista.locator('.va-rc-saldo').getByText('370').waitFor();
+  // El menú de la cuenta también enseña el saldo nuevo, sin recargar.
+  await page.locator('button.profile, button.feiss').first().click();
+  await page.locator('#va-account .va-balance').getByText('370', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
 
   await canje.getByRole('button', { name: 'Canjear código' }).click();
   d = page.getByRole('dialog', { name: 'Canjear un código VANTS' });
@@ -160,36 +109,17 @@ test('las direcciones de la demo con premios, equipos y billetera de ejemplo lle
 test('sin sesión se entra primero y se vuelve al canje', async (t) => {
   const { page, canje } = await preparar(t, { sesion: false, ruta: '/#recompensas?codigo' });
   const hrefs = await canje.getByRole('link', { name: 'Entra para canjear' }).evaluateAll((l) => l.map((a) => a.getAttribute('href')));
-  assert.deepEqual(hrefs, ['/entrar?volver=%2F%23recompensas%3Fcanje', '/entrar?volver=%2F%23recompensas%3Fcodigo']);
+  assert.deepEqual(hrefs, ['/entrar?volver=%2F%23recompensas%3Fcodigo']);
   assert.equal(await page.getByRole('dialog').count(), 0);
   await page.waitForFunction(() => {
-    const h = [...document.querySelectorAll('#va-page h2')].find((x) => x.textContent === 'Canjea tus créditos');
+    const h = [...document.querySelectorAll('#va-page h2')].find((x) => x.textContent === 'Canjea un código');
     const { top } = h.getBoundingClientRect();
     return top >= 0 && top < innerHeight;
   });
 });
 
-test('si no llega la respuesta no se da por hecho', async (t) => {
-  const { page, vista, estado, canje } = await preparar(t, { cuenta: { saldo: 1200 } });
-  await page.route('**/api/arena/canje', (r) => r.abort(), { times: 1 });
-  await canje.getByRole('button', { name: 'Canjear', exact: true }).click();
-  await canje.getByRole('status').filter({ hasText: 'No se pudo hacer. Inténtalo de nuevo' }).waitFor();
-  await canje.getByRole('button', { name: 'Canjear', exact: true }).click();
-  const d = page.getByRole('dialog', { name: 'Canjear días de PASE S4' });
-  await d.waitFor();
-  // El servicio cobra, pero la respuesta se pierde por el camino.
-  await page.route('**/api/arena/canje/pase', async (r) => {
-    await r.fetch();
-    await r.abort();
-  });
-  await d.getByRole('button', { name: 'Canjear', exact: true }).click();
-  await d.getByRole('alert').filter({ hasText: /mira si tu saldo ha bajado antes de repetirlo/i }).waitFor();
-  await vista.locator('.va-rc-saldo').getByText('700').waitFor();
-  assert.equal(pedidas(estado, '/recompensas/pase').length, 1);
-});
-
 test('en el móvil el diálogo cabe en la pantalla', async (t) => {
-  const { page, canje } = await preparar(t, { movil: true, cuenta: { saldo: 620 } });
+  const { page, canje } = await preparar(t, { movil: true });
   await canje.getByRole('button', { name: 'Canjear código' }).click();
   const caja = await page.getByRole('dialog', { name: 'Canjear un código VANTS' }).boundingBox();
   assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.y >= 0 && caja.y + caja.height <= 844, JSON.stringify(caja));

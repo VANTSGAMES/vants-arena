@@ -2,7 +2,7 @@
 // - Los sorteos que publica VANTS: eventos de tipo «sorteo» de vants-integraciones (/eventos?todos=1,
 //   binding VANTS_INT), en próximos y finalizados, con solo lo que se pinta (sin quién los creó).
 // - La tabla de créditos de VANTS. Integraciones solo la da con sesión (/recompensas y /creditos),
-//   así que aquí va una copia de sus reglas: PREMIOS, CLIPS_DIA, PASE_COSTE y PASE_DIAS de
+//   así que aquí va una copia de sus reglas: PREMIOS, CLIPS_DIA de
 //   integraciones/src/recompensas.js, y el bono diario por plan y racha de integraciones/src/creditos.js
 //   (repo VANTSGAMES/VANTS-web). Si cambian allí, se cambian aquí.
 // Lo de cada cuenta (créditos, racha, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
@@ -23,7 +23,6 @@ const REGLAS = {
   carrera: { creditos: PREMIOS, rivales: RIVALES }, // la única que no es una copia: es de src/carrera.js
   // Bono diario: de 10 (Gratis) a 50 (Socio) según el plan, +2 por cada día de racha hasta +12.
   bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
-  pase: { coste: 500, dias: 7 }, // créditos por días de PASE S4
 };
 
 const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);

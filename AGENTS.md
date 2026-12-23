@@ -72,8 +72,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    La foto, las redes, los canales, Epic Games y Riot son de `vants-integraciones`; las demás cuentas, del vinculador de
    `vants-functions` (`/fn/linker`). Al vincular se comprueba que la página es la oficial del proveedor, y la vuelta es a
    `/es/settings/connections` o `/perfil/cuentas`, que abren Conexiones con el resultado (`?linked=` o `?linkerr=`).
-   Canje (`src/canje.js`): `GET /api/arena/canje` (saldo y si puedes cambiar créditos por días de PASE S4, con el precio del
-   servicio) y `POST /api/arena/canje/<acción>`: `pase` y `codigo`. Lo que no puede ser un código se para aquí, porque en
+   Canje (`src/canje.js`): `POST /api/arena/canje/codigo`. El PASE S4 se retiró por decisión del propietario: ni se vende ni se
+   canjea por créditos, y no debe volver a la web (`vants-integraciones` y `vants-functions` aún lo conocen). Lo que no puede ser un código se para aquí, porque en
    `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
    Soporte (`src/soporte.js`): `GET /api/arena/soporte` (tus consultas y su estado) y `POST /api/arena/soporte/enviar`. Las
    guarda `vants-integraciones` (`/soporte`), que avisa al equipo en Discord y admite 5 al día por jugador.
@@ -231,8 +231,8 @@ Pendiente:
     (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos
     reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
     En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
-    e Historial (lo abonado y los sorteos finalizados). El canje de PASE S4 y de códigos va en diálogos (`canje.js`);
-    `#recompensas?codigo`, `?canje` y `?historial` lo abren directamente. Las secciones de ejemplo de la demo que ya existen
+    e Historial (lo abonado y los sorteos finalizados). El canje de códigos va en un diálogo (`canje.js`);
+    `#recompensas?codigo` y `?historial` lo abren directamente. Las secciones de ejemplo de la demo que ya existen
     de verdad redirigen a ella (`MUDADAS` en `public/arena/principal.js`).
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
@@ -255,7 +255,8 @@ Pendiente:
     Soporte de verdad (`#soporte`, `public/arena/soporte.js`): enviar una consulta, ver las tuyas con su estado y ayuda
     rápida; `#soporte?disputa` (y `?cuenta`, `?torneos`, `?pagos`…) llega con el tema elegido.
     Planes (`#planes`, `public/arena/planes.js`; tu plan, en `/api/arena/planes`, `src/planes.js`, y en Configuración → Plan y
-    pagos): solo se enseña lo que cada plan da ya en esta web. Se compra en la página de Stripe:
+    pagos): Gratis, VANTS PRO y VANTS CREATOR, y solo lo que cada uno da ya en esta web. Gratis se elige
+    sin pagar (la elección se recuerda en el navegador) y los otros dos se compran en la página de Stripe:
     `POST /api/arena/planes/comprar` pide la dirección a `vants-functions` y se niega si ya hay un plan de pago activo (se
     cobrarían los dos). El aviso de Stripe activa el plan en `vants-functions`, cuyo código de cobro sale de `VANTS-web`
     (`script/ci/parchear-pagos.mjs`, workflow `functions-pagos.yml`, que publica solo el propietario o con su permiso).

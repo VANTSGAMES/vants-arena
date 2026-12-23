@@ -1296,8 +1296,12 @@ body:has(#root.va-open) #vants-aviso-sesion {
 
 /* ---- Vista sin sesión (como app.overskill.gg/es/cs2/play): la barra lateral solo ofrece
    entrar, no hay columna de comunidad ni billetera y Jugar pide conectar Steam. ---- */
+/* Los tickets y pases de la demo: en VANTS no hay pases. */
+.identity .passes {
+  display: none !important;
+}
 html[data-va-sesion='no']
-  :is(.railmore, .identity .passes, .identity .purse, button.feiss .avatar, button.feiss > svg, #va-rail, #va-mobile, header .bag, header button.profile img) {
+  :is(.railmore, .identity .purse, button.feiss .avatar, button.feiss > svg, #va-rail, #va-mobile, header .bag, header button.profile img) {
   display: none !important;
 }
 @media (min-width: 1024px) {
@@ -9147,14 +9151,9 @@ dialog.va .va-bu-campo [data-close] {
   gap: 16px;
   margin-top: 24px;
 }
-@media (min-width: 640px) {
+@media (min-width: 1000px) {
   #va-page .va-pl-lista {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@media (min-width: 1400px) {
-  #va-page .va-pl-lista {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 #va-page .va-pl-plan {
