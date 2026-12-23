@@ -11,7 +11,7 @@ const ESTADOS = {
   sin_discord: 'Vincula tu cuenta de Discord: salen los clips de quienes están en la comunidad de VANTS.',
   fuera_servidor: 'Entra en el servidor de Discord de VANTS con la cuenta que tienes vinculada.',
   pendiente: 'Todo listo: VANTS buscará tus clips en Allstar.',
-  sin_clips: 'Allstar no tiene clips de CS2 de tu cuenta de Steam. Comprueba que en Allstar usas esa misma cuenta.',
+  sin_clips: 'Allstar no nos ha dado ningún clip de CS2 de tu cuenta de Steam. Comprueba que en Allstar usas esa misma cuenta.',
   error: 'Allstar no respondió la última vez. Lo volveremos a intentar.',
 };
 export const plural = (n) => `${n} ${n === 1 ? 'clip' : 'clips'}`;

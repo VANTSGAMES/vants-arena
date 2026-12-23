@@ -208,7 +208,7 @@ test('Conectar Allstar dice qué falta en cada paso y, al estar todo, busca tus 
   estado.allstar.set(JHOAN.sub, { estado: 'pendiente', visible: true, clips: 0 });
   await page.reload();
   await boton(fila, 'Buscar clips').click();
-  await fila.getByText('Allstar no tiene clips de CS2 de tu cuenta de Steam').waitFor();
+  await fila.getByText('Allstar no nos ha dado ningún clip de CS2 de tu cuenta de Steam').waitFor();
   const abrirla = fila.getByRole('link', { name: 'Abrir Allstar' });
   assert.deepEqual([await abrirla.getAttribute('href'), await abrirla.getAttribute('rel')], ['https://allstar.gg/connectedaccounts', 'noopener noreferrer']);
   estado.allstarNuevos = 4;
