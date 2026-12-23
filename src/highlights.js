@@ -58,7 +58,7 @@ export function clip(c) {
 }
 
 // `url` es el reproductor que manda Allstar: se usa tal cual. No se sabe de qué jugador es la jugada.
-function clipAllstar(c) {
+export function clipAllstar(c) {
   if (!c || !URL.canParse(c.url)) return null;
   const url = new URL(c.url);
   const id = url.searchParams.get("clip");

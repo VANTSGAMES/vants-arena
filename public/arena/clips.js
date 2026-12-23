@@ -1,9 +1,27 @@
-// Tus clips (#cs2/clips/manage): los que tienes en tu cuenta de VANTS (lecturas.js). Desde la web no se suben vídeos:
-// los de Allstar se guardan en Allstar y los de VANTS PC se publican desde el programa.
+// Tus clips (#cs2/clips/manage). Dos tipos:
+// - Los de tus partidas de CS2, que crea y guarda Allstar: se piden aquí con el enlace de descarga que da Steam
+//   (/api/arena/clips, src/clips.js) y se ven solo en su reproductor. Van con los planes de pago.
+// - Los que publicas desde VANTS PC (/api/arena/cuenta/clips). Desde la web no se suben vídeos.
 // El editor que hubo aquí guardaba los vídeos solo en el navegador (IndexedDB «vants-arena-clips»). Quien los tenga
 // los sigue viendo aquí para descargarlos o borrarlos.
-import { cabecera, dialogoForm, entrarYVolver, esc, tabs, vacio } from './base.js';
-import { clipsRemotos } from './lecturas.js';
+import { reproductorAllstar } from './allstar.js';
+import { pedirArena } from './api.js';
+import { cabecera, dialogoForm, entrarYVolver, esc, icono, mensajes, tabs, vacio } from './base.js';
+
+const ESPERA_MS = 30000; // cada cuánto se mira si ya está el clip que se está creando
+const PARTIDAS = 'https://steamcommunity.com/my/gcpd/730/?tab=matchhistorypremier';
+const DIA = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long' });
+const mensaje = mensajes({
+  fallo: 'Allstar no responde ahora mismo. No se ha gastado ninguno de tus clips: inténtalo en un momento.',
+  servicio_no_disponible: 'Allstar no responde ahora mismo. No se ha gastado ninguno de tus clips: inténtalo en un momento.',
+  sin_sesion: 'Tu sesión ha terminado. Vuelve a entrar para pedir el clip.',
+  demo_invalida: 'Ese no es el enlace de descarga de una partida de Steam. Empieza por http://replay y acaba en .dem.bz2.',
+  demo_caducada: 'Esa partida ya no está en los servidores de Valve. Prueba con una más reciente.',
+  demo_rechazada: 'Allstar no ha podido leer esa partida. Prueba con otra: esta no cuenta en tu límite.',
+  ya_pedida: 'Ya has pedido el clip de esa partida.',
+  limite_semanal: 'Ya has pedido todos tus clips de esta semana.',
+  plan_requerido: 'Pedir clips va con los planes PRO y CREATOR.',
+});
 
 // Cada clip es de una cuenta y nunca se leen los de otra. Sin almacén no se crea: la lista sale vacía.
 function clipsLocales(cuenta, borrar) {
@@ -73,6 +91,90 @@ function locales(caja, cuenta, signal) {
   pintar();
 }
 
+function pedirClip(alPedirlo) {
+  const d = dialogoForm({
+    id: 'va-pedir-clip',
+    titulo: 'Pedir clip',
+    cuerpo: `<ol class="va-clips-pasos">
+        <li>Abre <a href="${PARTIDAS}" target="_blank" rel="noopener noreferrer">tus partidas en Steam</a> y busca una reciente.</li>
+        <li>En su botón de descarga, haz clic derecho y copia la dirección del enlace.</li>
+        <li>Pégala aquí.</li></ol>
+      <label>Enlace de la partida<input name="demo" required maxlength="300" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://replay….valve.net/730/….dem.bz2"></label>
+      <p>Allstar hace el vídeo de la mejor jugada de la partida, aunque no sea tuya. Lo verás aquí y también saldrá en Highlights. Las partidas de FACEIT todavía no valen.</p>`,
+    boton: 'Pedir clip',
+    cancelar: 'Cancelar',
+    valido: ({ demo }) => demo.trim() !== '',
+    mensaje,
+    hacer: async ({ demo }) => {
+      await pedirArena('clips/pedir', { cuerpo: { demo: demo.trim() }, espera: 40000 });
+      alPedirlo();
+    },
+  });
+  // Los enlaces de un diálogo lo cierran; este se abre aparte y hay que volver a pegar.
+  d.querySelector('ol a').addEventListener('click', (e) => e.stopPropagation());
+}
+
+const cuantos = (n) => `${n} ${n === 1 ? 'clip' : 'clips'}`;
+// Lo que puedes pedir. `c` es lo que dice /api/arena/clips, o null si no se sabe (sin sesión o con fallo).
+function cupo(caja, c, alPedir) {
+  const quedan = c ? c.limite - c.usados : 0;
+  let texto = 'El vídeo de la mejor jugada de una partida: 3 clips a la semana con PRO y 6 con CREATOR.';
+  if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${cuantos(quedan)} esta semana.`;
+  else if (c?.limite) texto = `Ya has pedido ${c.limite === 1 ? 'tu clip' : `tus ${c.limite} clips`} de esta semana.${c.vuelve ? ` Podrás pedir otro el ${DIA.format(new Date(c.vuelve))}.` : ''}`;
+  caja.innerHTML = `<img src="/ui/cs2.webp" alt=""><div><strong>Clips de tus partidas de CS2</strong><p>${texto}</p></div>
+    ${quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
+  caja.querySelector('button')?.addEventListener('click', alPedir);
+}
+
+function deAllstar(c, i) {
+  if (c.estado === 'listo') {
+    return `<section><div class="va-clip-video">${c.poster ? `<img src="${esc(c.poster)}" alt="" loading="lazy">` : ''}
+        <button type="button" data-ver="${i}" aria-label="Ver ${esc(c.titulo)}">${icono('play')}</button></div>
+      <div><small>CS2 · Creado con Allstar</small><h3>${esc(c.titulo)}</h3></div></section>`;
+  }
+  const [titulo, detalle] = c.estado === 'fallo'
+    ? ['Allstar no pudo crear este clip', 'No cuenta en tu límite: puedes pedir otro.']
+    : ['Allstar está creando tu clip', 'Aparecerá aquí en cuanto esté listo. Puedes salir de esta página.'];
+  return `<section class="va-clip-espera"><div><small>CS2 · Allstar</small><h3>${titulo}</h3><p>${detalle}</p></div></section>`;
+}
+const deCuenta = (c) => `<section>${c.url ? `<video preload="none" playsinline controls src="${esc(c.url)}"></video>` : ''}
+  <div><small>${esc(c.juego)}</small><h3>${esc(c.titulo)}</h3>${c.url ? '' : '<p>Este clip no se puede ver aquí.</p>'}</div></section>`;
+
+async function misClips(el, signal) {
+  const caja = el.querySelector('.va-mis-clips');
+  const tarjeta = el.querySelector('.va-games');
+  let reloj;
+  let antes;
+  signal.addEventListener('abort', () => clearTimeout(reloj), { once: true });
+  async function cargar() {
+    clearTimeout(reloj);
+    const [allstar, cuenta] = await Promise.all([
+      pedirArena('clips', { signal }).catch(() => null),
+      pedirArena('cuenta/clips', { signal }).then((d) => d.items, () => null),
+    ]);
+    if (signal.aborted) return;
+    if (allstar || !antes) cupo(tarjeta, allstar, () => pedirClip(cargar));
+    if (allstar?.clips.some((c) => c.estado === 'creando')) reloj = setTimeout(cargar, ESPERA_MS);
+    // Repintar cortaría el clip que se esté viendo: solo si algo ha cambiado.
+    const ahora = JSON.stringify([allstar?.clips, cuenta]);
+    if (ahora === antes) return;
+    antes = ahora;
+    const clips = allstar?.clips ?? [];
+    const todos = [...clips.map(deAllstar), ...(cuenta ?? []).map(deCuenta)];
+    const aviso = allstar && cuenta ? '' : '<p class="va-error" role="alert">No se pudieron cargar tus clips. Vuelve a abrir esta sección en un momento.</p>';
+    caja.innerHTML = aviso + (todos.length ? `<div class="va-library">${todos.join('')}</div>` : aviso ? '' : vacio('clips', 'Todavía no tienes clips', 'Los que pidas y los que publiques desde VANTS PC saldrán aquí.'));
+    caja.setAttribute('aria-busy', 'false');
+    for (const b of caja.querySelectorAll('[data-ver]')) {
+      const c = clips[b.dataset.ver];
+      b.onclick = () => {
+        const marco = reproductorAllstar(c.enlace, { location: 'userProfile', titulo: c.titulo });
+        if (marco) b.parentElement.replaceChildren(marco);
+      };
+    }
+  }
+  await cargar();
+}
+
 export function biblioteca(el, cuenta, usuario, signal) {
   el.innerHTML =
     cabecera('clips', 'Highlights') +
@@ -84,18 +186,16 @@ export function biblioteca(el, cuenta, usuario, signal) {
       'cs2/clips/manage',
       'Secciones de highlights',
     ) +
-    `<section class="va-games">
-      <img src="/ui/cs2.webp" alt=""><div><strong>Clips de tus partidas de CS2</strong>
-      <p>Muy pronto podrás pedir el clip de tu mejor jugada. No será gratis: irá con los planes PRO y CREATOR.</p></div>
-      <a href="#planes" class="va-btn">Ver planes</a></section>
+    `<section class="va-games"></section>
     <h2>Tus clips</h2>
-    <div class="va-remote">${
+    <div class="va-mis-clips" aria-busy="${usuario.conSesion}">${
       usuario.conSesion
         ? '<p role="status">Cargando tus clips…</p>'
         : vacio('clips', 'Entra para ver tus clips', 'Los clips de tu cuenta de VANTS salen aquí.') +
           `<p class="va-clips-entrar"><a class="va-btn va-accent" href="${entrarYVolver()}">Entrar</a></p>`
     }</div>
     <div class="va-locales"></div>`;
-  clipsRemotos(el.querySelector('.va-remote'));
+  cupo(el.querySelector('.va-games'), null);
+  if (usuario.conSesion) misClips(el, signal);
   locales(el.querySelector('.va-locales'), cuenta, signal);
 }

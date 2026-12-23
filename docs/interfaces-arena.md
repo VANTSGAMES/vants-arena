@@ -11,7 +11,7 @@ La portada carga los módulos de `public/arena/` a través de `arena-sesion.js`.
 | /es/settings/preferences | Idioma del chat, bajo consumo y alertas |
 | /es/settings/billing | Plan, créditos e historial de cobros |
 | /es/settings/security | Sesión actual y privacidad |
-| /es/cs2/clips/manage | Tus clips: los de la cuenta y los que quedaran en el navegador |
+| /es/cs2/clips/manage | Tus clips: pedir el de una partida a Allstar, los de la cuenta y los que quedaran en el navegador |
 
 Las rutas redirigen a fragmentos de la portada. El botón de cuenta autenticada abre el menú y conserva el acceso a /perfil. Un visitante sin sesión sigue yendo a /entrar. El aviso de demo continúa en la página. Las preferencias solo se guardan en este navegador.
 
@@ -33,7 +33,7 @@ La vinculación solo se inicia desde vants.cc con confirmación del jugador. Usa
 - El chat global, el de equipo y los privados entre amigos ya funcionan (`src/chat.js` y `src/amigos.js`). Difusión (Twitch y Kick) ya funciona: `src/difusion.js`.
 - La web no sube vídeos (decisión del propietario): los clips de Allstar se guardan en Allstar. El editor retirado los dejaba en IndexedDB por cuenta; los que queden se ven en Tus clips para descargarlos o borrarlos.
 - Las preferencias de privacidad, avisos y sonidos son locales. No se cambian el nombre, la foto ni los datos privados del jugador en el servidor. Los avisos de prueba no habilitan notificaciones push.
-- No se han activado cobros, importación del rango de FACEIT ni generación de vídeos mediante Allstar. Las consultas de servicio se prueban con dobles locales.
+- No se han activado cobros, importación del rango de FACEIT. Las consultas de servicio se prueban con dobles locales.
 
 ## Comprobación
 

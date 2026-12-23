@@ -1172,6 +1172,46 @@ dialog.va [data-close]:not(.va-btn) {
   color: #ffda9a !important;
   border-radius: 9px;
 }
+.va-clip-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+#va-page .va-library section > .va-clip-video {
+  padding: 0;
+}
+.va-clip-video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.va-clip-video button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: #0006;
+  color: #fff;
+  cursor: pointer;
+}
+.va-clip-video button svg {
+  width: 48px;
+  height: 48px;
+}
+.va-clips-pasos {
+  margin: 14px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+#va-pedir-clip label + p {
+  margin-top: 12px;
+}
+.va-clips-pasos a {
+  color: var(--lime);
+  text-decoration: underline;
+}
 .va-clips-entrar {
   text-align: center;
 }
@@ -9095,7 +9135,7 @@ dialog.va .va-bu-campo [data-close] {
   font: 800 18px/1.2 Chakra, Inter, sans-serif;
   letter-spacing: 0.03em;
 }
-#va-page :is(.va-pl-marca, .va-pl-pronto) {
+#va-page .va-pl-marca {
   padding: 2px 8px;
   border-radius: 6px;
   font: 700 12px/1.5 Chakra, Inter, sans-serif;
@@ -9104,11 +9144,6 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-pl-marca {
   background: var(--lime);
   color: #101607;
-}
-#va-page .va-pl-pronto {
-  margin-left: 8px;
-  border: 1px solid #46464c;
-  color: var(--soft);
 }
 #va-page .va-pl-lema {
   margin-top: 6px;
@@ -9142,10 +9177,6 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-pl-plan li svg {
   margin-top: 2px;
   color: var(--lime);
-}
-#va-page .va-pl-plan li:has(.va-pl-pronto),
-#va-page .va-pl-plan li:has(.va-pl-pronto) svg {
-  color: var(--soft);
 }
 #va-page .va-pl-plan li small {
   display: block;

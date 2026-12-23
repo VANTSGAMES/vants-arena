@@ -3,7 +3,7 @@
 // - Solo se enseña lo que ya funciona aquí. Los créditos por plan son los de vants-integraciones (src/creditos.js) y los
 //   precios, los de Stripe. Lo de la web anterior que no existe en esta (cola prioritaria, overlays…) no se promete.
 // - Gratis no se cobra ni se guarda en el servidor: es el plan de toda cuenta sin suscripción. Elegirlo solo lo marca en este navegador.
-// - Los clips de tus partidas (Allstar) no son gratis: van con los planes de pago. Salen como «muy pronto» hasta que se puedan pedir.
+// - Los clips de tus partidas (Allstar) no son gratis: van con los planes de pago. Se piden en #cs2/clips/manage (clips.js) y el límite lo pone vants-integraciones.
 // - Se compra en la página de Stripe (/api/arena/planes/comprar). Con un plan de pago activo no se ofrece otro: se cobrarían los dos.
 // La vuelta de Stripe es #planes?pago=hecho o ?pago=cancelado (src/antiguas.js); #planes?gratis elige Gratis al entrar.
 import { pedirArena } from './api.js';
@@ -14,9 +14,9 @@ const RACHA = 12; // lo que suman al bono siete días seguidos
 const CATALOGO = [
   { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', bono: 10, tope: 100,
     da: ['Jugar, torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
-  { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], bono: 20, tope: 500, clips: true,
+  { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], bono: 20, tope: 500, clips: 3,
     da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo PRO en tu perfil'] },
-  { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], bono: 35, tope: 1000, clips: true,
+  { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], bono: 35, tope: 1000, clips: 6,
     da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo CREATOR en tu perfil'] },
 ];
 const PAGO = {
@@ -67,7 +67,7 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
     <ul>${p.da.map((t) => ventaja(t)).join('')}
       ${ventaja(`Bono diario de ${p.bono} créditos`, `<small>Hasta ${p.bono + RACHA} si entras siete días seguidos</small>`)}
       ${ventaja(`Guarda hasta ${p.tope} créditos`)}
-      ${p.clips ? ventaja('Clips de tus partidas de CS2', '<em class="va-pl-pronto">Muy pronto</em>', 'historia') : ''}</ul>
+      ${p.clips ? ventaja(`${p.clips} clips a la semana de tus partidas de CS2`, '<small>El vídeo de la mejor jugada, creado con Allstar</small>') : ''}</ul>
     ${botones(p, conSesion)}
   </article>`;
 
