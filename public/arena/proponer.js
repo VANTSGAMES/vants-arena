@@ -26,9 +26,8 @@ export function proponer(page, usuario, signal) {
 
   function sinPlan() {
     caja.innerHTML = `<h2>Para proponer un torneo hace falta un plan</h2>
-      <p>Vale cualquier plan de VANTS, también PASE S4, que se consigue con créditos.</p>
-      <a class="va-btn va-accent" href="#recompensas?canje">Canjear PASE S4 con créditos</a>
-      <a class="va-btn" href="#planes">Ver planes</a>`;
+      <p>Con VANTS PRO o VANTS CREATOR puedes proponer los tuyos.</p>
+      <a class="va-btn va-accent" href="#planes">Ver planes</a>`;
   }
 
   function hecho(nombre, { via, id }) {

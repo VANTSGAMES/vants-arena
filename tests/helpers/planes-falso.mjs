@@ -18,11 +18,25 @@ export function montarPlan(int, inicial = {}) {
   return estado;
 }
 
+// Doble del pago de vants-functions (binding VANTS_FN). `estado.pedidos` guarda lo que se le pide.
+export function montarCobro(estado) {
+  Object.assign(estado, { pedidos: [], url: 'https://checkout.stripe.com/c/pay/cs_prueba', cobroCaido: false });
+  return {
+    VANTS_FN: async (request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname !== '/fn/stripe-checkout/api/checkout/start') return new Response('ok');
+      if (estado.cobroCaido) return Response.json({ error: 'checkout_fallo', detalle: 'stripe_401: clave' }, { status: 500 });
+      estado.pedidos.push(await request.json());
+      return Response.json({ ok: true, url: estado.url });
+    },
+  };
+}
+
 // Arena con el doble, y `pedir(jugador, ruta, cuerpo)` contra /api/arena/<ruta> con su sesión.
 export async function crearConPlan(t, inicial) {
   const int = crearIntFalso();
   const estado = montarPlan(int, inicial);
-  const e = await crearEntorno({ int, web: true });
+  const e = await crearEntorno({ int, web: true, bindings: montarCobro(estado) });
   t.after(() => e.dispose());
   let token;
   async function pedir(jugador, ruta, cuerpo) {

@@ -165,7 +165,7 @@ test('si la propuesta entra por soporte, se dice dónde seguirla; sin plan, cóm
   estado.plan = false;
   await page.reload();
   await vista.getByText('Para proponer un torneo hace falta un plan').waitFor();
-  assert.equal(await vista.getByRole('link', { name: 'Canjear PASE S4 con créditos' }).getAttribute('href'), '#recompensas?canje');
+  assert.equal(await vista.getByRole('link', { name: 'Ver planes' }).getAttribute('href'), '#planes');
   assert.equal(await vista.locator('form').count(), 0);
 });
 

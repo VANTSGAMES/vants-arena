@@ -1,11 +1,11 @@
 // Recompensas de Arena con datos reales y la forma de la web de referencia: cabecera, pestañas y
 // tarjetas tipo boleto. Textos, imágenes y diseño propios.
 // - Descubrir: los sorteos que publica VANTS y la tabla de créditos (GET /api/arena/recompensas), con
-//   el canje de créditos y códigos (canje.js).
+//   el canje de códigos (canje.js).
 // - En juego (con sesión): saldo, racha y bono diario (lectura de cuenta «creditos»; el bono se
 //   reclama en /int/creditos/bono) y los torneos en los que juegas (lectura «inscripciones»).
 // - Historial: lo que VANTS te ha abonado (lectura «recompensas») y los sorteos finalizados.
-// #recompensas?enjuego y ?historial abren esa pestaña; ?canje y ?codigo[=CÓDIGO], el diálogo de canjear.
+// #recompensas?enjuego y ?historial abren esa pestaña; ?codigo[=CÓDIGO], el diálogo de canjear.
 // Nada de logros ni insignias antiguos. Comparte con Torneos va-tn-tabs, va-tn-filas y va-tn-mia, y con
 // Ranking va-rk-vacio, va-rk-cta y va-rk-esqueleto (interfaz.css).
 import { pedirArena } from './api.js';
@@ -200,7 +200,6 @@ export function recompensas(page, usuario, signal) {
   }
 
   const canjear = canje({
-    signal,
     alCambiar: creditosCambiados,
     avisar(texto) {
       const aviso = panel.querySelector('[data-aviso="canje"]');
@@ -226,7 +225,7 @@ export function recompensas(page, usuario, signal) {
       return vacio('aviso', 'No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
-    const { sorteos, premios, clipsDia, carrera, bono, pase } = datos;
+    const { sorteos, premios, clipsDia, carrera, bono } = datos;
     let listaSorteos;
     if (!sorteos) {
       listaSorteos = `<div class="va-rc-nota" role="alert">${trazo(ICONOS.aviso)}<p>No se pudieron cargar los sorteos.</p>
@@ -264,12 +263,6 @@ export function recompensas(page, usuario, signal) {
     }));
     const canjes = [
       boleto({
-        arte: 'store', cinta: `${entero(pase.coste)} créditos`, tono: 'violeta', tipo: 'Canje', nombre: 'Días de PASE S4',
-        linea: 'Con tu saldo de créditos', cifra: entero(pase.coste), unidad: 'créditos', etiqueta: 'Recibes',
-        valor: `${entero(pase.dias)} días de PASE S4`,
-        accion: conSesion ? boton('data-canje="pase"', 'Canjear') : enlace(entrarYVolver('recompensas?canje'), 'Entra para canjear'),
-      }),
-      boleto({
         arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Créditos de regalo',
         cifra: 'VANTS', unidad: 'XXXX-XXXX', etiqueta: 'Uso', valor: 'Una vez por cuenta',
         accion: conSesion ? boton('data-canje="codigo"', 'Canjear código') : enlace(entrarYVolver('recompensas?codigo'), 'Entra para canjear'),
@@ -278,7 +271,7 @@ export function recompensas(page, usuario, signal) {
     return `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
       <div class="va-rc-seccion">${titulo('moneda', 'Gana créditos', 'VANTS los abona solo en tu cuenta unos minutos después de cada partido, torneo o clip.')}
         <ul class="va-rc-lista">${ganar.join('')}</ul></div>
-      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea tus créditos', 'Cambia créditos por días de PASE S4 o canjea un código VANTS.')}
+      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS se dan en sorteos, eventos y avisos, y suman créditos a tu cuenta.')}
         <ul class="va-rc-lista">${canjes.join('')}</ul>
         <p class="va-rc-aviso" data-aviso="canje" role="status" aria-live="polite"></p></div>`;
   }
@@ -408,7 +401,7 @@ export function recompensas(page, usuario, signal) {
     panel.innerHTML = actual === 'enjuego' ? enJuego() : actual === 'historial' ? historial() : descubrir();
     for (const b of panel.querySelectorAll('[data-reintentar]')) b.addEventListener('click', cargar);
     panel.querySelector('[data-ir]')?.addEventListener('click', (e) => elegir(e.currentTarget.dataset.ir, true));
-    for (const b of panel.querySelectorAll('[data-canje]')) b.addEventListener('click', () => canjear[b.dataset.canje](b.dataset.canje === 'pase' ? b : ''));
+    for (const b of panel.querySelectorAll('[data-canje]')) b.addEventListener('click', () => canjear[b.dataset.canje]());
     if (!usuario.conSesion) return;
     if (actual === 'enjuego') rellenarEnJuego();
     if (actual === 'historial') rellenarHistorial();
@@ -442,7 +435,7 @@ export function recompensas(page, usuario, signal) {
     try {
       const r = await fetch('/api/arena/recompensas', { headers: { Accept: 'application/json' }, signal });
       const j = r.ok ? await r.json() : null;
-      if (!j?.ok || !Array.isArray(j.premios) || !j.bono || !j.pase) throw new Error('recompensas');
+      if (!j?.ok || !Array.isArray(j.premios) || !j.bono) throw new Error('recompensas');
       datos = j;
       estado = 'listo';
     } catch {
@@ -453,16 +446,14 @@ export function recompensas(page, usuario, signal) {
     if (estado === 'listo') recibir();
   }
 
-  // ?canje y ?codigo: el diálogo si hay sesión; si no, las tarjetas, que dicen cómo entrar.
+  // ?codigo: el diálogo si hay sesión; si no, la tarjeta, que dice cómo entrar.
   function recibir() {
-    const que = ['canje', 'codigo'].find((c) => llegada.has(c));
-    if (!que) return;
+    if (!llegada.has('codigo')) return;
     const escrito = llegada.get('codigo') ?? '';
-    for (const c of ['canje', 'codigo']) llegada.delete(c);
+    llegada.delete('codigo');
     panel.querySelector('[data-seccion="canje"]')?.scrollIntoView({ block: 'center' });
     if (!usuario.conSesion) return;
-    if (que === 'codigo') canjear.codigo(escrito);
-    else canjear.pase(panel.querySelector('[data-canje="pase"]'));
+    canjear.codigo(escrito);
   }
 
   pintar();

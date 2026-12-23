@@ -1,7 +1,7 @@
 // GET /api/arena/recompensas: lo público de Recompensas.
 // - Los sorteos que publica VANTS: los eventos de tipo «sorteo» de vants-integraciones
 //   (/eventos?todos=1), separados en próximos y finalizados, con solo los campos que se pintan.
-// - La tabla de créditos de VANTS (torneos, clips, bono diario y PASE), que integraciones solo
+// - La tabla de créditos de VANTS (torneos, clips, bono diario), que integraciones solo
 //   da con sesión y aquí es una copia de sus reglas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,6 @@ const REGLAS = {
   clipsDia: 3,
   carrera: { creditos: [150, 100, 50], rivales: 3 },
   bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
-  pase: { coste: 500, dias: 7 },
 };
 
 function servicio() {

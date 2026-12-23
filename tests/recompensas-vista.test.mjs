@@ -24,7 +24,7 @@ const datosIniciales = () => ({
     { id: 'ev-copa', tipo: 'torneo', titulo: 'Copa de enero', empieza: '2027-01-16T20:00:00Z' },
   ],
   eventosFallan: false,
-  creditos: { saldo: 120, tope: 250, racha: 4, bono_hoy: false, bono_base: 15, plan: { id: 'pase' } },
+  creditos: { saldo: 120, tope: 250, racha: 4, bono_hoy: false, bono_base: 15, plan: { id: 'gratis' } },
   creditosFallan: false,
   ganadas: [
     { motivo: 'campeon', texto: 'Campeón de torneo', creditos: 250, creado: '2026-12-10 10:00:00', ref: 'interno' },
@@ -101,7 +101,7 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   const panel = vista.getByRole('tabpanel');
   const sorteos = seccion(panel, 'Sorteos');
   await tarjetas(sorteos).first().waitFor();
-  assert.deepEqual((await panel.locator('h2').allTextContents()).map((s) => s.trim()), ['Sorteos', 'Gana créditos', 'Canjea tus créditos']);
+  assert.deepEqual((await panel.locator('h2').allTextContents()).map((s) => s.trim()), ['Sorteos', 'Gana créditos', 'Canjea un código']);
 
   assert.equal(await tarjetas(sorteos).count(), 1, 'solo los sorteos próximos, sin otros eventos');
   const sorteo = tarjetas(sorteos).first();
@@ -134,14 +134,13 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver la carrera' }).getAttribute('href'), '#ranking?semana');
   assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Entra para reclamar' }).getAttribute('href'), '/entrar');
 
-  const canje = seccion(panel, 'Canjea tus créditos');
-  assert.equal(await tarjetas(canje).count(), 2);
-  assert.match(await tarjetas(canje).nth(0).innerText(), /Días de PASE[\s\S]*500[\s\S]*7 días/);
-  assert.equal(await canje.getByRole('link', { name: 'Entra para canjear' }).count(), 2, 'el canje va en canje-vista.test.mjs');
+  const canje = seccion(panel, 'Canjea un código');
+  assert.equal(await tarjetas(canje).count(), 1);
+  assert.equal(await canje.getByRole('link', { name: 'Entra para canjear' }).count(), 1, 'el canje va en canje-vista.test.mjs');
 
   // Ni la referencia ni la demo, ni logros o insignias antiguos.
   assert.doesNotMatch(await vista.innerText(),
-    /Próximamente|Descubre recompensas|Ver sorteo|ticket|tomados|para sortear|Participando|Completadas|overskill|Pase de temporada|Pack de equipo|Acceso Plus|Tarjeta VANTS|demostración|insignia|logro/i);
+    /Próximamente|Descubre recompensas|Ver sorteo|ticket|tomados|para sortear|Participando|Completadas|overskill|PASE S4|Pase de temporada|Pack de equipo|Acceso Plus|Tarjeta VANTS|demostración|insignia|logro/i);
 
   // Sin sesión, «En juego» invita a entrar y el historial enseña los sorteos finalizados.
   await pestanas.nth(1).click();
