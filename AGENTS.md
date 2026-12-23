@@ -281,7 +281,8 @@ Pendiente:
     (`public/arena/clips.js`) pegando el enlace de descarga que da Steam (`replayN.valve.net`); `/api/arena/clips`
     (`src/clips.js`) lo pasa a `vants-integraciones` (`/allstar/pedir` y `/allstar/mios`), que comprueba el plan, el
     Steam vinculado (Allstar busca al jugador por su SteamID) y el límite (3 cada siete días con PRO, 6 con CREATOR o
-    SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`.
+    SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`. VANTS PC usa las mismas rutas con la sesión del
+    jugador: contrato en `docs/clips-desde-el-launcher.md`.
     Falta: las partidas de FACEIT (permiso de descargas de FACEIT).
     Los clips que cada jugador ya tiene en su cuenta de Allstar salen solos, y eso no cuesta créditos. `vants-integraciones`
     (`integraciones/src/clipsAllstar.js`) los lee por su SteamID y los guarda en `player_integrations` y `player_clips`;
