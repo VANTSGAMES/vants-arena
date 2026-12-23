@@ -42,7 +42,7 @@ const GANAR = {
   partido: ['Torneos', 'Gana un partido', 'Partido ganado', 'En cualquier ronda', 'vs'],
   finalista: ['Torneos', 'Llega a la final', 'Al jugar la final', 'Aunque no la ganes', 'masters'],
   campeon: ['Torneos', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo', 'crown'],
-  clip: ['Clips', 'Publica un clip', 'Clip público', '', 'live'],
+  clip: ['Clips', 'Publica un clip desde VANTS PC', 'Clip público', '', 'live'],
 };
 const COBRADA = {
   inscripcion: ['Inscripción en torneo', 'Torneos'],
@@ -240,9 +240,7 @@ export function recompensas(page, usuario, signal) {
       .map((p) => {
         const [tipo, nombre, cuando, detalle, arte] = GANAR[p.motivo];
         const accion =
-          p.motivo !== 'clip' ? enlace('#torneos', 'Ver torneos')
-          : conSesion ? enlace('#cs2/clips/manage', 'Subir clip')
-          : enlace('/entrar', 'Entra para subir');
+          p.motivo === 'clip' ? enlace('/descargas', 'Ver VANTS PC') : enlace('#torneos', 'Ver torneos');
         return boleto({
           arte, cinta: `+${entero(p.creditos)} créditos`, tipo, nombre, linea: 'Se abona solo',
           cifra: `+${entero(p.creditos)}`, unidad: 'créditos', etiqueta: 'Cuándo', valor: cuando,
@@ -391,7 +389,7 @@ export function recompensas(page, usuario, signal) {
               return `<li>${dia}<span class="va-rc-que"><strong>${esc(i.texto || porDefecto)}</strong><small>${tipo}</small></span>
                 <span class="va-rc-mas">${Number.isFinite(i.creditos) ? `+${entero(i.creditos)}` : ''}</span></li>`;
             }).join('')
-          : '<li class="va-tn-nota">Aún no has cobrado recompensas. Inscribe a tu equipo en un torneo o publica un clip para empezar.</li>');
+          : '<li class="va-tn-nota">Aún no has cobrado recompensas. Inscribe a tu equipo en un torneo o publica un clip desde VANTS PC para empezar.</li>');
       },
       () => lista('cobradas', fallo('No se pudo cargar tu historial.')),
     );

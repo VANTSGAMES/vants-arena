@@ -5,7 +5,7 @@
 // Primero van los clips que sube la comunidad desde VANTS PC y las jugadas creadas con Allstar, y detrás los
 // vídeos del YouTube de VANTS. YouTube (youtube-nocookie) y Allstar no se cargan hasta que se pulsa
 // reproducir y se quitan al cambiar de vídeo.
-// Con sesión, una barra lleva al gestor de highlights (clips.js). Textos y diseño propios.
+// Con sesión, una barra lleva a «Tus clips» (clips.js). Textos y diseño propios.
 import { reproductorAllstar } from './allstar.js';
 import { esc, tabs } from './base.js';
 
@@ -141,7 +141,7 @@ export function highlights(page, usuario, signal) {
     <h1 class="va-rk-oculto">Highlights</h1>
     ${
       usuario.conSesion
-        ? tabs([['cs2/clips', 'Comunidad', 'mundo'], ['cs2/clips/manage', 'Gestor de highlights', 'clips']], 'cs2/clips', 'Secciones de highlights')
+        ? tabs([['cs2/clips', 'Comunidad', 'mundo'], ['cs2/clips/manage', 'Tus clips', 'clips']], 'cs2/clips', 'Secciones de highlights')
         : ''
     }
     <div class="va-hl-panel"></div>
@@ -367,7 +367,7 @@ export function highlights(page, usuario, signal) {
     if (!lista.length) {
       panel.innerHTML = vacio('clips', 'Todavía no hay highlights',
         'Los clips que suba la comunidad desde VANTS PC y los vídeos del canal de YouTube de VANTS saldrán aquí.',
-        usuario.conSesion ? '<a class="va-rk-secundario" href="#cs2/clips/manage">Abrir el gestor de highlights</a>' : '');
+        usuario.conSesion ? '<a class="va-rk-secundario" href="#cs2/clips/manage">Ver tus clips</a>' : '');
       estado.textContent = '';
       return;
     }

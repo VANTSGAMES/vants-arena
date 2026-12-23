@@ -42,5 +42,4 @@ Las pinta la demo compilada (o código propio con datos de prueba) y no hacen na
 | Dónde | Qué es |
 | --- | --- |
 | Barra lateral | Tienda |
-| Gestor de highlights | Los vídeos se guardan solo en tu navegador |
 | Sin enlace, pero se abren por su dirección | `#patrocinios`, `#core`, `#admin` |

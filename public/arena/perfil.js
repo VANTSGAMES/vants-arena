@@ -68,13 +68,13 @@ export function resumen(u) {
   const gastado = movimientos.reduce((s, m) => s + Math.max(0, -(Number(m.delta) || 0)), 0);
   const bienvenida =
     d.nuevo || (c && !c.saldo && !movimientos.length && equipos?.length === 0)
-      ? `<p class="va-pf-bienvenida">¡Bienvenido a VANTS, ${esc(u.nick)}! Tu cuenta está lista: juega, sube tus jugadas y únete a un equipo para llenar tu perfil.</p>`
+      ? `<p class="va-pf-bienvenida">¡Bienvenido a VANTS, ${esc(u.nick)}! Tu cuenta está lista: juega y únete a un equipo para llenar tu perfil.</p>`
       : '';
   const cifra = (nombre, valor, nota = '') => `<div><dt>${nombre}</dt><dd>${valor}</dd>${nota ? `<small>${nota}</small>` : ''}</div>`;
 
   const principal = `
     <section class="va-pf-bloque" data-bloque="jugadas">
-      ${cabeza('clips', 'Tus mejores jugadas', 'Lo último que has subido a VANTS.', accion('#cs2/clips/manage', 'Ver todos'))}
+      ${cabeza('clips', 'Tus mejores jugadas', 'Los clips de tu cuenta de VANTS.', accion('#cs2/clips/manage', 'Ver todos'))}
       <div data-pf="jugadas"><p class="va-pf-cargando">Cargando tus jugadas…</p></div>
     </section>
     <section class="va-pf-bloque" data-bloque="sello">
@@ -140,7 +140,7 @@ function ver(boton) {
 
 function pintarJugadas(caja, items) {
   if (!items.length) {
-    caja.innerHTML = '<p class="va-pf-vacio">Todavía no has subido jugadas.</p><p><a class="va-btn" href="#cs2/clips/manage">Subir una jugada</a></p>';
+    caja.innerHTML = '<p class="va-pf-vacio">Todavía no tienes clips.</p><p><a class="va-btn" href="#cs2/clips">Ver highlights</a></p>';
     return;
   }
   caja.innerHTML = `<ul class="va-pf-clips">${items

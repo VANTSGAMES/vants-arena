@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-tus-clips",
+    fecha: "2026-12-23T04:55:00Z",
+    titulo: "Highlights estrena «Tus clips», sin subir vídeos",
+    resumen: "Quitamos «Subir vídeo», que solo guardaba el archivo en tu navegador. Si guardaste alguno, entra en «Tus clips» para descargarlo o borrarlo.",
+    enlace: "#cs2/clips/manage",
+    arte: "player",
+  },
+  {
     id: "mejora-comprar-planes",
     fecha: "2026-12-23T04:10:00Z",
     titulo: "Elige tu plan: Gratis, PRO o CREATOR",

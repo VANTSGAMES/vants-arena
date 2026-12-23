@@ -89,7 +89,7 @@ test('Highlights muestra los clips reales con la forma de la referencia', async 
   const caja = await vista.locator('h1').boundingBox();
   assert.ok(!caja || (caja.width <= 1 && caja.height <= 1), 'el título está oculto a la vista');
   assert.equal(await page.title(), 'VANTS · Highlights');
-  assert.equal(await vista.locator('a[href="#cs2/clips/manage"]').count(), 0, 'sin sesión no hay gestor de highlights');
+  assert.equal(await vista.locator('a[href="#cs2/clips/manage"]').count(), 0, 'sin sesión no hay «Tus clips»');
 
   const items = vista.locator('.va-hl-lista > li');
   await items.first().waitFor();
@@ -207,12 +207,12 @@ test('un clip de Allstar se ve en su reproductor, que solo se carga al pulsar y 
   assert.deepEqual(errores, []);
 });
 
-test('con sesión aparece el gestor de highlights', async (t) => {
+test('con sesión aparece «Tus clips»', async (t) => {
   const { vista } = await preparar(t, { sesion: true });
   await vista.locator('.va-hl-lista > li').first().waitFor();
   const nav = vista.getByRole('navigation', { name: 'Secciones de highlights' });
   assert.equal(await nav.locator('a[aria-current="page"]').getAttribute('href'), '#cs2/clips');
-  assert.equal(await texto(nav.locator('a[href="#cs2/clips/manage"]')), 'Gestor de highlights');
+  assert.equal(await texto(nav.locator('a[href="#cs2/clips/manage"]')), 'Tus clips');
 });
 
 test('el enlace directo abre ese highlight', async (t) => {

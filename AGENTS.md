@@ -228,7 +228,7 @@ Pendiente:
     (`base.js`). Highlights con datos reales
     (`public/arena/highlights.js`): un highlight por pantalla con su reproductor, Compartir (enlace
     `#cs2/clips?<id>`), el vídeo o YouTube, y flechas, espacio y M; YouTube y Allstar solo se cargan al pulsar
-    (youtube-nocookie) y con sesión hay enlace al gestor de highlights (`clips.js`). Recompensas con datos
+    (youtube-nocookie) y con sesión hay enlace a «Tus clips» (`clips.js`). Recompensas con datos
     reales (`public/arena/recompensas.js`): Descubrir (sorteos de VANTS, cómo se ganan créditos y el canje),
     En juego (saldo, racha, bono diario que se reclama en `/int/creditos/bono`, y los torneos en los que juegas)
     e Historial (lo abonado y los sorteos finalizados). El canje de códigos va en un diálogo (`canje.js`);
@@ -269,8 +269,9 @@ Pendiente:
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).
-  - VANTS Highlights: Allstar para los clips de CS2 y League of Legends; VANTS Clipper y subidas propias para
-    VALORANT, Free Fire y Blood Strike. Una sola biblioteca en la que cada clip muestra cómo se creó.
+  - VANTS Highlights: Allstar para los clips de CS2 y League of Legends, que se guardan en Allstar y se ven solo en su
+    reproductor (sus condiciones prohíben copiarlos y revenderlos). Desde la web no se suben vídeos (decisión del
+    propietario); VANTS PC sigue publicando los suyos. Una sola biblioteca en la que cada clip muestra cómo se creó.
     Hecho de Allstar: `vants-integraciones` pide el clip de una partida (`crearClip`, `integraciones/src/allstar.js` de
     `VANTS-web`), recibe los avisos en `vants.cc/int/allstar/webhook` y guarda su estado en `integ_allstar_clips`. Los
     listos salen en Highlights (`/allstar/clips`, interna) mezclados por fecha con los de la comunidad, en su
