@@ -13,7 +13,8 @@ Este repo es el Worker de Cloudflare **`vants-web`**, la web nueva de VANTS. Sir
 
 La entrada de producción es `src/vants-web.js` (`wrangler.toml` → `main`). Primero filtra:
 
-- Hosts: vants.cc, arena.vants.cc, www.vants.cc y vants-web.vants.workers.dev; cualquier otro, 404.
+- Hosts: vants.cc, arena.vants.cc, www.vants.cc y vants-web.vants.workers.dev; cualquier otro, 404. `fn.vants.cc` solo
+  recoge `GET /fn/linker/api/link/callback` y lo pasa a vants.cc: es la dirección de vuelta que FACEIT tiene guardada.
   www redirige (GET/HEAD) y da 405 a las escrituras; workers.dev solo sirve portada, estáticos y salud.
 - `/auth/*`: solo la lista `AUTENTICACION`. Descubrimiento OIDC (`/.well-known/*`) → `vants-integraciones`.
 - Rutas antiguas (`/api`, `/int`, `/fn`, `/bot`, `/clipper`, salvo `/api/arena/*`): solo la lista cerrada

@@ -13,7 +13,7 @@ test('producción despliega src/vants-web.js con la misma D1, los mismos servici
   const toml = await readFile('wrangler.toml', 'utf8');
   assert.match(toml, /^name = "vants-web"$/m);
   assert.match(toml, /^main = "src\/vants-web\.js"$/m);
-  for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc']) {
+  for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc', 'fn.vants.cc']) {
     assert.ok(toml.includes(`{ pattern = "${dominio}", custom_domain = true }`), dominio);
   }
   // El Worker corre para todo menos para los archivos de la web: en el plan gratuito cada ejecución cuenta
@@ -205,4 +205,21 @@ test('si falla el servicio no se repite el cobro ni se filtran detalles del erro
   assert.equal(intentos, 1);
   assert.equal(r.status, 503);
   assert.deepEqual(await r.json(), { ok: false, error: 'servicio_no_disponible' });
+});
+
+test('fn.vants.cc solo recoge la vuelta de vincular una cuenta y la pasa a vants.cc', async (t) => {
+  const e = await entorno(t);
+  const fn = 'https://fn.vants.cc';
+  const vuelta = '/fn/linker/api/link/callback';
+  // FACEIT devuelve al jugador a la dirección que tiene guardada, no a la que pide el vinculador.
+  const consulta = '?code=de-prueba&state=a%2Bb&iss=https%3A%2F%2Fapi.faceit.com%2Fauth';
+  const r = await e.pedir(vuelta + consulta, {}, fn);
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), sitio + vuelta + consulta);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal((await e.pedir(vuelta, { method: 'POST' }, fn)).status, 404);
+  for (const ruta of ['/', '/entrar', vuelta + '/otra', '/fn/linker/', '/fn/stripe-webhook', '/api/arena/inicio', '/healthz']) {
+    assert.equal((await e.pedir(ruta, {}, fn)).status, 404, ruta);
+  }
 });
