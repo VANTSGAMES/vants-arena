@@ -6,6 +6,7 @@ import { atenderAjustes } from "./ajustes.js";
 import { atenderAmigos, buscar, leerTarjeta } from "./amigos.js";
 import { atenderCanje } from "./canje.js";
 import { atenderChat } from "./chat.js";
+import { atenderClips } from "./clips.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
 import { atenderFicha, leerJugador, servirPortada } from "./fichas.js";
@@ -58,6 +59,7 @@ const CON_ACCIONES = [
   ["/api/arena/amigos", atenderAmigos],
   ["/api/arena/canje", atenderCanje],
   ["/api/arena/chat", atenderChat],
+  ["/api/arena/clips", atenderClips],
   ["/api/arena/competir", atenderCompetir],
   ["/api/arena/conexiones", atenderConexiones],
   ["/api/arena/difusion", atenderDifusion],

@@ -52,11 +52,10 @@ test('sin sesión: los tres planes con su precio y solo lo que dan hoy', async (
   assert.deepEqual(errores, []);
 });
 
-test('los clips de tus partidas no son gratis: solo con un plan de pago, y todavía no se pueden pedir', async (t) => {
+test('los clips de tus partidas no son gratis: solo con un plan de pago, y se dice cuántos', async (t) => {
   const { vista, plan } = await preparar(t);
-  for (const nombre of ['VANTS PRO', 'VANTS CREATOR']) {
-    const linea = plan(nombre).locator('li', { hasText: 'Clips de tus partidas de CS2' });
-    assert.match(await linea.innerText(), /muy pronto/i, nombre);
+  for (const [nombre, clips] of [['VANTS PRO', 3], ['VANTS CREATOR', 6]]) {
+    assert.match(await plan(nombre).innerText(), new RegExp(`${clips} clips a la semana de tus partidas de CS2`), nombre);
   }
   assert.doesNotMatch(await plan('Gratis').innerText(), /clips/i);
   assert.ok(vista);

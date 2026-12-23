@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
+import { montarClips } from './helpers/clips-falso.mjs';
 import { montarDifusion } from './helpers/difusion-falso.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
@@ -13,9 +13,7 @@ const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
   const int = crearIntFalso();
   montarDifusion(int, { canales: { twitch: null, kick: null } });
-  const sinClips = int.fetch;
-  int.fetch = async (request) =>
-    new URL(request.url).pathname === '/clips/mios' ? Response.json({ ok: true, subidos: [] }) : sinClips(request);
+  montarClips(int, { limite: 0 });
   const e = await crearEntorno({ int });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: e.int.crearSesion(jugador) });

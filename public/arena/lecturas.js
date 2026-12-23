@@ -62,25 +62,3 @@ export function avisos(el) {
         .join('');
   });
 }
-
-export function clipsRemotos(el) {
-  consultar(
-    el,
-    'clips',
-    (items) => {
-      if (!items.length) {
-        el.innerHTML = vacio('clips', 'Todavía no tienes clips', 'Cuando tengas alguno en tu cuenta de VANTS lo verás aquí.');
-        return;
-      }
-      el.innerHTML = `<div class="va-library">${items
-        .map(
-          (i) => `<section>${i.url ? `<video preload="none" playsinline controls src="${esc(i.url)}"></video>` : ''}
-        <div><small>${esc(i.juego)}</small><h3>${esc(i.titulo)}</h3>${i.url ? '' : '<p>Este clip no se puede ver aquí.</p>'}</div></section>`,
-        )
-        .join('')}</div>`;
-    },
-    () => {
-      el.innerHTML = '<p class="va-error" role="alert">No se pudieron cargar tus clips. Vuelve a abrir esta sección en un momento.</p>';
-    },
-  );
-}
