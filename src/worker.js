@@ -144,7 +144,7 @@ export default {
           case "/api/arena/equipos":
             return await leerEquipos(env);
           case "/api/arena/highlights":
-            return await leerHighlights(env);
+            return await leerHighlights(env, url.searchParams.get("antes"));
           case "/api/arena/recompensas":
             return await leerRecompensas(env);
           case "/api/arena/novedades":

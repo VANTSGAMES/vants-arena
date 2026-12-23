@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
-import { montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
+import { DE_ALLSTAR, montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { PID } from './helpers/logros-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
@@ -32,6 +32,7 @@ async function preparar(t, { sesion = null, ruta, movil = false, antes, ...opcio
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   const errores = [];
   page.on('pageerror', (err) => errores.push(err.message));
+  await page.route('https://allstar.gg/**', (r) => r.fulfill({ contentType: 'text/html', body: '<p>reproductor</p>' }));
   await page.goto(baseNavegador(e) + ruta);
   const vista = page.locator('#va-page');
   return { e, estado, page, vista, errores, pedir };
@@ -60,8 +61,16 @@ test('cualquiera ve el perfil de un jugador: cabecera, pestañas y su canal', as
   // Canal: sus copas (aún ninguna), sus clips y, a la derecha, dónde emite y cómo juega.
   const canal = vista.locator('.va-fi-canal');
   assert.match(await canal.innerText(), /Todavía no ha organizado copas/);
-  assert.equal(await canal.locator('.va-fi-clips li').count(), 1);
-  assert.match(await canal.locator('.va-fi-clips li').innerText(), /Ace en Nuke/);
+  const clips = canal.locator('.va-fi-clips li');
+  assert.deepEqual(await clips.locator('b').allTextContents(), ['Nuke 3K', 'Ace en Nuke']);
+  // El de Allstar se ve en su reproductor, que no se carga hasta que se pulsa y se quita al ver otro.
+  assert.equal(await clips.first().locator('iframe').count(), 0);
+  assert.match(await clips.first().innerText(), /CS2 · Allstar/i);
+  await clips.first().getByRole('button', { name: 'Ver Nuke 3K' }).click();
+  assert.equal(await clips.first().locator('iframe').getAttribute('src'), DE_ALLSTAR.url + '&location=userProfile');
+  await clips.nth(1).getByRole('button', { name: 'Ver Ace en Nuke' }).click();
+  assert.equal(await clips.first().locator('iframe').count(), 0);
+  await clips.first().getByRole('button', { name: 'Ver Nuke 3K' }).waitFor();
   assert.equal(await canal.getByRole('link', { name: /Emite en Twitch/ }).getAttribute('href'), 'https://www.twitch.tv/feistv');
   const juego = canal.locator('.va-fi-juego');
   assert.match(await juego.innerText(), /Nivel 8[\s\S]*1\.690 ELO[\s\S]*52 % de victorias/);
@@ -94,7 +103,8 @@ test('cada pestaña del perfil público enseña lo suyo y tiene su dirección', 
   assert.match(await vista.locator('.va-fi-historial').innerText(), /FACEIT[\s\S]*21 \/ 14 \/ 3/);
 
   await pestana(vista, 'Highlights').click();
-  await vista.locator('.va-fi-clips li').waitFor();
+  await vista.locator('.va-fi-clips li').first().waitFor();
+  assert.equal(await vista.locator('.va-fi-clips li').count(), 2);
   assert.equal(await vista.locator('.va-fi-clips video').getAttribute('src'), '/int/clips/archivo/' + 'a'.repeat(32));
 
   await pestana(vista, 'Logros').click();
@@ -124,12 +134,34 @@ test('el tuyo sale igual, con «Editar perfil»; el del dueño, con su cargo', a
   await pestana(vista, 'Resumen').click();
   await vista.locator('[data-bloque="creditos"]').waitFor();
   assert.equal(new URL(page.url()).hash, '#perfil/resumen');
+  await vista.locator('[data-bloque="jugadas"]').getByRole('button', { name: 'Ver Nuke 3K' }).waitFor();
   await pestana(vista, 'Análisis').click();
   await vista.locator('.va-fi-analisis').waitFor();
   // Los movimientos de créditos siguen en Resumen.
   await page.goto(page.url().split('#')[0] + '#perfil?movimientos');
   await page.waitForFunction(() => document.activeElement?.id === 'va-pf-movimientos');
   assert.deepEqual(errores, []);
+});
+
+test('al ponerse al día tu perfil no se corta el clip que estás viendo', async (t) => {
+  for (const [ruta, zona] of [['/#perfil/resumen', '[data-bloque="jugadas"]'], ['/#perfil/canal', '.va-fi-canal']]) {
+    const { page, vista } = await preparar(t, { sesion: JHOAN, ruta: '/#novedades' });
+    let seguir;
+    const parada = new Promise((r) => (seguir = r));
+    // La primera respuesta dice que tus logros están sin poner al día, como tras un rato sin entrar.
+    await page.route('**/api/arena/ficha', async (r) => r.fulfill({ json: { ...(await (await r.fetch()).json()), revisar: true } }));
+    await page.route('**/api/arena/logros', async (r) => (await parada, r.continue()));
+    await page.evaluate((h) => (location.hash = h), ruta.slice(2));
+    const caja = vista.locator(zona);
+    await caja.getByRole('button', { name: 'Ver Nuke 3K' }).click();
+    await caja.locator('iframe').waitFor();
+    // Los logros se ponen al día y la ficha se vuelve a pedir.
+    const otra = page.waitForResponse((r) => r.url().endsWith('/api/arena/ficha'));
+    seguir();
+    await (await otra).finished();
+    await page.waitForTimeout(150);
+    assert.equal(await caja.locator('iframe').count(), 1, ruta);
+  }
 });
 
 test('en Configuración cambias tu dirección, tu frase, tu país y tu portada, y se ve en el perfil', async (t) => {

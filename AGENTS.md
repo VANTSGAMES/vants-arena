@@ -283,3 +283,10 @@ Pendiente:
     Steam vinculado (Allstar busca al jugador por su SteamID) y el límite (3 cada siete días con PRO, 6 con CREATOR o
     SOCIO) y guarda quién lo pide en `integ_allstar_pedidos`.
     Falta: las partidas de FACEIT (permiso de descargas de FACEIT).
+    Los clips que cada jugador ya tiene en su cuenta de Allstar salen solos, y eso no cuesta créditos. `vants-integraciones`
+    (`integraciones/src/clipsAllstar.js`) los lee por su SteamID y los guarda en `player_integrations` y `player_clips`;
+    solo de quien tiene Steam y Discord vinculados en la misma cuenta y está en el servidor de Discord. La web los pide en
+    `/allstar/comunidad`: en Highlights con autor, filtros, destacados y «Cargar más» (`src/highlights.js`), y en el perfil
+    (`src/fichas.js`). «Conectar Allstar» está en Configuración › Conexiones y en «Tus clips» se buscan y se ocultan
+    (`/api/arena/clips/revisar` y `/visible`). VANTS nunca pide la contraseña de Allstar. Si cambian los
+    dos, se lanza primero el servicio y después la web.

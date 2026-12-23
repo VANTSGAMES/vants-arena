@@ -182,6 +182,43 @@ test('al volver del proveedor se ve si la cuenta quedó vinculada o por qué no'
   await red(vista, 'twitch').getByText('jhoantv').waitFor();
 });
 
+test('Conectar Allstar dice qué falta en cada paso y, al estar todo, busca tus clips', async (t) => {
+  const { estado, page, vista, errores } = await preparar(t, { ruta: 'configuracion/conexiones?allstar' });
+  const fila = red(vista, 'allstar');
+  await fila.getByText('Vincula primero tu cuenta de Steam').waitFor();
+  await page.waitForFunction(() => document.activeElement?.closest('[data-red="allstar"]')); // ?allstar la deja a la vista
+  // Lo que falta está en la misma página: el botón lleva a esa cuenta.
+  await boton(fila, 'Ir a Steam').click();
+  assert.equal(await page.evaluate(() => document.activeElement.closest('[data-red]').dataset.red), 'steam');
+
+  const pasos = {
+    sin_discord: [/Vincula tu cuenta de Discord/, 'Ir a Discord'],
+    otra_cuenta: [/otra cuenta de VANTS/, 'Ir a Steam'],
+    fuera_servidor: [/servidor de Discord de VANTS/, null],
+  };
+  for (const [paso, [dice, lleva]] of Object.entries(pasos)) {
+    estado.allstar.set(JHOAN.sub, { estado: paso, visible: true, clips: 0 });
+    await page.reload();
+    await fila.getByText(dice).waitFor();
+    if (lleva) await boton(fila, lleva).waitFor();
+  }
+  assert.equal(await fila.getByRole('link', { name: 'Entrar en el Discord' }).getAttribute('href'), 'https://discord.gg/7HdrQffZUj');
+
+  // Todo en orden pero sin mirar todavía: se busca en el momento.
+  estado.allstar.set(JHOAN.sub, { estado: 'pendiente', visible: true, clips: 0 });
+  await page.reload();
+  await boton(fila, 'Buscar clips').click();
+  await fila.getByText('Allstar no nos ha dado ningún clip de CS2 de tu cuenta de Steam').waitFor();
+  const abrirla = fila.getByRole('link', { name: 'Abrir Allstar' });
+  assert.deepEqual([await abrirla.getAttribute('href'), await abrirla.getAttribute('rel')], ['https://allstar.gg/connectedaccounts', 'noopener noreferrer']);
+  estado.allstarNuevos = 4;
+  await boton(fila, 'Buscar clips').click();
+  await fila.getByText('4 clips en VANTS').waitFor();
+  assert.equal(await fila.getByRole('link', { name: 'Ver tus clips' }).getAttribute('href'), '#cs2/clips/manage');
+  assert.equal(hechas(estado, '/allstar/revisar').length, 2);
+  assert.deepEqual(errores, []);
+});
+
 test('Riot se vincula aceptando antes que tus estadísticas serán públicas', async (t) => {
   const { estado, page, context, vista } = await preparar(t, { ruta: 'configuracion/conexiones?riot', inicial: { riotListo: true } });
   await context.route('https://auth.riotgames.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Riot</h1>' }));

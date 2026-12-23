@@ -6,15 +6,15 @@
 //
 // El `pid` es el identificador público de una persona en VANTS (la huella de su acceso principal, integraciones/src/
 // perfiles.js); quien aún no lo tiene usa la huella del suyo, que es la que le tocará. arena_accesos dice qué accesos son
-// de la misma persona. De /u/<pid> de vants-integraciones se leen sus cuentas, FACEIT, equipos y clips; las partidas, los
-// logros y las copas salen de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
+// de la misma persona. De /u/<pid> de vants-integraciones se leen sus cuentas, FACEIT, equipos y clips, y de
+// /allstar/comunidad los que tiene en Allstar; las partidas, los logros y las copas salen de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda ese servicio no se miran.
 import { LOGROS } from "../public/arena/logros-catalogo.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { crearTablasComunidad, mudarComunidad } from "./comunidad-tablas.js";
 import { logo } from "./equipos.js";
-import { clip } from "./highlights.js";
+import { clip, clipAllstar, leer as leerServicio, porFecha } from "./highlights.js";
 import { json } from "./http.js";
 import { sha16 } from "./huella.js";
 import { asegurarTablas as tablasDeLogros, mapaDe, tocaRevisar } from "./logros.js";
@@ -288,7 +288,9 @@ async function copasDe(env, organizadas) {
 }
 
 async function componer(env, pid, fila) {
-  const [{ perfil, responde }, arena] = await Promise.all([perfilPublico(env, pid), deArena(env, pid)]);
+  const [{ perfil, responde }, arena, allstar] = await Promise.all([
+    perfilPublico(env, pid), deArena(env, pid), leerServicio(env.VANTS_INT, `${INT}/allstar/comunidad?pid=${pid}`),
+  ]);
   if (!fila && !perfil) return null;
   const redes = redesDe(perfil);
   const canal = redes.find((r) => r.verificada && (r.red === "twitch" || r.red === "kick"));
@@ -311,7 +313,7 @@ async function componer(env, pid, fila) {
     },
     faceit: faceitDe(perfil?.faceit),
     equipos: lista(perfil?.equipos).slice(0, 12).map(equipoDe).filter(Boolean),
-    clips: lista(perfil?.clips).map(clip).filter(Boolean).slice(0, 12),
+    clips: [...lista(perfil?.clips).map(clip), ...lista(allstar?.clips).map(clipAllstar)].filter(Boolean).sort(porFecha).slice(0, 12),
     ...resto,
     copas: await copasDe(env, organizadas),
     ...(!responde && { sinRespuesta: true }),

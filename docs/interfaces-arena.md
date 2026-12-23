@@ -7,11 +7,11 @@ La portada carga los módulos de `public/arena/` a través de `arena-sesion.js`.
 | Ruta directa | Vista |
 | --- | --- |
 | /es/settings | Perfil y privacidad |
-| /es/settings/connections | Cuentas, canales, contactos y enlaces |
+| /es/settings/connections | Cuentas, Allstar, canales, contactos y enlaces |
 | /es/settings/preferences | Idioma del chat, bajo consumo y alertas |
 | /es/settings/billing | Plan, créditos e historial de cobros |
 | /es/settings/security | Sesión actual y privacidad |
-| /es/cs2/clips/manage | Tus clips: pedir el de una partida a Allstar, los de la cuenta y los que quedaran en el navegador |
+| /es/cs2/clips/manage | Tus clips: los que tienes en Allstar (buscar, ocultar), pedir el de una partida, los de la cuenta y los que quedaran en el navegador |
 
 Las rutas redirigen a fragmentos de la portada. El botón de cuenta autenticada abre el menú y conserva el acceso a /perfil. Un visitante sin sesión sigue yendo a /entrar. El aviso de demo continúa en la página. Las preferencias solo se guardan en este navegador.
 

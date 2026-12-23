@@ -6,6 +6,7 @@
 // estado de cada autorización viven allí. Al terminar, el proveedor vuelve a /es/settings/connections o a
 // /perfil/cuentas, que abren Conexiones con el resultado (src/antiguas.js).
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { conexionDe } from "./clips.js";
 
 const INT = "https://int.vants.cc";
 const LINKER = "https://fn.vants.cc/fn/linker/";
@@ -77,10 +78,13 @@ export async function cuentasVinculadas(request, env) {
 }
 
 async function leer(request, env) {
-  const { cuentas, yo } = await cuentasVinculadas(request, env);
+  const [{ cuentas, yo }, clips] = await Promise.all([
+    cuentasVinculadas(request, env),
+    pedirServicio(env.VANTS_INT, INT + "/allstar/mios", request, { espera: 7000 }).catch(() => null),
+  ]);
   const c = yo && yo.canales;
   const nombre = (v) => (typeof v === "string" && CANAL.test(v) ? v : null);
-  return { cuentas, canales: c ? { twitch: nombre(c.twitch), kick: nombre(c.kick) } : null };
+  return { cuentas, allstar: conexionDe(clips?.conexion), canales: c ? { twitch: nombre(c.twitch), kick: nombre(c.kick) } : null };
 }
 
 const acciones = {

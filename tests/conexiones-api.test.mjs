@@ -39,6 +39,17 @@ test('GET: qué tienes vinculado, qué se puede vincular y qué todavía no', as
   assert.deepEqual(de((await pedir(JHOAN, 'conexiones')).d, 'riot'), { red: 'riot', estado: 'vinculada', cuenta: 'Jhoan#VEN' });
 });
 
+test('GET: cómo está tu conexión con Allstar', async (t) => {
+  const { estado, pedir } = await crearConAjustes(t);
+  assert.deepEqual((await pedir(JHOAN, 'conexiones')).d.allstar, { estado: 'sin_steam', visible: true, clips: 0 });
+  estado.allstar.set(JHOAN.sub, { estado: 'conectado', visible: true, clips: 7, revisado: '2026-12-23T08:00:00Z', sub: JHOAN.sub });
+  const r = await pedir(JHOAN, 'conexiones');
+  assert.deepEqual(r.d.allstar, { estado: 'conectado', visible: true, clips: 7, revisado: '2026-12-23T08:00:00.000Z' });
+  estado.falla = (p) => p === '/allstar/mios';
+  const sin = await pedir(JHOAN, 'conexiones');
+  assert.deepEqual([sin.status, sin.d.allstar], [200, null]);
+});
+
 test('si un servicio no responde se dice, y el resto sigue', async (t) => {
   const { estado, pedir } = await crearConAjustes(t);
   conCuentas(estado);

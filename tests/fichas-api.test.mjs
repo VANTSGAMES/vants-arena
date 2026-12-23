@@ -72,8 +72,10 @@ test('cualquiera ve la ficha por su dirección o por su identificador, solo con 
   });
   assert.deepEqual(d.faceit, { nick: 'feis', nivel: 8, elo: 1690, partidas: 412, victorias: 52, kd: 1.12, url: 'https://www.faceit.com/es/players/feis' });
   assert.deepEqual(d.equipos, [{ slug: 'los-v', nombre: 'Los V', tag: 'LV', juego: 'cs2', logo: '/int/equipos/logo/los-v?v=1', rol: 'Capitán' }]);
-  assert.equal(d.clips.length, 1);
-  assert.equal(d.clips[0].video, '/int/clips/archivo/' + 'a'.repeat(32));
+  // Los de Allstar y los que ha subido, del más nuevo al más viejo.
+  assert.deepEqual(d.clips.map((c) => [c.fuente, c.titulo]), [['allstar', 'Nuke 3K'], ['clip', 'Ace en Nuke']]);
+  assert.match(d.clips[0].enlace, /^https:\/\/allstar\.gg\/iframe\?clip=/);
+  assert.equal(d.clips[1].video, '/int/clips/archivo/' + 'a'.repeat(32));
   assert.doesNotMatch(texto, /google-oauth2|malo\.test|javascript|correo/);
   for (const mala of ['no-existe', HEX, 'a b', '..%2f', '<x>']) assert.equal((await ver(encodeURIComponent(mala))).status, 404, mala);
   assert.equal((await ver('%E0%A4%A')).status, 404);

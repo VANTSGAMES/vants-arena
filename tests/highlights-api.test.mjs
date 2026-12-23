@@ -1,7 +1,8 @@
 // GET /api/arena/highlights: el muro de Highlights con datos reales.
 // - Primero los clips públicos que sube la comunidad (vants-integraciones /clips/comunidad). El
 //   vídeo y la portada se sirven desde vants.cc/int, y solo se aceptan si son archivos de VANTS.
-// - Con ellos, por fecha, los clips de Allstar (vants-integraciones /allstar/clips).
+// - Con ellos, por fecha, los clips de Allstar de los jugadores (vants-integraciones /allstar/comunidad), con su autor,
+//   los destacados marcados y, si hay más, `siguiente` para pedir los que siguen (?antes=).
 // - Detrás, los últimos vídeos del YouTube de VANTS (Worker antiguo, /api/youtube/ultimos).
 // - Solo los campos que se pintan: sin identificadores de cuenta ni datos internos del clip.
 import test from 'node:test';
@@ -35,15 +36,16 @@ function servicios() {
     fallos: new Set(),
     clips: [clip()],
     allstar: [],
+    extra: {},
     videos: [video()],
     registrar(request) {
       s.llamadas.push([request.method, request.url, request.headers.get('cookie'), request.headers.get('authorization')].join(' '));
     },
     int(request) {
       s.registrar(request);
-      const fuente = { '/clips/comunidad': 'clips', '/allstar/clips': 'allstar' }[new URL(request.url).pathname];
+      const fuente = { '/clips/comunidad': 'clips', '/allstar/comunidad': 'allstar' }[new URL(request.url).pathname];
       if (!fuente || s.fallos.has(fuente)) return new Response('caído', { status: 502 });
-      return Response.json({ ok: true, clips: s[fuente] });
+      return Response.json({ ok: true, clips: s[fuente], ...(fuente === 'allstar' && s.extra) });
     },
     web(request) {
       s.registrar(request);
@@ -88,7 +90,7 @@ test('los clips de la comunidad van primero y detrás los vídeos de YouTube, so
   // Ni datos internos del clip, ni la dirección privada de integraciones, ni lo que mande el cliente.
   assert.doesNotMatch(JSON.stringify(datos), /kv|plataforma|propio|publico|embed|int\.vants\.cc|https:\/\/vants\.cc|privado|vistas/);
   assert.deepEqual(s.llamadas.sort(), [
-    'GET https://int.vants.cc/allstar/clips  ',
+    'GET https://int.vants.cc/allstar/comunidad  ',
     'GET https://int.vants.cc/clips/comunidad  ',
     'GET https://vants.cc/api/youtube/ultimos  ',
   ]);
@@ -165,6 +167,68 @@ test('de Allstar solo se aceptan su reproductor y sus miniaturas', async (t) => 
   ];
   const { highlights } = await (await fetch(e.url + '/api/arena/highlights')).json();
   assert.deepEqual(highlights, [{ id: 'allstar-6b2b0343cbbdb485ae3f0dc5', fuente: 'allstar', titulo: 'Jugada de CS2', juego: 'cs2', enlace: ALLSTAR }]);
+});
+
+const N = (n) => ALLSTAR.replace('6b2b0343cbbdb485ae3f0dc5', 'clip' + n);
+
+test('un clip de Allstar lleva a su autor, y los destacados salen marcados y sin repetirse', async (t) => {
+  const { e, s } = await entorno(t);
+  s.clips = [];
+  s.videos = [];
+  const ana = { autor: 'Ana', pid: 'a1'.repeat(8), avatar: 'https://img.test/ana.png' };
+  s.allstar = [allstar({ url: N(1), ...ana }), allstar({ url: N(2), autor: ' ', pid: '../x', avatar: 'javascript:alert(1)', creado: '2026-12-21T10:00:00Z' })];
+  s.extra = { destacados: [allstar({ url: N(1), ...ana }), allstar({ url: N(9), autor: 'Beto', creado: '2026-12-15T10:00:00Z' })], siguiente: null };
+  const datos = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.deepEqual(datos.highlights.map((h) => [h.id, h.autor, h.jugador, h.avatar, h.destacado]), [
+    ['allstar-clip1', 'Ana', 'a1'.repeat(8), 'https://img.test/ana.png', true],
+    ['allstar-clip2', undefined, undefined, undefined, undefined],
+    ['allstar-clip9', 'Beto', undefined, undefined, true],
+  ]);
+  assert.equal('siguiente' in datos, false);
+});
+
+test('el nombre, la foto y si hay enlace al perfil salen de la ficha del jugador', async (t) => {
+  const { e, s } = await entorno(t);
+  s.clips = [];
+  s.videos = [];
+  const [con, oculto, sinNada, sinFicha] = ['a1', 'b2', 'c3', 'd4'].map((x) => x.repeat(8));
+  await fetch(e.url + '/api/arena/jugador/' + con); // crea las tablas
+  const alta = "INSERT INTO arena_fichas (pid, alias, nick, foto, oculta, creada, actualizada) VALUES (?, ?, ?, ?, ?, '2026-12-01', '2026-12-01')";
+  await e.db.prepare(alta).bind(con, 'ana', 'Ana Nueva', 'https://img.test/nueva.png', 0).run();
+  await e.db.prepare(alta).bind(oculto, 'beto', 'Beto', null, 1).run();
+  s.allstar = [
+    allstar({ url: N(1), autor: 'Ana', pid: con, avatar: 'https://img.test/vieja.png' }), allstar({ url: N(2), autor: null, pid: oculto }),
+    allstar({ url: N(3), autor: null, pid: sinNada }), allstar({ url: N(4), autor: 'Dani', pid: sinFicha }), allstar({ url: N(5) }),
+  ];
+  const { highlights } = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.deepEqual(highlights.map((h) => [h.autor, h.jugador, h.avatar]), [
+    ['Ana Nueva', con, 'https://img.test/nueva.png'],
+    ['Beto', undefined, undefined], // su perfil está oculto
+    ['Jugador de VANTS', undefined, undefined], // todavía no tiene perfil
+    ['Dani', sinFicha, undefined],
+    [undefined, undefined, undefined],
+  ]);
+});
+
+test('«Cargar más» pide los que siguen, y ninguno se queda por el camino', async (t) => {
+  const { e, s } = await entorno(t);
+  const cursor = '2026-12-01T10:00:00Z_abc123';
+  s.allstar = Array.from({ length: 24 }, (_, i) => allstar({ url: N(i) }));
+  s.extra = { siguiente: cursor };
+  const datos = await (await fetch(e.url + '/api/arena/highlights')).json();
+  assert.equal(datos.siguiente, cursor);
+  assert.equal(datos.highlights.filter((h) => h.fuente === 'allstar').length, 24, 'los de la comunidad no quitan sitio a los de Allstar');
+
+  s.llamadas.length = 0;
+  s.allstar = [allstar({ url: N(30) })];
+  s.extra = { siguiente: null, destacados: [allstar({ url: N(31) })] };
+  const mas = await fetch(e.url + '/api/arena/highlights?antes=' + encodeURIComponent(cursor));
+  assert.deepEqual((await mas.json()).highlights.map((h) => h.id), ['allstar-clip30']);
+  assert.deepEqual(s.llamadas, ['GET https://int.vants.cc/allstar/comunidad?antes=2026-12-01T10%3A00%3A00Z_abc123  ']);
+
+  s.fallos.add('allstar');
+  assert.equal((await fetch(e.url + '/api/arena/highlights?antes=' + encodeURIComponent(cursor))).status, 503);
+  assert.equal((await fetch(e.url + '/api/arena/highlights?antes=../clips')).status, 200, 'un valor que no vale es la primera página');
 });
 
 test('si falla una fuente quedan los de las otras; si fallan todas, 503', async (t) => {

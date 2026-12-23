@@ -43,7 +43,7 @@ export function montarLogros(int, inicial = {}) {
     if (!Object.hasOwn(estado.servicios, p)) return antes(request);
     estado.pedidas.push(p);
     if (estado.cae.has(p)) return new Response('caído', { status: 502 });
-    if (!p.startsWith('/u/') && !(await conSesion(request))) return json({ ok: false, error: 'sin_sesion' }, 401);
+    if (!p.startsWith('/u/') && p !== '/allstar/comunidad' && !(await conSesion(request))) return json({ ok: false, error: 'sin_sesion' }, 401);
     return json({ ok: true, ...estado.servicios[p] });
   };
   estado.fn = async (request) => {

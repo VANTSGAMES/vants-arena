@@ -2,8 +2,9 @@
 // referencia: un muro vertical con un highlight por pantalla, el título de la página oculto, el
 // reproductor con sus controles, autor y juego, «Compartir» y el enlace al vídeo. Las flechas arriba
 // y abajo cambian de highlight, la barra espaciadora pausa y la M quita o pone el sonido.
-// Primero van los clips que sube la comunidad desde VANTS PC y las jugadas creadas con Allstar, y detrás los
-// vídeos del YouTube de VANTS. YouTube (youtube-nocookie) y Allstar no se cargan hasta que se pulsa
+// Primero van los clips que sube la comunidad desde VANTS PC y los que los jugadores tienen en Allstar (con enlace a su
+// perfil), y detrás los vídeos del YouTube de VANTS. Se filtra por destacados y por juego, y al final «Cargar más» trae
+// los anteriores de Allstar (`siguiente`). YouTube (youtube-nocookie) y Allstar no se cargan hasta que se pulsa
 // reproducir y se quitan al cambiar de vídeo.
 // Con sesión, una barra lleva a «Tus clips» (clips.js). Textos y diseño propios.
 import { reproductorAllstar } from './allstar.js';
@@ -100,10 +101,17 @@ function reproductor(h) {
   </div>`;
 }
 
+const autorDe = (h) => h.autor || (h.fuente === 'clip' ? 'un jugador de VANTS' : 'VANTS');
+
 function highlight(h, i, total) {
   const { origen, verbo, ver } = FUENTES[h.fuente];
-  const deVants = h.fuente !== 'clip';
+  const deVants = h.fuente !== 'clip' && !h.autor;
   const autor = deVants ? 'VANTS' : h.autor || 'Jugador de VANTS';
+  const foto = deVants ? '/ui/vants-emblema-v.png' : h.avatar;
+  const quien = `<span class="va-hl-avatar">${
+    foto ? `<img src="${esc(foto)}" alt="" decoding="async" referrerpolicy="no-referrer">` : `<span aria-hidden="true">${iniciales(autor)}</span>`
+  }</span>
+            <b>${esc(autor)}</b>`;
   const cuando = hace(h.fecha);
   const meta = [origen, cuando && `${verbo} ${cuando}`].filter(Boolean).join(' · ');
   return `<li class="va-hl-item" id="hl-${esc(h.id)}" data-actual="no" aria-label="Highlight ${i + 1} de ${total}">
@@ -112,10 +120,7 @@ function highlight(h, i, total) {
       <div class="va-hl-info">
         <div class="va-hl-fila">
           <span class="va-hl-autor">
-            <span class="va-hl-avatar">${
-              deVants ? '<img src="/ui/vants-emblema-v.png" alt="" decoding="async">' : `<span aria-hidden="true">${iniciales(autor)}</span>`
-            }</span>
-            <b>${esc(autor)}</b>
+            ${h.jugador ? `<a href="#u/${esc(h.jugador)}" data-jugador="${esc(h.jugador)}">${quien}</a>` : quien}
             ${ARTE[h.juego] ? `<span class="va-hl-arte" aria-hidden="true"><img src="${ARTE[h.juego]}" alt="" loading="lazy" decoding="async"></span>` : ''}
           </span>
           <span class="va-hl-acciones">
@@ -124,7 +129,7 @@ function highlight(h, i, total) {
           </span>
         </div>
         <h2 class="va-hl-titulo">${esc(h.titulo)}</h2>
-        <div class="va-hl-linea">${h.juego ? `<span class="va-hl-juego">${nombreJuego(h.juego)}</span>` : ''}<p class="va-hl-meta">${meta}</p></div>
+        <div class="va-hl-linea">${h.destacado ? '<span class="va-hl-destacado">Destacado</span>' : ''}${h.juego ? `<span class="va-hl-juego">${nombreJuego(h.juego)}</span>` : ''}<p class="va-hl-meta">${meta}</p></div>
       </div>
     </div>
   </li>`;
@@ -144,6 +149,7 @@ export function highlights(page, usuario, signal) {
         ? tabs([['cs2/clips', 'Comunidad', 'mundo'], ['cs2/clips/manage', 'Tus clips', 'clips']], 'cs2/clips', 'Secciones de highlights')
         : ''
     }
+    <div class="va-tn-juegos va-hl-filtros" role="group" aria-label="Filtrar highlights" hidden></div>
     <div class="va-hl-panel"></div>
     <p class="va-hl-estado va-rk-oculto" aria-live="polite"></p>
     <p class="va-hl-ayuda va-rk-oculto">${AYUDA}</p>
@@ -152,9 +158,13 @@ export function highlights(page, usuario, signal) {
   const panel = page.querySelector('.va-hl-panel');
   // Si la portada no carga, mejor el fondo oscuro con el botón que una imagen rota.
   panel.addEventListener('error', (e) => e.target.matches?.('img.va-hl-portada') && (e.target.hidden = true), true);
+  const filtros = page.querySelector('.va-hl-filtros');
   const estado = page.querySelector('.va-hl-estado');
   const aviso = page.querySelector('.va-hl-aviso');
-  let lista = [];
+  let todos = []; // los que han llegado
+  let siguiente = null; // por dónde sigue la lista, si hay más
+  let filtro = 'todos';
+  let lista = []; // los que se ven: los del filtro
   let items = [];
   let actual = -1;
   let silencio = true;
@@ -228,7 +238,7 @@ export function highlights(page, usuario, signal) {
     }
     if (lista[i].fuente === 'clip') reproducir(video(i));
     const h = lista[i];
-    estado.textContent = `Highlight ${i + 1} de ${lista.length} · ${h.titulo} de ${h.fuente === 'clip' ? h.autor || 'un jugador de VANTS' : 'VANTS'}`;
+    estado.textContent = `Highlight ${i + 1} de ${lista.length} · ${h.titulo} de ${autorDe(h)}`;
     history.replaceState(history.state, '', '#cs2/clips?' + h.id);
   }
 
@@ -348,7 +358,8 @@ export function highlights(page, usuario, signal) {
     if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') {
       e.preventDefault();
-      activar(Math.min(actual + 1, items.length - 1), { desplazar: true });
+      if (actual === items.length - 1) panel.querySelector('.va-hl-mas')?.scrollIntoView({ block: 'start', behavior: reducido ? 'auto' : 'smooth' });
+      else activar(actual + 1, { desplazar: true });
     } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
       activar(Math.max(actual - 1, 0), { desplazar: true });
@@ -360,10 +371,29 @@ export function highlights(page, usuario, signal) {
     }
   }, { signal });
 
-  function pintar() {
+  // Solo con algo que separar: un juego más o algún destacado. Los que se cargan después son todos de CS2.
+  const pasa = (h) => filtro === 'todos' || (filtro === 'destacados' ? h.destacado : h.juego === filtro);
+  const siguen = () => siguiente && ['todos', 'cs2'].includes(filtro);
+  function pintarFiltros() {
+    const juegos = [...new Set(todos.map((h) => h.juego).filter(Boolean))];
+    const opciones = [['todos', 'Todos'], ...(todos.some((h) => h.destacado) ? [['destacados', 'Destacados']] : []), ...juegos.map((j) => [j, nombreJuego(j)])];
+    filtros.hidden = opciones.length < 3;
+    filtros.innerHTML = filtros.hidden ? '' : opciones.map(([id, nombre]) => `<button type="button" data-filtro="${esc(id)}" aria-pressed="${id === filtro}">${nombre}</button>`).join('');
+  }
+  filtros.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-filtro]');
+    if (!b) return;
+    filtro = b.dataset.filtro;
+    for (const otro of filtros.children) otro.setAttribute('aria-pressed', String(otro === b));
+    pintar();
+  });
+
+  // `desde`: el highlight por el que se empieza (al llegar, el de la dirección).
+  function pintar(desde) {
     observador?.disconnect();
     items = [];
     actual = -1;
+    lista = todos.filter(pasa);
     if (!lista.length) {
       panel.innerHTML = vacio('clips', 'Todavía no hay highlights',
         'Los clips que suba la comunidad desde VANTS PC y los vídeos del canal de YouTube de VANTS saldrán aquí.',
@@ -371,12 +401,14 @@ export function highlights(page, usuario, signal) {
       estado.textContent = '';
       return;
     }
-    panel.innerHTML = `<ol class="va-hl-lista">${lista.map((h, i) => highlight(h, i, lista.length)).join('')}</ol>`;
+    panel.innerHTML = `<ol class="va-hl-lista">${lista.map((h, i) => highlight(h, i, lista.length)).join('')}${
+      siguen() ? '<li class="va-hl-mas"><button type="button" class="va-hl-boton">Cargar más</button></li>' : ''
+    }</ol>`;
+    panel.querySelector('.va-hl-mas button')?.addEventListener('click', cargarMas);
     items = [...panel.querySelectorAll('.va-hl-item')];
     items.forEach(prepararVideo);
     pintarSonido();
-    const pedido = location.hash.split('?')[1];
-    const inicio = Math.max(0, lista.findIndex((h) => h.id === pedido));
+    const inicio = Math.max(0, lista.findIndex((h) => h.id === desde));
     activar(inicio, { desplazar: inicio > 0, suave: false });
     // El que se ve al desplazarse pasa a ser el actual.
     const raiz = panel.querySelector('.va-hl-lista');
@@ -392,13 +424,37 @@ export function highlights(page, usuario, signal) {
     });
   }
 
+  // Añade los de una página, sin repetir. Devuelve el primero nuevo.
+  async function leer(ruta) {
+    const r = await fetch(ruta, { headers: { Accept: 'application/json' }, signal });
+    const j = r.ok ? await r.json() : null;
+    if (!j?.ok || !Array.isArray(j.highlights)) throw new Error('highlights');
+    const nuevos = j.highlights.filter((h) => h && typeof h.id === 'string' && FUENTES[h.fuente] && (h.video || h.enlace) && !todos.some((t) => t.id === h.id));
+    todos.push(...nuevos);
+    siguiente = j.siguiente ?? null;
+    return nuevos[0]?.id;
+  }
+
+  async function cargarMas(e) {
+    const b = e.currentTarget;
+    b.disabled = true;
+    b.textContent = 'Cargando…';
+    const ultimo = lista.at(-1).id;
+    try {
+      const primero = await leer('/api/arena/highlights?antes=' + encodeURIComponent(siguiente));
+      if (!signal.aborted) pintar(primero ?? ultimo);
+    } catch {
+      if (signal.aborted) return;
+      b.disabled = false;
+      b.textContent = 'Cargar más';
+      avisar('No se pudieron cargar más. Vuelve a intentarlo.');
+    }
+  }
+
   async function cargar() {
     panel.innerHTML = esqueleto;
     try {
-      const r = await fetch('/api/arena/highlights', { headers: { Accept: 'application/json' }, signal });
-      const j = r.ok ? await r.json() : null;
-      if (!j?.ok || !Array.isArray(j.highlights)) throw new Error('highlights');
-      lista = j.highlights.filter((h) => h && typeof h.id === 'string' && FUENTES[h.fuente] && (h.video || h.enlace));
+      await leer('/api/arena/highlights');
     } catch {
       if (signal.aborted) return;
       panel.innerHTML = vacio('aviso', 'No se pudieron cargar los highlights', 'Vuelve a intentarlo en un momento.',
@@ -406,7 +462,9 @@ export function highlights(page, usuario, signal) {
       panel.querySelector('[data-reintentar]').addEventListener('click', cargar);
       return;
     }
-    if (!signal.aborted) pintar();
+    if (signal.aborted) return;
+    pintarFiltros();
+    pintar(location.hash.split('?')[1]);
   }
 
   cargar();

@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-clips-allstar",
+    fecha: "2026-12-23T10:26:00Z",
+    titulo: "Conecta Allstar y elige qué clips enseñas",
+    resumen: "En Conexiones ves qué te falta para traer a VANTS tus clips de CS2 de Allstar, y en «Tus clips» los buscas y ocultas los que quieras. Highlights estrena filtros y el nombre de cada jugador.",
+    enlace: "#cs2/clips/manage",
+    arte: "player",
+  },
+  {
     id: "mejora-pedir-clips",
     fecha: "2026-12-23T05:45:00Z",
     titulo: "Pide el clip de tus partidas de CS2",

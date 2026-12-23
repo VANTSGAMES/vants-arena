@@ -32,6 +32,8 @@ export function montarAjustes(int, inicial = {}) {
     vinculos: new Map(), // sub -> [{ platform, handle, connected_at }]
     epic: new Map(), // sub -> nombre en Epic Games
     riot: new Map(), // sub -> Riot ID
+    allstar: new Map(), // sub -> cómo está su conexión con Allstar (/allstar/mios → conexion)
+    allstarNuevos: 0, // los que encuentra /allstar/revisar
     riotListo: false, // la app de Riot está aprobada
     autorizar: { ...AUTORIZAR, epic: EPIC, riot: RIOT }, // dirección a la que manda cada proveedor
     pedidas: [], // [servicio, método, ruta, cuerpo, cabeceras]
@@ -94,6 +96,12 @@ export function montarAjustes(int, inicial = {}) {
     'POST /epic/desvincular': (yo) => json({ ok: estado.epic.delete(yo.sub) || true }),
     'GET /riot/estado': (yo) => json({ ok: true, disponible: estado.riotListo, conectado: estado.riot.has(yo.sub), riot: estado.riot.get(yo.sub) ?? null }),
     'POST /riot/conectar': () => (estado.riotListo ? json({ ok: true, url: estado.autorizar.riot + '?state=estado-riot' }) : error('riot_no_configurado', 503)),
+    'GET /allstar/mios': (yo) => json({ ok: true, limite: 0, usados: 0, steam: false, vuelve: null, clips: [], propios: [], conexion: estado.allstar.get(yo.sub) ?? { estado: 'sin_steam', visible: true, clips: 0, revisado: null } }),
+    'POST /allstar/revisar': (yo) => {
+      const clips = estado.allstarNuevos;
+      estado.allstar.set(yo.sub, { estado: clips ? 'conectado' : 'sin_clips', visible: true, clips, revisado: new Date().toISOString() });
+      return json({ ok: true, nuevos: clips, conexion: estado.allstar.get(yo.sub) });
+    },
     'POST /riot/desconectar': (yo) => json({ ok: estado.riot.delete(yo.sub) || true }),
   };
   int.fetch = async (request) => {

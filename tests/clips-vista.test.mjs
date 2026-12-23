@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { DEMO, LISTO, montarClips } from './helpers/clips-falso.mjs';
+import { CONEXION, DEMO, LISTO, montarClips, PROPIO } from './helpers/clips-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 async function preparar(t, { inicial, movil = false } = {}) {
@@ -115,4 +115,45 @@ test('un clip que falló no cuenta, y con los servicios caídos se dice; en el m
   await page.reload();
   await vista.getByRole('alert').filter({ hasText: 'No se pudieron cargar tus clips' }).waitFor();
   assert.equal(await vista.getByRole('button', { name: 'Pedir clip' }).count(), 0);
+});
+
+const tarjeta = (vista) => vista.getByRole('region', { name: 'Tus clips de Allstar' });
+
+test('los que ya tienes en Allstar salen solos: los buscas, los ves y los ocultas uno a uno o todos', async (t) => {
+  const { vista, estado, errores } = await preparar(t, { inicial: { conexion: { ...CONEXION, estado: 'pendiente', clips: 0, revisado: null } } });
+  assert.match(await tarjeta(vista).innerText(), /Todo listo/);
+  estado.nuevos = [{ ...PROPIO, titulo: '<b>Mirage</b> 4K' }];
+  await tarjeta(vista).getByRole('button', { name: 'Buscar clips' }).click();
+  await tarjeta(vista).getByText('1 clip nuevo').waitFor();
+  const clip = lista(vista).locator('section', { hasText: '<b>Mirage</b> 4K' });
+  await clip.getByRole('button', { name: 'Ocultar' }).click();
+  await clip.getByText('Oculto: solo lo ves tú').waitFor();
+  await clip.getByRole('button', { name: 'Mostrar' }).click();
+  await clip.getByRole('button', { name: 'Ocultar' }).waitFor();
+  assert.deepEqual(estado.cambios, [['7c2b0343cbbdb485ae3f0dc5', false], ['7c2b0343cbbdb485ae3f0dc5', true]]);
+  await clip.getByRole('button', { name: 'Ver <b>Mirage</b> 4K' }).click();
+  assert.match(await clip.locator('iframe').getAttribute('src'), /^https:\/\/allstar\.gg\/iframe\?clip=7c2b/);
+
+  await tarjeta(vista).getByRole('button', { name: 'Ocultar todos' }).click();
+  await tarjeta(vista).getByText('Tus clips de Allstar están ocultos').waitFor();
+  assert.deepEqual(estado.cambios.at(-1), ['todos', false]);
+  await tarjeta(vista).getByRole('button', { name: 'Mostrarlos' }).waitFor();
+  assert.deepEqual(errores, []);
+});
+
+test('sin conectar se lleva a Conexiones; si se acaba de buscar o Allstar no responde, se dice', async (t) => {
+  const { page, vista, estado } = await preparar(t);
+  const conectar = tarjeta(vista).getByRole('link', { name: 'Conectar Allstar' });
+  assert.equal(await conectar.getAttribute('href'), '#configuracion/conexiones?allstar');
+  assert.equal(await tarjeta(vista).getByRole('button').count(), 0);
+
+  estado.conexion = { ...CONEXION, estado: 'sin_clips', clips: 0 };
+  await page.reload();
+  const buscar = tarjeta(vista).getByRole('button', { name: 'Buscar clips' });
+  for (const [codigo, status, dice] of [['muy_pronto', 429, /acabamos de buscar/i], ['pausa', 503, /Allstar no responde/]]) {
+    estado.rechazo = [codigo, status];
+    await buscar.click();
+    await tarjeta(vista).getByRole('alert').filter({ hasText: dice }).waitFor();
+    assert.ok(await buscar.isEnabled());
+  }
 });
