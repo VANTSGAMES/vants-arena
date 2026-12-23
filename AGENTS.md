@@ -255,10 +255,11 @@ Pendiente:
     Soporte de verdad (`#soporte`, `public/arena/soporte.js`): enviar una consulta, ver las tuyas con su estado y ayuda
     rápida; `#soporte?disputa` (y `?cuenta`, `?torneos`, `?pagos`…) llega con el tema elegido.
     Planes (`#planes`, `public/arena/planes.js`; tu plan, en `/api/arena/planes`, `src/planes.js`, y en Configuración → Plan y
-    pagos): solo se enseña lo que cada plan da ya en esta web. **La compra está cerrada**: `vants-functions` cobra, pero no
-    activa el plan en ninguna cuenta (D1 rechaza su INSERT), da 30 días de PASE S4 en vez de 180 y no registra las
-    renovaciones. El arreglo está en `VANTS-web` (`script/ci/parchear-pagos.mjs`, workflow `functions-pagos.yml`) y lo
-    publica solo el propietario. Hasta entonces no se pone ningún botón de compra. La vuelta de Stripe (`/membresias?paid=…`) abre `#planes?pago=hecho` o `?pago=cancelado`.
+    pagos): solo se enseña lo que cada plan da ya en esta web. Se compra en la página de Stripe:
+    `POST /api/arena/planes/comprar` pide la dirección a `vants-functions` y se niega si ya hay un plan de pago activo (se
+    cobrarían los dos). El aviso de Stripe activa el plan en `vants-functions`, cuyo código de cobro sale de `VANTS-web`
+    (`script/ci/parchear-pagos.mjs`, workflow `functions-pagos.yml`, que publica solo el propietario o con su permiso).
+    Cancelar o cambiar de plan se pide por soporte: aún no hay forma de hacerlo en la web. La vuelta de Stripe (`/membresias?paid=…`) abre `#planes?pago=hecho` o `?pago=cancelado`.
     Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)

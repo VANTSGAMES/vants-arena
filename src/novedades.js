@@ -14,10 +14,18 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-comprar-planes",
+    fecha: "2026-12-23T04:10:00Z",
+    titulo: "Ya puedes comprar tu plan en la web",
+    resumen: "VANTS PRO y VANTS CREATOR, al mes o al año, y PASE S4 con un solo pago. Pagas en la página segura de Stripe y tu plan se activa solo en tu cuenta.",
+    enlace: "#planes",
+    arte: "store",
+  },
+  {
     id: "mejora-planes",
     fecha: "2026-12-23T01:10:00Z",
     titulo: "Planes: compara lo que te da cada uno",
-    resumen: "Compara Gratis, PASE S4, VANTS PRO y VANTS CREATOR con lo que dan hoy en la web, mira cuál tienes y revisa tus compras en Plan y pagos. La compra con tarjeta se abrirá muy pronto.",
+    resumen: "Compara Gratis, PASE S4, VANTS PRO y VANTS CREATOR con lo que dan hoy en la web, mira cuál tienes y revisa tus compras en Plan y pagos.",
     enlace: "#planes",
     arte: "store",
   },

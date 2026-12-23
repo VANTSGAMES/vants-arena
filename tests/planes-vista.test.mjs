@@ -1,10 +1,9 @@
 // La sección Planes (#planes) y la pestaña Plan y pagos: qué da cada plan hoy en la web nueva, cuál tienes y tus compras.
-// Mientras el cobro no active el plan en todas las cuentas, no se puede comprar desde aquí.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { montarPlan } from './helpers/planes-falso.mjs';
+import { montarCobro, montarPlan } from './helpers/planes-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan' };
@@ -12,7 +11,7 @@ const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan' };
 async function preparar(t, { sesion = false, ruta = 'planes', membresia, pagos, movil = false } = {}) {
   const int = crearIntFalso();
   const estado = montarPlan(int, { ...(membresia ? { membresia } : {}), ...(pagos ? { pagos } : {}) });
-  const e = await crearEntorno({ int });
+  const e = await crearEntorno({ int, bindings: montarCobro(estado) });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/ui/vants-emblema-v.png', { cookie: sesion ? int.crearSesion(JHOAN) : undefined });
   t.after(() => browser.close());
@@ -54,18 +53,52 @@ test('sin sesión: los cuatro planes con su precio y solo lo que dan hoy', async
   assert.deepEqual(errores, []);
 });
 
-test('los clips de tus partidas no son gratis: solo con un plan de pago, y todavía no se venden', async (t) => {
+test('los clips de tus partidas no son gratis: solo con un plan de pago, y todavía no se pueden pedir', async (t) => {
   const { vista, plan } = await preparar(t);
   for (const nombre of ['VANTS PRO', 'VANTS CREATOR']) {
     const linea = plan(nombre).locator('li', { hasText: 'Clips de tus partidas de CS2' });
     assert.match(await linea.innerText(), /muy pronto/i, nombre);
   }
   for (const nombre of ['Gratis', 'PASE S4']) assert.doesNotMatch(await plan(nombre).innerText(), /clips/i, nombre);
-  assert.match(await vista.getByRole('note').innerText(), /compra .*se abrirá/i);
-  assert.equal(await vista.locator('a[href*="stripe"], a[href*="membresias"]').count(), 0);
-  assert.equal(await vista.getByRole('button', { name: /comprar|suscri|pagar/i }).count(), 0);
-  // El pase sí se consigue hoy, con créditos.
-  assert.equal(await plan('PASE S4').getByRole('link').getAttribute('href'), '#recompensas?canje');
+  assert.ok(vista);
+});
+
+test('antes de pagar se sabe qué se renueva y cómo se cancela; sin sesión se entra primero', async (t) => {
+  const { vista, plan } = await preparar(t);
+  const nota = await vista.getByRole('note').innerText();
+  assert.match(nota, /se renuevan solos/i);
+  assert.match(nota, /cancelar/i);
+  assert.match(nota, /PASE S4 .*no se renueva/i);
+  assert.equal(await vista.getByRole('note').getByRole('link').getAttribute('href'), '#soporte?pagos');
+  assert.equal(await plan('Gratis').locator('.va-btn').count(), 0);
+  for (const nombre of ['PASE S4', 'VANTS PRO', 'VANTS CREATOR']) {
+    const comprar = plan(nombre).getByRole('link', { name: 'Entrar para comprar' });
+    assert.equal(await comprar.getAttribute('href'), '/entrar?volver=%2F%23planes', nombre);
+  }
+  // El pase también se consigue con créditos.
+  assert.equal(await plan('PASE S4').getByRole('link', { name: 'Canjear con créditos' }).getAttribute('href'), '#recompensas?canje');
+});
+
+test('comprar lleva al pago de Stripe con el plan y el periodo elegidos', async (t) => {
+  const { page, plan, estado } = await preparar(t, { sesion: true });
+  await page.route('https://checkout.stripe.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' }));
+  await page.locator('[data-tuyo]').waitFor();
+  assert.deepEqual(await plan('VANTS PRO').getByRole('button').allInnerTexts(), ['4,99 € al mes', '39,99 € al año']);
+  assert.deepEqual(await plan('PASE S4').getByRole('button').allInnerTexts(), ['Comprar por 7,99 €']);
+  await plan('VANTS CREATOR').getByRole('button', { name: '79,99 € al año' }).click();
+  await page.waitForURL('https://checkout.stripe.com/**');
+  assert.deepEqual(estado.pedidos.map((p) => [p.plan, p.period]), [['creator', 'yr']]);
+});
+
+test('si el pago no se puede abrir se dice, no se cobra y se puede repetir', async (t) => {
+  const { page, plan, estado, vista } = await preparar(t, { sesion: true });
+  await page.locator('[data-tuyo]').waitFor();
+  estado.cobroCaido = true;
+  const boton = plan('VANTS PRO').getByRole('button', { name: 'al mes' });
+  await boton.click();
+  await vista.getByText('No se ha podido abrir el pago').waitFor();
+  assert.ok(await boton.isEnabled());
+  assert.equal(new URL(page.url()).hash, '#planes');
 });
 
 test('con sesión marca tu plan y hasta cuándo', async (t) => {
@@ -76,7 +109,8 @@ test('con sesión marca tu plan y hasta cuándo', async (t) => {
   await plan('VANTS PRO').getByText('Tu plan', { exact: true }).waitFor();
   assert.equal(await vista.getByText('Tu plan', { exact: true }).count(), 1);
   assert.match(await vista.locator('[data-tuyo]').innerText(), /VANTS PRO.*20 ene 2027/s);
-  assert.equal(await plan('PASE S4').getByRole('link').count(), 0, 'con un plan superior no se canjea el pase');
+  assert.equal(await vista.locator('.va-pl-plan .va-btn').count(), 0, 'con un plan de pago no se compra otro encima ni se canjea el pase');
+  assert.match(await vista.locator('[data-tuyo]').innerText(), /cambiar de plan o cancelar/i);
 });
 
 test('quien dirige VANTS ya lo tiene todo, y si el plan no se puede leer se dice', async (t) => {
@@ -84,6 +118,7 @@ test('quien dirige VANTS ya lo tiene todo, y si el plan no se puede leer se dice
     const { vista } = await preparar(t2, { sesion: true, membresia: { plan: 'socio', planes: ['socio'], origen: 'owner', caduca: null, activo: true, todos: true } });
     await vista.locator('[data-tuyo]').getByText('acceso total', { exact: false }).waitFor();
     assert.equal(await vista.getByText('Tu plan', { exact: true }).count(), 0);
+    assert.equal(await vista.locator('.va-pl-plan .va-btn').count(), 0, 'no tiene nada que comprar');
   });
   await t.test('sin respuesta', async (t2) => {
     const { vista, estado, page } = await preparar(t2, { ruta: 'inicio', sesion: true });
@@ -97,12 +132,16 @@ test('quien dirige VANTS ya lo tiene todo, y si el plan no se puede leer se dice
 });
 
 test('la vuelta de un pago dice qué ha pasado y no se repite al recargar', async (t) => {
-  const { page, vista } = await preparar(t, { sesion: true, ruta: 'planes?pago=cancelado' });
+  const { page, vista, estado } = await preparar(t, { sesion: true, ruta: 'planes?pago=cancelado' });
   await vista.getByText('No se ha cobrado nada').waitFor();
   assert.equal(new URL(page.url()).hash, '#planes');
   await page.evaluate(() => (location.hash = 'inicio'));
   await page.evaluate(() => (location.hash = 'planes?pago=hecho'));
   await page.locator('#va-page[data-route="planes"]').getByText('Pago recibido').waitFor();
+  // Stripe avisa a VANTS unos segundos después: el plan aparece sin recargar.
+  await page.locator('[data-tuyo]').getByText('Gratis', { exact: true }).waitFor();
+  estado.membresia = { plan: 'pro', planes: ['pro'], origen: 'purchase', caduca: '2027-01-20T12:00:00.000Z', periodo: 'mo', activo: true };
+  await page.locator('[data-tuyo]').getByText('VANTS PRO').waitFor();
 });
 
 test('Plan y pagos enseña tu plan y tus compras de verdad', async (t) => {

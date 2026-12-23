@@ -9237,11 +9237,15 @@ dialog.va .va-bu-campo [data-close] {
   color: var(--soft);
   font-size: 13px;
 }
-#va-page .va-pl-plan .va-btn {
+#va-page .va-pl-botones {
+  display: grid;
+  gap: 8px;
   margin-top: auto;
+  padding-top: 20px;
 }
-#va-page .va-pl-plan ul:has(+ .va-btn) {
-  margin-bottom: 20px;
+#va-page .va-pl-error {
+  color: #ff8a8a;
+  font-size: 13px;
 }
 #va-page .va-pl-pie {
   margin-top: 24px;
@@ -9251,7 +9255,7 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-pl-pie b {
   color: var(--ink);
 }
-#va-page .va-pl-pie a {
+#va-page :is(.va-pl-pie, .va-pl-nota, .va-pl-tuyo) a {
   display: inline;
   text-decoration: underline;
 }
