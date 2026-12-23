@@ -86,7 +86,7 @@ export function iniciar(datos) {
     root.classList.toggle('va-open', propia);
     page.dataset.route = hash;
     if (!propia) return;
-    if (clips) biblioteca(page, id, anterior.signal);
+    if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (conectar) jugarSinSesion(page);
     else if (cola) jugar(page, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);

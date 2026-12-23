@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { montarDifusion } from './helpers/difusion-falso.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
@@ -12,6 +13,9 @@ const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
   const int = crearIntFalso();
   montarDifusion(int, { canales: { twitch: null, kick: null } });
+  const sinClips = int.fetch;
+  int.fetch = async (request) =>
+    new URL(request.url).pathname === '/clips/mios' ? Response.json({ ok: true, subidos: [] }) : sinClips(request);
   const e = await crearEntorno({ int });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: e.int.crearSesion(jugador) });
@@ -82,42 +86,45 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1280, height: 840 });
   });
-  await t.test('biblioteca privada, cinco juegos y recorte sin alterar el archivo', async () => {
+  await t.test('Tus clips: ya no se suben vídeos, y los que se guardaron en el navegador se descargan o se borran', async () => {
     await ir('cs2/clips/manage');
-    await boton(panel, 'Subir vídeo').click();
-    const editor = page.locator('#va-editor');
-    assert.equal(await editor.locator('select[name="juego"] option').count(), 5);
-    const bytes = await page.evaluate(async () => {
-      const lienzo = document.createElement('canvas');
-      const ctx = lienzo.getContext('2d');
-      const grabador = new MediaRecorder(lienzo.captureStream(15), { mimeType: 'video/webm' });
-      const fin = new Promise(
-        (res) =>
-          (grabador.ondataavailable = async (ev) =>
-            res(Array.from(new Uint8Array(await ev.data.arrayBuffer())))),
-      );
-      grabador.start();
-      for (let i = 0; i < 16; i++) {
-        ctx.fillRect(i, 0, 8, 8);
-        await new Promise((res) => setTimeout(res, 75));
-      }
-      grabador.stop();
-      return fin;
-    });
-    await editor
-      .locator('input[type=file]')
-      .setInputFiles({ name: 'jugada.webm', mimeType: 'video/webm', buffer: Buffer.from(bytes) });
-    await editor.getByLabel('Título').fill('Mi jugada');
-    await editor.getByLabel('Inicio (s)').fill('0.2');
-    await editor.getByLabel('Fin (s)').fill('0.8');
-    await boton(editor, 'Guardar clip').click();
-    await panel.getByText('Mi jugada').waitFor();
+    await panel.getByText('Todavía no tienes clips').waitFor();
+    assert.equal(await panel.getByRole('button').count(), 0);
+    assert.doesNotMatch(await panel.innerText(), /subir|en este navegador/i);
+    assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name)), [], 'mirar no crea un almacén vacío');
+    // Dos clips como los guardaba el editor retirado, y uno de otra cuenta del mismo navegador.
+    await page.evaluate(() => new Promise((ok, mal) => {
+      const abrir = indexedDB.open('vants-arena-clips', 1);
+      abrir.onupgradeneeded = () => abrir.result.createObjectStore('videos', { keyPath: ['cuenta', 'id'] }).createIndex('cuenta', 'cuenta');
+      abrir.onerror = mal;
+      abrir.onsuccess = () => {
+        const tx = abrir.result.transaction('videos', 'readwrite');
+        const archivo = new File(['vídeo'], 'jugada.webm', { type: 'video/webm' });
+        const comun = { archivo, juego: 'CS2', origen: 'Subida manual', inicio: 0.2, fin: 0.8, fecha: 1 };
+        for (const [cuenta, id, titulo] of [['google-oauth2|111', 'a', 'Mi jugada'], ['google-oauth2|111', 'b', '<i>Otra</i>'], ['google-oauth2|999', 'c', 'Ajena']])
+          tx.objectStore('videos').put({ ...comun, cuenta, id, titulo });
+        tx.oncomplete = () => { abrir.result.close(); ok(); };
+      };
+    }));
     await page.reload();
-    await panel.getByText('Mi jugada').waitFor();
-    await boton(panel, 'Editar clip').click();
-    assert.equal(await editor.getByLabel('Inicio (s)').inputValue(), '0.2');
-    assert.equal(await editor.getByLabel('Fin (s)').inputValue(), '0.8');
-    await boton(editor, 'Cancelar').click();
+    const locales = panel.locator('.va-locales section');
+    await locales.nth(1).waitFor();
+    assert.equal(await locales.count(), 2);
+    assert.doesNotMatch(await panel.innerText(), /Ajena/);
+    const mia = locales.filter({ hasText: 'Mi jugada' });
+    const bajada = page.waitForEvent('download');
+    await enlace(mia, 'Descargar').click();
+    assert.equal((await bajada).suggestedFilename(), 'jugada.webm');
+    await boton(locales.filter({ hasText: '<i>Otra</i>' }), 'Borrar').click();
+    const d = page.getByRole('dialog', { name: 'Borrar clip' });
+    await boton(d, 'Cancelar').click();
+    assert.equal(await locales.count(), 2);
+    await boton(locales.filter({ hasText: '<i>Otra</i>' }), 'Borrar').click();
+    await boton(d, 'Borrar').click();
+    await locales.nth(1).waitFor({ state: 'detached' });
+    await page.reload();
+    await mia.waitFor();
+    assert.equal(await locales.count(), 1);
   });
   await t.test('cerrar sesión descarta datos de la cuenta y nunca expone clips al invitado', async () => {
     await page.goto(baseNavegador(e) + '/');
@@ -127,7 +134,7 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
     await salir;
     await page.waitForURL('**/entrar');
     await ir('cs2/clips/manage');
-    await panel.getByText('Mis highlights').waitFor();
+    await panel.getByText('Entra para ver tus clips').waitFor();
     assert.doesNotMatch(await panel.innerText(), /Jhoan|Mi jugada/);
     assert.deepEqual(errores, []);
   });

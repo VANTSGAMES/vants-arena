@@ -221,8 +221,8 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await bloque(vista, 'creditos').innerText(), /Todavía no hay movimientos/);
     assert.match(await bloque(vista, 'equipos').innerText(), /Aún no estás en ningún equipo/);
     assert.equal(await enlace(bloque(vista, 'equipos'), 'Crear o unirme a un equipo').getAttribute('href'), '#equipos?mios');
-    await bloque(vista, 'jugadas').getByText('Todavía no has subido jugadas.').waitFor();
-    assert.equal(await enlace(bloque(vista, 'jugadas'), 'Subir una jugada').getAttribute('href'), '#cs2/clips/manage');
+    await bloque(vista, 'jugadas').getByText('Todavía no tienes clips.').waitFor();
+    assert.equal(await enlace(bloque(vista, 'jugadas'), 'Ver highlights').getAttribute('href'), '#cs2/clips');
     await bloque(vista, 'sello').getByText(/^Juega en el buscador de VANTS o vincula FACEIT/).waitFor();
     assert.equal(await enlace(bloque(vista, 'sello'), 'Jugar').getAttribute('href'), '#cs2/play');
     await bloque(vista, 'actividad').getByText('0 partidas en los últimos 12 meses').waitFor();

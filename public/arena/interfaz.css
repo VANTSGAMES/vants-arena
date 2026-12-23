@@ -142,7 +142,6 @@ body:has(#va-rail) .utility,
 .va-tabs,
 .va-actions,
 .va-contact,
-.va-filter,
 .va-games,
 .va-langs {
   display: flex;
@@ -1028,27 +1027,11 @@ dialog.va [data-close]:not(.va-btn) {
   padding: 8px 0;
   border-bottom: 1px solid var(--edge);
 }
-#va-page section.va-banner {
-  padding: 32px;
-  background:
-    linear-gradient(95deg, #121214 20%, #101014d4 52%, #13080f10),
-    url(/ui/arena.webp) right 50% / cover;
-}
-.va-banner small,
 .va-library small {
   color: var(--lime);
   letter-spacing: 0.07em;
   font-weight: 700;
   text-transform: uppercase;
-}
-.va-banner h2 {
-  font-size: clamp(23px, 2.5vw, 34px);
-  margin: 6px 0;
-}
-.va-banner p {
-  max-width: 425px;
-  margin: 6px 0 20px;
-  color: #ccc;
 }
 .va-games {
   padding: 18px 22px;
@@ -1061,10 +1044,6 @@ dialog.va [data-close]:not(.va-btn) {
 }
 .va-games .va-btn {
   margin-left: auto;
-}
-.va-filter {
-  justify-content: space-between;
-  margin: 32px 0 12px;
 }
 .va-library {
   display: grid;
@@ -1085,63 +1064,12 @@ dialog.va [data-close]:not(.va-btn) {
   flex-wrap: wrap;
   gap: 8px;
 }
-.va-library video,
-#va-editor video {
+.va-library video {
   width: 100%;
   display: block;
   aspect-ratio: 16/9;
   object-fit: contain;
   background: black;
-}
-#va-editor .va-head {
-  padding: 0 0 12px;
-}
-#va-editor form {
-  display: grid;
-  gap: 12px;
-  margin-top: 12px;
-}
-#va-editor label {
-  display: grid;
-  gap: 4px;
-  font-weight: 600;
-  min-width: 0;
-}
-#va-editor video {
-  max-height: 32vh;
-}
-.va-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  min-width: 0;
-}
-.va-timeline {
-  height: 8px;
-  position: relative;
-  border-radius: 4px;
-  background: #303034;
-  overflow: hidden;
-}
-.va-timeline i {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background: var(--lime);
-}
-#va-editor [data-preview] {
-  margin-right: auto;
-}
-.va-file {
-  padding: 12px;
-  text-align: center;
-  border-radius: 10px;
-  background: #17171a;
-  border: 1px dashed #4b4b50;
-  justify-items: center;
-}
-.va-file svg {
-  color: var(--lime);
 }
 @media (min-width: 1024px) {
   .va-side #va-page {
@@ -1234,24 +1162,6 @@ dialog.va [data-close]:not(.va-btn) {
   .va-games div {
     flex: 1;
   }
-  #va-page .va-banner {
-    padding: 20px;
-    background-image: linear-gradient(85deg, #09090be8, #09090ba8), url(/ui/arena.webp);
-  }
-  #va-page .va-filter h2 {
-    margin: 0;
-  }
-  .va-filter {
-    align-items: start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  #va-editor > article {
-    padding: 13px;
-  }
-  .va-columns {
-    gap: 8px;
-  }
   .va-actions .va-btn {
     flex: auto;
   }
@@ -1262,7 +1172,13 @@ dialog.va [data-close]:not(.va-btn) {
   color: #ffda9a !important;
   border-radius: 9px;
 }
-.va-remote h2 {
+.va-clips-entrar {
+  text-align: center;
+}
+.va-locales .va-library {
+  margin-top: 14px;
+}
+.va-locales h2 {
   margin: 28px 0 12px;
 }
 body.va-speaking #vants-aviso-sesion,

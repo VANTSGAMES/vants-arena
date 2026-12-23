@@ -205,7 +205,7 @@ export function canal(d, { propia = false, base = '#perfil' }) {
     <div class="va-fi-ancha">
       <section>${copas(d.copas, propia)}</section>
       <section>${titulo('Clips', d.clips.length ? (propia ? '#cs2/clips/manage' : `${base}/highlights`) : '')}
-        ${d.clips.length ? clips(d.clips, { tope: 3 }) : propia ? nada('Todavía no has subido jugadas.', '#cs2/clips/manage', 'Subir una jugada') : nada('Todavía no ha subido jugadas.')}</section>
+        ${d.clips.length ? clips(d.clips, { tope: 3 }) : propia ? nada('Todavía no tienes clips.', '#cs2/clips', 'Ver highlights') : nada('Todavía no tiene clips.')}</section>
     </div>
     <div class="va-fi-lado">
       ${c ? `<section class="va-fi-emite"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${logoRed(c.red)}<b>${propia ? 'Tu canal de' : 'Emite en'} ${nombreRed(c.red)}</b><span>Ver canal${icono('ir')}</span></a></section>` : ''}
