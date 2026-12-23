@@ -21,12 +21,14 @@ const TABLAS = [
   `CREATE INDEX IF NOT EXISTS arena_seguidos_seguido ON arena_seguidos (seguido)`,
   // La última vez que entró en la web. Solo se enseña a sus amigos.
   `CREATE TABLE IF NOT EXISTS arena_vistos (pid TEXT PRIMARY KEY, visto TEXT NOT NULL)`,
+  // Quien no enseña sus amigos en su perfil.
+  `CREATE TABLE IF NOT EXISTS arena_sin_amigos (pid TEXT PRIMARY KEY)`,
 ];
 export const crearTablasComunidad = (env) => TABLAS.map((sql) => env.DB.prepare(sql));
 
 // Lo de `antes` pasa a `ahora`, si ya no queda ningún acceso con el de antes.
 const SUYO = [["arena_mensajes", "autor"], ["arena_chat_imagenes", "autor"], ["arena_chat_leidos", "pid"], ["arena_denuncias", "pid"], ["arena_bloqueos", "pid"], ["arena_bloqueos", "bloqueado"], ["arena_silencios", "pid"],
-  ["arena_amistades", "de"], ["arena_amistades", "para"], ["arena_seguidos", "pid"], ["arena_seguidos", "seguido"], ["arena_vistos", "pid"]];
+  ["arena_amistades", "de"], ["arena_amistades", "para"], ["arena_seguidos", "pid"], ["arena_seguidos", "seguido"], ["arena_vistos", "pid"], ["arena_sin_amigos", "pid"]];
 const SIN_NADIE = "NOT EXISTS (SELECT 1 FROM arena_accesos WHERE pid = ?1)";
 // El canal de dos amigos lleva sus dos `pid` ordenados: cambia de nombre con ellos.
 const OTRO = "replace(replace(substr(canal, 9), ?1, ''), '-', '')";

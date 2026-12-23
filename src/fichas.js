@@ -9,15 +9,14 @@
 // de la misma persona. Sus cuentas, FACEIT, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
-import { LOGROS } from "../public/arena/logros-catalogo.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { crearTablasComunidad, mudarComunidad } from "./comunidad-tablas.js";
-import { canalDe, estaCompleta, limpio, lista, numero, paisDe, perfilPublico, preguntar, redesDe } from "./ficha-servicio.js";
+import { canalDe, estaCompleta, numero, paisDe, perfilPublico, preguntar, redesDe } from "./ficha-servicio.js";
 import { json } from "./http.js";
 import { sha16 } from "./huella.js";
-import { asegurarTablas as tablasDeLogros, mapaDe, tocaRevisar } from "./logros.js";
-import secretos from "./logros-secretos.js";
+import { deArena } from "./ficha-partidas.js";
+import { asegurarTablas as tablasDeLogros, tocaRevisar } from "./logros.js";
 import { texto } from "./torneos.js";
 import { identidadVisible, jugadorConSesion } from "./yo.js";
 
@@ -31,16 +30,8 @@ export const PORTADAS = ["venue", "arena", "core", "masters", "store"];
 const FRASE_MAX = 120;
 const FRASE_FUNDADOR = "CEO & Founder at VANTS.";
 const IMAGEN_MAX = 400_000; // caracteres en base64
-const PARTIDAS = 30;
 const VALE_MS = 60000; // lo que se tarda en volver a preguntar por alguien
 const PLANES = ["pro", "creator", "socio"];
-const TOTALES = [
-  "partidas", "victorias", "nivel", "elo", "kd", "adr", "cabezaMedia", "racha", "bajas", "cabezas", "asistencias", "mvps", "dobles", "triples",
-  "cuatros", "aces", "unoContraUno", "unoContraDos", "entradas", "maxBajas", "maxAdr",
-];
-const DE_CATALOGO = new Set(LOGROS.map((l) => l.id));
-const SECRETOS = new Set(secretos.map((l) => l.id));
-
 const TABLAS = [
   `CREATE TABLE IF NOT EXISTS arena_fichas (
     pid TEXT PRIMARY KEY, alias TEXT NOT NULL UNIQUE, nick TEXT NOT NULL, foto TEXT, frase TEXT, pais TEXT, portada TEXT,
@@ -49,6 +40,8 @@ const TABLAS = [
   `CREATE TABLE IF NOT EXISTS arena_accesos (sub TEXT PRIMARY KEY, pid TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS arena_accesos_pid ON arena_accesos (pid)`,
   `CREATE TABLE IF NOT EXISTS arena_portadas (pid TEXT PRIMARY KEY, version TEXT NOT NULL, tipo TEXT NOT NULL, datos TEXT NOT NULL)`,
+  // Quién ganó cada copa terminada y qué equipos la jugaron: no cambia, así que se pregunta una vez (src/ficha-servicio.js).
+  `CREATE TABLE IF NOT EXISTS arena_copas (slug TEXT PRIMARY KEY, campeon TEXT NOT NULL, equipos TEXT NOT NULL)`,
 ];
 let listas = null;
 export function asegurarTablas(env) {
@@ -143,9 +136,10 @@ const portadaDe = (fila) => {
   if (p.startsWith("propia:")) return `/api/arena/portada/${fila.pid}-${p.slice(7)}`;
   return `/ui/${PORTADAS.includes(p) ? p : PORTADAS[0]}.webp`;
 };
-// Lo que ve su dueño en Configuración.
-const editable = (fila) => ({
-  alias: fila.alias, frase: fraseDe(fila), pais: fila.pais, portada: fila.portada?.startsWith("propia:") ? "propia" : fila.portada, oculta: fila.oculta === 1,
+// Lo que ve su dueño en Configuración. `amigos`, si los enseña.
+const ensenaAmigos = async (env, pid) => !(await env.DB.prepare("SELECT 1 FROM arena_sin_amigos WHERE pid = ?").bind(pid).first());
+const editable = (fila, amigos) => ({
+  alias: fila.alias, frase: fraseDe(fila), pais: fila.pais, portada: fila.portada?.startsWith("propia:") ? "propia" : fila.portada, oculta: fila.oculta === 1, amigos,
 });
 
 // Para /api/arena/yo: lo justo para pintar la cabecera del perfil sin esperar, y si le esperan solicitudes de amistad.
@@ -162,50 +156,6 @@ export async function resumenDeFicha(env, user, identidad) {
   return {
     alias: fila.alias, frase: fraseDe(fila), pais: fila.pais ?? p.pais ?? null, portada: portadaDe(fila), desde: p.desde ?? fila.creada.slice(0, 10),
     creador: !!p.creador, fundador: fila.fundador === 1, plan: planDe(fila), ...cuentas.results[0],
-  };
-}
-
-// Todas las partidas terminadas de la persona (de cualquiera de sus accesos), de VANTS y de FACEIT.
-const SUYAS = `WITH suyas AS (
-  SELECT 'vants' AS origen, p.modo, LOWER(p.mapa) AS mapa, p.terminada AS fecha, CASE j.equipo WHEN 1 THEN p.puntos_a ELSE p.puntos_b END AS propias,
-    CASE j.equipo WHEN 1 THEN p.puntos_b ELSE p.puntos_a END AS rivales, NULL AS gano, NULL AS bajas, NULL AS muertes, NULL AS asistencias, NULL AS adr, NULL AS hs
-  FROM arena_accesos a JOIN arena_partida_jugadores j ON j.sub = a.sub JOIN arena_partidas p ON p.id = j.partida
-  WHERE a.pid = ?1 AND p.estado = 'terminada' GROUP BY p.id
-  UNION ALL
-  SELECT 'faceit', NULL, f.mapa, f.fecha, f.propias, f.rivales, f.victoria, f.bajas, f.muertes, f.asistencias, f.adr, f.hs
-  FROM arena_accesos a JOIN arena_partidas_faceit f ON f.sub = a.sub WHERE a.pid = ?1 GROUP BY f.partida)`;
-const GANO = "CASE origen WHEN 'faceit' THEN gano = 1 ELSE propias > rivales END";
-
-async function deArena(env, pid) {
-  const s = (sql, ...v) => env.DB.prepare(sql).bind(pid, ...v);
-  const [partidas, dias, mapas, niveles, datos] = (
-    await env.DB.batch([
-      s(`${SUYAS} SELECT * FROM suyas ORDER BY fecha DESC LIMIT ${PARTIDAS}`),
-      // El día, en hora de Venezuela, como en los logros.
-      s(`${SUYAS} SELECT substr(datetime(fecha, '-4 hours'), 1, 10) AS dia, COUNT(*) AS n FROM suyas WHERE fecha > ?2 GROUP BY dia`, new Date(Date.now() - 372 * 86400000).toISOString()),
-      s(`${SUYAS} SELECT mapa, COUNT(*) AS jugadas, SUM(${GANO}) AS ganadas FROM suyas WHERE mapa IS NOT NULL GROUP BY mapa ORDER BY jugadas DESC, ganadas DESC, mapa LIMIT 20`),
-      s("SELECT l.logro, MAX(l.nivel) AS nivel FROM arena_accesos a JOIN arena_logros l ON l.sub = a.sub WHERE a.pid = ?1 GROUP BY l.logro"),
-      s("SELECT d.datos FROM arena_accesos a JOIN arena_logros_datos d ON d.sub = a.sub WHERE a.pid = ?1"),
-    ])
-  ).map((r) => r.results);
-
-  const totales = {};
-  const organizadas = new Set();
-  for (const f of datos) {
-    const { mejores = {}, memoria = {} } = JSON.parse(f.datos);
-    for (const k of TOTALES) if (mejores[k] > (totales[k] ?? 0)) totales[k] = mejores[k];
-    for (const slug of lista(memoria.organizadas)) organizadas.add(slug);
-  }
-  const deCatalogo = niveles.filter((n) => DE_CATALOGO.has(n.logro));
-  const descubiertos = niveles.filter((n) => SECRETOS.has(n.logro)).length;
-  return {
-    partidas: partidas.map(({ gano, mapa, ...p }) =>
-      limpio({ ...p, mapa: mapaDe(mapa), resultado: gano === null ? Math.sign(p.propias - p.rivales) : gano ? 1 : -1 })),
-    dias: Object.fromEntries(dias.map((d) => [d.dia, d.n])),
-    mapas: mapas.map((m) => ({ ...m, mapa: mapaDe(m.mapa) })),
-    totales,
-    logros: { conseguidos: deCatalogo.length + descubiertos, secretos: descubiertos, niveles: Object.fromEntries(deCatalogo.map((n) => [n.logro, n.nivel])) },
-    organizadas,
   };
 }
 
@@ -234,6 +184,7 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
     clips: publico.clips ?? [],
     ...resto,
     copas: publico.copas ?? [],
+    organizador: publico.organizador ?? null,
     alDia: Date.now() - Date.parse(publico.cuando) < VALE_MS,
     ...(!estaCompleta(publico) && { sinRespuesta: true }),
   };
@@ -328,7 +279,7 @@ async function suFicha(request, env) {
 async function leer(request, env) {
   const { user, fila } = await suFicha(request, env);
   const [d, revisar] = await Promise.all([componer(env, fila.pid, fila, { cada: 0 }), tocaRevisar(env, user.sub)]);
-  return { ficha: editable(fila), revisar, ...d };
+  return { ficha: editable(fila, d.amigos !== null), revisar, ...d };
 }
 
 const limpiarFrase = (v) => v.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/[\p{Cc}\s]+/gu, " ").trim();
@@ -353,11 +304,15 @@ const acciones = {
     if (c.portada !== undefined) cambios.portada = c.portada === null || PORTADAS.includes(c.portada) ? c.portada : fallo(400, "portada_invalida");
     if (c.oculta !== undefined) cambios.oculta = typeof c.oculta === "boolean" ? Number(c.oculta) : fallo(400, "datos_invalidos");
     const campos = Object.keys(cambios);
-    if (!campos.length) fallo(400, "datos_invalidos");
-    await env.DB.prepare(`UPDATE arena_fichas SET ${campos.map((k, i) => `${k} = ?${i + 3}`).join(", ")}, actualizada = ?2 WHERE pid = ?1`)
+    if (c.amigos !== undefined && typeof c.amigos !== "boolean") fallo(400, "datos_invalidos");
+    if (!campos.length && c.amigos === undefined) fallo(400, "datos_invalidos");
+    if (c.amigos !== undefined) {
+      await env.DB.prepare(c.amigos ? "DELETE FROM arena_sin_amigos WHERE pid = ?" : "INSERT OR IGNORE INTO arena_sin_amigos (pid) VALUES (?)").bind(fila.pid).run();
+    }
+    await env.DB.prepare(`UPDATE arena_fichas SET ${campos.map((k, i) => `${k} = ?${i + 3}, `).join("")}actualizada = ?2 WHERE pid = ?1`)
       .bind(fila.pid, new Date().toISOString(), ...Object.values(cambios)).run()
       .catch((e) => (/UNIQUE/.test(e.message) ? fallo(409, "alias_ocupado") : Promise.reject(e)));
-    return { ficha: editable({ ...fila, ...cambios }) };
+    return { ficha: editable({ ...fila, ...cambios }, await ensenaAmigos(env, fila.pid)) };
   },
 
   async portada(request, env) {
@@ -374,7 +329,7 @@ const acciones = {
       await env.DB.prepare("DELETE FROM arena_portadas WHERE pid = ?").bind(fila.pid).run();
     }
     await env.DB.prepare("UPDATE arena_fichas SET portada = ?2, actualizada = ?3 WHERE pid = ?1").bind(fila.pid, portada, new Date().toISOString()).run();
-    return { ficha: editable({ ...fila, portada }), imagen: portadaDe({ ...fila, portada }) };
+    return { ficha: editable({ ...fila, portada }, await ensenaAmigos(env, fila.pid)), imagen: portadaDe({ ...fila, portada }) };
   },
 };
 

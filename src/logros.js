@@ -226,6 +226,12 @@ async function revisar(env, request, user, antes, ahora) {
     memoria.bajo ||= nivel < (memoria.nivelMax ?? 0);
     memoria.nivelMax = Math.max(memoria.nivelMax ?? 0, nivel);
   }
+  // Sus mapas de FACEIT en toda su carrera, para su ficha pública: { mapa: [partidas, victorias] }.
+  const mapas = Object.keys(s.faceit).flatMap((k) => {
+    const mapa = mapaDe(/^mapa_([a-z0-9_]+)_partidas$/.exec(k)?.[1]);
+    return mapa && s.faceit[k] ? [[mapa, [s.faceit[k], s.faceit[k.replace("_partidas", "_victorias")] ?? 0]]] : [];
+  });
+  if (mapas.length) memoria.mapas = Object.fromEntries(mapas);
   const metricas = medir({ ...s, ...(await deArena(env, user.sub, s.recientes)), copas: Object.values(s.copas), desde: memoria.desde, memoria });
 
   // La mejor marca de cada cosa, y con ella los niveles. Los de la vitrina se cuentan sobre los demás.
