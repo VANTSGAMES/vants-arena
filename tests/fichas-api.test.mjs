@@ -27,13 +27,15 @@ async function preparar(t, { inicial, perfil, dueno, membresia } = {}) {
     };
     return { pedir, mia: () => pedir('ficha'), guardar: (c) => pedir('ficha/guardar', c), portada: (c) => pedir('ficha/portada', c) };
   }
-  const ver = async (quien) => {
-    const res = await fetch(e.url + '/api/arena/jugador/' + quien);
+  const ver = async (quien, consulta = '') => {
+    const res = await fetch(e.url + '/api/arena/jugador/' + quien + consulta);
     const texto = await res.text();
     return { status: res.status, d: JSON.parse(texto), texto, cache: res.headers.get('cache-control') };
   };
   const sql = (s, ...v) => e.db.prepare(s).bind(...v).run();
-  return { e, int, estado, jugador, ver, sql };
+  // Como si lo último que dijo el servicio fuera de hace una hora.
+  const envejecer = () => sql("UPDATE arena_fichas SET publico = json_set(publico, '$.cuando', ?)", new Date(Date.now() - 3600000).toISOString());
+  return { e, int, estado, jugador, ver, sql, envejecer };
 }
 
 test('la tuya se crea al entrar, con una dirección sacada de tu nombre', async (t) => {
@@ -202,19 +204,79 @@ test('si su identificador cambia al vincular cuentas, la ficha sigue siendo la s
   assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 1);
 });
 
-test('si el servicio no responde, la ficha sale con lo que hay aquí; sin ficha, vale su identificador', async (t) => {
-  const { jugador, ver, estado } = await preparar(t);
+test('quien ya tiene ficha se ve sin esperar al servicio; con ?ahora se pone al día', async (t) => {
+  const { jugador, ver, estado, envejecer } = await preparar(t);
+  await (await jugador()).mia();
+  const recien = await ver('jhoan');
+  assert.equal(recien.d.alDia, true);
+  await envejecer();
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, faceit: { ...PERFIL.faceit, elo: 1900 } } };
+  estado.pedidas.length = 0;
+  const guardada = await ver('jhoan');
+  assert.deepEqual(estado.pedidas, [], 'no pregunta a nadie');
+  assert.equal(guardada.d.alDia, false);
+  assert.match(guardada.cache, /no-store/);
+  assert.deepEqual({ ...guardada.d, alDia: true }, recien.d, 'lo último que se supo, entero');
+  const ahora = await ver('jhoan', '?ahora');
+  assert.deepEqual([ahora.d.alDia, ahora.d.faceit.elo], [true, 1900]);
+  assert.match(ahora.cache, /public, max-age=60/);
+  estado.pedidas.length = 0;
+  assert.equal((await ver('jhoan')).d.faceit.elo, 1900, 'y queda guardado');
+  await ver('jhoan', '?ahora');
+  assert.deepEqual(estado.pedidas, [], 'recién puesta al día, no se repite');
+});
+
+test('si el servicio no responde, sale lo último que dijo; sin nada guardado, se avisa', async (t) => {
+  const { jugador, ver, estado, envejecer, sql } = await preparar(t);
   // Aún no ha entrado en la web nueva, pero ya tenía perfil público.
   const antes = await ver(PID);
   assert.deepEqual([antes.status, antes.d.jugador.nick, antes.d.jugador.alias], [200, 'feis', null]);
-  await (await jugador()).mia();
-  estado.cae.add('/u/' + PID);
-  const { status, d, cache } = await ver('jhoan');
+  const yo = await jugador();
+  await yo.mia();
+  const { d: buena } = await ver('jhoan');
+  await envejecer();
+  for (const ruta of ['/u/' + PID, '/allstar/comunidad']) estado.cae.add(ruta);
+  const { status, d, cache } = await ver('jhoan', '?ahora');
   assert.equal(status, 200);
-  assert.equal(d.jugador.nick, 'Jhoan');
-  assert.equal(d.sinRespuesta, true);
   assert.match(cache, /no-store/);
-  assert.equal(d.faceit, null);
+  assert.deepEqual(d, { ...buena, alDia: false });
+  assert.deepEqual((await yo.mia()).d.equipos, buena.equipos, 'en el suyo, igual');
+  // Solo falla Allstar: sus clips de antes se quedan.
+  estado.cae.delete('/u/' + PID);
+  assert.deepEqual((await ver('jhoan', '?ahora')).d.clips, buena.clips);
+  // Nunca se ha sabido nada de él.
+  estado.cae.add('/u/' + PID);
+  await sql("UPDATE arena_fichas SET publico = '{}'");
+  const nada = await ver('jhoan');
+  assert.deepEqual([nada.d.sinRespuesta, nada.d.faceit, nada.d.equipos, nada.d.alDia], [true, null, [], false]);
+  assert.match(nada.cache, /no-store/);
+});
+
+test('lo que oculta o desvincula deja de salir en el momento', async (t) => {
+  const { jugador, ver, estado } = await preparar(t);
+  estado.servicios['/allstar/visible'] = {};
+  const yo = await jugador();
+  await yo.mia();
+  assert.equal((await ver('jhoan')).d.clips.length, 2);
+  estado.servicios['/allstar/comunidad'] = { clips: [] };
+  assert.equal((await yo.pedir('clips/visible', { clip: 'allstar-6b2b0343cbbdb485ae3f0dc5', visible: false })).status, 200);
+  assert.deepEqual((await ver('jhoan')).d.clips.map((c) => c.titulo), ['Ace en Nuke']);
+  // Desvincular una cuenta y borrar las redes escritas a mano.
+  estado.servicios['/epic/desvincular'] = {};
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, cuentas: [], redes: {}, faceit: null } };
+  assert.equal((await yo.pedir('conexiones/desconectar', { red: 'epic' })).status, 200);
+  const { d } = await ver('jhoan');
+  assert.deepEqual([d.jugador.redes, d.jugador.creador, d.faceit], [[], null, null]);
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, cuentas: [] } };
+  assert.equal((await yo.pedir('ajustes/redes', { redes: { x: '@feis' } })).status, 200);
+  assert.deepEqual((await ver('jhoan')).d.jugador.redes.map((r) => r.red), ['youtube', 'x']);
+});
+
+test('un equipo en el que está por dos lados sale una vez, con el cargo oficial', async (t) => {
+  const vants = { slug: 'vants', nombre: 'VANTS TEAM', tag: 'VTS', juego: 'cs2', logo_url: null };
+  const { jugador, ver } = await preparar(t, { perfil: { ...PERFIL, equipos: [{ ...vants, rol: 'CEO', oficial: true }, { ...vants, rol: 'Capitán', oficial: false }, ...PERFIL.equipos] } });
+  await (await jugador()).mia();
+  assert.deepEqual((await ver('jhoan')).d.equipos.map((x) => [x.slug, x.rol]), [['vants', 'CEO'], ['los-v', 'Capitán']]);
 });
 
 test('las copas que ha organizado salen con sus datos públicos', async (t) => {
@@ -226,6 +288,7 @@ test('las copas que ha organizado salen con sus datos públicos', async (t) => {
   const yo = await jugador();
   await yo.mia();
   await yo.pedir('logros');
+  await yo.mia();
   const { d } = await ver('jhoan');
   assert.deepEqual(d.copas.map((c) => c.slug), ['copa-mia']);
   assert.deepEqual(d.copas[0].premio, { valor: 50, moneda: 'USD' });

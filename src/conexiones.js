@@ -7,6 +7,7 @@
 // /perfil/cuentas, que abren Conexiones con el resultado (src/antiguas.js).
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { conexionDe } from "./clips.js";
+import { olvidarGuardado } from "./ficha-servicio.js";
 
 const INT = "https://int.vants.cc";
 const LINKER = "https://fn.vants.cc/fn/linker/";
@@ -103,6 +104,7 @@ const acciones = {
     const red = elegida((await leerCuerpo(request)).red);
     if (PROPIOS[red]) await pedirServicio(env.VANTS_INT, INT + PROPIOS[red].desconectar, request, { cuerpo: {} });
     else await pedirServicio(env.VANTS_FN, LINKER + "api/link/unlink", request, { cuerpo: { platform: red } });
+    await olvidarGuardado(request, env, "redes", "faceit", "creador", "nivel", "clips");
     return { red };
   },
 

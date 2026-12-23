@@ -7,6 +7,7 @@
 //   POST /visible { visible, clip? } → oculta o enseña uno de los propios, o todos.
 // El plan, el límite, el enlace y de quién es cada clip los comprueba vants-integraciones (allstar.js y clipsAllstar.js).
 import { campo, fallo, fechaDeServicio, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { olvidarGuardado } from "./ficha-servicio.js";
 import { clipAllstar } from "./highlights.js";
 
 const ALLSTAR = "https://int.vants.cc/allstar/";
@@ -57,6 +58,7 @@ async function visible(request, env) {
   const clip = c.clip === undefined ? undefined : /^allstar-([A-Za-z0-9]{1,40})$/.exec(c.clip)?.[1] ?? fallo(400, "datos_invalidos");
   if (typeof c.visible !== "boolean") fallo(400, "datos_invalidos");
   await pedirServicio(env.VANTS_INT, ALLSTAR + "visible", request, { cuerpo: { clip, visible: c.visible }, errores: ["no_encontrado"] });
+  await olvidarGuardado(request, env, "clips");
   return {};
 }
 
