@@ -56,12 +56,12 @@ test('arena-sesion.js en la demo', async (t) => {
   });
 
   await t.test('con sesión, el aviso sale en las secciones de demostración y no en las propias', async () => {
-    const { browser, page } = await abrir(e, '/#planes', { cookie: e.int.crearSesion(JHOAN) });
+    const { browser, page } = await abrir(e, '/#tienda', { cookie: e.int.crearSesion(JHOAN) });
     try {
       const aviso = page.locator('#vants-aviso-sesion');
       await aviso.waitFor();
       assert.equal((await aviso.innerText()).trim(), AVISO);
-      for (const propia of ['inicio', 'equipos', 'torneos', 'perfil', 'cs2/play']) {
+      for (const propia of ['inicio', 'equipos', 'torneos', 'planes', 'perfil', 'cs2/play']) {
         await page.evaluate((h) => { location.hash = '#' + h; }, propia);
         await page.locator(`#va-page[data-route="${propia}"]`).waitFor();
         await aviso.waitFor({ state: 'hidden' });

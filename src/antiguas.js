@@ -26,6 +26,8 @@ const EXACTAS = new Map(
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/guia", "/servicios"],
     "/descargas": ["/descargar"],
     "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
+    "/#planes": ["/membresias", "/recargar"],
+    "/#configuracion/plan": ["/transacciones"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );
@@ -53,9 +55,13 @@ export function conexiones({ searchParams }) {
 
 // Ruta de la web nueva para una dirección antigua, o null si todavía la atiende `vants`.
 export function destinoAntiguo(url) {
-  const { pathname, search } = url;
+  const { pathname, search, searchParams } = url;
   const ruta = pathname.replace(/\/$/, "");
   if (ruta === "/perfil/cuentas") return conexiones(url);
+  // La vuelta de Stripe (vants-functions): ?paid=<plan> o ?paid=cancel.
+  if (/^\/(?:membresias|transacciones)$/.test(ruta) && searchParams.has("paid")) {
+    return "/#planes?pago=" + (searchParams.get("paid") === "cancel" ? "cancelado" : "hecho");
+  }
   const exacta = EXACTAS.get(ruta) ?? (search ? undefined : SIN_CONSULTA.get(ruta));
   if (exacta) return exacta;
   // El perfil de un jugador: vants.cc/u/<dirección>, que es la que se comparte.

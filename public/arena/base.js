@@ -53,6 +53,7 @@ const trazos = {
   seguir: 'M3 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 3 1 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 12v6m-3-3h6',
   agregar: 'M3 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 7v6m-3-3h6',
   hecho: 'M4 12.5l5 5L20 6.5',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   medalla: 'M17 9a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M8.5 13 7 21l5-2.5 5 2.5-1.5-8',
 };
 export function icono(nombre) {

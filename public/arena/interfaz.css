@@ -9108,3 +9108,150 @@ dialog.va .va-bu-campo [data-close] {
   background: #d4ff8a;
   color: #101010;
 }
+
+/* Planes (public/arena/planes.js). La cabecera es la de Torneos (va-tn-cabeza). */
+#va-page section.va-pl {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  padding: 24px 0 8px;
+}
+#va-page .va-pl-entrada {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 15px;
+}
+#va-page .va-pl-pago:empty {
+  display: none;
+}
+#va-page :is(.va-pl-pago, .va-pl-tuyo, .va-pl-nota) {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+#va-page .va-pl-pago {
+  border-color: var(--lime);
+}
+#va-page .va-pl-tuyo span {
+  color: var(--soft);
+}
+#va-page .va-pl-nota {
+  border-left: 3px solid var(--lime);
+}
+#va-page .va-pl-lista {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+@media (min-width: 640px) {
+  #va-page .va-pl-lista {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1400px) {
+  #va-page .va-pl-lista {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+#va-page .va-pl-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--card);
+}
+#va-page .va-pl-plan[data-mio] {
+  border-color: var(--lime);
+}
+#va-page .va-pl-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+#va-page .va-pl-plan h2 {
+  margin: 0;
+  font: 800 18px/1.2 Chakra, Inter, sans-serif;
+  letter-spacing: 0.03em;
+}
+#va-page :is(.va-pl-marca, .va-pl-pronto) {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font: 700 12px/1.5 Chakra, Inter, sans-serif;
+  white-space: nowrap;
+}
+#va-page .va-pl-marca {
+  background: var(--lime);
+  color: #101607;
+}
+#va-page .va-pl-pronto {
+  margin-left: 8px;
+  border: 1px solid #46464c;
+  color: var(--soft);
+}
+#va-page .va-pl-lema {
+  margin-top: 6px;
+  color: var(--soft);
+}
+#va-page .va-pl-precio {
+  margin-top: 18px;
+  color: var(--soft);
+}
+#va-page .va-pl-precio b {
+  color: var(--ink);
+  font: 800 30px/1.1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pl-anual {
+  min-height: 21px;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-pl-plan ul {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--edge);
+  list-style: none;
+}
+#va-page .va-pl-plan li {
+  display: flex;
+  gap: 10px;
+}
+#va-page .va-pl-plan li svg {
+  margin-top: 2px;
+  color: var(--lime);
+}
+#va-page .va-pl-plan li:has(.va-pl-pronto),
+#va-page .va-pl-plan li:has(.va-pl-pronto) svg {
+  color: var(--soft);
+}
+#va-page .va-pl-plan li small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-pl-plan .va-btn {
+  margin-top: auto;
+}
+#va-page .va-pl-plan ul:has(+ .va-btn) {
+  margin-bottom: 20px;
+}
+#va-page .va-pl-pie {
+  margin-top: 24px;
+  max-width: 75ch;
+  color: var(--soft);
+}
+#va-page .va-pl-pie b {
+  color: var(--ink);
+}
+#va-page .va-pl-pie a {
+  display: inline;
+  text-decoration: underline;
+}

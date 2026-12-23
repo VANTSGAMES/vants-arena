@@ -1,4 +1,5 @@
 import { esc, fila, vacio } from './base.js';
+import { NOMBRE_PLAN } from './planes.js';
 
 // El módulo de sesión es el único que puede renovar. No repetir una petición fallida.
 // fallo (opcional): quien llama pinta su propio aviso; si no, sale el aviso general al principio de destino.
@@ -26,9 +27,16 @@ export async function consultar(destino, recurso, render, fallo) {
 
 function importe(pago) {
   if (!Number.isFinite(pago.importe_cents)) return '';
-  return (
-    (pago.importe_cents / 100).toLocaleString('es-VE', { minimumFractionDigits: 2 }) + ' ' + esc(pago.moneda)
-  );
+  const cantidad = pago.importe_cents / 100;
+  if (!/^[A-Z]{3}$/i.test(pago.moneda)) return cantidad.toLocaleString('es-ES', { minimumFractionDigits: 2 });
+  return cantidad.toLocaleString('es-ES', { style: 'currency', currency: pago.moneda });
+}
+const ESTADO_PAGO = { paid: 'Pagado', pending: 'Pendiente', refunded: 'Devuelto', failed: 'No cobrado' };
+// El servicio guarda la compra de un plan como plan_<id>.
+const concepto = (pago) => NOMBRE_PLAN[String(pago.concepto).replace(/^plan_/, '')] ?? pago.concepto;
+function fechaPago(v) {
+  const ms = typeof v === 'string' ? Date.parse(/[TZ]/.test(v) ? v : v.replace(' ', 'T') + 'Z') : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 }
 
 export function listarCuenta(el, ruta) {
@@ -38,7 +46,7 @@ export function listarCuenta(el, ruta) {
       lista.innerHTML = items.length
         ? items
             .map((i) =>
-              fila(esc(i.concepto), [i.fecha, i.estado].filter(Boolean).map(esc).join(' · '), importe(i)),
+              fila(esc(concepto(i)), [fechaPago(i.fecha), ESTADO_PAGO[i.estado] ?? i.estado].filter(Boolean).map(esc).join(' · '), importe(i)),
             )
             .join('')
         : vacio('pagos', 'Sin cobros', 'No hay cobros registrados para tu cuenta.');

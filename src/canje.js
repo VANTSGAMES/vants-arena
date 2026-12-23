@@ -4,17 +4,11 @@
 //   PASE S4 ahora, y `hasta`, cuándo se acaban los que ya salieron de créditos (los nuevos se suman).
 // - POST /pase → { dias, hasta, saldo }.
 // - POST /codigo { codigo } → { creditos }: los que ha sumado, o null si el código no daba créditos.
-import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { fallo, fechaDeServicio, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 
 const INT = "https://int.vants.cc";
 const ERRORES_PASE = ["creditos_insuficientes", "owner_sin_coste", "plan_superior", "pase_comprado"];
 const ERRORES_CODIGO = ["codigo_invalido", "codigo_no_existe", "codigo_caducado", "codigo_agotado", "ya_canjeado", "demasiados_intentos", "sin_perfil"];
-
-// El servicio guarda las fechas en UTC sin decirlo: "2026-12-29 10:00:00".
-function fecha(v) {
-  const ms = typeof v === "string" ? Date.parse(/[TZ]/.test(v) ? v : v.replace(" ", "T") + "Z") : NaN;
-  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
-}
 
 function estadoPase({ saldo, plan }, coste) {
   if (plan?.owner) return "acceso_total";
@@ -27,7 +21,7 @@ async function leer(request, env) {
   const [cuenta, { pase }] = await Promise.all(["/creditos", "/recompensas"].map((ruta) => pedirServicio(env.VANTS_INT, INT + ruta, request)));
   if (!Number.isFinite(cuenta.saldo) || !Number.isFinite(pase?.coste) || !Number.isFinite(pase?.dias)) fallo(503, "servicio_no_disponible");
   const estado = estadoPase(cuenta, pase.coste);
-  const hasta = estado !== "acceso_total" && cuenta.plan?.activo && cuenta.plan.origen === "creditos" && fecha(cuenta.plan.caduca);
+  const hasta = estado !== "acceso_total" && cuenta.plan?.activo && cuenta.plan.origen === "creditos" && fechaDeServicio(cuenta.plan.caduca);
   return { saldo: cuenta.saldo, pase: { coste: pase.coste, dias: pase.dias, estado, ...(hasta ? { hasta } : {}) } };
 }
 
@@ -41,7 +35,7 @@ function normalizar(v) {
 const acciones = {
   async pase(request, env) {
     const d = await pedirServicio(env.VANTS_INT, INT + "/recompensas/pase", request, { cuerpo: {}, errores: ERRORES_PASE });
-    return { dias: d.dias, hasta: fecha(d.hasta), saldo: d.saldo };
+    return { dias: d.dias, hasta: fechaDeServicio(d.hasta), saldo: d.saldo };
   },
   async codigo(request, env) {
     const codigo = normalizar((await leerCuerpo(request)).codigo);

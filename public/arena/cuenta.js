@@ -7,6 +7,7 @@ import { nombreJuego } from './juegos.js';
 import { listarCuenta } from './lecturas.js';
 import { activarLogros, vistaLogros } from './logros.js';
 import { activarFicha, formFicha } from './ficha-ajustes.js';
+import { cargarPlan } from './planes.js';
 import { cargarPerfil, huecoFicha, portada, resumen } from './perfil.js';
 
 const ajustes = [
@@ -122,6 +123,7 @@ function miPerfil(u, prefs) {
     ${control(prefs, 'highlights', 'Highlights', 'Permitir la selección de jugadas de tus partidas cuando esté disponible.')}
     ${fila('Overlay de stream', 'Configura tu canal de Twitch o Kick.', '<button class="va-btn" data-social="difusion">Abrir Difusión</button>')}</section>`;
 }
+const filaPlan = (nombre, detalle) => fila(nombre, detalle, '<a class="va-btn va-accent" href="#planes">Ver planes</a>');
 // Fila de un equipo de la cuenta. También la usa el panel de comunidad (social.js).
 export const filaEquipo = (e) =>
   fila(
@@ -140,9 +142,9 @@ function contenido(ruta, u, prefs) {
     case 'configuracion/preferencias':
       return preferencias(prefs);
     case 'configuracion/plan':
-      return `<h2>Plan</h2><section class="va-plan">${fila('VANTS Arena', 'Consulta las opciones de prueba. Los pagos están desactivados.', '<a class="va-btn va-accent" href="#planes">Ver planes</a>')}</section>
+      return `<h2>Plan</h2><section class="va-plan" data-plan>${filaPlan(u.conSesion ? 'Tu plan' : 'Gratis', u.conSesion ? 'Comprobando…' : 'Entra en tu cuenta para ver tu plan.')}</section>
       <h2>Billetera</h2><section>${fila('Créditos VANTS', saldo == null ? 'Sin saldo disponible' : esc(saldo) + ' créditos', u.conSesion ? '<a class="va-btn" href="#perfil?movimientos">Ver movimientos</a>' : '<a class="va-btn" href="/entrar">Entrar</a>')}</section>
-      <h2>Historial de cobros</h2><section data-list="pagos">${vacio('pagos', 'Sin cobros sincronizados', 'Los pedidos de prueba no generan cargos.')}</section>`;
+      <h2>Historial de cobros</h2><section data-list="pagos">${vacio('pagos', 'Sin cobros', u.conSesion ? 'No hay cobros registrados para tu cuenta.' : 'Entra en tu cuenta para ver tus compras.')}</section>`;
     case 'configuracion/seguridad':
       return `<h2>Seguridad</h2><section>${fila('Acceso a la cuenta', 'Correo con código, Google, Discord o Steam.', '<a class="va-btn" href="/entrar">Métodos de acceso</a>')}</section>
       <h2>Sesiones</h2><section>${fila(esc(location.hostname), u.conSesion ? 'Sesión actual en este navegador' : 'Navegación como invitado', u.conSesion ? '<button class="va-btn va-exit">Cerrar sesión</button>' : '<a class="va-btn" href="/entrar">Entrar</a>')}</section>
@@ -181,6 +183,13 @@ export function cuenta(el, pedida, u, id, prefs, signal) {
     contenido(ruta, u, prefs);
   if (u.conSesion) {
     listarCuenta(el, ruta);
+    if (ruta === 'configuracion/plan') {
+      const zona = el.querySelector('[data-plan]');
+      cargarPlan(signal).then(
+        ({ nombre, detalle }) => (zona.innerHTML = filaPlan(nombre, detalle)),
+        () => signal.aborted || (zona.innerHTML = filaPlan('Tu plan', 'No se ha podido comprobar. Vuelve a abrir esta pestaña en un momento.')),
+      );
+    }
     if (!config) cargarPerfil(el, ruta, u, signal, () => cuenta(el, pedida, u, id, prefs, signal));
     if (ruta === 'perfil/logros') activarLogros(el, signal);
     if (ruta === 'configuracion') {
