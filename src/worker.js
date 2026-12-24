@@ -112,7 +112,7 @@ export default {
           return await leerAnuncio(env, url.pathname.slice("/api/arena/novedades/".length));
         }
         if (url.pathname.startsWith("/api/arena/jugador/")) {
-          return await leerJugador(env, url.pathname.slice("/api/arena/jugador/".length));
+          return await leerJugador(env, url.pathname.slice("/api/arena/jugador/".length), { ahora: url.searchParams.has("ahora") });
         }
         if (url.pathname.startsWith("/api/arena/tarjeta/")) {
           return await leerTarjeta(request, env, url.pathname.slice("/api/arena/tarjeta/".length));

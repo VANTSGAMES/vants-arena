@@ -6,6 +6,7 @@
 // acepta, Arena actualiza el suyo (arena_profiles). La foto y las redes las guarda vants-integraciones. Cada
 // servicio valida la sesión; aquí se filtra lo que entra y lo que sale.
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { olvidarGuardado } from "./ficha-servicio.js";
 import { actualizarEnSala } from "./jugar.js";
 import { fotoVisible, identidadVisible, jugadorConSesion, leerFoto } from "./yo.js";
 
@@ -100,6 +101,7 @@ const acciones = {
     // El servicio guarda el banner y las redes juntos: se le devuelve el banner que ya tiene.
     const { banner } = await pedirServicio(env.VANTS_INT, PUBLICO, request);
     const d = await pedirServicio(env.VANTS_INT, PUBLICO, request, { cuerpo: { banner: banner ?? null, redes: nuevas } });
+    await olvidarGuardado(request, env, "redes");
     return { redes: soloRedes(d.redes) };
   },
 };

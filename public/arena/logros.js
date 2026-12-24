@@ -108,9 +108,21 @@ export function logrosDe({ conseguidos, secretos, niveles }) {
     ${GRUPOS.map((g) => [g, todos.filter((l) => l.grupo === g.id && l.metrica)]).filter(([, suyos]) => suyos.length).map(([g, suyos]) => grupo(g, suyos)).join('')}
     ${grupo(DE_SECRETOS, [], caja.repeat(secretos) + oculto.repeat(SECRETOS - secretos), SECRETOS, secretos)}</div>`;
 }
+// Para el Resumen: cuántos lleva y los más raros.
+const RAREZAS = ['legendario', 'epico', 'raro', 'comun'];
+export function logrosMejores({ conseguidos, niveles }, propia) {
+  const suyos = ajenos(niveles).filter((l) => l.nivel).sort((a, b) => RAREZAS.indexOf(a.rareza) - RAREZAS.indexOf(b.rareza) || b.nivel - a.nivel);
+  const de = (rareza) => suyos.filter((l) => l.rareza === rareza).length;
+  const parte = Math.round((conseguidos / MEDIBLES) * 100);
+  const notas = [['legendario', 'legendario', 'legendarios'], ['epico', 'épico', 'épicos'], ['raro', 'raro', 'raros']].filter(([r]) => de(r)).map(([r, uno, varios]) => `<span><b>${de(r)}</b> ${de(r) === 1 ? uno : varios}</span>`);
+  return `<div class="va-lg-resumen"><p class="va-lg-total"><span><b>${conseguidos}</b> de ${MEDIBLES} conseguidos</span><em>${parte} %</em></p>
+    <span class="va-lg-barra"><i style="width:${parte}%"></i></span>
+    ${suyos.length ? `<p class="va-lg-notas">${notas.join('')}<span>Más raro: <b>${esc(suyos[0].nombre)}</b></span></p>
+    <ul class="va-lg-rejilla">${suyos.slice(0, 6).map((l) => `<li class="va-lg-tarjeta" data-clase="conseguido"><div>${dibujada(l)}<b>${esc(l.nombre)}</b><span class="va-lg-texto">${esc(l.texto)}</span></div></li>`).join('')}</ul>` : `<p class="va-pf-vacio">${propia ? 'Aún no tienes ninguno. Cada partida cuenta.' : 'Aún no tiene ninguno.'}</p>`}</div>`;
+}
 export function activarLogrosDe(el) {
   const porId = new Map(ajenos({}).map((l) => [l.id, l]));
-  el.querySelector('.va-lg').addEventListener('click', (e) => {
+  el.addEventListener('click', (e) => {
     const suya = e.target.closest('button')?.closest('[data-logro]');
     if (!suya) return;
     const nivel = Number(suya.dataset.nivel);

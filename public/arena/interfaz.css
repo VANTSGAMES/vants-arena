@@ -1286,12 +1286,19 @@ html[data-va-sesion='no']
     padding-right: 0;
   }
 }
+/* En una pantalla muy alta la demo lo encoge y lo centra. */
+body .rail .identity.dock {
+  align-self: stretch;
+  width: auto;
+  margin-inline: 0;
+}
 html[data-va-sesion='no'] body .rail .identity.dock {
   margin-top: auto;
   border-top: 0;
   padding-bottom: 4px;
 }
 html[data-va-sesion='no'] body .rail .identity.dock button.feiss {
+  width: 100%;
   justify-content: center;
   gap: 10px;
   min-height: 44px;
@@ -1414,14 +1421,17 @@ body:has(#va-pie) #root > footer:not(#va-pie) {
 }
 /* footer#va-pie.wrap gana a las reglas de footer y footer.wrap de la página compilada. */
 footer#va-pie.wrap {
-  margin-top: 64px;
-  padding: 30px 0 34px;
+  width: 100%;
+  max-width: none;
+  margin: 96px 0 0;
+  padding: 36px max(32px, calc((100% - 1128px) / 2)) 30px;
   border-top: 1px solid var(--edge);
+  background: #0b0b0d;
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
-  gap: 18px;
+  gap: 24px;
   text-align: left;
   color: var(--soft);
   font-size: 13px;
@@ -1543,8 +1553,8 @@ footer#va-pie.wrap {
     display: none;
   }
   footer#va-pie.wrap {
-    margin-top: 40px;
-    padding-bottom: 24px;
+    margin-top: 56px;
+    padding: 28px 18px 24px;
   }
 }
 
@@ -5584,66 +5594,67 @@ small.endtime {
   }
 }
 
-/* ── El perfil, el tuyo y el de los demás (public/arena/perfil.js, jugador.js y ficha.js) ──
-   La portada va de lado a lado y el resto, en la columna de siempre. */
+/* ── El perfil, el tuyo y el de los demás (public/arena/perfil.js, jugador.js y ficha*.js) ──
+   Las medidas son las de la web de referencia. La portada va de lado a lado y el resto, en la columna de siempre. Las vistas
+   se reparten según el sitio que tienen (@container), que con la columna de comunidad abierta es bastante menos. */
 #va-page:has(> .va-pf-portada) {
+  container: perfil / inline-size;
   width: 100%;
   max-width: none;
   padding-top: 0;
 }
 #va-page:has(> .va-pf-portada) > :not(.va-pf-portada) {
   width: calc(100% - 64px);
-  max-width: 1136px;
+  max-width: 1128px;
   margin-inline: auto;
 }
 #va-page .va-pf-portada {
+  --lado: max(32px, calc((100% - 1128px) / 2));
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 320px;
-  padding: 28px max(32px, calc((100% - 1136px) / 2));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  min-height: 384px;
+  padding: 120px var(--lado) 20px;
   background:
-    linear-gradient(180deg, #0000 25%, #000000d9 78%, #050505 100%),
-    linear-gradient(90deg, #000c 0%, #0006 45%, #0000 75%),
+    linear-gradient(180deg, #0000 40%, #0000008c 100%),
+    linear-gradient(90deg, #0009 0%, #0003 45%, #0000 70%),
     var(--portada) center / cover no-repeat,
     #0b0b0d;
 }
-#va-page .va-pf-id {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  min-width: 0;
-}
 #va-page .va-pf-foto {
-  position: relative;
   flex: none;
-  padding: 4px;
+  padding: 3px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, var(--lime), #6f9f22, var(--lime));
 }
 #va-page .va-pf-foto[data-aro='oro'] {
   background: conic-gradient(from 210deg, #ffe29a, #b87a12, #ffd166, #8f5b0b, #ffe29a);
 }
-#va-page .va-pf-foto img {
+#va-page .va-pf-foto :is(img, i) {
   display: block;
-  width: 108px;
-  height: 108px;
-  border: 3px solid #050505;
+  width: 106px;
+  height: 106px;
   border-radius: 50%;
   object-fit: cover;
-  background: #09090b;
+  background-color: #09090b;
 }
 #va-page .va-pf-datos {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
+#va-page .va-fi-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
 #va-page .va-pf-datos h1 {
-  margin: 0 0 2px;
-  font: 800 40px/1 Chakra, Inter, sans-serif;
-  letter-spacing: 0.02em;
+  margin: 0;
+  font: 700 30px/1.15 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -5651,36 +5662,56 @@ small.endtime {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 4px 12px;
   margin: 0;
-  color: #d4d4d8;
-  font-size: 13px;
+  color: #f4f4f5;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  text-shadow: 0 1px 3px #000a;
 }
 #va-page .va-pf-linea b {
   color: #b79bff;
-  font-weight: 700;
+  font-weight: 600;
+}
+#va-page .va-pf-direccion {
+  gap: 4px 0;
+}
+#va-page .va-pf-linea.va-pf-direccion span {
+  gap: 0;
+  color: #d4d4d8;
+}
+#va-page .va-pf-direccion b + span::before {
+  margin: 0 8px;
+  color: #a1a1aa;
+  content: '·';
 }
 #va-page .va-pf-linea span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
+#va-page .va-pf-linea [hidden] {
+  display: none;
+}
 #va-page .va-pf-linea svg {
-  width: 15px;
-  height: 15px;
-  color: var(--soft);
+  width: 14px;
+  height: 14px;
+}
+#va-page .va-fi-frase {
+  overflow-wrap: anywhere;
 }
 #va-page .va-pf-acciones {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid #ffffff1f;
+  margin-bottom: 29px;
+  padding: 4px;
+  border: 1px solid #ffffff38;
   border-radius: 12px;
-  background: #0009;
-  backdrop-filter: blur(8px);
+  background: #ffffff1f;
+  backdrop-filter: blur(12px);
 }
-#va-page .va-pf-redes {
+#va-page :is(.va-pf-redes, .va-pf-relacion) {
   display: contents;
 }
 #va-page .va-pf-acciones :is(a, button) {
@@ -5688,49 +5719,317 @@ small.endtime {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 38px;
+  height: 44px;
   border-radius: 8px;
-  font: 700 14px/1 Inter, sans-serif;
-}
-#va-page .va-pf-editar {
-  padding: 0 16px;
+  font: 700 14px/1 Chakra, Inter, sans-serif;
   white-space: nowrap;
+}
+#va-page .va-pf-acciones :is(.va-pf-editar, .va-rel-seguir) {
+  padding: 0 16px;
+}
+#va-page .va-pf-acciones :is(.va-pf-editar, .va-rel-seguir:not(.va-rel-puesto)) {
   background: var(--lime);
   color: #0b0b0b;
 }
-#va-page .va-pf-editar:hover {
+#va-page .va-pf-acciones :is(.va-pf-editar, .va-rel-seguir:not(.va-rel-puesto)):hover {
   background: #d4ff8a;
-  color: #0b0b0b;
 }
-#va-page .va-pf-icono {
-  width: 38px;
-  color: #e4e4e7;
-}
-#va-page .va-pf-icono:hover {
-  background: #ffffff14;
+#va-page .va-pf-acciones .va-rel-puesto {
+  background: #0006;
   color: white;
+}
+/* Agregar, el mensaje y las redes son solo su dibujo: el texto queda para quien no lo ve. */
+#va-page .va-pf-acciones :is(.va-pf-icono, .va-rel-otro) {
+  width: 46px;
+  color: white;
+}
+#va-page .va-pf-acciones .va-rel-otro span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#va-page .va-pf-acciones :is(.va-pf-icono, .va-rel-otro):hover {
+  background: #ffffff24;
 }
 #va-page .va-pf-acciones svg {
   width: 17px;
   height: 17px;
 }
+#va-page .va-pf-acciones img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+#va-page .va-pf-mas-redes {
+  display: none !important;
+}
+#va-page .va-fi-aviso {
+  position: absolute;
+  right: var(--lado);
+  bottom: 112px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: #0b0b0b;
+  font: 700 13px/1 Inter, sans-serif;
+}
+#va-page .va-fi-aviso:empty {
+  display: none;
+}
+#va-page .va-fi-insignia {
+  position: relative;
+  display: inline-grid;
+  color: #ffd166;
+  cursor: help;
+}
+#va-page .va-fi-insignia[data-insignia='creador'] {
+  color: #8b5cf6;
+}
+#va-page .va-fi-insignia svg {
+  width: 24px;
+  height: 24px;
+}
+#va-page .va-fi-pista {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  background: #18181b;
+  color: #f4f4f5;
+  font: 500 12px/1.35 Inter, sans-serif;
+  text-align: center;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+#va-page .va-fi-insignia:is(:hover, :focus-visible) .va-fi-pista {
+  visibility: visible;
+  opacity: 1;
+}
+/* Pestañas: cada una con su raya, sin línea de lado a lado. */
+#va-page nav.va-pf-nav {
+  gap: 24px;
+  margin: 58px auto 40px;
+  border-bottom: 0;
+}
 #va-page nav.va-pf-nav a {
-  gap: 7px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  gap: 6px;
+  min-height: 0;
+  padding: 7px 0 10px;
+  border-bottom: 3px solid #232326;
+  color: #8f8f95;
+  font: 600 14px/20px Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+#va-page nav.va-pf-nav a:is(:hover, [aria-current]) {
+  color: white;
+}
+#va-page nav.va-pf-nav [aria-current] {
+  border-color: var(--lime);
+}
+#va-page nav.va-pf-nav [aria-current]::after {
+  display: none;
 }
 #va-page nav.va-pf-nav svg {
   width: 16px;
   height: 16px;
 }
-#va-page .va-pf {
+#va-page nav.va-pf-esperando .va-fi-hueco {
+  width: 86px;
+  margin: 7px 0 13px;
+}
+
+/* ── Lo que comparten todas las vistas ── */
+#va-page :is(.va-fi-vista, [data-pf='vista']) {
+  container: ficha / inline-size;
+}
+#va-page section.va-pf-bloque {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  scroll-margin-top: 24px;
+}
+#va-page :where(.va-pf, .va-fi-canal, .va-fi-analisis, .va-fi-historial, [data-bloque='highlights']) :where(ul, ol, dl) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page :is(.va-pf, .va-fi-canal, .va-fi-analisis, .va-fi-historial) dd {
+  margin: 0;
+}
+.va-bandera {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+#va-page .va-pf-cabeza {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 14px;
+  background: linear-gradient(var(--edge), var(--edge)) right bottom / calc(100% - 64px) 1px no-repeat;
+}
+#va-page .va-pf-sim {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #121214;
+  color: #77777d;
+}
+#va-page .va-pf-sim svg {
+  width: 18px;
+  height: 18px;
+}
+#va-page .va-pf-cabeza > div {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-pf-cabeza h2 {
+  margin: 1px 0 3px;
+  font: 600 17px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-pf-cabeza p {
+  margin: 0;
+  color: #85858b;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#va-page .va-pf-accion {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #2a2a2e;
+  border-radius: 9px;
+  background: #0b0b0d;
+  color: white;
+  font: 600 14px/1 Chakra, Inter, sans-serif;
+  cursor: pointer;
+}
+#va-page .va-pf-accion:hover {
+  border-color: #46464c;
+  background: #151518;
+}
+#va-page .va-pf-accion svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-pf-cuantos {
+  color: #77777d;
+  font-size: 14px;
+}
+#va-page .va-fi-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#va-page .va-fi-titulo h2 {
+  margin: 0;
+  color: white;
+  font: 700 18px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-titulo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b4b4b9;
+  font-size: 14px;
+  font-weight: 500;
+}
+#va-page .va-fi-titulo a:hover {
+  color: white;
+}
+#va-page .va-fi-titulo svg {
+  width: 14px;
+  height: 14px;
+}
+#va-page .va-fi-fino h2,
+#va-page .va-fi-menor {
+  margin: 0;
+  color: #a1a1a7;
+  font: 500 13px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-fino a {
+  color: white;
+  font-size: 13px;
+}
+#va-page .va-fi-claro {
+  margin-bottom: 14px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-fi-mas {
+  margin: 24px 0 0;
+  text-align: center;
+}
+#va-page .va-pf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 5px;
+  padding: 0 6px;
+  border: 1px solid #2f2f33;
+  border-radius: 4px;
+  background: #ffffff0a;
+  color: #c4c4c9;
+  font: 500 11px/18px Chakra, Inter, sans-serif;
+  vertical-align: 1px;
+}
+#va-page .va-pf-chip img {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) invert(0.85);
+}
+#va-page :is(.va-pf-vacio, .va-pf-cargando) {
+  margin: 0 0 14px;
+  color: var(--soft);
+}
+#va-page .va-pf-fallo {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #ff6b6b66;
+  border-radius: 10px;
+  color: #ffb4b4;
+  font-size: 13px;
+}
+#va-page .va-pf-entrar {
+  margin: 0;
+  text-align: center;
 }
 #va-page .va-pf-bienvenida {
-  margin: 0;
+  margin-bottom: 40px;
   padding: 16px 20px;
   border: 1px solid #bdff5040;
   border-radius: 12px;
@@ -5751,233 +6050,798 @@ small.endtime {
   flex: 1;
   margin: 0;
 }
-#va-page .va-pf-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 48px;
-}
-#va-page .va-pf-principal,
-#va-page .va-pf-lateral {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 44px;
-  min-width: 0;
-}
-/* Los bloques no son tarjetas: cabecera con icono y línea, y su contenido debajo. */
-#va-page section.va-pf-bloque {
-  min-width: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-#va-page .va-pf-cabeza {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-#va-page .va-pf-sim {
-  display: grid;
+#va-page .va-fi-cara {
+  display: inline-grid;
   place-items: center;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #3a3a3f;
   border-radius: 50%;
-  background: #151518;
-  color: var(--soft);
-}
-#va-page .va-pf-sim svg {
-  width: 19px;
-  height: 19px;
-}
-#va-page .va-pf-cabeza > div {
-  flex: 1;
-  min-width: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--edge);
-}
-#va-page .va-pf-cabeza h2 {
-  margin: 2px 0 4px;
-  font-size: 17px;
-  text-transform: none;
-}
-#va-page .va-pf-cabeza p {
-  margin: 0;
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.5;
-}
-#va-page .va-pf-accion {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border: 1px solid #303034;
-  border-radius: 8px;
-  background: #121214;
-  font-size: 13px;
-  font-weight: 700;
-}
-#va-page .va-pf-accion:hover {
-  border-color: #46464c;
-  color: white;
-}
-#va-page .va-pf-accion svg {
-  width: 15px;
-  height: 15px;
-}
-#va-page .va-pf-vacio,
-#va-page .va-pf-cargando {
-  margin: 0 0 14px;
-  color: var(--soft);
-}
-#va-page .va-pf-fallo {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px dashed #ff6b6b66;
-  border-radius: 10px;
-  color: #ffb4b4;
-  font-size: 13px;
-}
-#va-page .va-pf-entrar {
-  margin: 0;
-  text-align: center;
-}
-/* Tus mejores jugadas: tarjetas verticales que se deslizan en horizontal. */
-#va-page .va-pf-clips {
-  display: grid;
-  grid-auto-columns: 172px;
-  grid-auto-flow: column;
-  gap: 16px;
-  margin: 0;
-  padding: 0 0 6px;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-}
-#va-page [data-pf='allstar']:not(:empty) {
-  margin-bottom: 16px;
-}
-#va-page [data-pf='allstar']:not(:empty) + [data-pf='jugadas']:has(> .va-pf-vacio) {
-  display: none;
-}
-#va-page .va-pf-clips li {
-  position: relative;
-  aspect-ratio: 9 / 16;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
+  background: #17171a;
+  color: #a1a1aa;
+  font: 500 11px/1 Chakra, Inter, sans-serif;
   overflow: hidden;
-  background: #09090b;
-  scroll-snap-align: start;
 }
-#va-page .va-pf-clips video,
-#va-page .va-pf-sin-video {
-  display: grid;
-  place-items: center;
+#va-page .va-fi-cara img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #09090b center / cover no-repeat;
 }
-#va-page .va-pf-sin-video svg {
-  width: 44px;
-  height: 44px;
-  padding: 12px;
-  border: 1px solid #ffffff40;
-  border-radius: 50%;
-  background: #0008;
-}
-#va-page .va-pf-play {
-  position: absolute;
-  inset: 0;
-  display: grid;
+/* El nivel de FACEIT: un hexágono que se llena según el nivel. */
+#va-page .va-fi-nivel {
+  position: relative;
+  display: inline-grid;
   place-items: center;
-  border: 0;
-  background: none;
-  color: white;
-  cursor: pointer;
+  flex: none;
+  width: 24px;
+  color: #c9ced6;
 }
-#va-page .va-pf-play svg {
-  width: 46px;
-  height: 46px;
-  padding: 13px;
-  border: 1px solid #ffffff59;
-  border-radius: 50%;
-  background: #0009;
+#va-page .va-fi-nivel svg {
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: #ffffff2e;
+  stroke-width: 3;
 }
-#va-page .va-pf-play:hover svg {
-  border-color: var(--lime);
-  color: var(--lime);
+#va-page .va-fi-nivel .va-fi-lleva {
+  stroke: currentColor;
 }
-#va-page .va-pf-clips li.va-pf-viendo > div {
-  display: none;
-}
-#va-page .va-pf-clips li > div {
+#va-page .va-fi-nivel b {
   position: absolute;
-  inset: auto 0 0;
-  display: grid;
-  gap: 4px;
-  padding: 40px 12px 12px;
-  background: linear-gradient(180deg, #0000, #000d);
-  pointer-events: none;
+  color: currentColor;
+  font: 700 10px/1 Chakra, Inter, sans-serif;
 }
-#va-page .va-pf-clips small {
-  color: var(--lime);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+#va-page .va-fi-nivel:is([data-nivel='2'], [data-nivel='3']) {
+  color: #4ade80;
 }
-#va-page .va-pf-clips b {
-  font: 800 15px/1.2 Chakra, Inter, sans-serif;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+#va-page .va-fi-nivel:is([data-nivel='4'], [data-nivel='5'], [data-nivel='6'], [data-nivel='7']) {
+  color: #ffd166;
 }
-/* Tu sello: tarjetas con anillo de porcentaje. */
-#va-page .va-pf-sello {
+#va-page .va-fi-nivel:is([data-nivel='8'], [data-nivel='9']) {
+  color: #ff8a3d;
+}
+#va-page .va-fi-nivel[data-nivel='10'] {
+  color: #ff4757;
+}
+#va-page .va-pf-anillo {
+  --aro: var(--lime);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(var(--aro) calc(var(--p) * 1%), #232326 0);
+  position: relative;
+}
+#va-page .va-pf-anillo::before {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #0a0a0b;
+  content: '';
+}
+#va-page .va-pf-anillo b {
+  position: relative;
+  font: 600 13px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-anillo.va-fi-bien {
+  --aro: #4ade80;
+}
+#va-page .va-pf-anillo.va-fi-ambar {
+  --aro: #f5b942;
+}
+#va-page .va-fi-barra {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: #1c1c1f;
+  overflow: hidden;
+}
+#va-page .va-fi-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--lime);
+}
+#va-page .va-fi-barra[data-tono='mal'] i {
+  background: #ff5a52;
+}
+#va-page .va-fi-barra[data-tono='medio'] i {
+  background: #f5b942;
+}
+#va-page .va-fi-barra[data-tono='bien'] i {
+  background: #22a34a;
+}
+#va-page .va-fi-hueco {
+  display: block;
+  height: var(--alto, 100%);
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #111113 35%, #1b1b1f 50%, #111113 65%) 0 0 / 300% 100%;
+  animation: va-hueco 1.4s linear infinite;
+}
+@keyframes va-hueco {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+#va-page .va-pf-esperando .va-pf-datos .va-fi-hueco {
+  width: min(230px, 60vw);
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #va-page .va-fi-hueco {
+    animation: none;
+  }
+}
+
+/* ── Clips ── `mini` en el Canal, `vertical` en el Resumen y `ancha` en Highlights. */
+#va-page .va-fi-clips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
+}
+#va-page .va-fi-clips[data-forma='ancha'] {
+  gap: 24px;
+}
+#va-page .va-fi-clips[data-forma='vertical'] {
+  grid-template-columns: none;
+  grid-auto-columns: 162px;
+  grid-auto-flow: column;
+  gap: 32px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+#va-page [data-forma='vertical'] li {
+  scroll-snap-align: start;
+}
+#va-page .va-fi-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #ffffff1f;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b1b1f, #0b0b0d);
+}
+#va-page [data-forma='vertical'] .va-fi-video {
+  aspect-ratio: 9 / 16;
+}
+#va-page .va-fi-video > :is(video, img, iframe) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+#va-page .va-fi-video:not(:has(> iframe), .va-fi-viendo)::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0004, #0000 30%, #0000 45%, #000d);
+  content: '';
+  pointer-events: none;
+}
+#va-page .va-fi-pie {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  pointer-events: none;
+}
+#va-page .va-fi-pie strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: white;
+  font: 600 14px/1.3 Chakra, Inter, sans-serif;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#va-page [data-forma='vertical'] .va-fi-pie strong {
+  font-size: 15px;
+  text-transform: uppercase;
+}
+#va-page [data-forma='ancha'] .va-fi-pie {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+}
+#va-page [data-forma='ancha'] .va-fi-pie strong {
+  order: 2;
+  font-size: 16px;
+  text-align: right;
+  text-transform: uppercase;
+}
+#va-page .va-fi-autor {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+#va-page .va-fi-autor > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-fi-autor .va-fi-cara {
+  width: 24px;
+  height: 24px;
+}
+#va-page .va-fi-autor .va-fi-nivel {
+  width: 18px;
+}
+#va-page .va-fi-autor .va-fi-nivel b {
+  font-size: 8px;
+}
+#va-page .va-fi-marca,
+#va-page .va-fi-video > time {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  font: 600 11px/20px Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+#va-page .va-fi-marca svg {
+  width: 14px;
+  height: 14px;
+}
+#va-page [data-forma='vertical'] .va-fi-marca span {
+  display: none;
+}
+#va-page .va-fi-video > time {
+  right: 8px;
+  left: auto;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: #000c;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#va-page .va-fi-sello {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  z-index: 1;
+  color: #fffc;
+  font: 700 12px/1 Chakra, Inter, sans-serif;
+  letter-spacing: 0.22em;
+  transform: translateY(-30%) rotate(180deg);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+#va-page .va-fi-viendo > :not(video) {
+  display: none;
+}
+#va-page .va-fi-play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+#va-page .va-fi-play svg {
+  width: 56px;
+  height: 56px;
+  padding: 17px;
+  border: 1px solid #ffffff59;
+  border-radius: 50%;
+  background: #ffffff26;
+  backdrop-filter: blur(4px);
+  color: white;
+  transition: background 0.15s;
+}
+#va-page [data-forma='mini'] .va-fi-play {
+  place-content: stretch;
+  place-items: start end;
+  padding: 9px;
+}
+#va-page [data-forma='mini'] .va-fi-play svg {
+  width: 30px;
+  height: 30px;
+  padding: 9px;
+  fill: currentColor;
+}
+#va-page .va-fi-play:hover svg {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #0b0b0b;
+}
+#va-page .va-fi-debajo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+#va-page .va-fi-debajo .va-fi-cara {
+  width: 28px;
+  height: 28px;
+}
+#va-page .va-fi-debajo > div {
+  min-width: 0;
+}
+#va-page .va-fi-clips small {
+  display: block;
+  color: #85858b;
+  font-size: 12px;
+  font-weight: 400;
+}
+#va-page [data-forma='ancha'] small {
+  margin-top: 8px;
+}
+#va-page .va-fi-huecos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* ── Partidas ── */
+#va-page .va-fi-partidas li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+#va-page .va-fi-mini img {
+  display: block;
+  width: 62px;
+  height: 42px;
+  border: 1px solid #ffffff1f;
+  border-radius: 6px;
+  object-fit: cover;
+}
+#va-page .va-fi-partidas b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+#va-page .va-fi-partidas small {
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-fi-partidas[data-forma='barra'] {
+  display: grid;
+  gap: 16px;
+}
+#va-page [data-forma='barra'] li {
+  padding: 3px 0 3px 11px;
+  border-left: 2px solid #52525b;
+}
+#va-page [data-forma='barra'] [data-resultado='gana'] {
+  border-color: #4ade80;
+}
+#va-page [data-forma='barra'] [data-resultado='pierde'] {
+  border-color: #c8413d;
+}
+#va-page .va-fi-partidas[data-forma='linea'] {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding: 10px 0 10px 45px;
+}
+#va-page [data-forma='linea']::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 17px;
+  width: 1px;
+  background: var(--edge);
+  content: '';
+}
+#va-page [data-forma='linea'] li::before {
+  position: absolute;
+  top: 50%;
+  left: -33px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #050505;
+  border-radius: 50%;
+  background: #a1a1aa;
+  box-shadow: 0 0 0 2px #52525b, 0 0 10px 3px #a1a1aa40;
+  transform: translateY(-50%);
+  content: '';
+}
+#va-page [data-forma='linea'] [data-resultado='gana']::before {
+  background: var(--lime);
+  box-shadow: 0 0 0 2px #5d8a1d, 0 0 12px 4px #bdff5059;
+}
+#va-page [data-forma='linea'] [data-resultado='pierde']::before {
+  background: #ff6b62;
+  box-shadow: 0 0 0 2px #7a2522, 0 0 12px 4px #ff5a5240;
+}
+#va-page [data-forma='linea'] .va-fi-tramo {
+  color: #85858b;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#va-page [data-forma='linea'] .va-fi-tramo::before {
+  background: #050505;
+  box-shadow: 0 0 0 1.5px #52525b;
+}
+#va-page .va-fi-tramo::after {
+  flex: 1;
+  height: 1px;
+  background: #1c1c1f;
+  content: '';
+}
+
+/* ── Canal ── */
+#va-page .va-fi-canal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 40px;
+}
+#va-page .va-fi-canal > .va-fi-lado {
+  order: 2;
+}
+#va-page :is(.va-fi-ancha, .va-fi-lado) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+#va-page .va-fi-ancha {
+  gap: 48px;
+}
+#va-page .va-fi-aviso-copa {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+}
+#va-page .va-fi-aviso-copa > svg {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #1a1a1d;
+  color: #ffd166;
+}
+#va-page .va-fi-aviso-copa h3 {
+  margin: 0 0 4px;
+  font: 600 16px/1.3 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-aviso-copa p {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: #85858b;
+  font-size: 14px;
+}
+#va-page .va-fi-aviso-copa .va-btn {
+  margin-top: 14px;
+}
+#va-page .va-fi-copas h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 8px;
+  color: #c4c4c9;
+  font: 600 12px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-copas h3:first-child {
+  margin-top: 12px;
+}
+#va-page .va-fi-copas h3 span {
+  color: #85858b;
+  font-weight: 500;
+}
+#va-page .va-fi-copas h3::after {
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+  content: '';
+}
+#va-page .va-fi-copas ul {
+  border: 1px solid #29292d;
+  border-radius: 9px;
+  overflow: hidden;
+}
+#va-page .va-fi-copas li + li {
+  border-top: 1px solid #29292d;
+}
+#va-page .va-fi-copas a {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.45fr) minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 9px 13px;
+  background: #101012;
+}
+#va-page .va-fi-copas a:hover {
+  background: #17171a;
+}
+#va-page .va-fi-copas a > div b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-fi-copas a > div small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: #a1a1a7;
+  font-size: 12px;
+}
+#va-page .va-fi-copas a > div svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-fi-campeon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+#va-page .va-fi-campeon > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #ffc94d;
+}
+#va-page .va-fi-campeon .va-fi-cara {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
+}
+#va-page .va-fi-campeon > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-fi-copas strong {
+  grid-column: 4;
+  color: var(--lime);
+  font: 600 18px/1 Chakra, Inter, sans-serif;
+  white-space: nowrap;
+}
+#va-page .va-fi-copas strong small {
+  display: inline;
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-fi-copas a > svg {
+  grid-column: 5;
+  width: 14px;
+  height: 14px;
+  color: #a1a1a7;
+}
+#va-page .va-fi-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  background: #050505;
+  color: #ffd166;
+  overflow: hidden;
+}
+#va-page .va-fi-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#va-page .va-fi-logo svg {
+  width: 18px;
+  height: 18px;
+}
+#va-page .va-fi-creador {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 12px;
+  padding-top: 10px;
+}
+#va-page .va-fi-creador > div {
+  display: grid;
+  gap: 4px;
+}
+#va-page .va-fi-creador dt {
+  order: 2;
+  color: #c4c4c9;
+  font: 600 12px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#va-page .va-fi-creador dd {
+  font: 700 24px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-creador small {
+  order: 3;
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-fi-emite a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-block: 1px solid var(--edge);
+}
+#va-page .va-fi-emite img {
+  filter: brightness(0) invert(1);
+}
+#va-page .va-fi-emite b {
+  font-size: 14px;
+  font-weight: 600;
+}
+#va-page .va-fi-emite span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #b4b4b9;
+  font-size: 14px;
+}
+#va-page .va-fi-emite a:hover span {
+  color: white;
+}
+#va-page .va-fi-emite svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-fi-salon li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-fi-salon li:last-child {
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-fi-salon li > span:first-child {
+  width: 28px;
+  color: #a1a1a7;
+  font-size: 12px;
+  font-weight: 600;
+}
+#va-page .va-fi-salon b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#va-page .va-fi-salon small {
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-fi-rango {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#va-page .va-fi-rango .va-fi-nivel {
+  width: 38px;
+}
+#va-page .va-fi-rango .va-fi-nivel b {
+  font-size: 17px;
+}
+#va-page .va-fi-datos {
+  margin: 0 0 16px;
+  color: #85858b;
+  font-size: 12px;
+}
+
+/* ── Resumen ── */
+#va-page .va-pf-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.575fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 64px;
+}
+#va-page :is(.va-pf-principal, .va-pf-lateral) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 68px;
+  min-width: 0;
+}
+#va-page .va-lg-resumen .va-lg-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: #c4c4c9;
+  font-size: 14px;
+}
+#va-page .va-lg-resumen .va-lg-total b {
+  margin-right: 5px;
+  font: 700 24px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-lg-resumen .va-lg-total em {
+  color: var(--lime);
+  font-style: normal;
+  font-weight: 600;
+}
+#va-page .va-lg-resumen > .va-lg-barra {
+  max-width: none;
+  height: 7px;
+  background: #bdff502e;
+}
+#va-page .va-lg-notas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 10px 0 40px;
+  color: #a1a1a7;
+  font-size: 13px;
+}
+#va-page .va-lg-notas b {
+  color: white;
+  font-weight: 600;
+}
+#va-page .va-lg-resumen .va-lg-rejilla {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 16px;
+}
+#va-page .va-lg-resumen .va-lg-tarjeta .va-lg-insignia {
+  width: 124px;
+}
+#va-page .va-lg-resumen .va-lg-texto {
+  color: #85858b;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#va-page .va-pf-sello {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
 }
 #va-page .va-pf-sello li {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: 6px;
-  padding: 22px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--card);
+  padding: 30px 8px 16px;
+  border: 1px solid #232326;
+  border-radius: 10px;
+  background: #0a0a0b;
   text-align: center;
-}
-#va-page .va-pf-anillo {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 8px;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, var(--card) 80%, #0000 81%),
-    conic-gradient(var(--lime) calc(var(--p) * 1%), #26262a 0);
-}
-#va-page .va-pf-anillo b {
-  font-size: 13px;
 }
 #va-page .va-pf-sello small {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  gap: 7px;
+  margin-top: 18px;
+  color: #a1a1a7;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 #va-page .va-pf-sello small svg {
@@ -5985,69 +6849,59 @@ small.endtime {
   height: 13px;
 }
 #va-page .va-pf-sello strong {
-  font: 700 18px/1.2 Chakra, Inter, sans-serif;
+  font: 600 17px/1.3 Chakra, Inter, sans-serif;
   overflow-wrap: anywhere;
 }
-#va-page .va-pf-sello span:last-child {
-  color: var(--soft);
+#va-page .va-pf-sello li > span:last-child {
+  color: #85858b;
   font-size: 12px;
 }
-/* Tu año en VANTS: un cuadro por día. */
 #va-page .va-pf-calendario {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: '. meses' 'semana dias';
-  gap: 6px 8px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  direction: rtl; /* lo que no cabe es lo más antiguo */
 }
-#va-page .va-pf-meses,
-#va-page .va-pf-dias {
+#va-page .va-pf-calendario > div {
+  min-width: 640px;
+  direction: ltr;
+}
+#va-page :is(.va-pf-meses, .va-pf-dias) {
   display: grid;
-  grid-template-columns: repeat(53, minmax(6px, 1fr));
+  grid-template-columns: repeat(53, minmax(0, 1fr));
   gap: 3px;
-  min-width: 480px;
 }
 #va-page .va-pf-meses {
-  grid-area: meses;
-  color: var(--soft);
-  font-size: 11px;
+  margin-bottom: 8px;
+  color: #a1a1a7;
+  font-size: 12px;
 }
 #va-page .va-pf-meses span {
   grid-row: 1;
+  width: 0;
   white-space: nowrap;
 }
-#va-page .va-pf-semana {
-  grid-area: semana;
-  display: grid;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 3px;
-  color: var(--soft);
-  font-size: 10px;
-}
 #va-page .va-pf-dias {
-  grid-area: dias;
   grid-auto-flow: column;
   grid-template-rows: repeat(7, auto);
+  gap: 4px 3px;
 }
-#va-page .va-pf-dia,
-#va-page .va-pf-leyenda i {
+#va-page :is(.va-pf-dia, .va-pf-leyenda i) {
   display: block;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #1f1f23;
+  background: #1a1a1d;
 }
 #va-page .va-pf-dia[data-futuro] {
-  opacity: 0.35;
+  visibility: hidden;
 }
 #va-page i[data-nivel='1'] {
-  background: #4d6b1d;
+  background: #3f5a16;
 }
 #va-page i[data-nivel='2'] {
-  background: #7aa82b;
+  background: #6b9424;
 }
 #va-page i[data-nivel='3'] {
-  background: #9fd63b;
+  background: #95c837;
 }
 #va-page i[data-nivel='4'] {
   background: var(--lime);
@@ -6055,17 +6909,92 @@ small.endtime {
 #va-page .va-pf-leyenda {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin: 12px 0 0;
-  color: var(--soft);
-  font-size: 11px;
+  gap: 6px;
+  margin: 18px 0 0;
+  color: #a1a1a7;
+  font-size: 12px;
 }
 #va-page .va-pf-leyenda i {
-  width: 11px;
+  width: 13px;
 }
-/* Tu cuenta: filas de dato y valor. */
-#va-page .va-pf-filas {
+/* Su cuenta: lo que VANTS ha comprobado. */
+#va-page .va-fi-cuenta li {
+  display: grid;
+  grid-template-columns: 92px 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 11px 0;
+  border-top: 1px solid var(--edge);
+  color: #a1a1a7;
+  font-size: 14px;
+}
+#va-page .va-fi-cuenta .va-pf-anillo {
+  width: 36px;
+  height: 36px;
+}
+#va-page .va-fi-cuenta .va-pf-anillo::before {
+  inset: 3px;
+}
+#va-page .va-fi-cuenta .va-pf-anillo b {
+  font-size: 13px;
+}
+#va-page .va-fi-cuenta .va-pf-anillo svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+#va-page .va-fi-cuenta .va-fi-bien b {
+  color: #4ade80;
+}
+#va-page .va-fi-cuenta p {
   margin: 0;
+}
+#va-page .va-fi-cuenta p b {
+  display: block;
+  color: #4ade80;
+  font-size: 15px;
+  font-weight: 600;
+}
+#va-page .va-fi-cuenta p i {
+  color: #77777d;
+  font-style: normal;
+}
+#va-page .va-fi-dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 0;
+  border-block: 1px solid var(--edge);
+}
+#va-page .va-fi-dos dt {
+  color: #a1a1a7;
+  font-size: 14px;
+}
+#va-page .va-fi-dos dd {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#va-page .va-fi-conex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0;
+  color: #a1a1a7;
+  font-size: 14px;
+}
+#va-page .va-fi-conex > span:first-child {
+  margin-right: 6px;
+}
+#va-page .va-fi-conex .va-pf-chip {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #0b0b0d;
+  font-size: 12px;
 }
 #va-page .va-pf-filas > div {
   display: flex;
@@ -6073,17 +7002,16 @@ small.endtime {
   justify-content: space-between;
   gap: 16px;
   padding: 13px 0;
-  border-bottom: 1px solid var(--edge);
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
 }
 #va-page .va-pf-filas dt {
-  color: var(--soft);
-  font-size: 13px;
+  color: #a1a1a7;
 }
 #va-page .va-pf-filas dd {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
   text-align: right;
 }
 #va-page .va-pf-filas b {
@@ -6094,14 +7022,189 @@ small.endtime {
 }
 #va-page .va-pf-filas a {
   color: var(--lime);
+  font-size: 13px;
+}
+#va-page .va-fi-mirango {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+#va-page .va-fi-mirango > div {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+#va-page .va-fi-mirango > div > b {
+  font: 600 14px/1.3 Chakra, Inter, sans-serif;
+  text-transform: uppercase;
+}
+#va-page .va-fi-mirango .va-fi-nivel {
+  width: 62px;
+}
+#va-page .va-fi-mirango .va-fi-nivel b {
+  font-size: 27px;
+}
+#va-page .va-fi-mirango dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#va-page .va-fi-mirango dl > div {
+  min-height: 90px;
+  padding: 12px;
+}
+#va-page .va-fi-mirango dl > div:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-fi-mirango dl > div:nth-child(even) {
+  border-left: 1px solid var(--edge);
+}
+#va-page .va-fi-mirango dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #a1a1a7;
   font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#va-page .va-fi-mirango dt svg {
+  width: 12px;
+  height: 12px;
+}
+#va-page .va-fi-mirango dd {
+  margin: 7px 0 6px;
+  font: 600 19px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-mirango small {
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-pf-equipos {
+  display: grid;
+  gap: 10px;
+}
+#va-page .va-pf-equipos li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #29292d;
+  border-radius: 10px;
+  background: radial-gradient(circle at 85% 100%, #2a2a2e, #101012 45%);
+}
+#va-page .va-pf-escudo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: #1a1a1d;
+  color: var(--lime);
+  font: 700 20px/1 Chakra, Inter, sans-serif;
+  overflow: hidden;
+}
+#va-page .va-pf-escudo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#va-page .va-pf-equipos li > div {
+  flex: 1;
+  min-width: 0;
+}
+#va-page .va-pf-equipos b {
+  display: block;
+  padding-right: 96px;
+  font: 600 17px/1.25 Chakra, Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+#va-page .va-pf-equipos p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 4px;
+  margin: 7px 0 0;
+}
+#va-page .va-pf-tag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 9px;
+  background: white;
+  color: #0b0b0b;
+  font: 700 12px/19px Chakra, Inter, sans-serif;
+  transform: skewX(-12deg);
+}
+#va-page .va-pf-tag span {
+  display: inline-block;
+  transform: skewX(12deg);
+}
+#va-page .va-pf-equipos small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 5px;
+  color: #a1a1a7;
+  font-size: 12px;
+}
+#va-page .va-pf-equipos small svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-pf-rol {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #000c;
+  color: white;
+  font: 600 12px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-pf-rol svg {
+  width: 12px;
+  height: 12px;
+}
+#va-page .va-pf-amigos a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 53px;
+  padding: 0 6px 0 4px;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-pf-amigos a:hover {
+  background: #101012;
+}
+#va-page .va-pf-amigos .va-fi-nivel {
+  width: 22px;
+}
+#va-page .va-pf-amigos a > b {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-pf-amigos a > svg {
+  width: 13px;
+  height: 13px;
+  color: #77777d;
 }
 /* Créditos VANTS: emblema con el saldo y cuatro cifras. */
 #va-page .va-pf-saldo {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 #va-page .va-pf-emblema {
   display: grid;
@@ -6116,52 +7219,48 @@ small.endtime {
 }
 #va-page .va-pf-emblema b {
   color: #ffd166;
-  font: 800 30px/1 Chakra, Inter, sans-serif;
+  font: 700 24px/1 Chakra, Inter, sans-serif;
 }
 #va-page .va-pf-emblema span {
   color: #e7d9a8;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 #va-page .va-pf-cifras {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
 }
 #va-page .va-pf-cifras > div {
   display: grid;
+  align-content: start;
   gap: 3px;
-  padding: 12px 14px;
+  padding: 10px 12px;
+}
+#va-page .va-pf-cifras > div:nth-child(-n + 2) {
   border-bottom: 1px solid var(--edge);
 }
-#va-page .va-pf-cifras > div:nth-child(odd) {
-  border-right: 1px solid var(--edge);
-}
-#va-page .va-pf-cifras > div:nth-child(n + 3) {
-  border-bottom: 0;
+#va-page .va-pf-cifras > div:nth-child(even) {
+  border-left: 1px solid var(--edge);
 }
 #va-page .va-pf-cifras dt {
-  color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: #a1a1a7;
+  font-size: 12px;
   text-transform: uppercase;
 }
 #va-page .va-pf-cifras dd {
-  margin: 0;
-  font: 800 20px/1.1 Chakra, Inter, sans-serif;
+  font: 600 17px/1.2 Chakra, Inter, sans-serif;
 }
 #va-page .va-pf-cifras small {
-  color: var(--soft);
+  color: #85858b;
   font-size: 11px;
 }
-#va-page .va-pf-bloque h3 {
+#va-page .va-pf-bloque h3#va-pf-movimientos {
   margin: 26px 0 8px;
-  color: var(--soft);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  color: #a1a1a7;
+  font: 500 13px/1.3 Chakra, Inter, sans-serif;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   scroll-margin-top: 90px;
 }
@@ -6170,14 +7269,11 @@ small.endtime {
   outline-offset: 4px;
   border-radius: 4px;
 }
-/* Línea de tiempo de movimientos y partidas. */
-#va-page .va-pf-linea-tiempo {
+#va-page .va-pf-movimientos {
   position: relative;
-  margin: 0;
-  padding: 0 0 0 26px;
-  list-style: none;
+  padding-left: 26px;
 }
-#va-page .va-pf-linea-tiempo::before {
+#va-page .va-pf-movimientos::before {
   position: absolute;
   top: 8px;
   bottom: 8px;
@@ -6186,7 +7282,7 @@ small.endtime {
   background: var(--edge);
   content: '';
 }
-#va-page .va-pf-linea-tiempo li {
+#va-page .va-pf-movimientos li {
   position: relative;
   display: flex;
   align-items: center;
@@ -6208,220 +7304,856 @@ small.endtime {
   background: #ff6b6b;
   box-shadow: 0 0 0 3px #ff6b6b26;
 }
-#va-page .va-pf-partidas .va-pf-punto {
-  background: var(--soft);
-  box-shadow: none;
-}
 #va-page .va-pf-ficha {
   display: grid;
   place-items: center;
   flex: none;
-  width: 46px;
-  height: 34px;
-  border-radius: 7px;
-  background: #18181b center / cover no-repeat;
+  width: 40px;
+  height: 32px;
+  border-radius: 6px;
+  background: #18181b;
   color: var(--soft);
 }
 #va-page .va-pf-ficha svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
-#va-page .va-pf-linea-tiempo li > div {
+#va-page .va-pf-movimientos li > div {
   display: grid;
   flex: 1;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
-#va-page .va-pf-linea-tiempo b {
+#va-page .va-pf-movimientos b {
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-#va-page .va-pf-linea-tiempo small {
-  color: var(--soft);
+#va-page .va-pf-movimientos small {
+  color: #85858b;
   font-size: 12px;
 }
 #va-page .va-pf-delta {
-  flex: none;
   color: #4ade80;
-  font: 800 15px/1 Chakra, Inter, sans-serif;
+  font: 600 15px/1 Chakra, Inter, sans-serif;
 }
 #va-page [data-signo='menos'] .va-pf-delta {
   color: #ff6b6b;
 }
-#va-page .va-pf-chip {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 7px;
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-  color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
-  vertical-align: 1px;
-}
-/* Tus equipos: tarjeta con escudo, juego y rol. */
-#va-page .va-pf-equipos {
+
+/* ── Análisis ── */
+#va-page .va-fi-analisis {
   display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 56px;
 }
-#va-page .va-pf-equipos li {
+#va-page .va-an-arriba {
+  display: grid;
+  grid-template-columns: minmax(0, 357px) minmax(0, 1fr);
+  gap: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--edge);
+}
+#va-page .va-an-combate {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: linear-gradient(110deg, var(--card) 60%, #bdff500a);
+  gap: 10px;
+  margin: 0 0 14px;
+  font: 600 16px/1.4 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-#va-page .va-pf-escudo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #1a1a1d;
-  color: var(--lime);
-  font: 800 20px/1 Chakra, Inter, sans-serif;
-  overflow: hidden;
+#va-page .va-an-combate svg {
+  width: 19px;
+  height: 19px;
+  color: #77777d;
 }
-#va-page .va-pf-escudo img {
+#va-page .va-an-radar {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  overflow: visible;
 }
-#va-page .va-pf-equipos li > div {
-  flex: 1;
-  min-width: 0;
+#va-page .va-an-red {
+  fill: none;
+  stroke: #ffffff14;
 }
-#va-page .va-pf-equipos b {
-  font: 700 16px/1.2 Chakra, Inter, sans-serif;
-  overflow-wrap: anywhere;
+#va-page .va-an-forma {
+  fill: #bdff5029;
+  stroke: var(--lime);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
-#va-page .va-pf-equipos p {
+#va-page .va-an-radar circle {
+  fill: var(--lime);
+}
+#va-page .va-an-radar text {
+  fill: #b4b4b9;
+  font: 500 13px Chakra, Inter, sans-serif;
+}
+#va-page .va-an-radar tspan {
+  fill: white;
+  font-weight: 700;
+}
+#va-page .va-an-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#va-page :is(.va-an-tarjetas > div, .va-an-letras) {
+  padding: 12px;
+  border-radius: 9px;
+  background: #111113;
+}
+#va-page .va-an-tarjetas dt {
+  color: #b4b4b9;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+#va-page .va-an-tarjetas dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 3px 0;
+  font: 700 22px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-an-tarjetas dd svg {
+  width: 19px;
+  height: 19px;
+}
+#va-page .va-an-tarjetas small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a1a1a7;
+  font-size: 13px;
+}
+#va-page .va-an-tarjetas small svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #ff5a52;
+}
+#va-page .va-an-tarjetas [data-va='sube'] svg {
+  color: #22c55e;
+}
+#va-page [data-racha='pierde'] :is(dd, small) {
+  color: #ff5a52;
+}
+#va-page [data-racha='gana'] :is(dd, small) {
+  color: var(--lime);
+}
+#va-page .va-an-letras {
+  margin-top: 8px;
+}
+#va-page .va-an-letras ol {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 5px 0 0;
+  gap: 6px;
 }
-#va-page .va-pf-equipos .va-pf-chip {
+#va-page .va-an-letras li {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #ffffff1a;
+  border-radius: 5px;
+  background: #27272a;
+  color: #d4d4d8;
+  font: 600 12px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-an-letras [data-resultado='gana'] {
+  border-color: #5d8a1d;
+  background: #2b4210;
+  color: var(--lime);
+}
+#va-page .va-an-letras [data-resultado='pierde'] {
+  border-color: #6d2320;
+  background: #3d1513;
+  color: #ff7a73;
+}
+#va-page .va-an-letras p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  color: #a1a1a7;
+  font-size: 13px;
+}
+#va-page .va-an-letras p b {
+  color: white;
+}
+#va-page .va-an-modo + .va-an-modo {
+  margin-top: 32px;
+}
+#va-page .va-an-modo h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: 600 14px/1.4 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#va-page .va-an-modo h3 svg {
+  width: 14px;
+  height: 14px;
+  color: #85858b;
+}
+#va-page .va-an-modo > p {
+  margin: 2px 0 14px 23px;
+  color: #77777d;
+  font-size: 13px;
+}
+#va-page .va-an-mapas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#va-page .va-an-mapas li {
+  border: 1px solid #29292d;
+  border-radius: 9px;
+  background: #0a0a0b;
+  overflow: hidden;
+}
+#va-page .va-an-escena {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 112px;
+  padding: 0 12px 14px;
+  background: center 60% / cover no-repeat;
+}
+#va-page .va-an-escena::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 20%, #000c);
+  content: '';
+}
+#va-page .va-an-escena b {
+  position: relative;
+  padding-bottom: 6px;
+  font: 700 14px/1.2 Chakra, Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#va-page .va-an-escena b::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  height: 2px;
+  background: var(--lime);
+  content: '';
+}
+#va-page .va-an-datos {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+}
+#va-page .va-an-datos p {
+  display: grid;
+  gap: 4px;
   margin: 0;
 }
-#va-page .va-pf-equipos small {
-  color: var(--soft);
+#va-page .va-an-datos p:last-child {
+  justify-items: end;
+  white-space: nowrap;
+}
+#va-page .va-an-datos strong {
+  font: 700 19px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-an-datos small {
+  color: #a1a1a7;
   font-size: 12px;
 }
-#va-page .va-pf-rol {
+#va-page .va-an-datos p:first-child small {
+  text-transform: uppercase;
+}
+#va-page .va-an-kd {
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 600 12px/1.4 Chakra, Inter, sans-serif;
+}
+#va-page [data-tono='mal']:not(.va-fi-barra) {
+  color: #ff7a73;
+}
+#va-page [data-tono='medio']:not(.va-fi-barra) {
+  color: #e4e4e7;
+}
+#va-page [data-tono='bien']:not(.va-fi-barra) {
+  color: #4ade80;
+}
+#va-page .va-an-kd[data-tono='mal'] {
+  border-color: #6d2320;
+  background: #3d151380;
+}
+#va-page .va-an-kd[data-tono='medio'] {
+  border-color: #3a3a3f;
+  background: #ffffff0f;
+}
+#va-page .va-an-kd[data-tono='bien'] {
+  border-color: #1c5b33;
+  background: #12351f80;
+}
+#va-page .va-an-abajo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 56px 64px;
+}
+#va-page .va-an-modos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #111113;
+}
+#va-page .va-an-modos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #a1a1a7;
+  font: 600 14px/1 Chakra, Inter, sans-serif;
+  text-transform: uppercase;
+}
+#va-page .va-an-modos button[aria-pressed='true'] {
+  border-color: #3a3a3f;
+  background: #222225;
+  color: white;
+}
+#va-page .va-an-modos svg {
+  width: 15px;
+  height: 15px;
+}
+#va-page .va-an-filas {
+  border: 1px solid #29292d;
+  border-radius: 9px;
+  overflow: hidden;
+}
+#va-page .va-an-filas li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 0.8fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-top: 1px solid #1f1f22;
+}
+#va-page .va-an-filas li:first-child {
+  border-top: 0;
+}
+#va-page .va-an-filas li > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a1a1a7;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+#va-page .va-an-filas li > span svg {
   flex: none;
-  padding: 3px 9px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
+  width: 13px;
+  height: 13px;
 }
-#va-page .va-pf-rol[data-rol='capitan'] {
-  border-color: #ffd16666;
-  color: #ffd166;
+#va-page .va-an-filas b {
+  font: 600 14px/1 Chakra, Inter, sans-serif;
+  text-align: right;
 }
-@media (max-width: 1100px) {
+#va-page .va-an-jugadas li > span:first-child {
+  display: grid;
+  gap: 2px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
+}
+#va-page .va-an-jugadas small {
+  color: #85858b;
+  font-size: 12px;
+  font-weight: 400;
+}
+#va-page .va-an-nota {
+  margin: 12px 0 0;
+  color: #85858b;
+  font-size: 12px;
+}
+
+/* ── Historial ── */
+#va-page .va-hi-lista {
+  border: 1px solid #29292d;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#va-page .va-hi-lista li {
+  --tinte: #a1a1aa;
+  position: relative;
+  padding: 12px 16px 14px;
+  border-left: 3px solid var(--tinte);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--tinte) 13%, #0a0a0b), #0a0a0b00 45%),
+    linear-gradient(90deg, #0a0a0b 30%, #0a0a0bc4 50%, #0a0a0b 70%),
+    var(--escena) center / 44% auto no-repeat,
+    #0a0a0b;
+}
+#va-page .va-hi-lista li + li {
+  border-top: 1px solid #1f1f22;
+}
+#va-page .va-hi-lista [data-resultado='gana'] {
+  --tinte: #9be23a;
+}
+#va-page .va-hi-lista [data-resultado='pierde'] {
+  --tinte: #ff5a52;
+}
+#va-page .va-hi-lista li > p {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: #a1a1a7;
+  font: 500 13px/20px Chakra, Inter, sans-serif;
+}
+#va-page .va-hi-lista li > p b {
+  color: var(--tinte);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#va-page .va-hi-lista li > p span::before {
+  margin: 0 7px;
+  color: #52525b;
+  content: '·';
+}
+#va-page .va-hi-lista li > p b + span {
+  color: white;
+  text-transform: uppercase;
+}
+#va-page .va-hi-lista li > p b + span::before {
+  font-weight: 400;
+}
+#va-page .va-hi-lista time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #85858b;
+}
+#va-page .va-hi-lista li > p svg {
+  width: 13px;
+  height: 13px;
+}
+#va-page .va-hi-sala {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  margin-left: 6px;
+  color: #a1a1a7;
+}
+#va-page .va-hi-sala:hover {
+  color: white;
+}
+#va-page .va-hi-lista li > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+  margin-top: 7px;
+}
+#va-page .va-hi-lado {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #c4c4c9;
+}
+#va-page .va-hi-lado > b {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page [data-resultado='gana'] .va-hi-suyo > b {
+  color: var(--lime);
+}
+#va-page [data-resultado='pierde'] a.va-hi-lado > b {
+  color: white;
+}
+#va-page .va-hi-lado:not(.va-hi-suyo) {
+  justify-content: flex-end;
+}
+#va-page a.va-hi-lado > b {
+  order: -1;
+}
+#va-page a.va-hi-lado:hover > b {
+  color: white;
+}
+#va-page .va-hi-lado .va-fi-cara {
+  width: 32px;
+  height: 32px;
+}
+#va-page .va-hi-lado .va-fi-nivel {
+  width: 21px;
+}
+#va-page .va-hi-cifras {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+#va-page .va-hi-cifras small {
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-hi-marcador {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #85858b;
+  font: 700 27px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-hi-marcador i {
+  color: #52525b;
+  font-size: 20px;
+  font-style: normal;
+}
+#va-page .va-hi-marcador b {
+  font: inherit;
+}
+#va-page [data-resultado='gana'] .va-hi-marcador b:first-child {
+  color: var(--tinte);
+}
+#va-page [data-resultado='pierde'] .va-hi-marcador b:last-child {
+  color: white;
+}
+#va-page .va-hi-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -12px 0 20px;
+}
+#va-page .va-hi-filtros label {
+  display: grid;
+  flex: 1 1 150px;
+  gap: 6px;
+  max-width: 240px;
+  color: #a1a1a7;
+  font-size: 12px;
+}
+#va-page .va-hi-filtros select {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #2a2a2e;
+  border-radius: 9px;
+  background: #0b0b0d;
+  color: white;
+  font: 500 14px/1 Chakra, Inter, sans-serif;
+}
+#va-page nav.va-hi-paginas {
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 28px 0 0;
+  border: 0;
+}
+#va-page .va-hi-paginas button {
+  min-width: 38px;
+  height: 38px;
+  border: 1px solid #2a2a2e;
+  border-radius: 8px;
+  color: #c4c4c9;
+  font: 600 14px/1 Chakra, Inter, sans-serif;
+}
+#va-page .va-hi-paginas button:hover {
+  background: #17171a;
+}
+#va-page nav.va-hi-paginas button[aria-current] {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #0b0b0b;
+}
+#va-page nav.va-hi-paginas button[aria-current]::after {
+  display: none;
+}
+
+/* ── Con menos sitio ── */
+@container ficha (max-width: 960px) {
   #va-page .va-pf-cols {
+    gap: 40px;
+  }
+  #va-page .va-fi-canal {
+    grid-template-columns: minmax(0, 1fr) 280px;
     gap: 32px;
   }
+  #va-page .va-fi-copas a {
+    grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) auto 14px;
+    gap: 12px;
+  }
+  #va-page .va-an-abajo {
+    gap: 40px;
+  }
+  #va-page .va-an-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-/* Móvil y tableta: una columna, con tu cuenta y tus créditos arriba, como la referencia. */
-@media (max-width: 900px) {
+/* Una columna, en el orden de la referencia. */
+@container ficha (max-width: 760px) {
+  #va-page .va-fi-canal,
   #va-page .va-pf-cols {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 36px;
+    gap: 40px;
   }
-  #va-page .va-pf-principal,
-  #va-page .va-pf-lateral {
+  #va-page .va-pf-cols {
+    gap: 60px;
+  }
+  #va-page :is(.va-fi-ancha, .va-fi-lado, .va-pf-principal, .va-pf-lateral) {
     display: contents;
   }
-  #va-page [data-bloque='cuenta'] {
-    order: 1;
-  }
-  #va-page [data-bloque='creditos'] {
-    order: 2;
-  }
-  #va-page [data-bloque='jugadas'] {
-    order: 3;
-  }
-  #va-page [data-bloque='actividad'] {
+  #va-page .va-pf-cols [data-bloque] {
     order: 4;
   }
-  #va-page [data-bloque='sello'] {
+  #va-page .va-pf-cols :is([data-bloque='jugadas'], [data-bloque='logros'], [data-bloque='actividad']) {
+    order: 2;
+  }
+  #va-page .va-pf-cols [data-bloque='sello'] {
+    order: 3;
+  }
+  #va-page .va-pf-cols :is([data-bloque='cuenta'], [data-bloque='creditos'], [data-bloque='rango']) {
+    order: 1;
+  }
+  #va-page :is([data-bloque='creador'], [data-bloque='emite']) {
+    order: 1;
+  }
+  #va-page [data-bloque='copas'] {
+    order: 2;
+  }
+  #va-page .va-fi-canal > .va-fi-ancha > [data-bloque='clips'] {
+    order: 3;
+  }
+  #va-page [data-bloque='salon'] {
+    order: 4;
+  }
+  #va-page .va-fi-canal > .va-fi-lado > [data-bloque='juego'] {
     order: 5;
   }
-  #va-page [data-bloque='partidas'] {
-    order: 6;
+  #va-page :is(.va-an-arriba, .va-an-abajo) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  #va-page [data-bloque='equipos'] {
-    order: 7;
+  #va-page .va-an-radar {
+    max-width: 357px;
+    margin-inline: auto;
+  }
+  #va-page .va-an-tarjetas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #va-page .va-an-mapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-fi-clips[data-forma='ancha'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 650px) {
-  #va-page:has(> .va-pf-portada) > :not(.va-pf-portada) {
-    width: calc(100% - 32px);
+@container ficha (max-width: 520px) {
+  #va-page .va-pf-bloque:has(> .va-pf-cabeza > a.va-pf-accion) {
+    position: relative;
+    padding-bottom: 54px;
   }
-  #va-page .va-pf-portada {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    min-height: 0;
-    padding: 110px 16px 18px;
+  #va-page a.va-pf-accion {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #a1a1a7;
+    font-weight: 500;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  #va-page .va-fi-clips:not([data-forma='vertical']),
+  #va-page .va-fi-clips[data-forma='ancha'],
+  #va-page .va-fi-huecos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #va-page .va-fi-clips[data-forma='vertical'] {
+    grid-auto-columns: 140px;
+    gap: 24px;
+  }
+  #va-page .va-lg-resumen .va-lg-rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-pf-sello,
+  #va-page .va-an-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* El campeón, debajo del nombre. */
+  #va-page .va-fi-copas a {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 12px;
+  }
+  #va-page .va-fi-logo {
+    grid-row: span 2;
+    align-self: start;
+  }
+  #va-page .va-fi-copas strong {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+    padding-top: 3px;
+    font-size: 16px;
+  }
+  #va-page .va-fi-campeon {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  #va-page .va-fi-campeon:empty,
+  #va-page .va-fi-copas a > svg {
+    display: none;
+  }
+  #va-page .va-fi-mas .va-btn {
+    width: 100%;
+  }
+  #va-page .va-an-abajo .va-an-filas li {
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 0.6fr);
+    gap: 10px;
+  }
+  /* El nombre, debajo de su foto y su nivel; el marcador, en medio. */
+  #va-page .va-hi-lista li {
+    padding: 9px 12px 12px;
     background:
-      linear-gradient(180deg, #0000 0, #050505 200px),
-      var(--portada) 78% top / auto 210px no-repeat,
-      #050505;
+      linear-gradient(90deg, color-mix(in srgb, var(--tinte) 13%, #0a0a0b), #0a0a0b00 60%),
+      linear-gradient(90deg, #0a0a0b 26%, #0a0a0bc4 50%, #0a0a0b 74%),
+      var(--escena) center / auto 100% no-repeat,
+      #0a0a0b;
   }
-  #va-page .va-pf-id {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  #va-page .va-hi-lista li > p {
+    font-size: 12px;
   }
-  #va-page .va-pf-foto img {
-    width: 84px;
-    height: 84px;
+  #va-page .va-hi-lado:not(.va-hi-cifras) {
+    flex-wrap: wrap;
+    gap: 5px 8px;
   }
-  #va-page .va-pf-datos h1 {
-    font-size: 28px;
+  #va-page .va-hi-lado:not(.va-hi-cifras) > b {
+    flex-basis: 100%;
+    order: 3;
+    font-size: 14px;
   }
-  #va-page .va-pf-sello {
-    gap: 8px;
+  #va-page a.va-hi-lado > b {
+    text-align: right;
   }
-  #va-page .va-pf-sello li {
-    padding: 16px 6px;
-  }
-  #va-page .va-pf-anillo {
-    width: 54px;
-    height: 54px;
-  }
-  #va-page .va-pf-sello strong {
-    font-size: 15px;
-  }
-  #va-page .va-pf-saldo {
-    grid-template-columns: 104px minmax(0, 1fr);
-  }
-  #va-page .va-pf-emblema b {
+  #va-page .va-hi-marcador {
     font-size: 24px;
   }
-  #va-page .va-pf-cabeza {
+}
+/* La portada con menos sitio: de las redes se ven dos y el botón de las demás. */
+@container perfil (max-width: 1040px) {
+  #va-page .va-pf-redes > .va-pf-mas-redes {
+    display: inline-flex !important;
+    font-size: 13px;
+  }
+  #va-page .va-pf-redes > a.va-pf-icono:nth-of-type(n + 3) {
+    display: none;
+  }
+  #va-page .va-pf-todas .va-pf-acciones {
     flex-wrap: wrap;
+    justify-content: end;
+    max-width: 340px;
   }
-  #va-page .va-pf-cabeza > div {
-    flex-basis: calc(100% - 60px);
+  #va-page .va-pf-todas .va-pf-redes > a.va-pf-icono {
+    display: inline-flex;
   }
-  #va-page .va-pf-cabeza .va-pf-accion {
-    margin-left: 60px;
+  #va-page .va-pf-todas .va-pf-redes > .va-pf-mas-redes {
+    display: none !important;
+  }
+}
+/* En el móvil: la foto sobre el borde de la portada, la barra a su derecha y «Seguir» debajo del nombre. */
+@container perfil (max-width: 800px) {
+  #va-page:has(> .va-pf-portada) > :not(.va-pf-portada) {
+    width: calc(100% - 36px);
+  }
+  #va-page .va-pf-portada {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px 12px;
+    min-height: 0;
+    padding: 133px 18px 0;
+    background: #050505;
+  }
+  #va-page .va-pf-portada::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 177px;
+    background: var(--portada) center / cover no-repeat;
+    content: '';
+  }
+  #va-page .va-pf-portada > * {
+    position: relative;
+  }
+  #va-page .va-pf-foto :is(img, i) {
+    width: 82px;
+    height: 82px;
+  }
+  #va-page .va-pf-acciones {
+    display: contents;
+  }
+  #va-page .va-pf-redes {
+    position: relative;
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    padding: 0 3px;
+    border: 1px solid #ffffff38;
+    border-radius: 12px;
+    background: #6b6b6b8c;
+    backdrop-filter: blur(12px);
+  }
+  #va-page .va-pf-todas .va-pf-redes {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  #va-page .va-pf-datos {
+    grid-column: 1 / -1;
+  }
+  #va-page .va-pf-datos h1 {
+    font-size: 20px;
+  }
+  #va-page .va-pf-linea {
+    font-size: 13px;
+  }
+  #va-page :is(.va-pf-relacion, .va-pf-editar) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  #va-page .va-pf-relacion {
+    position: relative;
+    display: flex;
+    gap: 8px;
+  }
+  #va-page .va-pf-relacion .va-rel-otro {
+    border: 1px solid #2a2a2e;
+  }
+  #va-page .va-fi-aviso {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
+  #va-page nav.va-pf-nav {
+    margin: 48px auto 32px;
   }
 }
 
@@ -7403,6 +9135,7 @@ dialog.va.va-jg-dialogo {
 }
 /* ── Logros (public/arena/logros.js): resumen, los más cercanos, los grupos y el detalle de cada uno ── */
 .va .va-lg,
+.va .va-lg-resumen,
 .va-lg-detalle {
   --comun: #9aa3b2;
   --raro: #4c9dff;
@@ -7844,546 +9577,6 @@ dialog.va-lg-detalle .va-lg-insignia {
   }
 }
 
-/* ── Las piezas de la ficha de un jugador (public/arena/ficha.js) ── */
-.va-bandera {
-  flex: none;
-  width: 21px;
-  height: 14px;
-  border-radius: 2px;
-  object-fit: cover;
-}
-#va-page .va-fi-nombre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-#va-page .va-fi-insignia {
-  position: relative;
-  display: inline-grid;
-  color: #ffd166;
-  cursor: help;
-}
-#va-page .va-fi-insignia[data-insignia='creador'] {
-  color: #8b5cf6;
-}
-#va-page .va-fi-insignia svg {
-  width: 26px;
-  height: 26px;
-}
-#va-page .va-fi-pista {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  z-index: 3;
-  width: max-content;
-  max-width: 220px;
-  padding: 8px 11px;
-  border: 1px solid #ffffff24;
-  border-radius: 8px;
-  background: #18181b;
-  color: #f4f4f5;
-  font: 500 12px/1.35 Inter, sans-serif;
-  text-align: center;
-  transform: translateX(-50%);
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-#va-page .va-fi-insignia:is(:hover, :focus-visible) .va-fi-pista {
-  visibility: visible;
-  opacity: 1;
-}
-#va-page .va-fi-frase {
-  color: #f4f4f5;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-#va-page .va-fi-aviso {
-  position: absolute;
-  right: max(32px, calc((100% - 1136px) / 2));
-  bottom: 88px;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--lime);
-  color: #0b0b0b;
-  font: 700 13px/1 Inter, sans-serif;
-}
-#va-page .va-fi-aviso:empty {
-  display: none;
-}
-#va-page .va-pf-acciones img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-/* Canal: las copas y los clips a la izquierda; dónde emite y cómo juega, a la derecha. */
-#va-page .va-fi-canal {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 40px;
-}
-#va-page :is(.va-fi-ancha, .va-fi-lado) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-}
-#va-page .va-fi-canal section {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-#va-page .va-fi-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-#va-page .va-fi-titulo h2 {
-  margin: 0;
-  color: var(--soft);
-  font: 700 13px/1.2 Inter, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-#va-page .va-fi-titulo a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #d4d4d8;
-  font-size: 13px;
-  font-weight: 600;
-}
-#va-page .va-fi-titulo a:hover {
-  color: var(--lime);
-}
-#va-page .va-fi-titulo svg {
-  width: 15px;
-  height: 15px;
-}
-#va-page .va-fi-aviso-copa {
-  display: flex;
-  gap: 18px;
-  padding: 24px;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: linear-gradient(120deg, var(--card), #bdff500a);
-}
-#va-page .va-fi-aviso-copa > svg {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 11px;
-  border-radius: 50%;
-  background: #bdff501a;
-  color: var(--lime);
-}
-#va-page .va-fi-aviso-copa h2 {
-  margin: 0 0 6px;
-  font: 700 19px/1.2 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-aviso-copa p {
-  margin: 0;
-  color: var(--soft);
-  font-size: 14px;
-}
-#va-page .va-fi-aviso-copa .va-btn {
-  margin-top: 16px;
-}
-#va-page .va-fi-copas h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 18px 0 8px;
-  font: 700 14px/1.2 Inter, sans-serif;
-}
-#va-page .va-fi-copas h3 span {
-  color: var(--soft);
-  font-size: 12px;
-  font-weight: 500;
-}
-#va-page :is(.va-fi-copas ul, .va-fi-clips, .va-fi-partidas, .va-fi-mapas, .va-fi-forma) {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#va-page .va-fi-copas ul {
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  overflow: hidden;
-}
-#va-page .va-fi-copas li + li {
-  border-top: 1px solid var(--edge);
-}
-#va-page .va-fi-copas a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 16px;
-  background: var(--card);
-}
-#va-page .va-fi-copas a:hover {
-  background: #18181b;
-}
-#va-page .va-fi-copas a > div {
-  flex: 1;
-  min-width: 0;
-}
-#va-page .va-fi-copas :is(b, small) {
-  display: block;
-  overflow-wrap: anywhere;
-}
-#va-page .va-fi-copas small {
-  color: var(--soft);
-  font-size: 12px;
-}
-#va-page .va-fi-copas strong {
-  flex: none;
-  color: var(--lime);
-  font: 700 17px/1 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-copas strong small {
-  display: inline;
-  color: inherit;
-}
-#va-page .va-fi-copas a > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--soft);
-}
-#va-page .va-fi-logo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
-  background: #1a1a1d;
-  color: var(--soft);
-  overflow: hidden;
-}
-#va-page .va-fi-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-#va-page .va-fi-logo svg {
-  width: 19px;
-  height: 19px;
-}
-#va-page .va-fi-clips {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 14px;
-}
-#va-page .va-fi-video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--edge);
-  border-radius: 11px;
-  overflow: hidden;
-  background: #0f0f11;
-}
-#va-page .va-fi-video :is(video, img) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-#va-page .va-fi-video > b {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 26px 12px 10px;
-  background: linear-gradient(#0000, #000d);
-  font-size: 13px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-}
-#va-page .va-fi-viendo > b {
-  display: none;
-}
-#va-page .va-fi-play {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 100%;
-}
-#va-page .va-fi-play svg {
-  width: 42px;
-  height: 42px;
-  padding: 12px;
-  border-radius: 50%;
-  background: #000a;
-  color: white;
-}
-#va-page .va-fi-play:hover svg {
-  background: var(--lime);
-  color: #0b0b0b;
-}
-#va-page .va-fi-clips small {
-  display: block;
-  margin-top: 7px;
-  color: var(--soft);
-  font-size: 12px;
-}
-#va-page .va-fi-emite a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid #8b5cf655;
-  border-radius: 12px;
-  background: linear-gradient(100deg, #8b5cf626, #8b5cf608);
-}
-#va-page .va-fi-emite a:hover {
-  border-color: #8b5cf6;
-}
-#va-page .va-fi-emite span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-  color: #c4b5fd;
-  font-size: 13px;
-  white-space: nowrap;
-}
-#va-page .va-fi-emite svg {
-  width: 14px;
-  height: 14px;
-}
-#va-page .va-fi-rango {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 12px;
-}
-#va-page .va-fi-rango > span:last-child {
-  display: grid;
-}
-#va-page .va-fi-rango > span:last-child b {
-  color: white;
-  font: 700 17px/1.2 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-rango small,
-#va-page .va-fi-datos {
-  color: var(--soft);
-  font-size: 13px;
-}
-#va-page .va-fi-datos {
-  margin: 0 0 12px;
-}
-#va-page .va-fi-nivel {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  color: #a1a1aa;
-}
-#va-page .va-fi-nivel svg {
-  width: 42px;
-  height: 46px;
-  fill: #131315;
-  stroke: currentColor;
-  stroke-width: 2.4;
-}
-#va-page .va-fi-nivel b {
-  position: absolute;
-  color: currentColor;
-  font: 800 17px/1 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-nivel:is([data-nivel='2'], [data-nivel='3']) {
-  color: #4ade80;
-}
-#va-page .va-fi-nivel:is([data-nivel='4'], [data-nivel='5'], [data-nivel='6'], [data-nivel='7']) {
-  color: #ffd166;
-}
-#va-page .va-fi-nivel:is([data-nivel='8'], [data-nivel='9']) {
-  color: #ff8a3d;
-}
-#va-page .va-fi-nivel[data-nivel='10'] {
-  color: #ff4757;
-}
-/* Partidas: una fila con su mapa, y a la izquierda una barra verde o roja según acabó. */
-#va-page .va-fi-partidas {
-  display: grid;
-  gap: 8px;
-}
-#va-page .va-fi-partidas li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 14px 9px 16px;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: var(--card);
-  overflow: hidden;
-}
-#va-page .va-fi-partidas li::before {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: #71717a;
-  content: '';
-}
-#va-page .va-fi-partidas [data-resultado='gana']::before,
-#va-page .va-fi-forma [data-resultado='gana'] {
-  background: #4ade80;
-}
-#va-page .va-fi-partidas [data-resultado='pierde']::before,
-#va-page .va-fi-forma [data-resultado='pierde'] {
-  background: #ff6b6b;
-}
-#va-page .va-fi-partidas li > div {
-  flex: 1;
-  min-width: 0;
-}
-#va-page .va-fi-partidas b {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-}
-#va-page .va-fi-partidas small {
-  color: var(--soft);
-  font-size: 12px;
-}
-#va-page .va-fi-mapa {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background: linear-gradient(145deg, #27272a, #141416);
-  color: #d4d4d8;
-}
-#va-page .va-fi-mapa svg {
-  width: 21px;
-  height: 21px;
-}
-#va-page .va-fi-marcador {
-  flex: none;
-  min-width: 58px;
-  color: #a1a1aa;
-  font: 700 16px/1 Chakra, Inter, sans-serif;
-  text-align: right;
-}
-#va-page [data-resultado='gana'] .va-fi-marcador {
-  color: #4ade80;
-}
-#va-page [data-resultado='pierde'] .va-fi-marcador {
-  color: #ff6b6b;
-}
-#va-page :is(.va-fi-kda, .va-fi-adr) {
-  flex: none;
-  width: 110px;
-  color: #d4d4d8;
-  font-size: 13px;
-  text-align: right;
-}
-#va-page .va-fi-adr {
-  width: 86px;
-}
-/* Análisis. */
-#va-page .va-fi-analisis {
-  display: grid;
-  gap: 40px;
-}
-#va-page .va-fi-rendimiento {
-  display: flex;
-  align-items: stretch;
-  gap: 24px;
-}
-#va-page .va-fi-grande {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
-  flex: none;
-  width: 150px;
-  padding: 18px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--card);
-}
-#va-page .va-fi-grande > b {
-  margin-top: 6px;
-  font: 800 28px/1 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-grande small {
-  color: var(--soft);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-#va-page .va-fi-cifras {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  flex: 1;
-  margin: 0;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  overflow: hidden;
-}
-#va-page .va-fi-cifras > div {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  padding: 16px 18px;
-  background: #0d0d0f;
-  box-shadow: 0 0 0 1px var(--edge);
-}
-#va-page .va-fi-cifras dt {
-  color: var(--soft);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-#va-page .va-fi-cifras dd {
-  margin: 0;
-  font: 800 22px/1.1 Chakra, Inter, sans-serif;
-}
-#va-page .va-fi-cifras small {
-  color: var(--soft);
-  font-size: 11px;
-}
-#va-page .va-fi-forma {
-  display: flex;
-  gap: 5px;
-}
-#va-page .va-fi-forma li {
-  flex: 1;
-  max-width: 44px;
-  height: 34px;
-  border-radius: 5px;
-  background: #3f3f46;
-}
-#va-page .va-fi-mapas {
-  display: grid;
-  gap: 8px;
-}
-#va-page .va-fi-mapas li {
-  display: grid;
-  grid-template-columns: 38px 120px 100px minmax(0, 1fr) 56px;
-  align-items: center;
-  gap: 14px;
-}
-#va-page .va-fi-mapas small {
-  color: var(--soft);
-  font-size: 12px;
-}
-#va-page .va-fi-mapas strong {
-  font: 700 16px/1 Chakra, Inter, sans-serif;
-  text-align: right;
-}
 /* En el perfil de un jugador el menú no marca ninguna sección (la demo marca Inicio si no conoce la dirección). */
 #root:has(> #va-page:is([data-route^='u/'], [data-route^='perfil/'])) .rail > button.selected {
   background: none;
@@ -8467,65 +9660,6 @@ dialog.va-lg-detalle .va-lg-insignia {
 #va-page .va-fi-galeria input:checked ~ span {
   color: white;
 }
-@media (max-width: 1100px) {
-  #va-page .va-fi-canal {
-    gap: 28px;
-  }
-}
-@media (max-width: 900px) {
-  #va-page .va-fi-canal {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 650px) {
-  #va-page .va-fi-aviso {
-    top: 16px;
-    right: 16px;
-    bottom: auto;
-  }
-  #va-page .va-pf-acciones {
-    flex-wrap: wrap;
-    max-width: 100%;
-  }
-  #va-page .va-fi-play {
-    padding-bottom: 20px;
-  }
-  #va-page .va-fi-play svg {
-    width: 34px;
-    height: 34px;
-    padding: 9px;
-  }
-  #va-page .va-fi-clips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #va-page .va-fi-rendimiento {
-    flex-direction: column;
-  }
-  #va-page .va-fi-grande {
-    width: auto;
-  }
-  #va-page .va-fi-cifras {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #va-page .va-fi-mapas li {
-    grid-template-columns: 38px minmax(0, 1fr) 56px;
-    gap: 6px 12px;
-  }
-  #va-page .va-fi-mapas .va-lg-barra {
-    grid-column: 2 / -1;
-    grid-row: 2;
-  }
-  #va-page .va-fi-mapas small {
-    display: none;
-  }
-  #va-page .va-fi-historial :is(.va-fi-kda, .va-fi-adr) {
-    display: none;
-  }
-  #va-page .va-fi-aviso-copa {
-    flex-direction: column;
-  }
-}
-
 /* ── Amigos (amigos.js), la tarjeta de un jugador (tarjeta.js) y el buscador (buscador.js) ── */
 .va .va-am-titulo {
   margin: 18px 6px 6px;
@@ -8760,28 +9894,6 @@ dialog.va-lg-detalle .va-lg-insignia {
 #va-tarjeta .va-tj-perfil svg:last-child {
   margin-left: auto;
 }
-#va-page .va-pf-relacion {
-  display: contents;
-}
-#va-page .va-pf-relacion :is(a, button) {
-  padding: 0 14px;
-  white-space: nowrap;
-}
-#va-page .va-pf-relacion .va-rel-seguir:not(.va-rel-puesto) {
-  background: var(--lime);
-  color: #0b0b0b;
-}
-#va-page .va-pf-relacion .va-rel-seguir:not(.va-rel-puesto):hover {
-  background: #d4ff8a;
-}
-#va-page .va-pf-relacion :is(.va-rel-puesto, .va-rel-otro) {
-  background: #ffffff14;
-  color: #f4f4f5;
-}
-#va-page .va-pf-relacion :is(.va-rel-puesto, .va-rel-otro):hover {
-  background: #ffffff26;
-}
-
 dialog.va#va-buscador {
   width: min(620px, calc(100vw - 24px));
   margin: min(12vh, 110px) auto auto;

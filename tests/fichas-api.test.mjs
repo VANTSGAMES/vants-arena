@@ -27,13 +27,15 @@ async function preparar(t, { inicial, perfil, dueno, membresia } = {}) {
     };
     return { pedir, mia: () => pedir('ficha'), guardar: (c) => pedir('ficha/guardar', c), portada: (c) => pedir('ficha/portada', c) };
   }
-  const ver = async (quien) => {
-    const res = await fetch(e.url + '/api/arena/jugador/' + quien);
+  const ver = async (quien, consulta = '') => {
+    const res = await fetch(e.url + '/api/arena/jugador/' + quien + consulta);
     const texto = await res.text();
     return { status: res.status, d: JSON.parse(texto), texto, cache: res.headers.get('cache-control') };
   };
   const sql = (s, ...v) => e.db.prepare(s).bind(...v).run();
-  return { e, int, estado, jugador, ver, sql };
+  // Como si lo último que dijo el servicio fuera de hace una hora.
+  const envejecer = () => sql("UPDATE arena_fichas SET publico = json_set(publico, '$.cuando', ?)", new Date(Date.now() - 3600000).toISOString());
+  return { e, int, estado, jugador, ver, sql, envejecer };
 }
 
 test('la tuya se crea al entrar, con una dirección sacada de tu nombre', async (t) => {
@@ -42,7 +44,7 @@ test('la tuya se crea al entrar, con una dirección sacada de tu nombre', async 
   assert.equal((await ver('jhoan')).status, 404);
   const { status, d, texto } = await (await jugador()).mia();
   assert.equal(status, 200);
-  assert.deepEqual(d.ficha, { alias: 'jhoan', frase: '', pais: null, portada: null, oculta: false });
+  assert.deepEqual(d.ficha, { alias: 'jhoan', frase: '', pais: null, portada: null, oculta: false, amigos: true });
   assert.equal(d.jugador.nick, 'Jhoan');
   assert.equal(d.jugador.alias, 'jhoan');
   assert.equal(d.revisar, true, 'sus logros aún no se han contado');
@@ -91,14 +93,63 @@ test('sus partidas de VANTS y de FACEIT salen juntas, con sus días y sus mapas'
   const { d, texto } = await ver('jhoan');
   assert.deepEqual(d.partidas, [
     { origen: 'vants', modo: 'duelo', mapa: 'mirage', resultado: 1, propias: 13, rivales: 9, fecha: '2026-12-21T21:00:00.000Z' },
-    { origen: 'faceit', mapa: 'nuke', resultado: 1, propias: 13, rivales: 0, fecha: '2026-12-21T07:10:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48 },
-    { origen: 'faceit', mapa: 'mirage', resultado: 1, propias: 13, rivales: 7, fecha: '2026-12-20T22:00:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48 },
+    { origen: 'faceit', mapa: 'nuke', resultado: 1, propias: 13, rivales: 0, fecha: '2026-12-21T07:10:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48, sala: '1-bbb' },
+    { origen: 'faceit', mapa: 'mirage', resultado: 1, propias: 13, rivales: 7, fecha: '2026-12-20T22:00:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48, sala: '1-aaa' },
   ]);
+  assert.equal(d.totalPartidas, 3);
   assert.deepEqual(d.dias, { '2026-12-20': 1, '2026-12-21': 2 });
-  assert.deepEqual(d.mapas, [{ mapa: 'mirage', jugadas: 2, ganadas: 2 }, { mapa: 'nuke', jugadas: 1, ganadas: 1 }]);
+  // Por modo. De FACEIT, los de toda su carrera; el K/D, de las partidas que se han visto.
+  assert.deepEqual(d.mapas, [
+    { modo: 'faceit', mapa: 'mirage', jugadas: 150, ganadas: 80, kd: 1.5 },
+    { modo: 'faceit', mapa: 'dust2', jugadas: 60, ganadas: 31 },
+    { modo: 'duelo', mapa: 'mirage', jugadas: 1, ganadas: 1 },
+    { modo: 'faceit', mapa: 'nuke', jugadas: 1, ganadas: 1, kd: 1.5 },
+  ]);
   assert.equal(d.totales.bajas, 7100);
   assert.equal(d.totales.aces, 6);
   assert.doesNotMatch(texto, /Rival/);
+});
+
+test('de los rivales de Jugar solo se nombra a quien tiene su perfil a la vista', async (t) => {
+  const { jugador, ver, sql, estado } = await preparar(t);
+  await (await jugador()).mia();
+  estado.servicios['/perfil/foto'] = { pid: null, avatar: null, propia: false };
+  const otro = await jugador({ sub: 'x|9', name: 'Mara' });
+  await otro.mia();
+  await sql("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES ('p1','pareja','latam-norte','Nuke','terminada',13,9,'2026-12-21T20:00:00.000Z','2026-12-21T21:00:00.000Z')");
+  await sql("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES ('p1','google-oauth2|111',1,'Jhoan'), ('p1','x|8',1,'Compa'), ('p1','x|9',2,'Mara'), ('p1','x|7',2,'Anonimo')");
+  const primera = async () => (await ver('jhoan')).d.partidas[0];
+  const { contra, ...resto } = await primera();
+  assert.deepEqual(resto, { origen: 'vants', modo: 'pareja', mapa: 'nuke', resultado: 1, propias: 13, rivales: 9, fecha: '2026-12-21T21:00:00.000Z' });
+  assert.deepEqual(contra.map(({ alias, nick }) => [alias, nick]), [['mara', 'Mara']]);
+  assert.doesNotMatch((await ver('jhoan')).texto, /Anonimo|Compa|x\|/);
+  await otro.guardar({ oculta: true });
+  assert.equal((await primera()).contra, undefined);
+});
+
+test('sus amigos salen si los dos los enseñan', async (t) => {
+  const { jugador, ver, estado } = await preparar(t);
+  const yo = await jugador();
+  await yo.mia();
+  estado.servicios['/perfil/foto'] = { pid: null, avatar: null, propia: false };
+  const mara = await jugador({ sub: 'x|9', name: 'Mara' });
+  const { pid } = (await mara.mia()).d.jugador;
+  await mara.pedir('amigos/pedir', { pid: PID });
+  assert.deepEqual((await ver('jhoan')).d.amigos, { total: 0, lista: [] }, 'una solicitud no es un amigo');
+  estado.servicios['/perfil/foto'] = { pid: PID, avatar: 'https://img.test/a.png', propia: true };
+  await yo.pedir('amigos/aceptar', { pid });
+  assert.deepEqual((await ver('jhoan')).d.amigos, { total: 1, lista: [{ pid, alias: 'mara', nick: 'Mara', foto: null, nivel: null }] });
+  assert.equal((await ver('mara')).d.amigos.lista[0].nivel, 8);
+  assert.equal((await yo.mia()).d.ficha.amigos, true);
+  // Uno deja de enseñarlos: no salen en ninguno de los dos.
+  assert.equal((await yo.guardar({ amigos: false })).d.ficha.amigos, false);
+  assert.deepEqual([(await ver('jhoan')).d.amigos, (await ver('mara')).d.amigos], [null, { total: 0, lista: [] }]);
+  assert.equal((await yo.guardar({ amigos: 'no' })).d.error, 'datos_invalidos');
+  assert.equal((await yo.guardar({ amigos: true })).d.ficha.amigos, true);
+  assert.equal((await ver('mara')).d.amigos.total, 1);
+  // Y con el perfil oculto, tampoco.
+  await yo.guardar({ oculta: true });
+  assert.equal((await ver('mara')).d.amigos.total, 0);
 });
 
 test('sus logros: los niveles de cada uno; de los secretos, solo cuántos', async (t) => {
@@ -135,7 +186,7 @@ test('frase, país y portada: se guarda lo que mandas y se limpia', async (t) =>
   await yo.mia();
   const r = await yo.guardar({ frase: '  Entry  de\n Los V \u202Etxt\u200B ', pais: 'CO', portada: 'arena' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.d.ficha, { alias: 'jhoan', frase: 'Entry de Los V txt', pais: 'CO', portada: 'arena', oculta: false });
+  assert.deepEqual(r.d.ficha, { alias: 'jhoan', frase: 'Entry de Los V txt', pais: 'CO', portada: 'arena', oculta: false, amigos: true });
   const { d } = await ver('jhoan');
   assert.deepEqual([d.jugador.frase, d.jugador.pais, d.jugador.portada], ['Entry de Los V txt', 'CO', '/ui/arena.webp']);
   for (const [cuerpo, error] of [[{ pais: 'ZZ' }, 'pais_invalido'], [{ pais: 'co' }, 'pais_invalido'], [{ portada: '../x' }, 'portada_invalida'], [{ portada: 'propia' }, 'portada_invalida'], [{ frase: 'x'.repeat(121) }, 'frase_larga'], [{ oculta: 'si' }, 'datos_invalidos'], [{}, 'datos_invalidos']]) {
@@ -202,19 +253,79 @@ test('si su identificador cambia al vincular cuentas, la ficha sigue siendo la s
   assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 1);
 });
 
-test('si el servicio no responde, la ficha sale con lo que hay aquí; sin ficha, vale su identificador', async (t) => {
-  const { jugador, ver, estado } = await preparar(t);
+test('quien ya tiene ficha se ve sin esperar al servicio; con ?ahora se pone al día', async (t) => {
+  const { jugador, ver, estado, envejecer } = await preparar(t);
+  await (await jugador()).mia();
+  const recien = await ver('jhoan');
+  assert.equal(recien.d.alDia, true);
+  await envejecer();
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, faceit: { ...PERFIL.faceit, elo: 1900 } } };
+  estado.pedidas.length = 0;
+  const guardada = await ver('jhoan');
+  assert.deepEqual(estado.pedidas, [], 'no pregunta a nadie');
+  assert.equal(guardada.d.alDia, false);
+  assert.match(guardada.cache, /no-store/);
+  assert.deepEqual({ ...guardada.d, alDia: true }, recien.d, 'lo último que se supo, entero');
+  const ahora = await ver('jhoan', '?ahora');
+  assert.deepEqual([ahora.d.alDia, ahora.d.faceit.elo], [true, 1900]);
+  assert.match(ahora.cache, /public, max-age=60/);
+  estado.pedidas.length = 0;
+  assert.equal((await ver('jhoan')).d.faceit.elo, 1900, 'y queda guardado');
+  await ver('jhoan', '?ahora');
+  assert.deepEqual(estado.pedidas, [], 'recién puesta al día, no se repite');
+});
+
+test('si el servicio no responde, sale lo último que dijo; sin nada guardado, se avisa', async (t) => {
+  const { jugador, ver, estado, envejecer, sql } = await preparar(t);
   // Aún no ha entrado en la web nueva, pero ya tenía perfil público.
   const antes = await ver(PID);
   assert.deepEqual([antes.status, antes.d.jugador.nick, antes.d.jugador.alias], [200, 'feis', null]);
-  await (await jugador()).mia();
-  estado.cae.add('/u/' + PID);
-  const { status, d, cache } = await ver('jhoan');
+  const yo = await jugador();
+  await yo.mia();
+  const { d: buena } = await ver('jhoan');
+  await envejecer();
+  for (const ruta of ['/u/' + PID, '/allstar/comunidad']) estado.cae.add(ruta);
+  const { status, d, cache } = await ver('jhoan', '?ahora');
   assert.equal(status, 200);
-  assert.equal(d.jugador.nick, 'Jhoan');
-  assert.equal(d.sinRespuesta, true);
   assert.match(cache, /no-store/);
-  assert.equal(d.faceit, null);
+  assert.deepEqual(d, { ...buena, alDia: false });
+  assert.deepEqual((await yo.mia()).d.equipos, buena.equipos, 'en el suyo, igual');
+  // Solo falla Allstar: sus clips de antes se quedan.
+  estado.cae.delete('/u/' + PID);
+  assert.deepEqual((await ver('jhoan', '?ahora')).d.clips, buena.clips);
+  // Nunca se ha sabido nada de él.
+  estado.cae.add('/u/' + PID);
+  await sql("UPDATE arena_fichas SET publico = '{}'");
+  const nada = await ver('jhoan');
+  assert.deepEqual([nada.d.sinRespuesta, nada.d.faceit, nada.d.equipos, nada.d.alDia], [true, null, [], false]);
+  assert.match(nada.cache, /no-store/);
+});
+
+test('lo que oculta o desvincula deja de salir en el momento', async (t) => {
+  const { jugador, ver, estado } = await preparar(t);
+  estado.servicios['/allstar/visible'] = {};
+  const yo = await jugador();
+  await yo.mia();
+  assert.equal((await ver('jhoan')).d.clips.length, 2);
+  estado.servicios['/allstar/comunidad'] = { clips: [] };
+  assert.equal((await yo.pedir('clips/visible', { clip: 'allstar-6b2b0343cbbdb485ae3f0dc5', visible: false })).status, 200);
+  assert.deepEqual((await ver('jhoan')).d.clips.map((c) => c.titulo), ['Ace en Nuke']);
+  // Desvincular una cuenta y borrar las redes escritas a mano.
+  estado.servicios['/epic/desvincular'] = {};
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, cuentas: [], redes: {}, faceit: null } };
+  assert.equal((await yo.pedir('conexiones/desconectar', { red: 'epic' })).status, 200);
+  const { d } = await ver('jhoan');
+  assert.deepEqual([d.jugador.redes, d.jugador.creador, d.faceit], [[], null, null]);
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, cuentas: [] } };
+  assert.equal((await yo.pedir('ajustes/redes', { redes: { x: '@feis' } })).status, 200);
+  assert.deepEqual((await ver('jhoan')).d.jugador.redes.map((r) => r.red), ['youtube', 'x']);
+});
+
+test('un equipo en el que está por dos lados sale una vez, con el cargo oficial', async (t) => {
+  const vants = { slug: 'vants', nombre: 'VANTS TEAM', tag: 'VTS', juego: 'cs2', logo_url: null };
+  const { jugador, ver } = await preparar(t, { perfil: { ...PERFIL, equipos: [{ ...vants, rol: 'CEO', oficial: true }, { ...vants, rol: 'Capitán', oficial: false }, ...PERFIL.equipos] } });
+  await (await jugador()).mia();
+  assert.deepEqual((await ver('jhoan')).d.equipos.map((x) => [x.slug, x.rol]), [['vants', 'CEO'], ['los-v', 'Capitán']]);
 });
 
 test('las copas que ha organizado salen con sus datos públicos', async (t) => {
@@ -226,9 +337,32 @@ test('las copas que ha organizado salen con sus datos públicos', async (t) => {
   const yo = await jugador();
   await yo.mia();
   await yo.pedir('logros');
+  await yo.mia();
   const { d } = await ver('jhoan');
   assert.deepEqual(d.copas.map((c) => c.slug), ['copa-mia']);
   assert.deepEqual(d.copas[0].premio, { valor: 50, moneda: 'USD' });
+});
+
+test('de sus copas terminadas se guarda quién ganó, y con ellas sus cifras y su salón de la fama', async (t) => {
+  const { jugador, ver, estado, envejecer } = await preparar(t);
+  const copa = (slug, dia, valor) => ({ slug, nombre: 'Copa ' + slug, is_demo: false, estado: 'finished', starts_at: `2026-12-${dia}T20:00:00Z`, prize: { value: valor, currency: 'USD' } });
+  estado.torneos = [copa('copa-mia', '10', 50), copa('copa-dos', '12', 30), copa('copa-tres', '14', 20)];
+  estado.servicios['/mis-torneos'] = { torneos: ['copa-mia', 'copa-dos', 'copa-tres'].map((slug) => ({ slug, estado: 'finished' })) };
+  const cuadro = (gana, ...equipos) => ({ equipos: equipos.map((name, i) => ({ id: 'id' + i, name, status: 'confirmado' })), bracket: [{ ronda: 'f', slot: 0, team_a: 'id0', team_b: 'id1', ganador: gana, estado: 'final' }] });
+  estado.cuadros = { 'copa-mia': cuadro('id0', 'Los V', 'Rayo'), 'copa-dos': cuadro('id1', 'Fénix', 'Los V'), 'copa-tres': cuadro(null, 'Los V', 'Lince') };
+  const yo = await jugador();
+  await yo.pedir('logros');
+  await yo.mia();
+  const { d } = await ver('jhoan');
+  assert.deepEqual(d.copas.map((c) => [c.slug, c.campeon]), [['copa-tres', undefined], ['copa-dos', 'Los V'], ['copa-mia', 'Los V']]);
+  assert.deepEqual(d.organizador, {
+    copas: 3, ultima: '2026-12-14T20:00:00.000Z', equipos: 4, repiten: 25, repartido: [{ valor: 80, moneda: 'USD' }], ganadores: 1, salon: [{ nombre: 'Los V', copas: 2 }],
+  });
+  // Lo que ya se sabe no se vuelve a pedir.
+  await envejecer();
+  estado.pedidas.length = 0;
+  await ver('jhoan', '?ahora');
+  assert.deepEqual(estado.pedidas.filter((p) => p.includes('bracket')), ['/api/torneos/bracket?torneo=copa-tres']);
 });
 
 test('vants.cc/u/<dirección> abre su perfil dentro de Arena', async (t) => {

@@ -19,7 +19,7 @@ const EN_PARTIDOS = ["live", "upcoming", "finished"];
 
 // Los límites de `vants` son por conexión: se le dice la del jugador para que no los compartan todos.
 const ipDe = (request) => {
-  const ip = request.headers.get("CF-Connecting-IP");
+  const ip = request?.headers.get("CF-Connecting-IP");
   return ip ? { "CF-Connecting-IP": ip } : {};
 };
 
@@ -51,6 +51,7 @@ export async function publicado(env, request, slug) {
 
 const puntos = (v) => (Number.isInteger(v) && v >= 0 && v <= 999 ? v : null);
 
+// `request`, la del jugador que lo pide, si la hay.
 export async function cuadroDe(env, request, slug) {
   try {
     const { status, d } = await pedirVants(env, request, "/api/torneos/bracket?torneo=" + slug);
@@ -70,7 +71,7 @@ export async function cuadroDe(env, request, slug) {
         estado: ["en_curso", "final"].includes(l.estado) ? l.estado : "pendiente",
         ganador: !l.ganador ? null : l.ganador === l.team_a ? "a" : l.ganador === l.team_b ? "b" : null,
       }));
-    return { llaves, pendientes: d.equipos.filter((e) => e.status === "pendiente").length };
+    return { llaves, pendientes: d.equipos.filter((e) => e.status === "pendiente").length, equipos: d.equipos.filter((e) => e.status === "confirmado").map((e) => texto(e.name, 32)).filter(Boolean) };
   } catch {
     return null;
   }

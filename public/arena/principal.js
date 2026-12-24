@@ -63,9 +63,8 @@ export function iniciar(datos) {
   function rutaActual() {
     anterior?.abort();
     anterior = new AbortController();
-    const hash = location.hash.slice(1).split('?')[0];
-    if (Object.hasOwn(MUDADAS, hash)) return location.replace('#' + MUDADAS[hash]);
-    const ruta = hash === 'perfil/highlights' ? 'cs2/clips/manage' : hash;
+    const ruta = location.hash.slice(1).split('?')[0];
+    if (Object.hasOwn(MUDADAS, ruta)) return location.replace('#' + MUDADAS[ruta]);
     const clips = ruta === 'cs2/clips/manage';
     const conectar = ruta === 'cs2/play' && !usuario.conSesion;
     const cola = ruta === 'cs2/play' && usuario.conSesion;
@@ -84,7 +83,7 @@ export function iniciar(datos) {
     page.replaceChildren();
     page.hidden = !propia;
     root.classList.toggle('va-open', propia);
-    page.dataset.route = hash;
+    page.dataset.route = ruta;
     if (!propia) return;
     if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (conectar) jugarSinSesion(page);

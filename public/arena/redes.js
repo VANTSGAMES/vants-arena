@@ -34,5 +34,8 @@ export const nombreRed = (red) => {
   const texto = String(red || 'Cuenta');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 };
+// Los que en blanco no se entenderían (el de Kick es una K sobre un cuadro de color) tienen su versión sin fondo.
+const PLANOS = { kick: 'kick-plano.svg' };
 // HTML del logo, o '' si no hay. Es decorativo: el nombre va siempre al lado o en la etiqueta.
-export const logoRed = (red) => (Object.hasOwn(LOGOS, clave(red)) ? `<img src="/ui/redes/${LOGOS[clave(red)]}" alt="" width="20" height="20">` : '');
+export const logoRed = (red, { plano = false } = {}) =>
+  Object.hasOwn(LOGOS, clave(red)) ? `<img src="/ui/redes/${(plano && PLANOS[clave(red)]) || LOGOS[clave(red)]}" alt="" width="20" height="20">` : '';

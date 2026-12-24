@@ -1,20 +1,25 @@
 // El perfil de un jugador como lo ve cualquiera, con o sin sesión: #u/<dirección>[/pestaña]. Los datos son de
-// GET /api/arena/jugador/<dirección> (src/fichas.js) y las piezas, las mismas que las de tu perfil (ficha.js).
+// GET /api/arena/jugador/<dirección> (src/fichas.js) y las vistas, las mismas que las de tu perfil (ficha.js). Se pinta con lo
+// último que se supo de él y, si no estaba al día, otra vez cuando llega lo nuevo.
 import { ponerBotones } from './amigos.js';
 import { pedirArena } from './api.js';
 import { esc, icono, tabs, vacio } from './base.js';
-import { activarCabecera, activarClips, analisis, cabecera, canal, highlights, historial, leerFicha, plural, resumen } from './ficha.js';
+import { activarCabecera, activarClips, cabecera, cabeceraHueco, canal, resumen } from './ficha.js';
+import { analisis } from './ficha-analisis.js';
+import { seguirFicha } from './ficha-datos.js';
+import { highlights, historial } from './ficha-historial.js';
+import { activarEstado, hueco, pintarEn, plural } from './ficha-piezas.js';
 import { activarLogrosDe, logrosDe } from './logros.js';
 
 const PESTANAS = [
   ['canal', 'Canal', 'emitir'],
-  ['resumen', 'Resumen', 'usuario'],
+  ['resumen', 'Resumen', 'rejilla'],
   ['analisis', 'Análisis', 'datos'],
   ['historial', 'Historial', 'historia'],
   ['highlights', 'Highlights', 'clips'],
   ['logros', 'Logros', 'medalla'],
 ];
-const VISTAS = { canal, resumen, analisis, historial, highlights, logros: (d) => logrosDe(d.logros) };
+const VISTAS = { canal, resumen, analisis, historial, highlights, logros: (d) => (d ? logrosDe(d.logros) : hueco(300)) };
 
 // { quien, vista } si la ruta es la de un perfil; si no, null.
 export function rutaJugador(ruta) {
@@ -33,12 +38,9 @@ const AVISOS = {
 async function relacionar(el, { pid, alias, nick, foto }, usuario, signal) {
   const caja = el.querySelector('[data-relacion]');
   const seguidores = (n) => {
-    let linea = el.querySelector('.va-fi-seguidores');
-    if (!linea && n) {
-      linea = Object.assign(document.createElement('p'), { className: 'va-pf-linea va-fi-seguidores' });
-      el.querySelector('.va-pf-datos').append(linea);
-    }
-    if (linea) linea.textContent = n ? plural(n, 'seguidor', 'seguidores') : '';
+    const linea = el.querySelector('.va-fi-seguidores');
+    linea.hidden = !n;
+    linea.innerHTML = n ? icono('grupo') + plural(n, 'seguidor', 'seguidores') : '';
   };
   let d;
   try {
@@ -61,35 +63,53 @@ async function relacionar(el, { pid, alias, nick, foto }, usuario, signal) {
   });
 }
 
+const NAV_HUECO = `<nav class="va-pf-nav va-pf-esperando" aria-hidden="true">${hueco(18).repeat(5)}</nav>`;
 export async function jugador(el, { quien, vista }, usuario, signal) {
-  el.innerHTML = '<h1 class="va-rk-oculto">Perfil</h1><p class="va-pf-cargando va-fi-cargando" role="status">Cargando el perfil…</p>';
-  let d;
+  el.innerHTML = cabeceraHueco + NAV_HUECO + '<div class="va-fi-vista"></div>';
+  const estado = {};
+  const pintada = { cabecera: '', nav: '' };
+  const caja = el.querySelector('.va-fi-vista');
+  let activa = Object.hasOwn(VISTAS, vista ?? '') ? vista : null;
+  let d = null;
+  caja.innerHTML = VISTAS[activa ?? 'canal'](null, {});
+
+  const pintarVista = () => pintarEn(caja, VISTAS[activa](d, { base: '#u/' + (d.jugador.alias ?? d.jugador.pid), estado }));
+  function pintar(nueva) {
+    d = nueva;
+    const j = d.jugador;
+    const base = 'u/' + (j.alias ?? j.pid);
+    const mia = !!j.alias && usuario.datos?.ficha?.alias === j.alias;
+    const pestanas = PESTANAS.filter(([id]) => id !== 'canal' || j.creador);
+    if (!pestanas.some(([id]) => id === activa)) activa = pestanas[0][0];
+    const arriba = cabecera(j, { propia: mia });
+    if (arriba !== pintada.cabecera) {
+      pintada.cabecera = arriba;
+      el.querySelector('.va-pf-portada').outerHTML = arriba;
+      document.title = 'VANTS · ' + j.nick;
+      activarCabecera(el);
+      if (!mia) relacionar(el, j, usuario, signal);
+    }
+    const nav = tabs(pestanas.map(([id, ...resto]) => [`${base}/${id}`, ...resto]), `${base}/${activa}`, `Perfil de ${esc(j.nick)}`).replace('<nav', '<nav class="va-pf-nav"');
+    if (nav !== pintada.nav) {
+      pintada.nav = nav;
+      el.querySelector('.va-pf-nav').outerHTML = nav;
+      el.querySelector('.va-pf-nav [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    pintarVista();
+  }
+  activarClips(caja);
+  activarEstado(caja, estado, pintarVista);
+  if (activa === 'logros') activarLogrosDe(caja);
   try {
-    d = await leerFicha(quien);
+    await seguirFicha(quien, pintar, signal);
   } catch (error) {
     if (signal.aborted) return;
     if (AVISOS[error.codigo]) {
       el.innerHTML = aviso(...AVISOS[error.codigo], `<a class="va-btn" href="#ranking">Ver el ranking ${icono('ir')}</a>`);
       return;
     }
+    if (!error.codigo) throw error;
     el.innerHTML = aviso('alerta', 'No se pudo cargar este perfil', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-btn">Reintentar</button>');
     el.querySelector('button').onclick = () => jugador(el, { quien, vista }, usuario, signal);
-    return;
   }
-  if (signal.aborted) return;
-  const j = d.jugador;
-  const base = '#u/' + (j.alias ?? j.pid);
-  const pestanas = PESTANAS.filter(([id]) => id !== 'canal' || j.creador);
-  const activa = pestanas.some(([id]) => id === vista) ? vista : pestanas[0][0];
-  const mia = !!j.alias && usuario.datos?.ficha?.alias === j.alias;
-  el.innerHTML =
-    cabecera(j, { propia: mia }) +
-    tabs(pestanas.map(([id, ...resto]) => [`${base.slice(1)}/${id}`, ...resto]), `${base.slice(1)}/${activa}`, `Perfil de ${esc(j.nick)}`).replace('<nav', '<nav class="va-pf-nav"') +
-    `<div class="va-fi-vista">${VISTAS[activa](d, { base })}</div>`;
-  document.title = 'VANTS · ' + j.nick;
-  activarCabecera(el);
-  if (!mia) relacionar(el, j, usuario, signal);
-  activarClips(el);
-  if (activa === 'logros') activarLogrosDe(el);
-  el.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
