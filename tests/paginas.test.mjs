@@ -39,7 +39,7 @@ test('cada página se sirve en los dos dominios y con su título', async (t) => 
       assert.equal(html.match(/<header[\s\S]*?<\/header>/)[0], cabecera, 'todas tienen la misma cabecera: ' + ruta);
       if (!secciones) continue;
       assert.equal([...html.matchAll(/<h2 id="s\d+">/g)].length, secciones, ruta);
-      assert.match(html, /Última actualización: 9 de diciembre de 2026/, ruta);
+      assert.match(html, ruta === '/privacidad' ? /Última actualización: 24 de diciembre de 2026/ : /Última actualización: 9 de diciembre de 2026/, ruta);
       assert.match(html, /VANTS Group Limited/, ruta);
     }
     assert.equal((await pedir('https://vants.cc' + ruta, { method: 'HEAD' })).status, 200, ruta);

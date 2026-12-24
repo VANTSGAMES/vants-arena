@@ -30,8 +30,8 @@ const CON_SECCION = {
   '/youtube?estado=error&motivo=sin_canal': ['/perfil/creditos?youtube=error&motivo=sin_canal'],
   '/youtube?estado=error&motivo=error': ['/perfil/creditos?youtube=%3Cb%3E&motivo=%3Cb%3E'],
   '/#perfil/historial': ['/perfil/partidas'],
-  '/#configuracion': ['/perfil/ajustes'],
-  '/#configuracion/conexiones': ['/perfil/cuentas', '/es/settings/connections'],
+  '/#configuracion': ['/perfil/ajustes', '/configuracion'],
+  '/#configuracion/conexiones': ['/perfil/cuentas', '/cuentas', '/es/settings/connections'],
   // La vuelta de vincular una cuenta: Conexiones dice si salió bien o por qué no.
   '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
@@ -43,7 +43,9 @@ const CON_SECCION = {
   '/#planes?pago=hecho': ['/membresias?paid=pro', '/transacciones?paid=pase'],
   '/#planes?pago=cancelado': ['/membresias?paid=cancel', '/transacciones?paid=cancel'],
   '/#configuracion/plan': ['/transacciones'],
-  '/entrar': ['/registro', '/recuperar'],
+  '/entrar': ['/registro', '/recuperar', '/login'],
+  '/ui/vants-emblema-v.png': ['/favicon.ico'],
+  '/ui/vants-compartir.jpg': ['/og.png', '/img/og.jpg'],
   '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
   '/descargas': ['/descargar', '/apps', '/clipper', '/VANTSMovil.apk'],
   '/marcas': ['/patrocinadores', '/patrocinantes', '/patrocinio', '/sponsors', '/colabora', '/colaborar'],
@@ -126,5 +128,17 @@ test('el mapa del sitio y robots.txt son de la web nueva y no anuncian páginas 
   for (const d of direcciones) {
     const r = await e.mf.dispatchFetch(d, { redirect: 'manual' });
     assert.equal(r.status, 200, d);
+  }
+});
+
+test('la portada se puede encontrar en Google y lleva imagen al compartirla', async (t) => {
+  const { pedir } = await preparar(t);
+  const html = await (await pedir('https://vants.cc/')).text();
+  assert.doesNotMatch(html, /noindex/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/vants\.cc\/ui\/vants-compartir\.jpg">/);
+  for (const ruta of ['/ui/vants-compartir.jpg', '/apple-touch-icon.png']) {
+    const r = await pedir('https://vants.cc' + ruta);
+    assert.equal(r.status, 200, ruta);
+    assert.match(r.headers.get('content-type'), /^image\//, ruta);
   }
 });
