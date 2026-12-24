@@ -2,15 +2,9 @@ import { json } from "./http.js";
 
 // Ruta de salud de solo lectura de cada Worker enlazado (sacada de su propio código).
 const SERVICIOS = {
-  VANTS_WEB: "/api/health",        // vants
   VANTS_FN: "/salud",              // vants-functions
   VANTS_INT: "/salud",             // vants-integraciones
-  VANTS_TRACK: "/api/auth/me",     // vants-track (no tiene health; 401 sin cookie = vivo)
-  VANTS_RECURSOS: "/salud",        // vants-recursos
-  VANTS_BUS: "/health",            // vants-bus
-  VANTS_AI: "/healthz",            // vants-ai
-  VANTS_GATEWAY: "/healthz",       // vants-ai-gateway
-  VANTS_COMMAND: "/healthz",       // vants-command-preview
+  VANTS_BOT: "/salud",             // vantsbot
 };
 
 async function conteos(env) {

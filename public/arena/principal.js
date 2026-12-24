@@ -15,8 +15,9 @@ import { novedades } from './novedades.js';
 import { jugador, rutaJugador } from './jugador.js';
 import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
+import { barraMovil } from './movil.js';
 
-// Secciones de ejemplo de la demo que ya existen de verdad en otra dirección.
+// Secciones de ejemplo de la demo compilada: van a la de verdad o, si no la hay, a Inicio, como cualquier dirección que no exista.
 const MUDADAS = {
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
@@ -25,6 +26,7 @@ const MUDADAS = {
   'perfil/rango': 'perfil/analisis',
   reportes: 'soporte?disputa',
   pases: 'planes',
+  tienda: 'planes',
 };
 
 const estilos = document.createElement('link');
@@ -58,6 +60,7 @@ export function iniciar(datos) {
   comunidad(usuario, prefs);
   tarjetas(usuario);
   buscador();
+  const marcarBarra = barraMovil(usuario);
 
   let anterior;
   function rutaActual() {
@@ -80,11 +83,12 @@ export function iniciar(datos) {
     const ficha = rutaJugador(ruta);
     const propia =
       clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || !!ficha || rutasCuenta.includes(ruta);
+    if (!propia) return location.replace('#inicio');
     page.replaceChildren();
-    page.hidden = !propia;
-    root.classList.toggle('va-open', propia);
+    page.hidden = false;
+    root.classList.add('va-open');
     page.dataset.route = ruta;
-    if (!propia) return;
+    marcarBarra(ruta);
     if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (conectar) jugarSinSesion(page);
     else if (cola) jugar(page, usuario, anterior.signal);

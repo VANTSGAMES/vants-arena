@@ -3,7 +3,7 @@
 //   /jugadores de vants-integraciones: evalúa a cada jugador (unos 14 s sin caché) y trae XP antigua.
 // - directos: canales de Twitch y Kick de la comunidad (vants-integraciones /directos).
 // - jugadas: clips públicos de la comunidad (/clips/comunidad) y, detrás, los últimos vídeos del
-//   YouTube oficial de VANTS (Worker antiguo, /api/youtube/ultimos), como hace la web antigua.
+//   YouTube oficial de VANTS (/api/youtube/ultimos).
 // El ranking y los torneos tienen sus rutas. No se pasan cookies, cabeceras ni parámetros del cliente.
 import { json } from "./http.js";
 
@@ -101,7 +101,7 @@ export async function leerInicio(env) {
     contarCuentas(env.DB),
     leer(env.VANTS_INT, "https://int.vants.cc/directos"),
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
-    leer(env.VANTS_WEB, "https://vants.cc/api/youtube/ultimos"),
+    leer(env.VANTS_INT, "https://vants.cc/api/youtube/ultimos"),
   ]);
   if (jugadores === null && !directos && !clips && !youtube) {
     return json({ ok: false, error: "servicio_no_disponible" }, 503);

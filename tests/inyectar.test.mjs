@@ -16,7 +16,7 @@ test('inserción de arena-sesion.js en la demo', async (t) => {
     const html = await r.text();
     assert.equal(veces(html, 'arena-sesion.js'), 1);
     assert.match(html, /<script src="\/arena-sesion.js" defer><\/script><\/head>/);
-    assert.ok(html.includes('<title>VANTS Arena · Preview 2027</title>'));
+    assert.ok(html.includes('<title>VANTS · Compite en CS2 y VALORANT</title>'));
     assert.equal(html.replace('<script src="/arena-sesion.js" defer></script>', ''), original);
   });
 

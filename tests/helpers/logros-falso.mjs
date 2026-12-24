@@ -28,7 +28,6 @@ export function montarLogros(int, inicial = {}) {
       '/perfil/publico': { banner: null, redes: { twitch: 'feis', x: 'feis' } },
       ['/u/' + PID]: { perfil: { pid: PID, nick: 'feis', desde: '2024-06-01 10:00:00' } },
       '/mis-inscripciones': { inscripciones: [] },
-      '/mis-torneos': { torneos: [{ slug: 'copa-mia', estado: 'finished' }, { slug: 'otra', estado: 'pendiente' }] },
     },
     vinculos: [{ platform: 'faceit', handle: 'feis' }, { platform: 'discord', handle: 'feis' }, { platform: 'steam', handle: 'feis' }],
     cuadros: {}, // torneo -> respuesta de /api/torneos/bracket

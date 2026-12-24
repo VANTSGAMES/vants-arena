@@ -1,5 +1,5 @@
 // GET /api/arena/equipos: los equipos reales de VANTS para la vista de Equipos.
-// - La lista sale de /api/teams del Worker antiguo (VANTS_WEB), sin los de demostración.
+// - La lista sale de /api/teams del vants-integraciones, sin los de demostración.
 // - La plantilla de cada equipo sale de /api/teams/<slug> (nombre, rol y país) y se completa con
 //   /int/equipos/<slug> de vants-integraciones (foto y nivel de FACEIT de los miembros).
 // - Solo los campos que se pintan: sin identificadores internos, slugs de jugador ni países escritos
@@ -70,7 +70,7 @@ async function entorno(t, opciones = {}) {
   const e = await crearEntorno({
     ...opciones,
     int: { fetch: (request) => s.int(request) },
-    bindings: { VANTS_WEB: (request) => s.web(request) },
+    bindings: { PLATAFORMA: (request) => s.web(request) },
   });
   t.after(() => e.dispose());
   return { e, s };

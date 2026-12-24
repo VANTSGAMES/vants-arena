@@ -15,6 +15,9 @@ export function esc(value) {
 
 const trazos = {
   usuario: 'M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  casa: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  noticias: 'M7 4h14v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h4z M7 4v14a2 2 0 0 1-2 2 M11 8h6v4h-6z M11 16h6',
   grupo:
     'M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6m1 4q4 0 4 6',
   chat: 'M3 5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H8l-5 4Z',

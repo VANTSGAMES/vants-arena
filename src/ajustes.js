@@ -2,7 +2,7 @@
 // GET: si la foto la subiste tú y qué redes has puesto (null si su servicio no responde).
 // POST /<acción>: nombre, foto y redes.
 //
-// El nombre lo guarda el Worker `vants` (vants-db, de donde lo leen los equipos, los torneos y el ranking) y, si lo
+// El nombre lo guarda vants-integraciones (vants-db, de donde lo leen los equipos, los torneos y el ranking) y, si lo
 // acepta, Arena actualiza el suyo (arena_profiles). La foto y las redes las guarda vants-integraciones. Cada
 // servicio valida la sesión; aquí se filtra lo que entra y lo que sale.
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
@@ -13,7 +13,7 @@ import { fotoVisible, identidadVisible, jugadorConSesion, leerFoto } from "./yo.
 
 const FOTO = "https://int.vants.cc/perfil/foto";
 const PUBLICO = "https://int.vants.cc/perfil/publico";
-const NOMBRE = /^[A-Za-z0-9_.-]{3,20}$/; // la misma regla que el Worker `vants`
+const NOMBRE = /^[A-Za-z0-9_.-]{3,20}$/; // la misma regla que vants-integraciones
 const FOTO_MAX = 400_000; // caracteres en base64, el tope de vants-integraciones
 const USUARIO = /^@?[\p{L}\p{N}_.-]{1,60}$/u;
 const REDES = {
@@ -43,7 +43,7 @@ function redValida(clave, valor) {
 async function guardarNombre(env, request, sub, nombre) {
   if (await nombreCogido(env, sub, nombre)) fallo(409, "nick_ocupado");
   const ip = request.headers.get("CF-Connecting-IP");
-  await pedirServicio(env.VANTS_WEB, "https://vants.cc/api/account/perfil", request, {
+  await pedirServicio(env.VANTS_INT, "https://vants.cc/api/account/perfil", request, {
     cuerpo: { nickname: nombre },
     errores: ["nick_invalido", "nick_ocupado"],
     // Solo admite el origen de VANTS, y limita por IP: sin ella todos los jugadores compartirían el límite.

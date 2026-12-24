@@ -10,7 +10,7 @@ export const PID_DUENO = await sha16(DUENO.sub);
 export const CUARTO = { sub: 'google-oauth2|444', name: 'Cuarto' };
 export const EQUIPO = 'equipo-los-v';
 
-// La ficha publicada del equipo (Worker `vants`): de ahí sale su bandera.
+// La ficha publicada del equipo (vants-integraciones): de ahí sale su bandera.
 export const equipoPublicado = {
   fetch: async (request) =>
     new URL(request.url).pathname === '/api/teams/los-v'

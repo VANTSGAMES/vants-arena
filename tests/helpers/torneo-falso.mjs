@@ -1,8 +1,7 @@
-// Dobles para la ficha de un torneo, la inscripción y las propuestas, con las reglas y los errores de los servicios:
-// - Worker `vants`: /api/tournaments/<slug>, /api/torneos/bracket, /api/matches y /api/torneos/inscribir.
-// - vants-integraciones: /mis-inscripciones, /mis-equipos, /membresia, /torneos/crear y /email/inscripcion (sobre crearIntFalso()).
+// Dobles para la ficha de un torneo y la inscripción, con las reglas y los errores de los servicios:
+// - Plataforma de vants-integraciones: /api/tournaments/<slug>, /api/torneos/bracket, /api/matches y /api/torneos/inscribir.
+// - vants-integraciones: /mis-inscripciones, /mis-equipos y /email/inscripcion (sobre crearIntFalso()).
 import { Response } from 'miniflare';
-import { montarSoporte } from './soporte-falso.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status });
 
@@ -29,35 +28,24 @@ export function montarTorneos(int, inicial = {}) {
     torneos: [torneo(), torneo({ slug: 'de-ejemplo', is_demo: true }), torneo({ slug: 'sin-aprobar', estado: 'pendiente' })],
     equipos: [equipo(1), equipo(2), equipo(3, { status: 'pendiente' })],
     cuadro: [], partidos: [],
-    inscripciones: [], misEquipos: [], plan: true,
-    // En false, la base no acepta la propuesta y el servicio responde datos_invalidos (pasó hasta el 22/12/2026).
-    admitePropuestas: true,
-    baneado: false, cae: new Set(), pedidas: [], correos: [], propuestas: [],
+    inscripciones: [], misEquipos: [],
+    baneado: false, cae: new Set(), pedidas: [], correos: [],
     ...inicial,
   };
-  estado.soporte = montarSoporte(int);
-  const conSoporte = int.fetch;
+  const deInt = int.fetch;
   const usuario = async (request) => {
-    const r = await conSoporte(new Request(new URL('/auth/me', request.url), { headers: { authorization: request.headers.get('authorization') || '' } }));
+    const r = await deInt(new Request(new URL('/auth/me', request.url), { headers: { authorization: request.headers.get('authorization') || '' } }));
     return r.status === 200 ? (await r.json()).user : null;
   };
   const propias = {
     'GET /mis-inscripciones': () => json({ ok: true, inscripciones: estado.inscripciones }),
     'GET /mis-equipos': () => json({ ok: true, equipos: estado.misEquipos }),
-    'GET /membresia': () => json({ ok: true, plan: estado.plan ? 'pro' : null, planes: estado.plan ? ['pro'] : [], activo: estado.plan }),
-    'GET /mis-torneos': () => json({ ok: true, torneos: estado.propuestas }),
     'POST /email/inscripcion': (c) => { estado.correos.push(c); return json({ ok: true }); },
-    'POST /torneos/crear': (c) => {
-      if (!estado.plan) return json({ ok: false, error: 'sin_plan' }, 403);
-      if (!estado.admitePropuestas) return json({ ok: false, error: 'datos_invalidos' }, 400);
-      estado.propuestas.push({ slug: 'copa-nueva', nombre: c.nombre, juego: c.juego, estado: 'pendiente', creado: '2026-12-22 10:00:00' });
-      return json({ ok: true, slug: 'copa-nueva' });
-    },
   };
   int.fetch = async (request) => {
     const { pathname } = new URL(request.url);
     const clave = `${request.method} ${pathname}`;
-    if (!Object.hasOwn(propias, clave)) return conSoporte(request);
+    if (!Object.hasOwn(propias, clave)) return deInt(request);
     const cuerpo = request.method === 'POST' ? await request.clone().json() : null;
     estado.pedidas.push([clave, cuerpo]);
     if (estado.cae.has(pathname)) return new Response('caído', { status: 502 });

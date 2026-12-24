@@ -15,9 +15,9 @@ const CATALOGO = [
   { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', bono: 10, tope: 100,
     da: ['Jugar, torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
   { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], bono: 20, tope: 500, clips: 3,
-    da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo PRO en tu perfil'] },
+    da: ['Todo lo de Gratis', 'Distintivo PRO en tu perfil'] },
   { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], bono: 35, tope: 1000, clips: 6,
-    da: ['Todo lo de Gratis', 'Propón torneos al equipo de VANTS', 'Distintivo CREATOR en tu perfil'] },
+    da: ['Todo lo de Gratis', 'Distintivo CREATOR en tu perfil'] },
 ];
 const PAGO = {
   hecho: 'Pago recibido. Tu plan aparecerá aquí en unos segundos. Si en unos minutos no lo ves, escribe a soporte.',
@@ -74,7 +74,7 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
 export function planes(page, usuario, signal) {
   page.innerHTML = `<section class="va-pl">
     <div class="va-tn-cabeza"><span class="va-tn-insignia">${icono('medalla')}</span><div><p>VANTS Arena</p><h1>Planes</h1></div></div>
-    <p class="va-pl-entrada">Competir en VANTS es gratis. Un plan te da más créditos cada día y te deja proponer tus propios torneos.</p>
+    <p class="va-pl-entrada">Competir en VANTS es gratis. Un plan te da más créditos cada día y clips de tus partidas de CS2.</p>
     <p class="va-pl-pago" role="status"></p>
     <div class="va-pl-tuyo" data-tuyo role="status" hidden></div>
     <p class="va-pl-nota" role="note">Pagas en la página segura de Stripe. PRO y CREATOR se renuevan solos cada mes o cada año hasta que pidas cancelar <a href="#soporte?pagos">escribiendo a soporte</a>. Gratis no se paga nunca.</p>

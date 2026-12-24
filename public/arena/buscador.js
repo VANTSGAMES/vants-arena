@@ -7,7 +7,6 @@ const SECCIONES = [
   ['Jugar', 'cs2/play', 'play'],
   ['Ranking', 'ranking', 'datos'],
   ['Torneos', 'torneos', 'medalla'],
-  ['Proponer un torneo', 'torneos?proponer', 'medalla'],
   ['Equipos', 'equipos', 'seguridad'],
   ['Mis equipos', 'equipos?mios', 'seguridad'],
   ['Highlights', 'cs2/clips', 'clips'],
@@ -138,12 +137,10 @@ export function abrirBuscador() {
 // El botón «Buscar» de la barra y Ctrl K, que la demo usa para el suyo.
 export function buscador() {
   document.addEventListener('click', (e) => {
-    const suyo = e.target.closest?.('[data-buscar], button.lookup') ?? (e.target.closest?.('#root button')?.textContent.trim() === 'Buscar' && !e.target.closest('#va-page') ? e.target : null);
-    if (!suyo) return;
+    if (!e.target.closest?.('[data-buscar], button.lookup')) return;
     e.preventDefault();
     e.stopPropagation();
-    // El menú del móvil es un diálogo de la demo: se cierra antes.
-    document.querySelector('dialog[open]:not(.va)')?.querySelector('[aria-label="Cerrar"]')?.click();
+    document.getElementById('va-menu')?.close();
     abrirBuscador();
   }, true);
   window.addEventListener('keydown', (e) => {

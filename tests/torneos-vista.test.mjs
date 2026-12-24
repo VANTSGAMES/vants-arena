@@ -1,6 +1,6 @@
 // La sección Torneos de Arena muestra los torneos publicados de verdad (GET /api/arena/torneos)
-// con la forma de la web de referencia: cabecera, banner para creadores, pestañas Descubrir /
-// Mis torneos / Finalizados, filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión.
+// con la forma de la web de referencia: cabecera, pestañas Descubrir / Mis torneos / Finalizados,
+// filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Los publica VANTS: aquí no se crean ni se proponen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -27,7 +27,6 @@ const datosIniciales = () => ({
   },
   inscripciones: [{ slug: 'copa-cs2-enero', torneo: 'Copa CS2 de enero', name: '<i>Los Prueba</i>', tag: 'LP',
     status: 'confirmado', estado: 'upcoming', game_slug: 'cs2', starts_at: '2027-01-16T20:00:00Z' }],
-  propuestos: [{ slug: 'copa-de-mi-canal', nombre: 'Copa de mi canal', juego: 'cs2', estado: 'pendiente' }],
   falla: false,
 });
 
@@ -38,7 +37,6 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
     if (ruta === '/mis-inscripciones') return Response.json({ ok: true, inscripciones: datos.inscripciones });
-    if (ruta === '/mis-torneos') return Response.json({ ok: true, torneos: datos.propuestos });
     return original(request);
   };
   const antiguo = (request) => {
@@ -48,7 +46,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
     if (datos.falla) return new Response('caído', { status: 502 });
     return Response.json({ ok: true, data: { pag: 1, total: items.length, items } });
   };
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: antiguo } });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
   t.after(() => browser.close());
@@ -74,7 +72,6 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los torneos de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Torneos de VANTS');
   assert.equal(await page.title(), 'VANTS · Torneos de VANTS');
-  assert.equal(await vista.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '#torneos?proponer');
 
   const pestanas = vista.getByRole('tab');
   assert.deepEqual((await pestanas.allTextContents()).map((s) => s.trim()), ['Descubrir', 'Mis torneos', 'Finalizados']);
@@ -92,6 +89,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.match(await copa.innerText(), /16 equipos/);
   assert.equal(await copa.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.doesNotMatch(await vista.innerText(), /VANTS Valorant Open|CS2 Masters|Fortnite|30 duelos|USDC|overskill/i);
+  assert.doesNotMatch(await vista.innerText(), /prop[oó]n|organiza|crear torneo/i, 'los torneos los publica VANTS');
 
   // Filtro por juego.
   await vista.getByRole('button', { name: 'VALORANT', exact: true }).click();
@@ -115,7 +113,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.deepEqual(errores, []);
 });
 
-test('con sesión, «Mis torneos» lista inscripciones y torneos propuestos', async (t) => {
+test('con sesión, «Mis torneos» lista tus inscripciones', async (t) => {
   const { vista, errores } = await preparar(t, { sesion: true });
   await vista.getByRole('tab', { name: 'Mis torneos' }).click();
   const panel = vista.getByRole('tabpanel');
@@ -124,10 +122,6 @@ test('con sesión, «Mis torneos» lista inscripciones y torneos propuestos', as
   assert.match(await inscripcion.innerText(), /Copa CS2 de enero[\s\S]*<i>Los Prueba<\/i> \[LP\][\s\S]*Confirmada/);
   assert.equal(await inscripcion.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.equal(await inscripcion.locator('i', { hasText: 'Los Prueba' }).count(), 0, 'el nombre del equipo es texto');
-  const propuesto = panel.locator('[data-lista="propuestos"][aria-busy="false"] li').first();
-  await propuesto.waitFor();
-  assert.match(await propuesto.innerText(), /Copa de mi canal[\s\S]*En revisión/);
-  assert.equal(await propuesto.locator('a').count(), 0, 'un torneo en revisión todavía no tiene página');
   assert.deepEqual(errores, []);
 });
 
@@ -171,7 +165,10 @@ test('la dirección puede abrir una pestaña: #torneos?mios y #torneos?finalizad
   await page.goto(page.url().split('#')[0] + '#torneos?mios');
   await vista.getByText('Entra para ver tus torneos').waitFor();
   assert.match(await elegida.innerText(), /^mis torneos$/i);
-  await page.goto(page.url().split('#')[0] + '#torneos?Otra=cosa');
-  await vista.getByText('Copa CS2 de enero').waitFor();
-  assert.match(await elegida.innerText(), /^descubrir$/i);
+  // «Proponer torneo» ya no existe: su dirección, que sigue en enlaces guardados, abre la lista.
+  for (const vieja of ['Otra=cosa', 'proponer']) {
+    await page.goto(page.url().split('#')[0] + '#torneos?' + vieja);
+    await vista.getByText('Copa CS2 de enero').waitFor();
+    assert.match(await elegida.innerText(), /^descubrir$/i);
+  }
 });

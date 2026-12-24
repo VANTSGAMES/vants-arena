@@ -12,7 +12,7 @@ const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email_verified: 
 async function preparar(t, inicial) {
   const int = crearIntFalso();
   const estado = montarLogros(int, inicial);
-  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
+  const e = await crearEntorno({ int, plataforma: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
   t.after(() => e.dispose());
   async function jugador(user = JHOAN) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });
@@ -57,7 +57,6 @@ test('la primera vez cuenta lo que ya has jugado: FACEIT, tu cuenta y tus conexi
   assert.equal(d.logros.plantilla.nivel, 1);
   assert.equal(d.logros['en-el-archivo'].valor, 2);
   assert.equal(d.logros['con-premio'].valor, 1);
-  assert.equal(d.logros['monta-fiesta'].valor, 1);
   assert.equal(d.logros['a-cero'].valor, 1); // 13-0 en Nuke
   assert.equal(d.logros.estreno.nivel, 1);
   assert.equal(d.logros['todo-primeros'].nivel, 1);

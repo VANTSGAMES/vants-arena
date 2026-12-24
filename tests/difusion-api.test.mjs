@@ -14,7 +14,7 @@ async function preparar(t, { difusion, torneos, bindings } = {}) {
   const int = crearIntFalso();
   const copa = montarTorneos(int, torneos);
   const estado = montarDifusion(int, difusion);
-  const e = await crearEntorno({ int, legado: { fetch: copa.vants }, bindings, entrada: 'tests/helpers/revisor-prueba.js' });
+  const e = await crearEntorno({ int, plataforma: { fetch: copa.vants }, bindings, entrada: 'tests/helpers/revisor-prueba.js' });
   t.after(() => e.dispose());
   async function jugador(user = JHOAN, cabeceras = {}) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });

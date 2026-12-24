@@ -23,7 +23,7 @@ La entrada de producción es `src/vants-web.js` (`wrangler.toml` → `main`). Pr
 
 Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 
-1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/legado.js`).
+1. `www.vants.cc/...` → 301 a `https://vants.cc/...` (`src/antiguas.js`).
 2. `/auth/*` → `vants-integraciones` por service binding, tal cual (`src/auth-proxy.js`). Login real con Google, Discord, Steam y email.
    `POST /auth/refresh` lleva un margen de un minuto (`src/renovar.js`): si el navegador corta la respuesta al recargar,
    repite un pase ya gastado y el servicio cerraría todas las sesiones del jugador; con el margen recibe la misma
@@ -39,11 +39,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    cantidades son una propuesta) a los tres primeros
    con tres rivales distintos (`RIVALES`; el resultado lo apunta un solo jugador). Al cerrar la semana, la primera visita al
    ranking pide el abono a `vants-integraciones` (`https://interno/premios/carrera`, solo por Service Binding), que paga cada
-   puesto una sola vez; lo pagado queda en `arena_carrera_pagos`. Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` del Worker `vants` por `VANTS_WEB` (próximos, en curso y
+   puesto una sola vez; lo pagado queda en `arena_carrera_pagos`. Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` de `vants-integraciones` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
-   de la comunidad, y del Worker `vants` los últimos vídeos del YouTube de VANTS (si no hay clips). Los
-   equipos leen `/api/teams` y `/api/teams/<slug>` de `vants` y `/int/equipos/<slug>` de `vants-integraciones`
+   de la comunidad, y también los últimos vídeos del YouTube de VANTS (si no hay clips). Los
+   equipos leen `/api/teams` y `/api/teams/<slug>` y `/int/equipos/<slug>` de `vants-integraciones`
    (foto y nivel de FACEIT); el logo se sirve desde `vants.cc/int`. Los highlights son los clips públicos que
    sube la comunidad (`/clips/comunidad` de `vants-integraciones`; el vídeo y la portada se sirven desde `/int`
    y solo si son archivos de VANTS) y, detrás, los últimos vídeos del YouTube de VANTS. Las recompensas son
@@ -79,10 +79,10 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Soporte (`src/soporte.js`): `GET /api/arena/soporte` (tus consultas y su estado) y `POST /api/arena/soporte/enviar`. Las
    guarda `vants-integraciones` (`/soporte`), que avisa al equipo en Discord y admite 5 al día por jugador.
    Torneos (`src/torneo.js`): `GET /api/arena/torneos/<slug>` es la ficha pública (datos, equipos confirmados, cuadro y
-   partidos, sin capitanes ni identificadores) y `/api/arena/competir` lo de cada jugador: GET (inscripciones, equipos y si
-   tiene plan) y `POST /inscribir` y `/proponer`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o
-   tiene plazas, así que se comprueba aquí. Las propuestas quedan en revisión y se aprueban en `/publicar`; si el servicio no
-   puede guardar una, va al equipo como consulta de soporte (`docs/web-anterior.md`).
+   partidos, sin capitanes ni identificadores) y `/api/arena/competir` lo de cada jugador: GET (inscripciones y equipos) y
+   `POST /inscribir`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o tiene plazas, así que se
+   comprueba aquí. Los torneos los publica VANTS y nadie más: «Proponer torneo» se retiró por decisión del propietario
+   (24/12/2026) y no debe volver a la web.
    Difusión (`src/difusion.js` y `src/difusiones.js`): el jugador la abre cuando va a emitir en Twitch o Kick.
    `GET /api/arena/difusion` y `POST /abrir`, `/cerrar`, `/overlay` y `/entendido`, con sesión; `GET /api/arena/overlay/<clave>`,
    sin ella, es lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
@@ -104,8 +104,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    tiene todos los planes y modera el chat. No se usan `/rol` ni el `fundador` de `vants-integraciones`, que valen también para quien
    comparte un vínculo con ella. Por lo mismo cada cuenta tiene su ficha (`pid` = huella de su `sub`) y nunca la de otra.
    **Un nombre es de quien lo tiene** (`arena_profiles`): no se repite, ni con otras mayúsculas, y los parecidos a FE1SS son del dueño.
-   Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`). El campeón y los equipos de cada
-   copa terminada se guardan en `arena_copas`.
+   Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`).
    Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
    /enviar`, `/borrar`, `/denunciar`, `/bloquear`, `/leido`, `/moderar` y `/entrada`, con sesión. Canales: `es` y `en`, de todos,
    y `equipo-<slug>`, solo de sus jugadores (lo dice `/mis-equipos` en cada petición), y `privado-<pid>-<pid>`, entre dos amigos. Los mensajes se guardan en D1
@@ -136,8 +135,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
    Antes de todo eso, en GET y HEAD: las direcciones de la referencia (`/es/...`, mapa `enlaces`) y las de la web
    anterior que ya tienen sección (`/torneos`, `/ranking`, `/equipos`, `/noticias`, `/registro`..., `src/antiguas.js`)
-   redirigen con 302 a su sección. Lo que falta por portar, y desde dónde se abre, está en `docs/web-anterior.md`:
-   al portar algo se quita de esa lista y su dirección pasa a `src/antiguas.js`.
+   redirigen con 302 a su sección.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
    `arena-sesion.js`, `ui/...`) en GET/HEAD. `/entrar?volver=/#seccion` vuelve a esa sección al terminar (solo
@@ -147,12 +145,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Riot (App ID 907444). Los textos legales son copia literal de los de la web anterior: solo los cambia el propietario.
    `robots.txt` y `sitemap.xml` son de la web nueva: en el mapa del sitio solo van páginas que responden 200.
    `sw.js` y `registerSW.js` retiran del navegador el service worker de la web anterior; no se instala ninguno.
-6. Todo lo demás → Worker `vants` por la binding `VANTS_WEB` (`src/legado.js`). Conserva el host
-   vants.cc y arena.vants.cc; cualquier otro pasa a vants.cc. Si `vants` falla: 502 `legado_no_disponible`.
+6. Todo lo demás → 404: la página `public/no-encontrada.html` en GET y HEAD, y JSON en lo demás. La web anterior (Worker
+   `vants`) ya no se usa: lo que usaban VANTS PC, Clipper y la app Android está en `vants-integraciones` (`src/plataforma.js`).
 
-Base de datos: D1 `vantsgg-data-v1` (binding `DB`, tablas `arena_*`). Bindings de servicio: `VANTS_WEB`
-(vants), `VANTS_FN`, `VANTS_INT`, `VANTS_TRACK`, `VANTS_RECURSOS`, `VANTS_BUS`, `VANTS_AI`,
-`VANTS_GATEWAY`, `VANTS_COMMAND` (ver `wrangler.toml`).
+Base de datos: D1 `vantsgg-data-v1` (binding `DB`, tablas `arena_*`). Bindings de servicio: `VANTS_FN`, `VANTS_INT`
+y `VANTS_BOT` (ver `wrangler.toml`).
 
 ## Comandos
 
@@ -174,9 +171,6 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
 ## Reglas que no se rompen
 
 - No borrar nunca las bases D1 `vants-arena-data-v1` ni `vantsgg-data-v1`.
-- No borrar el Worker `vants` sin confirmación explícita del propietario. Además tiene que cumplirse
-  todo esto: su API está portada a vants-web, las bindings repuntadas funcionan, y `vants-db`,
-  `vants-logros-db` y `CLIPS_KV` son accesibles desde vants-web o ya no hacen falta.
 - No borrar un Worker antes de mover su dominio y comprobar el nuevo destino.
 - No tocar los demás Workers (`vants-functions`, `vants-integraciones`, `vants-recursos`, `vants-track`,
   `vants-bus`, `vantsbot`, `vants-ai`, `vants-ai-gateway`, `vants-command-preview`,
@@ -207,9 +201,6 @@ despliegue con Workers Builds; cuenta, configuración, comunidad y Highlights (C
 entrada `src/vants-web.js` con la lista cerrada de rutas antiguas (PR #1 de Codex ampliado con las rutas en uso).
 
 Pendiente:
-- Portar a vants-web la API que hoy pasa por el puente a `vants`, por partes y con pruebas, para poder retirar `vants` más adelante.
-  En `vants`, `/api/articles/<slug>` está dentro de la rama de `/api/articles` y nunca se ejecuta: el cuerpo de los
-  anuncios no se puede leer hasta que esa ruta se arregle o se porte.
 - `vants-ai-gateway` vive en `feispla/vantscore` (`workers/gateway-prod`); su `wrangler.jsonc` ya dice
   `VANTS_WEB` → `vants-web` (feispla/vantscore#13). Los despliegues de vantscore desde GitHub fallan desde el
   17/12 sin desplegar nada: al del gateway le falta `zod` y al de `vants-ai` la carpeta `workers/command-preview/public`.
@@ -225,12 +216,13 @@ Pendiente:
     Logos, imágenes, textos y código son propios: no se copia nada de overskill. Las rutas ya siguen su forma
     (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
     Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
-    comunidad), cabecera y barra inferior del móvil, y pie para todos (`public/arena/invitado.js`,
-    `interfaz.css`, `html[data-va-sesion]`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
+    comunidad), cabecera del móvil y pie para todos (`public/arena/invitado.js`, `interfaz.css`, `html[data-va-sesion]`), y
+    la barra de abajo del móvil con su menú (`public/arena/movil.js`). De la demo compilada solo se usan la barra lateral y la
+    cabecera: su tienda, su carrito, su billetera, su menú y sus paneles internos están ocultos, y una dirección que no es de
+    una sección propia lleva a Inicio (`public/arena/principal.js`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2, rango de VALORANT, y Día y Semana con los puntos de Jugar (`#ranking?semana`). Torneos con datos reales
-    (`public/arena/torneos.js`): Descubrir, Mis torneos (inscripciones y torneos propuestos, recursos de
-    cuenta `inscripciones` y `propuestos`) y Finalizados; la ficha con su cuadro y la inscripción en
-    `#torneos?<slug>` (`torneo.js`) y «Proponer torneo» en `#torneos?proponer` (`proponer.js`). Inicio con datos reales
+    (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
+    cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
     (`public/arena/inicio.js`): cifras, modos, directos, la carrera de la semana (`carrera.js`), torneos,
     jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
@@ -248,7 +240,7 @@ Pendiente:
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
-    de lado a lado con foto, insignias, dirección, país, frase y redes, y las pestañas Canal (solo creadores: copas, clips,
+    de lado a lado con foto, insignias, dirección, país, frase y redes, y las pestañas Canal (solo creadores: clips,
     dónde emite y cómo juega), Resumen, Análisis, Historial, Highlights y Logros. Las vistas están en `ficha.js` (cabecera, Canal
     y Resumen), `ficha-analisis.js` y `ficha-historial.js`, con las piezas de `ficha-piezas.js`; `ficha-datos.js` pide los datos y
     cada vista se pinta primero con huecos, después con lo guardado y otra vez con lo nuevo, solo en los bloques que cambian

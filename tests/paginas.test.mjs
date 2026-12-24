@@ -1,8 +1,7 @@
 // Las páginas públicas de VANTS (textos legales, VANTS PC, Riot y Marcas) son de la web nueva: conservan su dirección,
-// que está en Google, en las aplicaciones y en la revisión de Riot, y ninguno de sus enlaces lleva a la anterior.
+// que está en Google, en las aplicaciones y en la revisión de Riot, y ninguno de sus enlaces está roto.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const PAGINAS = {
@@ -16,14 +15,13 @@ const PAGINAS = {
 const limpio = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 async function preparar(t) {
-  const legado = [];
-  const e = await crearEntorno({ web: true, legado: { fetch: (r) => { legado.push(new URL(r.url).pathname); return new Response('antigua'); } } });
+  const e = await crearEntorno({ web: true });
   t.after(() => e.dispose());
-  return { legado, pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
+  return { pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
 }
 
-test('cada página se sirve en los dos dominios, con su título y sin pasar por la web anterior', async (t) => {
-  const { legado, pedir } = await preparar(t);
+test('cada página se sirve en los dos dominios y con su título', async (t) => {
+  const { pedir } = await preparar(t);
   let cabecera;
   for (const [ruta, [titulo, secciones]] of Object.entries(PAGINAS)) {
     for (const host of ['vants.cc', 'arena.vants.cc']) {
@@ -46,11 +44,10 @@ test('cada página se sirve en los dos dominios, con su título y sin pasar por 
     }
     assert.equal((await pedir('https://vants.cc' + ruta, { method: 'HEAD' })).status, 200, ruta);
   }
-  assert.deepEqual(legado, []);
 });
 
-test('ningún enlace de estas páginas lleva a la web anterior ni a un ancla que no existe', async (t) => {
-  const { legado, pedir } = await preparar(t);
+test('ningún enlace de estas páginas lleva a una página ni a un ancla que no existe', async (t) => {
+  const { pedir } = await preparar(t);
   for (const ruta of Object.keys(PAGINAS)) {
     const html = await (await pedir('https://vants.cc' + ruta)).text();
     for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
@@ -67,7 +64,6 @@ test('ningún enlace de estas páginas lleva a la web anterior ni a un ancla que
       assert.equal((await pedir('https://vants.cc' + src)).status, 200, `${ruta} carga ${src}`);
     }
   }
-  assert.deepEqual(legado, []);
 });
 
 test('Riot: la página pública dice qué se lee, qué no y cómo se desconecta, también en inglés', async (t) => {

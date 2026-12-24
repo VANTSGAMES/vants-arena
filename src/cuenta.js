@@ -35,10 +35,6 @@ const recursos = new Map([
     ],
   ],
   [
-    'propuestos',
-    ['VANTS_INT', 'https://int.vants.cc/mis-torneos', 'torneos', ['slug', 'nombre', 'juego', 'estado', 'creado']],
-  ],
-  [
     'clips',
     [
       'VANTS_INT',

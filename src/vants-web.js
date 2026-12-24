@@ -1,6 +1,6 @@
 // Entrada de producción de vants-web (wrangler.toml → main). Filtra lo que no es de Arena y
-// delega el resto en la Arena de worker.js. Las rutas antiguas pasan solo si están en una
-// lista cerrada (SERVICIOS); lo que la web nueva no tiene sigue yendo al Worker `vants`.
+// delega el resto en la Arena de worker.js. Las rutas de los otros servicios pasan solo si están en
+// una lista cerrada (SERVICIOS).
 import arena from "./worker.js";
 import { json } from "./http.js";
 
@@ -29,22 +29,27 @@ const RUTA_INT = new RegExp("^/int/(?:" + PREFIJOS_INT.join("|") + ")(?:/[A-Za-z
 // Las validaciones de usuario, rol, firma y propiedad pertenecen al servicio original.
 const SERVICIOS = [
   {
-    binding: "VANTS_WEB", // Worker anterior «vants». No apuntar a vants-web.
+    // Torneos, equipos, nombre de la cuenta y clips de VANTS PC, Clipper y la app Android (src/plataforma.js de integraciones).
+    binding: "VANTS_INT",
     origen: "https://vants.cc",
     rutas: [
-      [/^\/api\/(?:games|matches|search|teams-live|en-vivo|torneos\/bracket|clips\/featured)$/, "GET"],
-      [/^\/api\/(?:tournaments|teams|players|articles)(?:\/[a-z0-9-]+)?$/, "GET"],
-      [/^\/api\/(?:twitch\/(?:juegos|directos|creadores)|faceit\/(?:usuario|historia)|youtube\/ultimos)$/, "GET"],
-      [/^\/api\/torneos-live\/sala\/[a-zA-Z0-9_-]{1,64}\/(?:ws|estado)$/, "GET"],
-      [/^\/api\/torneos\/(?:inscribir|gestionar)$/, "POST"],
+      [/^\/api\/(?:matches|torneos\/bracket)$/, "GET"],
+      [/^\/api\/(?:tournaments|teams)(?:\/[a-z0-9-]+)?$/, "GET"],
+      [/^\/api\/torneos\/inscribir$/, "POST"],
       [/^\/api\/account\/perfil$/, "GET, POST"],
-      [/^\/api\/account\/progreso$/, "GET"],
-      [/^\/(?:bot|clipper)\/salud$/, "GET"],
+      [/^\/clipper\/salud$/, "GET"],
       [/^\/clipper\/v1\/archivo\/[a-f0-9]{32}$/, "GET, HEAD"],
       [/^\/clipper\/v1\/mini\/[a-f0-9]{32}$/, "GET"],
       [/^\/clipper\/v1\/clips$/, "GET, PUT, POST"],
       [/^\/clipper\/v1\/clips\/[a-f0-9]{32}\/mini$/, "PUT, POST"],
     ],
+  },
+  {
+    // Los comandos del bot: Discord los manda a vants.cc/bot/ y vantsbot comprueba su firma.
+    binding: "VANTS_BOT",
+    origen: "https://bot.vants.cc",
+    quitar: "/bot",
+    rutas: [[/^\/bot\/$/, "POST"], [/^\/bot\/salud$/, "GET"]],
   },
   {
     binding: "VANTS_FN",
@@ -102,11 +107,7 @@ async function compatibilidad(request, url, env) {
     // reconstruir el cuerpo de una firma, un vídeo o una solicitud de renovación.
     const destino = origen + url.pathname.slice(quitar.length) + url.search;
     const entrada = new Request(request, { redirect: "manual" });
-    const respuesta = await env[binding].fetch(new Request(destino, entrada));
-    if (binding === "VANTS_WEB" && /^text\/html\b/i.test(respuesta.headers.get("content-type") || "")) {
-      return json({ ok: false, error: "respuesta_inesperada" }, 502);
-    }
-    return respuesta;
+    return await env[binding].fetch(new Request(destino, entrada));
   }
   return desconocida();
 }
@@ -158,8 +159,7 @@ export default {
         if (!metodos.split(", ").includes(request.method)) return metodoIncorrecto(metodos);
         return await arena.fetch(request, env, ctx);
       }
-      if (/^\/(?:api|int|fn|bot|clipper)(?:\/|$)/.test(pathname) && !pathname.startsWith("/api/arena/")) {
-        // arena.vants.cc también: las páginas de la web anterior que se abren allí llaman a esta API.
+      if (/^\/(?:(?:api|int|fn|bot)(?:\/|$)|clipper\/.)/.test(pathname) && !pathname.startsWith("/api/arena/")) {
         return prueba ? desconocida() : await compatibilidad(request, url, env);
       }
       return await arena.fetch(request, env, ctx);

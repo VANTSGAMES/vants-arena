@@ -65,7 +65,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
     }
     return new Response('ok');
   };
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: antiguo } });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
   t.after(() => browser.close());

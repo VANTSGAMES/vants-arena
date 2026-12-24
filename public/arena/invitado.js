@@ -49,8 +49,7 @@ const ENLACES = [
   ['Marcas', '/marcas'],
 ];
 
-// `demo`: dentro de Arena aún hay partes con datos de ejemplo y el pie lo avisa; las páginas públicas no las tienen.
-export function pie({ demo = true } = {}) {
+export function pie() {
   const f = document.createElement('footer');
   f.id = 'va-pie';
   f.className = 'va wrap';
@@ -65,7 +64,7 @@ export function pie({ demo = true } = {}) {
 </div>
 <nav class="va-pie-enlaces" aria-label="Enlaces de VANTS">${enlaces}</nav>
 <div class="va-pie-legal">
-  <p>© ${new Date().getFullYear()} VANTS. Todos los derechos reservados.${demo ? ' · Vista previa: algunos datos son de ejemplo.' : ''}</p>
+  <p>© ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
   <nav aria-label="Textos legales"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav>
 </div>`;
   return f;

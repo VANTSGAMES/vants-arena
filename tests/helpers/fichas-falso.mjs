@@ -36,13 +36,12 @@ export const RANGOS = [
 export function montarFichas(int, { inicial, perfil = PERFIL, membresia = { plan: null, activo: false } } = {}) {
   const estado = montarLogros(int, inicial);
   Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/membresia': membresia, '/allstar/comunidad': { clips: [DE_ALLSTAR] }, '/epic/rangos': { vinculada: true, rangos: RANGOS, error_rangos: null } });
-  estado.torneos = []; // los finalizados que publica `vants`
   const cuadros = estado.vants;
   estado.vants = async (request) => {
     const url = new URL(request.url);
     if (url.pathname !== '/api/tournaments') return cuadros(request);
     estado.pedidas.push(url.pathname + url.search);
-    return Response.json({ ok: true, data: { items: url.searchParams.get('estado') === 'archive' ? estado.torneos : [] } });
+    return Response.json({ ok: true, data: { items: [] } });
   };
   return estado;
 }

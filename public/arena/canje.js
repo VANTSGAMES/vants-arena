@@ -11,7 +11,7 @@ const mensaje = mensajes({
   codigo_agotado: 'Ese código ya se ha usado todas las veces que se podía.',
   ya_canjeado: 'Ya has canjeado este código con tu cuenta.',
   demasiados_intentos: 'Has probado demasiados códigos. Vuelve a intentarlo dentro de una hora.',
-  sin_perfil: 'Ese código es de la web anterior y aquí no se puede usar.',
+  sin_perfil: 'Ese código ya no se puede usar.',
 });
 // `avisar(texto)` escribe junto a la tarjeta; `alCambiar()` se llama cuando los créditos han cambiado.
 export function canje({ avisar, alCambiar }) {
@@ -30,7 +30,7 @@ export function canje({ avisar, alCambiar }) {
       hacer: async (campos) => {
         const { creditos } = await pedirArena('canje/codigo', { cuerpo: { codigo: campos.codigo } });
         if (creditos) alCambiar();
-        avisar(creditos ? `Código canjeado: +${entero(creditos)} créditos.` : 'Código canjeado. No daba créditos: su premio era de la web anterior.');
+        avisar(creditos ? `Código canjeado: +${entero(creditos)} créditos.` : 'Código canjeado. No daba créditos.');
       },
     });
   }

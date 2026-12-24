@@ -1,4 +1,4 @@
-// GET /api/arena/torneos/<slug>: la ficha de un torneo. /api/arena/competir: inscribirse y proponer un torneo.
+// GET /api/arena/torneos/<slug>: la ficha de un torneo. /api/arena/competir: inscribirse.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -10,7 +10,7 @@ const RUNA = { sub: 'google-oauth2|333', name: 'Runa' };
 async function preparar(t, inicial) {
   const int = crearIntFalso();
   const { estado, vants } = montarTorneos(int, inicial);
-  const e = await crearEntorno({ int, web: true, bindings: { VANTS_WEB: vants } });
+  const e = await crearEntorno({ int, web: true, bindings: { PLATAFORMA: vants } });
   t.after(() => e.dispose());
   let token;
   async function pedir(ruta, { sesion = false, cuerpo, metodo, host = 'vants.cc' } = {}) {
@@ -56,18 +56,16 @@ test('la ficha lleva el torneo, sus equipos, el cuadro y los partidos, sin nada 
     { a: 'Equipo 1', b: 'Equipo 2', puntosA: 13, puntosB: 2, estado: 'finished', empieza: '2027-01-16T20:00:00.000Z', mejorDe: 1 },
   ]);
   assert.doesNotMatch(r.texto, /Capitán|0000-4000|captain|source|is_demo|created_at/);
-  // El límite del Worker antiguo es por conexión: se le dice la del jugador.
+  // El límite de vants-integraciones es por conexión: se le dice la del jugador.
   assert.equal(hechas(estado, 'GET /api/torneos/bracket')[0][2]['cf-connecting-ip'], '203.0.113.7');
 });
 
-test('un torneo que no existe, de ejemplo o en revisión da 404; si el servicio falla, 503', async (t) => {
+test('un torneo que no existe, de ejemplo o sin publicar da 404; si el servicio falla, 503', async (t) => {
   const { estado, pedir } = await preparar(t);
-  for (const slug of ['no-esta', 'de-ejemplo', 'MAL', '..%2Fgames', 'a'.repeat(41)]) {
+  for (const slug of ['no-esta', 'de-ejemplo', 'sin-aprobar', 'MAL', '..%2Fgames', 'a'.repeat(41)]) {
     const r = await pedir('torneos/' + slug);
     assert.deepEqual([r.status, r.d.error], [404, 'torneo_no_existe'], slug);
   }
-  // Una propuesta que espera el visto bueno: se dice, pero sin ninguno de sus datos.
-  assert.deepEqual(await pedir('torneos/sin-aprobar').then((r) => [r.status, r.d]), [404, { ok: false, error: 'torneo_en_revision' }]);
   assert.equal(hechas(estado, 'GET /api/torneos/bracket').length, 0, 'sin torneo no se pide lo demás');
   estado.cae.add('/api/tournaments/copa-cs2-enero');
   assert.equal((await pedir('torneos/copa-cs2-enero')).status, 503);
@@ -77,7 +75,7 @@ test('un torneo que no existe, de ejemplo o en revisión da 404; si el servicio 
   assert.equal(r.d.equipos.length, 2, 'los confirmados vienen con la ficha');
 });
 
-test('competir: tus inscripciones, tus equipos y si puedes proponer', async (t) => {
+test('competir: tus inscripciones y tus equipos', async (t) => {
   const { estado, pedir } = await preparar(t, {
     inscripciones: [{ id: 'x', slug: 'copa-cs2-enero', name: 'Runas', tag: 'RUN', status: 'confirmado' }],
     misEquipos: [{ slug: 'runas', nombre: 'Runas', tag: 'RUN', juego: 'cs2', region: 'LATAM', capitan: true, codigo: 'ABCD2345',
@@ -85,12 +83,13 @@ test('competir: tus inscripciones, tus equipos y si puedes proponer', async (t) 
   });
   const r = await pedir('competir', { sesion: true });
   assert.deepEqual(r.d, { ok: true, inscripciones: [{ torneo: 'copa-cs2-enero', equipo: 'Runas', tag: 'RUN', estado: 'confirmado' }],
-    equipos: [{ nombre: 'Runas', tag: 'RUN', juego: 'cs2', region: 'LATAM', capitan: 'Runa' }], plan: true });
-  estado.cae = new Set(['/membresia', '/mis-equipos']);
+    equipos: [{ nombre: 'Runas', tag: 'RUN', juego: 'cs2', region: 'LATAM', capitan: 'Runa' }] });
+  estado.cae = new Set(['/mis-equipos']);
   const parcial = await pedir('competir', { sesion: true });
-  assert.deepEqual([parcial.d.equipos, parcial.d.plan, parcial.d.inscripciones.length], [null, null, 1], 'lo que falla va a null');
+  assert.deepEqual([parcial.d.equipos, parcial.d.inscripciones.length], [null, 1], 'lo que falla va a null');
   assert.deepEqual([(await pedir('competir')).status, (await pedir('competir/inscribir', { cuerpo: {} })).status], [401, 401]);
-  assert.equal((await pedir('competir/borrar', { sesion: true, cuerpo: {} })).status, 404);
+  // Los torneos los publica VANTS: no hay acción para crearlos ni proponerlos.
+  for (const otra of ['borrar', 'proponer', 'crear']) assert.equal((await pedir('competir/' + otra, { sesion: true, cuerpo: {} })).status, 404, otra);
 });
 
 const INSCRIPCION = { torneo: 'copa-cs2-enero', equipo: ' Runas del Sur ', tag: 'run', capitan: 'Runa', region: 'LATAM' };
@@ -123,7 +122,7 @@ test('no se puede inscribir en un torneo cerrado, lleno o que no existe, ni con 
   assert.deepEqual(await error({ tag: 'RU-N' }), [400, 'tag_invalido']);
   assert.deepEqual(await error({ capitan: ' ' }), [400, 'capitan_invalido']);
   assert.deepEqual(await error({ torneo: 'no-esta' }), [404, 'torneo_no_existe']);
-  assert.deepEqual(await error({ torneo: 'sin-aprobar' }), [404, 'torneo_en_revision']);
+  assert.deepEqual(await error({ torneo: 'sin-aprobar' }), [404, 'torneo_no_existe']);
   estado.torneos.push(torneo({ slug: 'en-marcha', estado: 'ongoing' }), torneo({ slug: 'lleno', max_teams: 2 }));
   assert.deepEqual(await error({ torneo: 'en-marcha' }), [409, 'inscripciones_cerradas']);
   assert.deepEqual(await error({ torneo: 'lleno' }), [409, 'torneo_lleno']);
@@ -133,41 +132,4 @@ test('no se puede inscribir en un torneo cerrado, lleno o que no existe, ni con 
   assert.deepEqual(await error({}), [403, 'cuenta_bloqueada_anticheat']);
   estado.cae.add('/mis-inscripciones');
   assert.deepEqual(await error({}), [503, 'servicio_no_disponible'], 'sin saber si ya lo estás no se inscribe dos veces');
-});
-
-const PROPUESTA = { nombre: 'Copa de Runa', juego: 'cs2', formato: 'Doble eliminación', region: 'LATAM', plazas: 16, premio: '100 USD', inicio: '2027-02-01T20:00:00.000Z', reglas: 'BO1\nSin trampas' };
-
-test('proponer un torneo lo manda a revisión', async (t) => {
-  const { estado, pedir } = await preparar(t);
-  const r = await pedir('competir/proponer', { sesion: true, cuerpo: PROPUESTA });
-  assert.deepEqual([r.status, r.d], [200, { ok: true, via: 'revision' }]);
-  assert.deepEqual(hechas(estado, 'POST /torneos/crear')[0][1], PROPUESTA);
-  assert.equal(estado.soporte.enviadas.length, 0);
-});
-
-test('si la tabla de torneos no admite propuestas, llega al equipo como consulta de soporte', async (t) => {
-  const { estado, pedir } = await preparar(t, { admitePropuestas: false });
-  const r = await pedir('competir/proponer', { sesion: true, cuerpo: { ...PROPUESTA, reglas: 'x'.repeat(2000) } });
-  assert.deepEqual([r.status, r.d], [200, { ok: true, via: 'soporte', id: 'VNT-100001' }]);
-  const [c] = estado.soporte.enviadas;
-  assert.deepEqual([c.categoria, c.asunto], ['Torneos y equipos', 'Propuesta de torneo: Copa de Runa']);
-  assert.ok(c.mensaje.length <= 1200, 'cabe en una consulta');
-  for (const dato of [/Juego: CS2/, /Formato: Doble eliminación/, /Región: LATAM/, /Equipos: 16/, /Premio: 100 USD/, /Inicio: 2027-02-01 20:00 UTC/, /Reglas: x+…$/]) assert.match(c.mensaje, dato);
-  estado.soporte.rechazo = ['demasiadas_consultas', 429];
-  assert.deepEqual((await pedir('competir/proponer', { sesion: true, cuerpo: PROPUESTA })).d.error, 'demasiadas_consultas');
-});
-
-test('una propuesta sin plan o con datos que no valen se para', async (t) => {
-  const { estado, pedir } = await preparar(t, { plan: false });
-  const error = async (cambios) => (await pedir('competir/proponer', { sesion: true, cuerpo: { ...PROPUESTA, ...cambios } })).d.error;
-  assert.equal(await error({ nombre: 'ab' }), 'nombre_invalido');
-  assert.equal(await error({ juego: 'parchis' }), 'juego_invalido');
-  assert.equal(await error({ formato: 'Otro' }), 'datos_invalidos');
-  assert.equal(await error({ region: 'Marte' }), 'datos_invalidos');
-  assert.equal(await error({ plazas: 7 }), 'datos_invalidos');
-  assert.equal(await error({ inicio: 'mañana' }), 'fecha_invalida');
-  assert.equal(await error({ inicio: '2020-01-01T00:00:00Z' }), 'fecha_invalida');
-  assert.equal(hechas(estado, 'POST /torneos/crear').length, 0);
-  assert.equal(await error({}), 'sin_plan');
-  assert.equal(estado.soporte.enviadas.length, 0, 'sin plan no se manda como consulta');
 });

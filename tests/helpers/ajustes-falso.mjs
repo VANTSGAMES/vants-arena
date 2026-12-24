@@ -1,5 +1,5 @@
 // Doble de lo que se edita en Configuración, con las mismas rutas, errores y reglas que los servicios reales:
-// - Worker `vants`: POST /api/account/perfil (nombre). Solo admite el origen https://vants.cc.
+// - Plataforma de vants-integraciones: POST /api/account/perfil (nombre). Solo admite el origen https://vants.cc.
 // - vants-integraciones: /perfil/foto, /perfil/publico (redes y banner), /canales, /yo (canales), /epic/* y /riot/*.
 // - vants-functions: el vinculador, /fn/linker/.
 // Se monta sobre crearIntFalso(), que valida la sesión en /auth/me.
@@ -155,7 +155,7 @@ export function montarAjustes(int, inicial = {}) {
 export async function crearConAjustes(t, inicial, { web = true } = {}) {
   const int = crearIntFalso();
   const estado = montarAjustes(int, inicial);
-  const e = await crearEntorno({ int, web, legado: { fetch: estado.web }, bindings: { VANTS_FN: estado.fn } });
+  const e = await crearEntorno({ int, web, plataforma: { fetch: estado.web }, bindings: { VANTS_FN: estado.fn } });
   t.after(() => e.dispose());
   const tokens = new Map();
   async function token(jugador) {

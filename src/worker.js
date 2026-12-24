@@ -1,6 +1,5 @@
 // vants-web — Worker de la web nueva de VANTS (vants.cc, www.vants.cc y arena.vants.cc).
-// Corre para todas las rutas menos los archivos de public/arena y public/ui (run_worker_first en wrangler.toml):
-// atiende la web nueva y lo que esta no tiene pasa al Worker `vants` antiguo (src/legado.js).
+// Corre para todas las rutas menos los archivos de public/arena y public/ui (run_worker_first en wrangler.toml).
 import { json } from "./http.js";
 import { atenderAjustes } from "./ajustes.js";
 import { atenderAmigos, buscar, leerTarjeta } from "./amigos.js";
@@ -20,8 +19,7 @@ import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { renovar } from "./renovar.js";
 import { manejarYo } from "./yo.js";
-import { redireccionWww, reenviarLegado } from "./legado.js";
-import { conexiones, destinoAntiguo } from "./antiguas.js";
+import { conexiones, destinoAntiguo, redireccionWww } from "./antiguas.js";
 
 import { leerCuenta } from "./cuenta.js";
 import { leerRanking } from "./ranking.js";
@@ -67,6 +65,15 @@ const CON_ACCIONES = [
   ["/api/arena/planes", atenderPlanes],
   ["/api/arena/soporte", atenderSoporte],
 ];
+
+// Una dirección que no existe: la página lo dice y lleva al inicio.
+async function noEncontrada(request, env) {
+  const pagina = await env.ASSETS.fetch(new URL("/no-encontrada", request.url));
+  const headers = new Headers(pagina.headers);
+  headers.set("cache-control", "no-store");
+  headers.delete("etag");
+  return new Response(request.method === "HEAD" ? null : pagina.body, { status: 404, headers });
+}
 
 export { RevisorDifusiones } from "./revisor.js";
 export { SalaChat } from "./sala.js";
@@ -168,11 +175,11 @@ export default {
       return inyectarSesion(await env.ASSETS.fetch(request));
     }
 
-    // Archivos y páginas de la web nueva (public/). Lo que no está aquí pasa al Worker antiguo.
-    if (metodo === "GET" || metodo === "HEAD") {
-      const archivo = await env.ASSETS.fetch(request);
-      if (archivo.status !== 404) return archivo;
-    }
-    return reenviarLegado(request, env);
+    // Archivos y páginas de la web (public/).
+    if (metodo !== "GET" && metodo !== "HEAD") return json({ ok: false, error: "no_encontrado" }, 404);
+    // Search Console pide su archivo con el .html y sin redirecciones; los assets redirigen a la dirección sin él.
+    const google = url.pathname.match(/^(\/google[0-9a-f]{16})\.html$/);
+    const archivo = await env.ASSETS.fetch(google ? new Request(new URL(google[1], url), request) : request);
+    return archivo.status === 404 ? noEncontrada(request, env) : archivo;
   },
 };

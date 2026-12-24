@@ -125,7 +125,6 @@ export const DIBUJOS = {
   inscripcion: 'M6 5h12v16H6z M9 3h6v4H9z M9 14l2 2 4-4',
   llave: 'M3 5h6v14H3 M9 12h6 M15 8v8h6 M15 8h6',
   final: 'M5 21V3 M5 4h14v9H5 M5 8.5h14 M9.700 4v9 M14.300 4v9',
-  megafono: 'M3 10v4h4l10 5V5L7 10z M20 9.5q1.5 2.5 0 5 M7 14l1.5 6H11l-1-4.5',
   estadio: 'M2 9c0-2.5 4.5-4 10-4s10 1.5 10 4-4.5 4-10 4S2 11.5 2 9z M2 9v7c0 2.5 4.5 4 10 4s10-1.5 10-4V9 M8 13v6.5 M16 13v6.5',
   explosion: 'M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z',
 

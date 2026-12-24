@@ -3,7 +3,7 @@
 //   vídeo y la portada se sirven desde vants.cc/int, y solo se aceptan si son archivos de VANTS.
 // - Con ellos, por fecha, los clips de Allstar de los jugadores (vants-integraciones /allstar/comunidad), con su autor,
 //   los destacados marcados y, si hay más, `siguiente` para pedir los que siguen (?antes=).
-// - Detrás, los últimos vídeos del YouTube de VANTS (Worker antiguo, /api/youtube/ultimos).
+// - Detrás, los últimos vídeos del YouTube de VANTS (/api/youtube/ultimos).
 // - Solo los campos que se pintan: sin identificadores de cuenta ni datos internos del clip.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,7 +61,7 @@ async function entorno(t, opciones = {}) {
   const e = await crearEntorno({
     ...opciones,
     int: { fetch: (request) => s.int(request) },
-    bindings: { VANTS_WEB: (request) => s.web(request) },
+    bindings: { PLATAFORMA: (request) => s.web(request) },
   });
   t.after(() => e.dispose());
   return { e, s };

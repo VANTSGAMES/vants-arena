@@ -62,7 +62,7 @@ async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', 
       ? Response.json({ ok: true, fuente: 'rss', videos: datos.videos })
       : new Response('no', { status: 502 });
   };
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: antiguo } });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
   t.after(() => browser.close());

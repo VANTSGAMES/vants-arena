@@ -6,7 +6,7 @@
 //
 // El `pid` es el identificador público de una cuenta de VANTS: la huella de su `sub`. Cada cuenta tiene su ficha y nunca la
 // comparte, aunque vants-integraciones junte a las que tienen un mismo vínculo (integraciones/src/perfiles.js): puede ser de otra
-// persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
+// persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos y clips son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
 import { esPais } from "../public/arena/paises.js";
@@ -43,7 +43,6 @@ const TABLAS = [
   `CREATE INDEX IF NOT EXISTS arena_accesos_pid ON arena_accesos (pid)`,
   `CREATE TABLE IF NOT EXISTS arena_portadas (pid TEXT PRIMARY KEY, version TEXT NOT NULL, tipo TEXT NOT NULL, datos TEXT NOT NULL)`,
   // Quién ganó cada copa terminada y qué equipos la jugaron: no cambia, así que se pregunta una vez (src/ficha-servicio.js).
-  `CREATE TABLE IF NOT EXISTS arena_copas (slug TEXT PRIMARY KEY, campeon TEXT NOT NULL, equipos TEXT NOT NULL)`,
 ];
 let listas = null;
 export function asegurarTablas(env) {
@@ -169,12 +168,11 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
   let publico = publicoDe(fila);
   let perfil = null;
   if (!estaCompleta(publico) || !(Date.now() - Date.parse(publico.cuando) < cada)) {
-    ({ publico, perfil } = await preguntar(env, pid, publico, arena));
+    ({ publico, perfil } = await preguntar(env, pid, publico));
     if (!fila && !perfil) return null;
     // Solo si nadie lo ha cambiado mientras tanto (otra visita, o su dueño al ocultar un clip).
     if (fila) await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1 AND publico = ?3").bind(pid, JSON.stringify(publico), fila.publico).run();
   }
-  const { organizadas, ...resto } = await arena;
   return {
     jugador: {
       alias: fila?.alias ?? null, pid, nick: fila?.nick ?? texto(perfil.nick, 40) ?? "Jugador", foto: fila ? fila.foto : https(perfil.avatar),
@@ -186,9 +184,7 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
     fortnite: publico.fortnite ?? null,
     equipos: publico.equipos ?? [],
     clips: publico.clips ?? [],
-    ...resto,
-    copas: publico.copas ?? [],
-    organizador: publico.organizador ?? null,
+    ...(await arena),
     alDia: Date.now() - Date.parse(publico.cuando) < VALE_MS,
     ...(!estaCompleta(publico) && { sinRespuesta: true }),
   };

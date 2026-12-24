@@ -1,4 +1,4 @@
-// La ficha de un torneo (#torneos?<slug>), la inscripción y «Proponer torneo» (#torneos?proponer), dentro de Arena.
+// La ficha de un torneo (#torneos?<slug>) y la inscripción, dentro de Arena.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -12,7 +12,7 @@ const RUNAS = { slug: 'runas', nombre: 'Runas del Sur', tag: 'RUN', juego: 'cs2'
 async function preparar(t, { ruta = '/#torneos?copa-cs2-enero', sesion = true, movil = false, ...inicial } = {}) {
   const int = crearIntFalso();
   const { estado, vants } = montarTorneos(int, inicial);
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: vants } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: vants } });
   t.after(() => e.dispose());
   const { page, browser, context } = await abrir(e, '/ui/vants-emblema-v.png', { cookie: sesion ? int.crearSesion(RUNA) : undefined });
   t.after(() => browser.close());
@@ -112,8 +112,11 @@ test('si no se puede inscribir, se dice por qué', async (t) => {
   await panel.getByText('No quedan plazas').waitFor();
   await page.goto(baseNavegador(e) + '/#torneos?no-existe');
   await vista.getByRole('heading', { name: 'Este torneo no existe' }).waitFor();
+  // Uno sin publicar es como si no existiera.
+  await page.goto(baseNavegador(e) + '/#torneos?lleno');
+  await panel.getByText('No quedan plazas').waitFor();
   await page.goto(baseNavegador(e) + '/#torneos?en-revision');
-  await vista.getByRole('heading', { name: 'Este torneo está en revisión' }).waitFor();
+  await vista.getByRole('heading', { name: 'Este torneo no existe' }).waitFor();
   estado.cae.add('/api/tournaments/copa-cs2-enero');
   await page.goto(baseNavegador(e) + '/#torneos?copa-cs2-enero');
   await vista.getByRole('heading', { name: 'No se pudo cargar el torneo' }).waitFor();
@@ -126,55 +129,9 @@ test('si no se puede inscribir, se dice por qué', async (t) => {
   await panel.locator('form').waitFor();
 });
 
-const rellenar = async (vista) => {
-  await vista.getByLabel('Nombre del torneo').fill('Copa de Runa');
-  await vista.getByLabel('Juego').selectOption('valorant');
-  await vista.getByLabel('Formato').selectOption('Doble eliminación');
-  await vista.getByLabel('Equipos').selectOption('16');
-  await vista.getByLabel('Empieza').fill('2030-02-01T20:00');
-  await vista.getByLabel('Premio').fill('100 USD');
-};
-
-test('proponer un torneo: se envía a revisión y sale en «Mis torneos»', async (t) => {
-  const { vista, estado, errores } = await preparar(t, { ruta: '/#torneos' });
-  await vista.getByRole('link', { name: 'Proponer torneo' }).click();
-  await vista.getByRole('heading', { level: 1, name: 'Propón un torneo' }).waitFor();
-  const enviar = vista.getByRole('button', { name: 'Enviar propuesta' });
-  await enviar.click();
-  await vista.getByRole('alert').filter({ hasText: 'Ponle nombre' }).waitFor();
-  await rellenar(vista);
-  await vista.getByLabel('Empieza').fill('2020-02-01T20:00');
-  await enviar.click();
-  await vista.getByRole('alert').filter({ hasText: 'Elige una fecha que no haya pasado' }).waitFor();
-  await vista.getByLabel('Empieza').fill('2030-02-01T20:00');
-  await enviar.click();
-  await vista.getByRole('status').filter({ hasText: /Copa de Runa.*en revisión/ }).waitFor();
-  const [, cuerpo] = hechas(estado, 'POST /torneos/crear')[0];
-  assert.deepEqual(cuerpo, { nombre: 'Copa de Runa', juego: 'valorant', formato: 'Doble eliminación', region: 'LATAM', plazas: 16, premio: '100 USD', inicio: '2030-02-01T20:00:00.000Z', reglas: null });
-  await vista.getByRole('link', { name: 'Ver mis torneos' }).click();
-  await vista.locator('[data-lista="propuestos"]').getByText('Copa de Runa').waitFor();
-  assert.deepEqual(errores, []);
-});
-
-test('si la propuesta entra por soporte, se dice dónde seguirla; sin plan, cómo conseguirlo', async (t) => {
-  const { page, vista, estado } = await preparar(t, { ruta: '/#torneos?proponer', admitePropuestas: false });
-  await rellenar(vista);
-  await vista.getByRole('button', { name: 'Enviar propuesta' }).click();
-  await vista.getByRole('status').filter({ hasText: 'VNT-100001' }).waitFor();
-  assert.equal(await vista.getByRole('link', { name: 'Ver tus consultas' }).getAttribute('href'), '#soporte');
-  estado.plan = false;
-  await page.reload();
-  await vista.getByText('Para proponer un torneo hace falta un plan').waitFor();
-  assert.equal(await vista.getByRole('link', { name: 'Ver planes' }).getAttribute('href'), '#planes');
-  assert.equal(await vista.locator('form').count(), 0);
-});
-
-test('sin sesión, proponer pide entrar; y en el móvil todo cabe a lo ancho', async (t) => {
-  const { e, page, vista, errores } = await preparar(t, { sesion: false, movil: true, ruta: '/#torneos?proponer', equipos: [equipo(1), equipo(2), equipo(4)], cuadro: cuadro() });
-  assert.equal(await vista.getByRole('link', { name: 'Entra para proponer un torneo' }).getAttribute('href'), '/entrar?volver=%2F%23torneos%3Fproponer');
+test('en el móvil todo cabe a lo ancho', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: false, movil: true, equipos: [equipo(1), equipo(2), equipo(4)], cuadro: cuadro() });
   const cabe = async (donde) => assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, donde);
-  await cabe('proponer');
-  await page.goto(baseNavegador(e) + '/#torneos?copa-cs2-enero');
   await vista.locator('.va-td-datos').waitFor();
   await cabe('ficha');
   await vista.getByRole('tab', { name: 'Cuadro' }).click();

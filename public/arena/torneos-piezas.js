@@ -1,4 +1,4 @@
-// Lo que comparten la lista de torneos (torneos.js), la ficha (torneo.js) y la propuesta (proponer.js).
+// Lo que comparten la lista de torneos (torneos.js) y la ficha (torneo.js).
 import { esc } from './base.js';
 
 export const trazo = (d) =>
@@ -21,7 +21,8 @@ export const ESTADO = {
 };
 export const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'Confirmada', rechazado: 'Rechazada' };
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
-// La ficha de un torneo dentro de Arena. Estas palabras son las otras páginas de la sección: #torneos?mios, etc.
+// La ficha de un torneo dentro de Arena. Estas palabras son las otras páginas de la sección: #torneos?mios, etc. «proponer» ya no
+// existe, pero sigue en enlaces guardados: abre la lista.
 export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer'];
 export const fichaDe = (slug) => '#torneos?' + slug;
 

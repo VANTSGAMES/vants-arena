@@ -187,7 +187,6 @@ const TABLA = [
     ['campeon-invicto', 'Campeón sin perder', 'Gana un torneo sin perder ninguna eliminatoria.', 'invicto', '1L', 'escudo'],
     ['ni-un-mapa', 'Ni un mapa', 'Gana un torneo sin perder un solo mapa.', 'sinMapas', '1L', 'mapa'],
     ['doblete', 'Doblete', 'Gana dos torneos seguidos.', 'titulosSeguidos', '2L', 'txt:×2'],
-    ['monta-fiesta', 'El que monta la fiesta', 'Organiza torneos que lleguen a jugarse.', 'organizados', '1R 5E 20L', 'megafono'],
     ['cita-grande', 'Cita grande', 'Gana un torneo de 32 equipos o más.', null, '1L', 'estadio'],
     ['a-la-hora', 'Siempre a la hora', 'Confirma tu asistencia a los torneos.', null, '10R', 'reloj'],
     ['la-sorpresa', 'La sorpresa', 'Gana un torneo con el equipo de menos nivel.', null, '1L', 'explosion'],

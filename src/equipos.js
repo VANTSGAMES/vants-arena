@@ -1,5 +1,5 @@
 // GET /api/arena/equipos — equipos reales de VANTS para la vista de Equipos.
-// - La lista sale de la API pública del Worker antiguo (/api/teams, binding VANTS_WEB), sin los de
+// - La lista sale de la API pública de vants-integraciones (/api/teams), sin los de
 //   demostración, y se muestran como mucho MAXIMO equipos.
 // - La plantilla de cada equipo sale de /api/teams/<slug> (nombre, rol y país) y se completa con
 //   /int/equipos/<slug> de vants-integraciones (foto y nivel de FACEIT de los miembros de la comunidad).
@@ -60,13 +60,13 @@ function plantilla(detalle, miembros) {
 }
 
 // La plantilla publicada de un equipo ({ jugadores, paises }), sin sus fotos ni sus niveles, o null si no responde.
-export const plantillaDe = async (env, slug) => plantilla(await leer(env.VANTS_WEB, "https://vants.cc/api/teams/" + slug), null);
+export const plantillaDe = async (env, slug) => plantilla(await leer(env.VANTS_INT, "https://vants.cc/api/teams/" + slug), null);
 // La bandera de un equipo: el país del primero de su plantilla que lo tenga puesto.
 export const paisDeEquipo = async (env, slug) => (await plantillaDe(env, slug))?.paises[0] ?? null;
 
 async function detallar(env, e) {
   const [detalle, miembros] = await Promise.all([
-    leer(env.VANTS_WEB, "https://vants.cc/api/teams/" + e.slug),
+    leer(env.VANTS_INT, "https://vants.cc/api/teams/" + e.slug),
     leer(env.VANTS_INT, "https://int.vants.cc/equipos/" + e.slug),
   ]);
   const p = plantilla(detalle, miembros);
@@ -88,7 +88,7 @@ async function detallar(env, e) {
 }
 
 export async function leerEquipos(env) {
-  const lista = await leer(env.VANTS_WEB, "https://vants.cc/api/teams");
+  const lista = await leer(env.VANTS_INT, "https://vants.cc/api/teams");
   if (!lista || !Array.isArray(lista.data)) return json({ ok: false, error: "servicio_no_disponible" }, 503);
   const validos = lista.data
     .filter((e) => e && typeof e === "object" && e.is_demo === false && typeof e.slug === "string" && SLUG.test(e.slug) && texto(e.nombre, 40))

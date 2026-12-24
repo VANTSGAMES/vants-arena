@@ -83,8 +83,7 @@ test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en 
   }
   const texto = await pie.innerText();
   assert.match(texto, new RegExp('© ' + new Date().getFullYear() + ' VANTS\\. Todos los derechos reservados\\.'));
-  assert.match(texto, /datos son de ejemplo/i);
-  assert.doesNotMatch(texto, /overskill|USDC/i);
+  assert.doesNotMatch(texto, /overskill|USDC|de ejemplo|vista previa/i);
   for (const ruta of ['cs2/play', 'configuracion', 'torneos', 'inicio']) {
     await page.goto(baseNavegador(e) + '/#' + ruta);
     await page.waitForTimeout(150);
@@ -106,7 +105,7 @@ test('con sesión Jugar es la cola de VANTS y siguen la columna de comunidad y l
 
 test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapado', async (t) => {
   const { page, errores } = await preparar(t, { movil: true });
-  for (const sel of ['#va-mobile', 'header .bag', 'header button.profile img']) {
+  for (const sel of ['#va-mobile', 'header .bag', 'header button.mobile', 'nav.bottom', 'header button.profile img']) {
     assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
   }
   const entrar = page.locator('header button.profile');
@@ -116,8 +115,25 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(200);
   const ultimo = await page.locator('footer#va-pie a').last().boundingBox();
-  const barra = await page.locator('nav.bottom').boundingBox();
-  assert.ok(ultimo.y + ultimo.height <= barra.y, 'la barra inferior no tapa el pie');
+  const barra = page.locator('#va-barra');
+  assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
+  // La barra y su menú, como en la referencia: cuatro secciones y, en «Menú», el resto y el buscador.
+  assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
+    ['Inicio', '#inicio', 'page'], ['Torneos', '#torneos', null], ['Highlights', '#cs2/clips', null], ['Ranking', '#ranking', null],
+  ]);
+  const menu = page.getByRole('dialog', { name: 'Menú' });
+  await barra.getByRole('button', { name: 'Menú' }).click();
+  assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
+  assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), ['Jugar', 'Equipos', 'Recompensas', 'Novedades', 'Planes']);
+  await menu.getByRole('button', { name: 'Buscar…' }).click();
+  await page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();
+  assert.equal(await menu.count(), 0);
+  await page.keyboard.press('Escape');
+  await barra.getByRole('button', { name: 'Menú' }).click();
+  await menu.getByRole('link', { name: 'Equipos' }).click();
+  await page.locator('#va-page[data-route="equipos"]').waitFor();
+  assert.equal(await menu.count(), 0);
+  assert.equal(await barra.locator('[aria-current]').count(), 0);
   assert.deepEqual(errores, []);
 });
 

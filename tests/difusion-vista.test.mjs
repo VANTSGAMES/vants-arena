@@ -14,7 +14,7 @@ async function preparar(t, { movil = false, difusion, torneos, panel = true } = 
   const int = crearIntFalso();
   const copa = montarTorneos(int, torneos);
   const estado = montarDifusion(int, difusion);
-  const e = await crearEntorno({ int, legado: { fetch: copa.vants }, entrada: 'tests/helpers/revisor-prueba.js' });
+  const e = await crearEntorno({ int, plataforma: { fetch: copa.vants }, entrada: 'tests/helpers/revisor-prueba.js' });
   t.after(() => e.dispose());
   const { page, context, browser } = await abrir(e, '/ui/vants-emblema-v.png', { cookie: int.crearSesion(JHOAN) });
   t.after(() => browser.close());

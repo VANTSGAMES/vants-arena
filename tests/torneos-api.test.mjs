@@ -1,5 +1,5 @@
 // GET /api/arena/torneos: los torneos publicados (próximos, en curso y finalizados) que sirve
-// la API pública del Worker antiguo (/api/tournaments), con solo los campos que muestra la Arena.
+// la API pública de vants-integraciones (/api/tournaments), con solo los campos que muestra la Arena.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -33,7 +33,7 @@ function antiguo() {
 
 async function entorno(t, opciones = {}) {
   const s = antiguo();
-  const e = await crearEntorno({ ...opciones, bindings: { VANTS_WEB: (request) => s.fetch(request) } });
+  const e = await crearEntorno({ ...opciones, bindings: { PLATAFORMA: (request) => s.fetch(request) } });
   t.after(() => e.dispose());
   return { e, s };
 }

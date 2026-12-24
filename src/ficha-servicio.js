@@ -1,17 +1,15 @@
-// Lo que se enseña en la ficha de un jugador y no está en D1: sus redes, FACEIT, Fortnite, equipos y clips, de vants-integraciones, y las
-// copas que ha organizado, de `vants`. Contestan despacio (o no contestan), así que lo último que dijeron se guarda con su
-// ficha (`arena_fichas.publico`) y se enseña mientras se vuelve a preguntar (src/fichas.js).
+// Lo que se enseña en la ficha de un jugador y no está en D1: sus redes, FACEIT, Fortnite, equipos y clips, de vants-integraciones.
+// Contesta despacio (o no contesta), así que lo último que dijo se guarda con su ficha (`arena_fichas.publico`) y se enseña
+// mientras se vuelve a preguntar (src/fichas.js).
 import { esPais } from "../public/arena/paises.js";
 import { logo, plantillaDe } from "./equipos.js";
 import { clip, clipAllstar, leer as leerServicio, porFecha } from "./highlights.js";
-import { cuadroDe } from "./torneo.js";
-import { leerLista, texto } from "./torneos.js";
+import { texto } from "./torneos.js";
 import { jugadorConSesion } from "./yo.js";
 
 const INT = "https://int.vants.cc";
 const CLIPS = 12;
 const EQUIPOS = 12;
-const COPAS_NUEVAS = 6; // cuadros que se miran cada vez
 const RANGOS = 6; // modos de Fortnite
 
 export const lista = (v) => (Array.isArray(v) ? v : []);
@@ -121,55 +119,6 @@ async function equiposDe(env, perfil, antes) {
   );
 }
 
-// Las copas que ha organizado y están publicadas, de la más nueva a la más vieja. Sin respuesta, las de antes.
-async function copasDe(env, organizadas, antes) {
-  if (!organizadas.size) return [];
-  const listas = await Promise.all(["upcoming", "ongoing", "archive"].map((estado) => leerLista(env, estado)));
-  if (listas.every((l) => l === null)) return lista(antes);
-  return listas.flatMap((l) => l ?? []).filter((t) => organizadas.has(t.slug)).sort((a, b) => String(b.empieza).localeCompare(String(a.empieza)));
-}
-
-// Quién ganó cada una de las terminadas y qué equipos la jugaron. Lo que ya se sabe está en D1.
-async function resultadosDe(env, copas) {
-  const terminadas = copas.filter((c) => c.estado === "finished" || c.estado === "archive").map((c) => c.slug);
-  if (!terminadas.length) return new Map();
-  const { results } = await env.DB.prepare("SELECT slug, campeon, equipos FROM arena_copas WHERE slug IN (SELECT value FROM json_each(?))").bind(JSON.stringify(terminadas)).all();
-  const sabidas = new Map(results.map((f) => [f.slug, { campeon: f.campeon, equipos: JSON.parse(f.equipos) }]));
-  const nuevas = await Promise.all(
-    terminadas.filter((slug) => !sabidas.has(slug)).slice(0, COPAS_NUEVAS).map(async (slug) => {
-      const cuadro = await cuadroDe(env, null, slug);
-      const final = cuadro?.llaves.find((l) => l.ronda === "f" && l.ganador);
-      return cuadro && [slug, { campeon: final?.[final.ganador] ?? null, equipos: cuadro.equipos }];
-    }),
-  );
-  const conGanador = nuevas.filter((n) => n?.[1].campeon);
-  if (conGanador.length) {
-    await env.DB.batch(conGanador.map(([slug, r]) => env.DB.prepare("INSERT OR IGNORE INTO arena_copas (slug, campeon, equipos) VALUES (?, ?, ?)").bind(slug, r.campeon, JSON.stringify(r.equipos))));
-  }
-  return new Map([...sabidas, ...nuevas.filter(Boolean)]);
-}
-
-// Sus copas con su campeón, y lo que suman: { copas, organizador }.
-async function organizadorDe(env, copas) {
-  const resultados = await resultadosDe(env, copas);
-  const contar = (nombres) => nombres.reduce((m, n) => m.set(n, (m.get(n) ?? 0) + 1), new Map());
-  const jugaron = contar([...resultados.values()].flatMap((r) => [...new Set(r.equipos)]));
-  const campeones = contar([...resultados.values()].map((r) => r.campeon).filter(Boolean));
-  const repartido = new Map();
-  for (const c of copas) if (c.premio && resultados.get(c.slug)?.campeon) repartido.set(c.premio.moneda, (repartido.get(c.premio.moneda) ?? 0) + c.premio.valor);
-  return {
-    copas: copas.map((c) => limpio({ ...c, campeon: resultados.get(c.slug)?.campeon })),
-    organizador: copas.length
-      ? limpio({
-          copas: copas.length, ultima: copas.find((c) => resultados.has(c.slug))?.empieza, equipos: jugaron.size,
-          repiten: jugaron.size ? Math.round(([...jugaron.values()].filter((n) => n > 1).length / jugaron.size) * 100) : 0,
-          repartido: [...repartido].map(([moneda, valor]) => ({ valor, moneda })), ganadores: campeones.size,
-          salon: [...campeones].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([nombre, n]) => ({ nombre, copas: n })),
-        })
-      : null,
-  };
-}
-
 export const canalDe = (redes) => {
   const c = redes.find((r) => r.verificada && (r.red === "twitch" || r.red === "kick"));
   return c ? { red: c.red, usuario: c.usuario, url: c.url } : null;
@@ -180,23 +129,20 @@ export function paisDe(perfil) {
 }
 
 // Si lo guardado de un jugador ya basta para enseñar su ficha.
-export const estaCompleta = (publico) => ["cuando", "redes", "equipos", "clips", "copas"].every((k) => publico[k] !== undefined);
+export const estaCompleta = (publico) => ["cuando", "redes", "equipos", "clips"].every((k) => publico[k] !== undefined);
 
-// Lo que se sabe de él ahora: { publico, perfil, responde }. `antes` es lo guardado, y lo que no conteste se queda como estaba;
-// `arena`, la promesa de lo suyo en D1, que dice qué copas ha organizado.
-export async function preguntar(env, pid, antes, arena) {
-  const [{ perfil, responde }, allstar, suyas] = await Promise.all([
-    perfilPublico(env, pid, 9000), leerServicio(env.VANTS_INT, `${INT}/allstar/comunidad?pid=${pid}`), arena.then(async (a) => organizadorDe(env, await copasDe(env, a.organizadas, antes.copas))),
-  ]);
+// Lo que se sabe de él ahora: { publico, perfil, responde }. `antes` es lo guardado, y lo que no conteste se queda como estaba.
+export async function preguntar(env, pid, antes) {
+  const [{ perfil, responde }, allstar] = await Promise.all([perfilPublico(env, pid, 9000), leerServicio(env.VANTS_INT, `${INT}/allstar/comunidad?pid=${pid}`)]);
   const deAllstar = allstar ? lista(allstar.clips).map(clipAllstar) : lista(antes.clips).filter((c) => c.fuente === "allstar");
   const subidos = responde ? lista(perfil?.clips).map(clip) : lista(antes.clips).filter((c) => c.fuente !== "allstar");
   const clips = responde || allstar || antes.clips ? [...subidos, ...deAllstar].filter(Boolean).sort(porFecha).slice(0, CLIPS) : undefined;
-  if (!responde) return { publico: limpio({ ...antes, ...suyas, clips }), perfil: null, responde };
+  if (!responde) return { publico: limpio({ ...antes, clips }), perfil: null, responde };
   const redes = redesDe(perfil);
   const [equipos, fortnite] = await Promise.all([equiposDe(env, perfil, antes.equipos), fortniteDe(env, pid, perfil?.fortnite, antes.fortnite)]);
   const publico = limpio({
     desde: /^\d{4}-\d{2}-\d{2}/.test(perfil?.desde) ? perfil.desde.slice(0, 10) : antes.desde, pais: paisDe(perfil), creador: canalDe(redes), nivel: numero(perfil?.faceit?.nivel, 10) || null,
-    redes: redes.map(({ verificada, ...r }) => r), faceit: faceitDe(perfil?.faceit), fortnite, equipos, clips, ...suyas,
+    redes: redes.map(({ verificada, ...r }) => r), faceit: faceitDe(perfil?.faceit), fortnite, equipos, clips,
     cuando: new Date().toISOString(),
   });
   return { publico, perfil, responde };
