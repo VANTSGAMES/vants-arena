@@ -34,26 +34,29 @@ const CON_SECCION = {
   '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
   '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
-  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig'],
+  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig', '/tienda', '/tienda/pases'],
+  '/#cs2/clips': ['/clips', '/clips/recientes', '/clips/juego', '/clips/seo'],
+  '/#cs2/clips/manage': ['/clips/publicar', '/clips/biblioteca'],
   // La vuelta de Stripe.
   '/#planes?pago=hecho': ['/membresias?paid=pro', '/transacciones?paid=pase'],
   '/#planes?pago=cancelado': ['/membresias?paid=cancel', '/transacciones?paid=cancel'],
   '/#configuracion/plan': ['/transacciones'],
   '/entrar': ['/registro', '/recuperar'],
   '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
-  '/descargas': ['/descargar'],
+  '/descargas': ['/descargar', '/apps'],
   '/marcas': ['/patrocinadores', '/patrocinantes', '/patrocinio', '/sponsors', '/colabora', '/colaborar'],
 };
 
 // Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
-const SIN_SECCION = ['/tienda', '/clips', '/clips/publicar',
-  '/control', '/publicar', '/perfil/creditos?youtube=ok'];
+// Las dos de «comprobacion-despliegue» las mira el despliegue de `vants`: si dejan de llegarle, se revierte.
+const SIN_SECCION = ['/control', '/control/usuarios', '/publicar', '/perfil/creditos?youtube=ok', '/ai/',
+  '/comprobacion-despliegue', '/comprobacion-despliegue/pagina'];
 
 async function preparar(t) {
   const legado = [];
   const e = await crearEntorno({
     web: true,
-    legado: { fetch: (r) => { const u = new URL(r.url); legado.push(u.pathname + u.search); return new Response('antigua'); } },
+    legado: { fetch: (r) => { const u = new URL(r.url); legado.push(u.pathname + u.search); return new Response('antigua', { headers: { 'content-type': u.pathname.endsWith('.txt') ? 'text/plain' : 'text/html; charset=utf-8' } }); } },
   });
   t.after(() => e.dispose());
   return { e, legado, pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
@@ -85,6 +88,28 @@ test('las que aún no tienen sección siguen abriendo la página anterior', asyn
     assert.equal(await r.text(), 'antigua', ruta);
   }
   assert.deepEqual(legado, SIN_SECCION);
+});
+
+test('una dirección que no existe da la página 404 de la web nueva, nunca la anterior', async (t) => {
+  const { pedir } = await preparar(t);
+  for (const ruta of ['/blog', '/valorant', '/partidas/123', '/.mcp.json', '/controles', '/perfil/creditos/otra']) {
+    const r = await pedir('https://vants.cc' + ruta);
+    assert.equal(r.status, 404, ruta);
+    const html = await r.text();
+    assert.match(html, /Esta página no existe/, ruta);
+    assert.doesNotMatch(html, /antigua/, ruta);
+    const cabeza = await pedir('https://vants.cc' + ruta, { method: 'HEAD' });
+    assert.equal(cabeza.status, 404, ruta);
+  }
+});
+
+test('los archivos y las verificaciones de la web anterior siguen saliendo', async (t) => {
+  const { pedir } = await preparar(t);
+  for (const ruta of ['/riot-verificacion.txt', '/googlec8812910616d7748.html']) {
+    const r = await pedir('https://vants.cc' + ruta);
+    assert.equal(r.status, 200, ruta);
+    assert.equal(await r.text(), 'antigua', ruta);
+  }
 });
 
 test('solo se redirigen las lecturas', async (t) => {
