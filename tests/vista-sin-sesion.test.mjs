@@ -24,6 +24,8 @@ const ENLACES = [
   ['Marcas', '/marcas'],
   ['Términos', '/terminos'],
   ['Privacidad', '/privacidad'],
+  ['Licencia', '/eula'],
+  ['Riot Games', '/riot'],
 ];
 
 async function preparar(t, { sesion = false, ruta = '/', movil = false } = {}) {

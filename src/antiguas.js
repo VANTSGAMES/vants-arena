@@ -22,14 +22,16 @@ const EXACTAS = new Map(
     "/#perfil/logros": ["/logros", "/insignias", "/perfil/logros"],
     "/#perfil?movimientos": ["/perfil/creditos"],
     "/#perfil/historial": ["/perfil/partidas"],
-    "/#configuracion": ["/perfil/ajustes"],
+    "/#configuracion": ["/perfil/ajustes", "/configuracion"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/guia", "/servicios"],
     "/descargas": ["/descargar", "/apps", "/clipper", "/VANTSMovil.apk"],
     "/#cs2/clips/manage": ["/clips/publicar", "/clips/biblioteca"],
     "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
     "/#planes": ["/membresias", "/recargar", "/tienda"],
     "/#configuracion/plan": ["/transacciones"],
-    "/entrar": ["/registro", "/recuperar"],
+    "/entrar": ["/registro", "/recuperar", "/login"],
+    "/ui/vants-emblema-v.png": ["/favicon.ico"],
+    "/ui/vants-compartir.jpg": ["/og.png", "/img/og.jpg"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );
 
@@ -63,7 +65,7 @@ export function conexiones({ searchParams }) {
 export function destinoAntiguo(url) {
   const { pathname, searchParams } = url;
   const ruta = pathname.replace(/\/$/, "");
-  if (ruta === "/perfil/cuentas") return conexiones(url);
+  if (ruta === "/perfil/cuentas" || ruta === "/cuentas") return conexiones(url);
   // La vuelta de conectar YouTube desde VANTS PC (?youtube=conectado|cancelado|error&motivo=…). Se abre en el navegador,
   // que puede no tener la sesión: por eso es una página suelta.
   if (ruta === "/perfil/creditos" && searchParams.has("youtube")) {

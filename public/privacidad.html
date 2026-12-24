@@ -26,7 +26,7 @@
 </div></header>
 <main class="va va-doc-legal">
   <h1>Política de privacidad</h1>
-  <p class="va-doc-fecha">Última actualización: 9 de diciembre de 2026</p>
+  <p class="va-doc-fecha">Última actualización: 24 de diciembre de 2026</p>
   <nav aria-label="Índice"><ol>
     <li><a href="#s1">Responsable del tratamiento y alcance</a></li>
     <li><a href="#s2">Datos que recopilamos</a></li>
@@ -105,7 +105,7 @@
 <tr>
 <td><b>Clips de vídeo</b> (VANTS Clipper)</td>
 <td>Nombre, tamaño y fecha de los vídeos de tus carpetas de clips (Vídeos, Capturas, Razer Cortex y VANTS Clipper) y fotogramas para las miniaturas.</td>
-<td>Nada, salvo que subas un clip: entonces el vídeo, su miniatura y el título van a la nube de clips de VANTS (<code>clips.vants.cc</code>).</td>
+<td>Nada, salvo que subas un clip: entonces el vídeo, su miniatura y el título van a la nube de clips de VANTS (el vídeo, a un repositorio privado de GitHub; la miniatura, a Cloudflare).</td>
 <td>La subida es manual o automática si activas «Subida automática» (desactivada por defecto). Puedes desactivar «Visibles en la comunidad».</td>
 </tr>
 <tr>
@@ -140,16 +140,27 @@
 <h2 id="s6"><span class="num">06</span> PROVEEDORES Y TRANSFERENCIAS INTERNACIONALES</h2>
 <p>Para operar VANTS contamos con proveedores especializados que actúan bajo compromisos de confidencialidad y seguridad:</p>
 <ul>
-<li><b>Cloudflare (Workers, D1, KV y Web Analytics)</b> — alojamiento de la web y APIs en <code>vants.cc</code>, bases de datos D1 (perfiles, rankings, torneos, créditos y eventos), almacenamiento de clips en KV, CDN, protección anti-bots y métricas agregadas sin cookies.</li>
+<li><b>Cloudflare (Workers, D1, KV y Web Analytics)</b> — alojamiento de la web y APIs en <code>vants.cc</code>, bases de datos D1 (perfiles, rankings, torneos, créditos y eventos), miniaturas y datos de los clips en KV, CDN, protección anti-bots y métricas agregadas sin cookies.</li>
 <li><b>Google (Google OAuth, Firebase, App Check, reCAPTCHA Enterprise y Gemini)</b> — inicio de sesión opcional con Google, sincronización opcional de VANTS Cloud en Firestore, verificación anti-bots (App Check / reCAPTCHA Enterprise), publicación opcional en YouTube si conectas tu canal y funciones de VANTS AI.</li>
 <li><b>Discord (OAuth, bot oficial de VANTS y VantsTracker)</b> — inicio de sesión opcional, comunidad, alertas de soporte/torneos y lectura del rango/región de VALORANT según los roles del servidor oficial de VANTS.</li>
 <li><b>Resend</b> — envío de correos transaccionales y códigos de verificación (OTP) desde <code>vants.cc</code>.</li>
 <li><b>Stripe</b> — procesamiento seguro de pagos y suscripciones (estándar PCI DSS).</li>
 <li><b>Plataformas vinculables (FACEIT, Riot Games, Steam, Epic Games, Twitch, Kick, YouTube)</b> — únicamente si decides conectar tu cuenta desde tu perfil para mostrar estadísticas, directos o subir clips.</li>
-<li><b>GitHub</b> — repositorio del código y distribución oficial de los instaladores de VANTS PC, VANTS Clipper y la APK de VANTS Android.</li>
+<li><b>GitHub</b> — almacenamiento de los vídeos de los clips en un repositorio privado, repositorio del código y distribución oficial de los instaladores de VANTS PC, VANTS Clipper y la APK de VANTS Android.</li>
 <li><b>Ahrefs Web Analytics y Google Tag Gateway (<code>/lxic</code>)</b> — medición agregada de visitas y rendimiento del sitio para mejorar la plataforma, respetando tu elección en Configuración de cookies.</li>
 </ul>
 <p>Algunos de estos proveedores procesan datos en servidores ubicados fuera de tu país (por ejemplo, en Estados Unidos o la Unión Europea). Cuando existen transferencias internacionales, nos apoyamos en garantías reconocidas como cláusulas contractuales tipo y medidas técnicas de cifrado. Las lecturas públicas de la plataforma (ranking, torneos, sala de miembros y perfiles públicos) nunca exponen tu correo electrónico ni tokens privados.</p>
+
+<h3 id="youtube">Servicios de API de YouTube</h3>
+<p>Publicar clips en YouTube es opcional y usa los <b>servicios de API de YouTube</b>. Al conectar tu cuenta aceptas los <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">Términos del Servicio de YouTube</a>, y Google trata tus datos según su <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Política de Privacidad</a>.</p>
+<ul>
+<li><b>Qué permiso pedimos:</b> solo <code>youtube.upload</code>, que permite subir vídeos a tu canal. No leemos tus vídeos, comentarios, suscripciones ni estadísticas.</li>
+<li><b>Para qué lo usamos:</b> para subir el clip que eliges, con el título, la descripción y la visibilidad que indicas, o los automáticos si activas la publicación automática.</li>
+<li><b>Qué guardamos:</b> una clave de acceso cifrada que da Google, el nombre y el identificador del canal que devuelve YouTube al publicar, y la lista de clips que has publicado desde VANTS.</li>
+<li><b>Con quién lo compartimos:</b> con nadie. No vendemos los datos de Google, no los usamos para publicidad y no entrenan modelos de inteligencia artificial.</li>
+<li><b>Cómo quitarlo:</b> retira el acceso en <a href="https://myaccount.google.com/connections" rel="noopener noreferrer" target="_blank">tu cuenta de Google</a> y la clave deja de servir al momento. Para que borremos también la clave y la lista de clips publicados, escribe a <a href="mailto:soporte@vants.cc">soporte@vants.cc</a>.</li>
+</ul>
+<p>El uso que hace VANTS de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Política de Datos del Usuario de los Servicios de API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
 
 <h2 id="s7"><span class="num">07</span> COOKIES Y ALMACENAMIENTO LOCAL</h2>
 <p>Utilizamos cookies estrictamente necesarias y almacenamiento local del navegador (<code>localStorage</code>) para mantener tu sesión segura, recordar tus preferencias y, solo si lo autorizas, medir el rendimiento agregado del sitio. No utilizamos cookies de publicidad de terceros.</p>
