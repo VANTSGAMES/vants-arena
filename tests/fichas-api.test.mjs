@@ -210,6 +210,25 @@ test('el dueño sale como fundador, con su frase, hasta que escribe otra', async
   assert.equal((await ver('vants')).d.jugador.frase, '');
 });
 
+test('entrar con otra cuenta de la misma persona no le quita lo de fundador ni su plan', async (t) => {
+  const dueno = { ...PERFIL, fundador: true };
+  const { jugador, ver, estado, e, envejecer, sql } = await preparar(t, { dueno: true, perfil: dueno, membresia: { plan: 'socio', activo: true, caduca: null } });
+  await (await jugador()).mia();
+  // La otra cuenta comparte identificador, pero ella sola ni es la dueña ni tiene plan.
+  estado.servicios['/rol'] = { owner: false };
+  estado.servicios['/membresia'] = { plan: null, activo: false };
+  const { d } = await (await jugador(OTRO)).mia();
+  assert.deepEqual([d.jugador.pid, d.jugador.fundador, d.jugador.plan], [PID, true, 'socio']);
+  assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 1);
+  // Si algo se lo quitó antes, vuelve al ponerse al día. Y quien deja de serlo, deja de salir así.
+  await sql('UPDATE arena_fichas SET fundador = 0');
+  await envejecer();
+  assert.equal((await ver('jhoan', '?ahora')).d.jugador.frase, 'CEO & Founder at VANTS.');
+  estado.servicios['/u/' + PID] = { perfil: PERFIL };
+  await envejecer();
+  assert.equal((await ver('jhoan', '?ahora')).d.jugador.fundador, false);
+});
+
 test('la portada propia se guarda y se sirve como imagen; quitarla vuelve a la de VANTS', async (t) => {
   const { e, jugador, ver } = await preparar(t);
   const yo = await jugador();
