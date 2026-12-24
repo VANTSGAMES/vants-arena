@@ -130,7 +130,8 @@ export async function fichaDeSesion(request, env) {
 // ── Lo que se enseña ──
 const publicoDe = (fila) => JSON.parse(fila?.publico || "{}");
 const fraseDe = (fila) => fila.frase ?? (fila.fundador ? FRASE_FUNDADOR : "");
-const planDe = (fila) => (fila.plan && (!fila.plan_hasta || fila.plan_hasta > new Date().toISOString()) ? fila.plan : null);
+// El dueño de VANTS los tiene todos, entre con la cuenta que entre.
+const planDe = (fila) => (fila.fundador ? "socio" : fila.plan && (!fila.plan_hasta || fila.plan_hasta > new Date().toISOString()) ? fila.plan : null);
 const portadaDe = (fila) => {
   const p = fila?.portada ?? "";
   if (p.startsWith("propia:")) return `/api/arena/portada/${fila.pid}-${p.slice(7)}`;
@@ -170,6 +171,11 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
     if (!fila && !perfil) return null;
     // Solo si nadie lo ha cambiado mientras tanto (otra visita, o su dueño al ocultar un clip).
     if (fila) await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1 AND publico = ?3").bind(pid, JSON.stringify(publico), fila.publico).run();
+    // El servicio mira todas sus cuentas, así que es quien dice si es el dueño. Si deja de serlo, pierde también ese plan.
+    if (fila && perfil && (perfil.fundador === true) !== (fila.fundador === 1)) {
+      fila = { ...fila, fundador: perfil.fundador === true ? 1 : 0, plan: null, plan_hasta: null };
+      await env.DB.prepare("UPDATE arena_fichas SET fundador = ?2, plan = NULL, plan_hasta = NULL WHERE pid = ?1").bind(pid, fila.fundador).run();
+    }
   }
   const { organizadas, ...resto } = await arena;
   return {
@@ -265,7 +271,8 @@ async function suFicha(request, env) {
     pedirServicio(env.VANTS_INT, INT + "/membresia", request, { espera: 5000 }).catch(oNull),
   ]);
   let fila = await asegurar(env, user.sub, { ...identidad, fundador: rol?.owner === true });
-  const fundador = rol ? (rol.owner === true ? 1 : 0) : fila.fundador;
+  // Que esta cuenta no sea la del dueño no quiere decir que la persona no lo sea: puede tener otra (lo decide `componer`).
+  const fundador = rol?.owner === true ? 1 : fila.fundador;
   const plan = membresia ? (membresia.activo === true && PLANES.includes(membresia.plan) ? membresia.plan : null) : fila.plan;
   const caduca = Date.parse(String(membresia?.caduca ?? "").replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/, "$1T$2Z"));
   const hasta = membresia ? (plan && !Number.isNaN(caduca) ? new Date(caduca).toISOString() : null) : fila.plan_hasta;

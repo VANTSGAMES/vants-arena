@@ -99,6 +99,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Ese servicio y `vants` tardan varios segundos, así que la ficha contesta al momento con lo último que se supo
    (`arena_fichas.publico`, `src/ficha-servicio.js`) y lo de D1 (`src/ficha-partidas.js`). `alDia: false` dice que hay que volver
    a preguntar (`?ahora`, que lo guarda) y `sinRespuesta`, que algo falta por saberse: la web lo dice, nunca lo da por vacío.
+   Quien entra con varias cuentas comparte ficha: si es el dueño lo dice el perfil del servicio, que las mira todas, y que una
+   de ellas no lo sea (`/rol`) no se lo quita.
    Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`). El campeón y los equipos de cada
    copa terminada se guardan en `arena_copas`.
    Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
