@@ -1,9 +1,10 @@
 // Dobles de todo lo que se lee para contar los logros, con la forma de las respuestas de los servicios. Se monta sobre
 // crearIntFalso(), que valida la sesión. `servicios` se puede cambiar por ruta; `cae`, las que no responden.
 import { Response } from 'miniflare';
+import { sha16 } from '../../src/huella.js';
 
 const json = (d, status = 200) => Response.json(d, { status });
-export const PID = '0123456789abcdef';
+export const PID = await sha16('google-oauth2|111'); // el de Jhoan
 export const enVivoFaceit = (id, extra = {}) => ({
   id, mapa: 'de_mirage', victoria: true, marcador: '7 / 13', kills: 21, muertes: 14, asistencias: 3, kd: 1.5, adr: 88.1, hs: 48,
   equipo: 'team_x', fecha: '2026-12-20T22:00:00.000Z', url: 'https://www.faceit.com/es/cs2/room/' + id, ...extra,

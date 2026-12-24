@@ -14,8 +14,8 @@ const HEX = 'f00dfeed12345678';
 
 async function preparar(t, { inicial, perfil, dueno, membresia } = {}) {
   const int = crearIntFalso();
-  const estado = montarFichas(int, { inicial, perfil, dueno, membresia });
-  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
+  const estado = montarFichas(int, { inicial, perfil, membresia });
+  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn }, dueno: dueno ? PID : '' });
   t.after(() => e.dispose());
   async function jugador(user = JHOAN) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });
@@ -198,7 +198,7 @@ test('frase, país y portada: se guarda lo que mandas y se limpia', async (t) =>
 });
 
 test('el dueño sale como fundador, con su frase, hasta que escribe otra', async (t) => {
-  const { jugador, ver } = await preparar(t, { dueno: true, perfil: { ...PERFIL, fundador: true }, membresia: { plan: 'socio', activo: true, caduca: null } });
+  const { jugador, ver } = await preparar(t, { dueno: true });
   const yo = await jugador();
   const { d } = await yo.mia();
   assert.equal(d.jugador.frase, 'CEO & Founder at VANTS.');
@@ -210,23 +210,43 @@ test('el dueño sale como fundador, con su frase, hasta que escribe otra', async
   assert.equal((await ver('vants')).d.jugador.frase, '');
 });
 
-test('entrar con otra cuenta de la misma persona no le quita lo de fundador ni su plan', async (t) => {
-  const dueno = { ...PERFIL, fundador: true };
-  const { jugador, ver, estado, e, envejecer, sql } = await preparar(t, { dueno: true, perfil: dueno, membresia: { plan: 'socio', activo: true, caduca: null } });
+test('otra cuenta que comparte un vínculo con la del dueño ni entra en su ficha ni sale como dueña', async (t) => {
+  const { jugador, ver, estado, e } = await preparar(t, { dueno: true });
+  const yo = await jugador();
+  await yo.mia();
+  // Vinculó un Discord del dueño en el mismo ordenador: el servicio las junta y a las dos les contesta lo del dueño.
+  Object.assign(estado.servicios, { '/rol': { owner: true }, '/membresia': { plan: 'socio', activo: true, origen: 'owner' }, ['/u/' + PID]: { perfil: { ...PERFIL, fundador: true } } });
+  const otra = await jugador({ ...OTRO, name: 'FOSST', picture: 'https://img.test/fosst.png' });
+  const { d } = await otra.mia();
+  assert.deepEqual([d.jugador.nick, d.jugador.foto, d.jugador.fundador, d.jugador.plan, d.jugador.frase], ['FOSST', 'https://img.test/fosst.png', false, null, '']);
+  assert.notEqual(d.jugador.pid, PID);
+  const suya = (await ver('jhoan')).d.jugador;
+  assert.deepEqual([suya.pid, suya.nick, suya.foto, suya.fundador, suya.plan], [PID, 'Jhoan', 'https://img.test/a.png', true, 'socio']);
+  assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 2);
+});
+
+test('si a una ficha se le pegó lo de otra cuenta, vuelve a ser la suya cuando entra su jugador', async (t) => {
+  const { jugador, ver, sql } = await preparar(t, { dueno: true });
+  const yo = await jugador();
+  await yo.mia();
+  await sql("UPDATE arena_fichas SET nick = 'FOSST', foto = 'https://img.test/fosst.png', fundador = 0");
+  await yo.mia();
+  const { nick, foto, fundador } = (await ver('jhoan')).d.jugador;
+  assert.deepEqual([nick, foto, fundador], ['Jhoan', 'https://img.test/a.png', true]);
+});
+
+test('un nombre es de quien lo tiene: quien estrena cuenta con uno cogido recibe otro', async (t) => {
+  const { jugador, e } = await preparar(t, { dueno: true });
   await (await jugador()).mia();
-  // La otra cuenta comparte identificador, pero ella sola ni es la dueña ni tiene plan.
-  estado.servicios['/rol'] = { owner: false };
-  estado.servicios['/membresia'] = { plan: null, activo: false };
-  const { d } = await (await jugador(OTRO)).mia();
-  assert.deepEqual([d.jugador.pid, d.jugador.fundador, d.jugador.plan], [PID, true, 'socio']);
-  assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 1);
-  // Si algo se lo quitó antes, vuelve al ponerse al día. Y quien deja de serlo, deja de salir así.
-  await sql('UPDATE arena_fichas SET fundador = 0');
-  await envejecer();
-  assert.equal((await ver('jhoan', '?ahora')).d.jugador.frase, 'CEO & Founder at VANTS.');
-  estado.servicios['/u/' + PID] = { perfil: PERFIL };
-  await envejecer();
-  assert.equal((await ver('jhoan', '?ahora')).d.jugador.fundador, false);
+  const nick = async (user) => (await (await jugador(user)).pedir('yo')).d.jugador.nick;
+  assert.equal(await nick(OTRO), 'jhoan-2');
+  assert.equal(await nick({ sub: 'vants|a', name: 'JHOAN' }), 'JHOAN-3');
+  assert.equal(await nick(OTRO), 'jhoan-2', 'y se lo queda');
+  // El del dueño, ni parecido.
+  for (const [i, name] of ['FE1SS', 'Feiss', 'fe_1ss'].entries()) assert.match(await nick({ sub: 'vants|b' + i, name }), /^Jugador/);
+  const { results } = await e.db.prepare('SELECT lower(nickname) AS n FROM arena_profiles').all();
+  assert.equal(new Set(results.map((f) => f.n)).size, results.length);
+  assert.equal((await (await jugador(OTRO)).guardar({ alias: 'fe1ss' })).d.error, 'alias_reservado');
 });
 
 test('la portada propia se guarda y se sirve como imagen; quitarla vuelve a la de VANTS', async (t) => {
@@ -259,16 +279,15 @@ test('oculta, solo la ve su dueño', async (t) => {
   assert.equal((await yo.mia()).d.jugador.nick, 'Jhoan');
 });
 
-test('si su identificador cambia al vincular cuentas, la ficha sigue siendo la suya', async (t) => {
-  const { jugador, ver, estado, e } = await preparar(t);
+test('la ficha que tenía el identificador de una cuenta vinculada se queda con el suyo', async (t) => {
+  const { jugador, ver, sql, e } = await preparar(t);
   const yo = await jugador();
   await yo.mia();
   await yo.guardar({ alias: 'el-jefe', frase: 'Hola' });
-  const nuevo = 'fedcba9876543210';
-  estado.servicios['/perfil/foto'] = { pid: nuevo, avatar: 'https://img.test/a.png', propia: true };
-  estado.servicios['/u/' + nuevo] = { perfil: { ...PERFIL, pid: nuevo } };
+  await sql("UPDATE arena_fichas SET pid = 'fedcba9876543210'");
+  await sql("UPDATE arena_accesos SET pid = 'fedcba9876543210'");
   assert.equal((await yo.mia()).d.ficha.alias, 'el-jefe');
-  assert.equal((await ver('el-jefe')).d.jugador.pid, nuevo);
+  assert.equal((await ver('el-jefe')).d.jugador.pid, PID);
   assert.equal((await e.db.prepare('SELECT COUNT(*) AS n FROM arena_fichas').first()).n, 1);
 });
 

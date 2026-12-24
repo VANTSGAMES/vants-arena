@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { AJENO, CUARTO, DUENO, entrar, EQUIPO, equipoPublicado, JHOAN, montarChat, OTRO } from './helpers/chat-falso.mjs';
+import { AJENO, CUARTO, DUENO, PID_DUENO, entrar, EQUIPO, equipoPublicado, JHOAN, montarChat, OTRO } from './helpers/chat-falso.mjs';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const textos = (d) => d.mensajes.map((m) => m.texto);
@@ -12,7 +12,7 @@ const haceSegundos = (n) => new Date(Date.now() - n * 1000).toISOString();
 
 async function preparar(t, opciones = {}) {
   const int = montarChat(crearIntFalso());
-  const e = await crearEntorno({ int, legado: equipoPublicado, ...opciones });
+  const e = await crearEntorno({ int, legado: equipoPublicado, dueno: PID_DUENO, ...opciones });
   t.after(() => e.dispose());
   // Como si todo lo escrito hasta ahora fuera de hace un minuto largo: el límite de velocidad no molesta a la prueba.
   const pasa = (segundos = 90) => e.db.prepare('UPDATE arena_mensajes SET creado = ?').bind(haceSegundos(segundos)).run();
@@ -319,14 +319,15 @@ test('escribir en el chat global en días distintos cuenta para el logro Convers
   assert.equal(await nivel(), 1);
 });
 
-test('al juntarse dos cuentas, sus mensajes siguen siendo suyos', async (t) => {
-  const { e, int } = await preparar(t);
+test('si su ficha cambia de identificador, sus mensajes siguen siendo suyos', async (t) => {
+  const { e } = await preparar(t);
   const ajeno = await entrar(e, AJENO);
   const { id, autor } = (await ajeno.enviar('es', 'antes de juntarlas')).d.mensaje;
-  int.fotos.set(AJENO.sub, { avatar: null, propia: false, pid: 'abcdef0123456789' });
+  // Como si guardara el que compartía con una cuenta vinculada.
+  await e.db.batch(['arena_fichas SET pid', 'arena_accesos SET pid', 'arena_mensajes SET autor'].map((c) => e.db.prepare(`UPDATE ${c} = 'abcdef0123456789'`)));
   await ajeno.pedir('yo');
   const { d } = await ajeno.chat('es');
-  assert.notEqual(d.yo.pid, autor.pid);
+  assert.equal(d.yo.pid, autor.pid);
   assert.equal(d.mensajes[0].autor.pid, d.yo.pid);
   assert.equal(d.mensajes[0].autor.nick, 'Ajeno');
   assert.equal((await ajeno.hacer('borrar', { id })).status, 200);

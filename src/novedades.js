@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-nombre-unico",
+    fecha: "2026-12-24T02:47:00Z",
+    titulo: "Tu nombre es solo tuyo",
+    resumen: "Nadie más puede ponerse el nombre que ya usas, ni con otras mayúsculas. Y cada cuenta tiene su propio perfil, aunque se entre desde el mismo ordenador.",
+    enlace: "#configuracion",
+    arte: "team",
+  },
+  {
     id: "mejora-perfil-nuevo",
     fecha: "2026-12-24T02:05:00Z",
     titulo: "Tu perfil, nuevo por dentro y por fuera",

@@ -1,10 +1,12 @@
 // Jugadores para el chat: JHOAN y OTRO comparten equipo (los-v), AJENO no tiene, y DUENO es el de VANTS. Sobre crearIntFalso().
 import { Response } from 'miniflare';
+import { sha16 } from '../../src/huella.js';
 
 export const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email: 'privado@correo.test' };
 export const OTRO = { sub: 'google-oauth2|222', name: 'Otro' };
 export const AJENO = { sub: 'google-oauth2|333', name: 'Ajeno' };
 export const DUENO = { sub: 'google-oauth2|999', name: 'LINCE' };
+export const PID_DUENO = await sha16(DUENO.sub);
 export const CUARTO = { sub: 'google-oauth2|444', name: 'Cuarto' };
 export const EQUIPO = 'equipo-los-v';
 
@@ -21,12 +23,6 @@ export function montarChat(int) {
   equipo.logo_url = 'https://int.vants.cc/equipos/logo/los-v?v=1';
   // Los demás ven el equipo como jugadores: sin código ni identificadores de cuenta.
   int.equipos.set(OTRO.sub, [{ ...equipo, capitan: false, codigo: undefined, miembros: equipo.miembros.map(({ id, ...m }) => ({ ...m, yo: id === OTRO.sub })) }]);
-  const original = int.fetch;
-  int.fetch = async (request) => {
-    if (new URL(request.url).pathname !== '/rol') return original(request);
-    const yo = await (await original(new Request('https://int.vants.cc/auth/me', { headers: request.headers }))).json();
-    return Response.json({ ok: true, owner: yo.user?.sub === DUENO.sub, nick: 'x' });
-  };
   return int;
 }
 

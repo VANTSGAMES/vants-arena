@@ -4,9 +4,9 @@
 // - GET /api/arena/jugador/<alias o pid>, sin sesión: la que ve cualquiera.
 // - GET /api/arena/portada/<pid>-<versión>: la imagen que subió.
 //
-// El `pid` es el identificador público de una persona en VANTS (la huella de su acceso principal, integraciones/src/
-// perfiles.js); quien aún no lo tiene usa la huella del suyo, que es la que le tocará. arena_accesos dice qué accesos son
-// de la misma persona. Sus cuentas, FACEIT, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
+// El `pid` es el identificador público de una cuenta de VANTS: la huella de su `sub`. Cada cuenta tiene su ficha y nunca la
+// comparte, aunque vants-integraciones junte a las que tienen un mismo vínculo (integraciones/src/perfiles.js): puede ser de otra
+// persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
 import { esPais } from "../public/arena/paises.js";
@@ -17,6 +17,7 @@ import { json } from "./http.js";
 import { sha16 } from "./huella.js";
 import { deArena } from "./ficha-partidas.js";
 import { asegurarTablas as tablasDeLogros, tocaRevisar } from "./logros.js";
+import { esDelDueno, esDueno } from "./nombres.js";
 import { texto } from "./torneos.js";
 import { identidadVisible, jugadorConSesion } from "./yo.js";
 
@@ -25,6 +26,7 @@ const PID = /^[0-9a-f]{16}$/;
 const ALIAS = /^[a-z0-9](?:[a-z0-9-]{1,22}[a-z0-9])$/;
 // Direcciones que parecerían de VANTS: solo para el dueño.
 const RESERVADOS = new Set(["vants", "vantsgg", "vants-gg", "vants-team", "arena", "admin", "administrador", "soporte", "staff", "moderador", "oficial", "ceo", "fundador"]);
+const esReservado = (alias) => RESERVADOS.has(alias) || esDelDueno(alias);
 // Portadas de VANTS (public/ui). La primera es la de quien no ha elegido.
 export const PORTADAS = ["venue", "arena", "core", "masters", "store"];
 const FRASE_MAX = 120;
@@ -55,7 +57,6 @@ export function asegurarTablas(env) {
 }
 
 const https = (v) => (typeof v === "string" && v.startsWith("https://") && v.length <= 500 ? v : null);
-const pidDe = (v) => (typeof v === "string" && PID.test(v) ? v : null);
 
 // ── Dirección ──
 const aAlias = (nick) =>
@@ -66,7 +67,7 @@ const valeAlias = (a) => ALIAS.test(a) && !PID.test(a);
 async function crear(env, pid, { nick, foto, fundador }, ahora) {
   const base = valeAlias(aAlias(nick)) ? aAlias(nick) : "jugador-" + pid.slice(0, 6);
   const cogidos = new Set((await env.DB.prepare("SELECT alias FROM arena_fichas WHERE alias = ?1 OR alias LIKE ?1 || '-%'").bind(base).all()).results.map((f) => f.alias));
-  if (RESERVADOS.has(base) && !fundador) cogidos.add(base);
+  if (esReservado(base) && !fundador) cogidos.add(base);
   for (let n = 1, intentos = 0; intentos < 5; n++) {
     const alias = n === 1 ? base : `${base}-${n}`;
     if (cogidos.has(alias)) continue;
@@ -81,10 +82,10 @@ async function crear(env, pid, { nick, foto, fundador }, ahora) {
 
 const filaDe = (env, pid) => env.DB.prepare("SELECT * FROM arena_fichas WHERE pid = ?").bind(pid).first();
 
-// Quién es: su pid y, si ha cambiado (al vincular cuentas se juntan dos accesos), se lleva su ficha.
-async function reconocer(env, sub, pidActual) {
+// Quién es: su pid. Si su ficha tenía otro (el que compartía con una cuenta vinculada), se la lleva, salvo que sea de alguien.
+async function reconocer(env, sub) {
   const antes = (await env.DB.prepare("SELECT pid FROM arena_accesos WHERE sub = ?").bind(sub).first())?.pid ?? null;
-  const pid = pidActual ?? antes ?? (await sha16(sub));
+  const pid = await sha16(sub);
   if (pid === antes) return pid;
   await env.DB.batch([
     env.DB.prepare("INSERT INTO arena_accesos (sub, pid) VALUES (?1, ?2) ON CONFLICT(sub) DO UPDATE SET pid = excluded.pid").bind(sub, pid),
@@ -101,17 +102,18 @@ async function reconocer(env, sub, pidActual) {
 }
 
 // La ficha del jugador con sesión, creada si hace falta y con su nombre y su foto de ahora.
-async function asegurar(env, sub, { nick, foto, pid: pidActual, fundador }) {
+async function asegurar(env, sub, { nick, foto }) {
   await asegurarTablas(env);
-  const pid = await reconocer(env, sub, pidDe(pidActual));
+  const pid = await reconocer(env, sub);
+  const fundador = esDueno(env, pid) ? 1 : 0;
   const ahora = new Date().toISOString();
   let fila = await filaDe(env, pid);
   if (!fila) {
     await crear(env, pid, { nick, foto, fundador }, ahora);
     fila = await filaDe(env, pid);
-  } else if (fila.nick !== nick || fila.foto !== foto) {
-    await env.DB.prepare("UPDATE arena_fichas SET nick = ?2, foto = ?3, actualizada = ?4 WHERE pid = ?1").bind(pid, nick, foto, ahora).run();
-    fila = { ...fila, nick, foto };
+  } else if (fila.nick !== nick || fila.foto !== foto || fila.fundador !== fundador) {
+    await env.DB.prepare("UPDATE arena_fichas SET nick = ?2, foto = ?3, fundador = ?4, actualizada = ?5 WHERE pid = ?1").bind(pid, nick, foto, fundador, ahora).run();
+    fila = { ...fila, nick, foto, fundador };
   }
   return fila;
 }
@@ -130,7 +132,7 @@ export async function fichaDeSesion(request, env) {
 // ── Lo que se enseña ──
 const publicoDe = (fila) => JSON.parse(fila?.publico || "{}");
 const fraseDe = (fila) => fila.frase ?? (fila.fundador ? FRASE_FUNDADOR : "");
-// El dueño de VANTS los tiene todos, entre con la cuenta que entre.
+// El dueño de VANTS los tiene todos.
 const planDe = (fila) => (fila.fundador ? "socio" : fila.plan && (!fila.plan_hasta || fila.plan_hasta > new Date().toISOString()) ? fila.plan : null);
 const portadaDe = (fila) => {
   const p = fila?.portada ?? "";
@@ -171,18 +173,13 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
     if (!fila && !perfil) return null;
     // Solo si nadie lo ha cambiado mientras tanto (otra visita, o su dueño al ocultar un clip).
     if (fila) await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1 AND publico = ?3").bind(pid, JSON.stringify(publico), fila.publico).run();
-    // El servicio mira todas sus cuentas, así que es quien dice si es el dueño. Si deja de serlo, pierde también ese plan.
-    if (fila && perfil && (perfil.fundador === true) !== (fila.fundador === 1)) {
-      fila = { ...fila, fundador: perfil.fundador === true ? 1 : 0, plan: null, plan_hasta: null };
-      await env.DB.prepare("UPDATE arena_fichas SET fundador = ?2, plan = NULL, plan_hasta = NULL WHERE pid = ?1").bind(pid, fila.fundador).run();
-    }
   }
   const { organizadas, ...resto } = await arena;
   return {
     jugador: {
       alias: fila?.alias ?? null, pid, nick: fila?.nick ?? texto(perfil.nick, 40) ?? "Jugador", foto: fila ? fila.foto : https(perfil.avatar),
-      frase: fila ? fraseDe(fila) : perfil.fundador === true ? FRASE_FUNDADOR : "", pais: fila?.pais ?? publico.pais ?? null, portada: portadaDe(fila),
-      fundador: fila ? fila.fundador === 1 : perfil.fundador === true, plan: fila ? planDe(fila) : null, desde: publico.desde ?? fila?.creada.slice(0, 10) ?? null,
+      frase: fila ? fraseDe(fila) : esDueno(env, pid) ? FRASE_FUNDADOR : "", pais: fila?.pais ?? publico.pais ?? null, portada: portadaDe(fila),
+      fundador: fila ? fila.fundador === 1 : esDueno(env, pid), plan: fila ? planDe(fila) : null, desde: publico.desde ?? fila?.creada.slice(0, 10) ?? null,
       creador: publico.creador ?? null, redes: publico.redes ?? [],
     },
     faceit: publico.faceit ?? null,
@@ -216,7 +213,7 @@ export async function tarjetaDe(env, quien) {
   if (!perfil) return null;
   return {
     pid: id, alias: null, nick: texto(perfil.nick, 40) ?? "Jugador", foto: https(perfil.avatar), pais: paisDe(perfil), nivel: numero(perfil.faceit?.nivel, 10) || null,
-    fundador: perfil.fundador === true, plan: null, creador: canalDe(redesDe(perfil)), seguidores: 0,
+    fundador: esDueno(env, id), plan: null, creador: canalDe(redesDe(perfil)), seguidores: 0,
   };
 }
 
@@ -261,24 +258,22 @@ export async function servirPortada(env, clave) {
   });
 }
 
-// Quién es, con su nombre, su foto y si es el dueño de VANTS.
+// Quién es, con su nombre, su foto y su plan.
 async function suFicha(request, env) {
   const user = await jugadorConSesion(request, env);
   const oNull = (e) => (e.status === 401 ? Promise.reject(e) : null);
-  const [identidad, rol, membresia] = await Promise.all([
+  const [identidad, membresia] = await Promise.all([
     identidadVisible(env, request, user),
-    pedirServicio(env.VANTS_INT, INT + "/rol", request, { espera: 5000 }).catch(oNull),
     pedirServicio(env.VANTS_INT, INT + "/membresia", request, { espera: 5000 }).catch(oNull),
   ]);
-  let fila = await asegurar(env, user.sub, { ...identidad, fundador: rol?.owner === true });
-  // Que esta cuenta no sea la del dueño no quiere decir que la persona no lo sea: puede tener otra (lo decide `componer`).
-  const fundador = rol?.owner === true ? 1 : fila.fundador;
-  const plan = membresia ? (membresia.activo === true && PLANES.includes(membresia.plan) ? membresia.plan : null) : fila.plan;
+  let fila = await asegurar(env, user.sub, identidad);
+  // El plan que el servicio da por ser el dueño es solo suyo (`planDe`).
+  const plan = membresia ? (membresia.activo === true && PLANES.includes(membresia.plan) && membresia.origen !== "owner" ? membresia.plan : null) : fila.plan;
   const caduca = Date.parse(String(membresia?.caduca ?? "").replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/, "$1T$2Z"));
   const hasta = membresia ? (plan && !Number.isNaN(caduca) ? new Date(caduca).toISOString() : null) : fila.plan_hasta;
-  if (fundador !== fila.fundador || plan !== fila.plan || hasta !== fila.plan_hasta) {
-    await env.DB.prepare("UPDATE arena_fichas SET fundador = ?2, plan = ?3, plan_hasta = ?4 WHERE pid = ?1").bind(fila.pid, fundador, plan, hasta).run();
-    fila = { ...fila, fundador, plan, plan_hasta: hasta };
+  if (plan !== fila.plan || hasta !== fila.plan_hasta) {
+    await env.DB.prepare("UPDATE arena_fichas SET plan = ?2, plan_hasta = ?3 WHERE pid = ?1").bind(fila.pid, plan, hasta).run();
+    fila = { ...fila, plan, plan_hasta: hasta };
   }
   return { user, fila };
 }
@@ -299,7 +294,7 @@ const acciones = {
     if (c.alias !== undefined) {
       const alias = campo(c.alias, 60).toLowerCase();
       if (!valeAlias(alias)) fallo(400, "alias_invalido");
-      if (RESERVADOS.has(alias) && !fila.fundador) fallo(409, "alias_reservado");
+      if (esReservado(alias) && !fila.fundador) fallo(409, "alias_reservado");
       cambios.alias = alias;
     }
     if (c.frase !== undefined) {

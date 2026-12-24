@@ -92,15 +92,17 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    minutos de corte, y se cierra sola.
    Perfil público (`src/fichas.js`): `GET /api/arena/jugador/<dirección o pid>` (sin sesión, 60 s de caché) y
    `GET /api/arena/portada/<pid>-<versión>`; con sesión, `GET /api/arena/ficha` y `POST /guardar` y `/portada`. Cada persona
-   tiene una dirección propia (`#u/<dirección>`; `/u/<…>` redirige). Se identifica por su `pid`, el de `vants-integraciones`
-   (`arena_accesos` junta sus accesos), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
+   tiene una dirección propia (`#u/<dirección>`; `/u/<…>` redirige). Se identifica por su `pid`, calculado como en `vants-integraciones`
+   (`arena_accesos` dice de qué cuenta es), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
    leen cuentas, FACEIT, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. Tablas
    `arena_fichas`, `arena_accesos` y `arena_portadas`. «Creador verificado» es quien ha vinculado su Twitch o su Kick.
    Ese servicio y `vants` tardan varios segundos, así que la ficha contesta al momento con lo último que se supo
    (`arena_fichas.publico`, `src/ficha-servicio.js`) y lo de D1 (`src/ficha-partidas.js`). `alDia: false` dice que hay que volver
    a preguntar (`?ahora`, que lo guarda) y `sinRespuesta`, que algo falta por saberse: la web lo dice, nunca lo da por vacío.
-   Quien entra con varias cuentas comparte ficha: si es el dueño lo dice el perfil del servicio, que las mira todas, y que una
-   de ellas no lo sea (`/rol`) no se lo quita.
+   **El dueño de VANTS es una sola cuenta** (`DUENO` de `src/nombres.js`, su `pid`): solo ella sale como fundadora,
+   tiene todos los planes y modera el chat. No se usan `/rol` ni el `fundador` de `vants-integraciones`, que valen también para quien
+   comparte un vínculo con ella. Por lo mismo cada cuenta tiene su ficha (`pid` = huella de su `sub`) y nunca la de otra.
+   **Un nombre es de quien lo tiene** (`arena_profiles`): no se repite, ni con otras mayúsculas, y los parecidos a FE1SS son del dueño.
    Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`). El campeón y los equipos de cada
    copa terminada se guardan en `arena_copas`.
    Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
@@ -109,7 +111,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    (`src/comunidad-tablas.js`) 90 días y se van borrando al escribir otros. `SalaChat` (`src/sala.js`), un Durable Object por canal,
    solo avisa a quien lo tiene abierto, por WebSocket: se entra con una entrada de un solo uso, nunca con la sesión en la
    dirección, y si falla el chat sigue. Los límites de velocidad van en la misma sentencia que el alta. Tres denuncias de
-   personas distintas ocultan un mensaje; el dueño de VANTS (`/rol`) lo restaura, borra en el global y silencia; el capitán
+   personas distintas ocultan un mensaje; el dueño de VANTS lo restaura, borra en el global y silencia; el capitán
    borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces se quedan como texto, menos la invitación a una sala de Jugar (`#cs2/play?sala=…`), que es un botón.
    Amigos (`src/amigos.js`): `GET /api/arena/amigos` (amigos, solicitudes, a quién sigues y a quién bloqueas) y `POST /pedir`,
    `/aceptar`, `/quitar` y `/seguir`, con sesión. `GET /api/arena/tarjeta/<alias o pid>` es la tarjeta de un jugador, y con
