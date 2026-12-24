@@ -40,11 +40,12 @@ export function montarLogros(int, inicial = {}) {
   const conSesion = async (request) =>
     (await antes(new Request(new URL('/auth/me', request.url), { headers: { authorization: request.headers.get('authorization') || '' } }))).status === 200;
   int.fetch = async (request) => {
-    const p = new URL(request.url).pathname;
+    const { pathname: p, searchParams } = new URL(request.url);
     if (!Object.hasOwn(estado.servicios, p)) return antes(request);
     estado.pedidas.push(p);
     if (estado.cae.has(p)) return new Response('caído', { status: 502 });
-    if (!p.startsWith('/u/') && p !== '/allstar/comunidad' && !(await conSesion(request))) return json({ ok: false, error: 'sin_sesion' }, 401);
+    const publica = p.startsWith('/u/') || p === '/allstar/comunidad' || (p === '/epic/rangos' && searchParams.get('pid') === PID);
+    if (!publica && !(await conSesion(request))) return json({ ok: false, error: 'sin_sesion' }, 401);
     return json({ ok: true, ...estado.servicios[p] });
   };
   estado.fn = async (request) => {

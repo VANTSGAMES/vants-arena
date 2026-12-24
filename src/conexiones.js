@@ -104,7 +104,7 @@ const acciones = {
     const red = elegida((await leerCuerpo(request)).red);
     if (PROPIOS[red]) await pedirServicio(env.VANTS_INT, INT + PROPIOS[red].desconectar, request, { cuerpo: {} });
     else await pedirServicio(env.VANTS_FN, LINKER + "api/link/unlink", request, { cuerpo: { platform: red } });
-    await olvidarGuardado(request, env, "redes", "faceit", "creador", "nivel", "clips");
+    await olvidarGuardado(request, env, "redes", "faceit", "fortnite", "creador", "nivel", "clips");
     return { red };
   },
 

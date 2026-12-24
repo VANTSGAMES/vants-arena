@@ -179,7 +179,7 @@ test('los datos dudosos se descartan y hay tope', async (t) => {
   assert.equal(anuncios.length, 40, 'como mucho 40 anuncios');
   const eventos = d.novedades.filter((n) => n.tipo === 'evento');
   assert.deepEqual(eventos.map((n) => [n.id, n.enlace]), [['evento-url-mala', undefined]]);
-  assert.ok(d.novedades.length <= 80);
+  assert.ok(d.novedades.length <= 120);
 });
 
 test('el anuncio entero se lee por su slug, sin autor ni anuncios de demostración', async (t) => {

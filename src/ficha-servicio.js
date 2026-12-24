@@ -1,4 +1,4 @@
-// Lo que se enseña en la ficha de un jugador y no está en D1: sus redes, FACEIT, equipos y clips, de vants-integraciones, y las
+// Lo que se enseña en la ficha de un jugador y no está en D1: sus redes, FACEIT, Fortnite, equipos y clips, de vants-integraciones, y las
 // copas que ha organizado, de `vants`. Contestan despacio (o no contestan), así que lo último que dijeron se guarda con su
 // ficha (`arena_fichas.publico`) y se enseña mientras se vuelve a preguntar (src/fichas.js).
 import { esPais } from "../public/arena/paises.js";
@@ -12,6 +12,7 @@ const INT = "https://int.vants.cc";
 const CLIPS = 12;
 const EQUIPOS = 12;
 const COPAS_NUEVAS = 6; // cuadros que se miran cada vez
+const RANGOS = 6; // modos de Fortnite
 
 export const lista = (v) => (Array.isArray(v) ? v : []);
 export const numero = (v, max = 1e9) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
@@ -76,6 +77,29 @@ function faceitDe(f) {
     nick, nivel: numero(f.nivel, 10), elo: numero(f.elo, 10000), partidas: numero(f.partidas), victorias: numero(f.winrate, 100), kd: numero(f.kd, 100),
     url: "https://www.faceit.com/es/players/" + encodeURIComponent(nick),
   };
+}
+
+// Su Fortnite, si ha vinculado Epic Games: el rango de la temporada en cada modo y lo que lleva jugado. Quien no deja ver sus
+// estadísticas (o no tiene) tampoco enseña el rango. Lo que no conteste se queda como estaba.
+const SIN_CIFRAS = new Set(["privadas", "sin_datos", "sin_partidas"]);
+const rangoDe = (r) => {
+  const modo = texto(r?.modo, 40);
+  const rango = texto(r?.rango, 40);
+  return modo && rango ? limpio({ modo, rango, mejor: texto(r.mejor, 40), progreso: numero(r.progreso, 100), puesto: numero(r.puesto) }) : null;
+};
+async function fortniteDe(env, pid, f, antes) {
+  if (!f) return null;
+  const nick = texto(f.nombre, 40);
+  if (SIN_CIFRAS.has(f.error_stats)) return limpio({ nick, oculto: true });
+  const s = f.stats;
+  const d = await leerServicio(env.VANTS_INT, `${INT}/epic/rangos?pid=${pid}`);
+  return limpio({
+    nick,
+    rangos: Array.isArray(d?.rangos) ? d.rangos.map(rangoDe).filter(Boolean).slice(0, RANGOS) : antes?.rangos,
+    cifras: s
+      ? limpio({ partidas: numero(s.partidas), victorias: numero(s.victorias), porciento: numero(s.winrate, 100), kd: numero(s.kd, 1000), bajas: numero(s.kills), top10: numero(s.top10) })
+      : antes?.cifras,
+  });
 }
 const equipoDe = (e) => {
   const slug = typeof e?.slug === "string" && /^[a-z0-9][a-z0-9-]{0,47}$/.test(e.slug) ? e.slug : null;
@@ -169,9 +193,10 @@ export async function preguntar(env, pid, antes, arena) {
   const clips = responde || allstar || antes.clips ? [...subidos, ...deAllstar].filter(Boolean).sort(porFecha).slice(0, CLIPS) : undefined;
   if (!responde) return { publico: limpio({ ...antes, ...suyas, clips }), perfil: null, responde };
   const redes = redesDe(perfil);
+  const [equipos, fortnite] = await Promise.all([equiposDe(env, perfil, antes.equipos), fortniteDe(env, pid, perfil?.fortnite, antes.fortnite)]);
   const publico = limpio({
     desde: /^\d{4}-\d{2}-\d{2}/.test(perfil?.desde) ? perfil.desde.slice(0, 10) : antes.desde, pais: paisDe(perfil), creador: canalDe(redes), nivel: numero(perfil?.faceit?.nivel, 10) || null,
-    redes: redes.map(({ verificada, ...r }) => r), faceit: faceitDe(perfil?.faceit), equipos: await equiposDe(env, perfil, antes.equipos), clips, ...suyas,
+    redes: redes.map(({ verificada, ...r }) => r), faceit: faceitDe(perfil?.faceit), fortnite, equipos, clips, ...suyas,
     cuando: new Date().toISOString(),
   });
   return { publico, perfil, responde };

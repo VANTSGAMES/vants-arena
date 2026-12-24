@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
-import { DE_ALLSTAR, montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
+import { DE_ALLSTAR, FORTNITE, montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { PID } from './helpers/logros-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
@@ -143,6 +143,27 @@ test('el tuyo sale igual, con «Editar perfil»; el del dueño, con su cargo', a
   await page.goto(page.url().split('#')[0] + '#perfil?movimientos');
   await page.waitForFunction(() => document.activeElement?.id === 'va-pf-movimientos');
   assert.deepEqual(errores, []);
+});
+
+test('el Resumen enseña el rango y las estadísticas de Fortnite de quien ha vinculado Epic Games', async (t) => {
+  const { vista, errores } = await preparar(t, { perfil: { ...PERFIL, fortnite: FORTNITE }, ruta: '/#u/jhoan/resumen' });
+  const bloque = vista.locator('[data-bloque="fortnite"]');
+  await bloque.waitFor();
+  assert.deepEqual(await vista.locator('.va-pf-lateral .va-pf-bloque h2').allTextContents(), ['Su cuenta', 'Rango', 'Fortnite', 'Últimas partidas', 'Equipos', 'Amigos']);
+  assert.match(await bloque.innerText(), /JhoanEpic[\s\S]*Batalla campal[\s\S]*Élite I[\s\S]*72 % hacia la siguiente división[\s\S]*Recarga[\s\S]*Platino II[\s\S]*Mejor: Platino III[\s\S]*Cero construcción[\s\S]*Irreal\s1\.234\.º/i);
+  assert.deepEqual(await bloque.locator('dl > div').evaluateAll((ds) => ds.map((d) => [d.children[0].textContent, d.children[1].textContent])), [
+    ['Partidas', '8.673'], ['Victorias', '462'], ['% victorias', '5,3 %'], ['K/D', '2,6'], ['Bajas', '21.351'], ['Top 10', '175'],
+  ]);
+  assert.equal(await bloque.locator('.va-fi-barra').count(), 2);
+  assert.deepEqual(errores, []);
+});
+
+test('sin Epic Games, a ti se te ofrece vincularla; si tus estadísticas están ocultas, se te dice cómo enseñarlas', async (t) => {
+  const sin = await preparar(t, { sesion: JHOAN, ruta: '/#perfil/resumen' });
+  const bloque = sin.vista.locator('[data-bloque="fortnite"]');
+  assert.equal(await enlace(bloque, 'Vincular Epic Games').getAttribute('href'), '#configuracion/conexiones?epic');
+  const oculto = await preparar(t, { sesion: JHOAN, ruta: '/#perfil/resumen', perfil: { ...PERFIL, fortnite: { nombre: 'JhoanEpic', stats: null, error_stats: 'privadas' } } });
+  await oculto.vista.locator('[data-bloque="fortnite"]').getByText(/Mostrar estadísticas del juego/).waitFor();
 });
 
 test('al ponerse al día tu perfil no se corta el clip que estás viendo', async (t) => {

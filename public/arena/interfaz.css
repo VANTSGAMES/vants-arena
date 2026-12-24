@@ -7024,6 +7024,45 @@ small.endtime {
   color: var(--lime);
   font-size: 13px;
 }
+#va-page .va-fi-modos {
+  display: grid;
+  gap: 16px;
+}
+#va-page .va-fi-modos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+#va-page .va-fi-modos li > span:first-child {
+  color: #a1a1a7;
+  font-size: 14px;
+}
+#va-page .va-fi-modos b {
+  font: 600 17px/1.2 Chakra, Inter, sans-serif;
+}
+#va-page .va-fi-modos small {
+  display: inline;
+  color: #85858b;
+  font-size: 13px;
+}
+#va-page .va-fi-modos :is(.va-fi-barra, p) {
+  grid-column: 1 / -1;
+}
+#va-page .va-fi-modos p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: #85858b;
+  font-size: 12px;
+}
+#va-page .va-fi-tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 #va-page .va-fi-mirango {
   display: grid;
   grid-template-columns: 94px minmax(0, 1fr);

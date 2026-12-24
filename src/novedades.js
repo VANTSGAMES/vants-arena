@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-fortnite",
+    fecha: "2026-12-24T03:57:00Z",
+    titulo: "Tu rango de Fortnite, en tu perfil",
+    resumen: "Vincula Epic Games y en el Resumen de tu perfil salen tu rango de la temporada en cada modo y tus estadísticas: victorias, partidas, K/D y bajas.",
+    enlace: "#perfil/resumen",
+    arte: "arena",
+  },
+  {
     id: "mejora-nombre-unico",
     fecha: "2026-12-24T02:47:00Z",
     titulo: "Tu nombre es solo tuyo",
@@ -312,7 +320,7 @@ const MEJORAS = [
 ];
 
 const MAXIMO_ANUNCIOS = 40;
-const MAXIMO = 80;
+const MAXIMO = 120; // las mejoras van a más: que no se lleven por delante los 40 anuncios
 const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 const JUEGO = /^[a-z0-9-]{1,30}$/;
 
