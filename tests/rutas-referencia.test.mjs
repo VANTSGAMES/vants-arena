@@ -3,7 +3,6 @@
 // nunca a la web antigua.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const SECCIONES = [
@@ -18,11 +17,7 @@ const SECCIONES = [
 ];
 
 test('las direcciones de cada sección abren esa sección de la Arena en los dos dominios', async (t) => {
-  const legado = [];
-  const e = await crearEntorno({
-    web: true,
-    legado: { fetch: (r) => { legado.push(new URL(r.url).pathname); return new Response('antigua'); } },
-  });
+  const e = await crearEntorno({ web: true });
   t.after(() => e.dispose());
   for (const host of ['vants.cc', 'arena.vants.cc']) {
     for (const [ruta, hash] of SECCIONES) {
@@ -36,7 +31,6 @@ test('las direcciones de cada sección abren esa sección de la Arena en los dos
       }
     }
   }
-  assert.deepEqual(legado, []);
 });
 
 test('las direcciones de sección solo redirigen las lecturas', async (t) => {

@@ -6,12 +6,12 @@ test('API de salud de arena', async (t) => {
   const e = await crearEntorno();
   t.after(() => e.dispose());
 
-  await t.test('salud responde 200 con los 9 servicios ok y conteos 2 cuentas', async () => {
+  await t.test('salud responde 200 con los 3 servicios ok y conteos 2 cuentas', async () => {
     const r = await fetch(e.url + '/api/arena/salud');
     assert.equal(r.status, 200);
     const d = await r.json();
     assert.equal(d.ok, true);
-    assert.equal(Object.keys(d.servicios).length, 9);
+    assert.equal(Object.keys(d.servicios).length, 3);
     for (const [nombre, s] of Object.entries(d.servicios)) assert.equal(s.ok, true, nombre);
     assert.equal(d.db.cuentas, 2);
     assert.equal(d.db.perfiles, 3);

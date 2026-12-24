@@ -23,11 +23,6 @@ export const contratos = {
     'inscripciones',
     { torneo: 'Copa CS2 de enero', slug: 'copa-cs2-enero', name: 'Los Prueba', tag: 'LP', status: 'confirmado' },
   ],
-  propuestos: [
-    'https://int.vants.cc/mis-torneos',
-    'torneos',
-    { nombre: 'Copa de mi canal', slug: 'copa-de-mi-canal', juego: 'cs2', estado: 'pendiente' },
-  ],
   clips: [
     'https://int.vants.cc/clips/mios',
     'subidos',

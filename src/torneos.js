@@ -1,5 +1,5 @@
 // GET /api/arena/torneos — torneos publicados para la Arena: próximos, en curso y finalizados.
-// Los lee de la API pública del Worker antiguo (/api/tournaments, binding VANTS_WEB), que tiene la
+// Los lee de la API pública de vants-integraciones (/api/tournaments), que tiene la
 // tabla de torneos, y devuelve solo lo que se muestra: sin los de ejemplo, sin identificadores
 // internos, descripciones ni reglas. No se pasan cookies, cabeceras ni parámetros del cliente.
 import { json } from "./http.js";
@@ -54,7 +54,7 @@ export function elegir(t) {
 // Una lista de torneos ya limpia, o null si falla. También la usa Novedades (src/novedades.js).
 export async function leerLista(env, estado) {
   try {
-    const r = await env.VANTS_WEB.fetch(
+    const r = await env.VANTS_INT.fetch(
       new Request(`https://vants.cc/api/tournaments?estado=${estado}&porPagina=100`, {
         headers: { Accept: "application/json" },
         redirect: "manual",

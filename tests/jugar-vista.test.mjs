@@ -55,7 +55,6 @@ test('Jugar con la cola de VANTS', async (t) => {
     assert.match(await vista.locator('.va-jg-linea').innerText(), /LATAM Norte · mapa al azar/);
     const texto = await page.locator('body').innerText();
     assert.doesNotMatch(texto, /Simulación local|FEISS|AUTOFILL/);
-    assert.equal(await page.locator('#vants-aviso-sesion:visible').count(), 0);
     assert.deepEqual(errores, []);
   });
 

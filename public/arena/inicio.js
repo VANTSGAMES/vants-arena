@@ -187,8 +187,7 @@ function torneos({ torneos: datos }) {
     return vacio(
       'trofeo',
       'No hay torneos abiertos ahora',
-      'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí. ¿Tienes comunidad? Propón el tuyo.',
-      `<a class="va-rk-secundario" href="#torneos?proponer">Proponer torneo</a>`,
+      'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí.',
     );
   }
   return `<div aria-busy="false"><ul class="va-tn-lista va-in-torneos">${lista.map(tarjeta).join('')}</ul></div>`;

@@ -49,7 +49,7 @@ async function preparar(t, { movil = false, cambiar } = {}) {
     if (slug && datos.plantillas[slug]) return Response.json({ ok: true, data: { slug, plantilla: datos.plantillas[slug] } });
     return new Response('no', { status: 404 });
   };
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: antiguo } });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/');
   t.after(() => browser.close());

@@ -2,9 +2,7 @@
 //
 // - Sin sesión: los botones de perfil de la demo (button.profile, button.feiss) dicen "Entrar"
 //   y llevan a /entrar.
-// - Con sesión: muestran el nick y la foto reales del jugador, abren el menú de cuenta
-//   y, en las secciones que aún son de la demo, aparece un aviso fijo que lo dice (interfaz.css lo
-//   oculta en las secciones propias).
+// - Con sesión: muestran el nick y la foto reales del jugador y abren el menú de cuenta.
 // - React puede redibujar los botones: un MutationObserver vuelve a aplicar los cambios.
 // - Si algo falla o no encuentra los botones, no hace nada: la demo sigue igual.
 (function () {
@@ -12,7 +10,6 @@
   if (window.__vantsArenaSesion) return;
   window.__vantsArenaSesion = true;
 
-  var AVISO = "Esta sección todavía es una demostración: aquí no se compra ni se registra nada.";
   var BOTONES = "button.profile, button.feiss";
   var interfaz = import("/arena/principal.js").catch(function () { return null; });
   var estado = null; // null mientras no se sabe; luego { conSesion, nick, foto }
@@ -21,14 +18,7 @@
     if (document.getElementById("vants-sesion-estilos")) return;
     var css = document.createElement("style");
     css.id = "vants-sesion-estilos";
-    css.textContent =
-      "button.profile[data-vants-sesion] small{display:none}" +
-      "#vants-aviso-sesion{position:fixed;left:12px;right:12px;bottom:16px;margin:0 auto;width:fit-content;" +
-      "max-width:560px;z-index:2147483000;padding:9px 14px;border-radius:10px;" +
-      "background:rgba(14,14,18,.92);border:1px solid rgba(255,25,59,.45);color:#e9e9f0;" +
-      "font:12.5px/1.4 Inter,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);" +
-      "pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
-      "@media (max-width:900px){#vants-aviso-sesion{bottom:calc(76px + env(safe-area-inset-bottom))}}";
+    css.textContent = "button.profile[data-vants-sesion] small{display:none}";
     (document.head || document.documentElement).appendChild(css);
   }
 
@@ -77,15 +67,6 @@
     aplicar();
   }
 
-  function mostrarAviso() {
-    if (document.getElementById("vants-aviso-sesion")) return;
-    var div = document.createElement("div");
-    div.id = "vants-aviso-sesion";
-    div.setAttribute("role", "status");
-    div.textContent = AVISO;
-    document.body.appendChild(div);
-  }
-
   function cargarSesion() {
     if (window.VantsSesion) return Promise.resolve(window.VantsSesion);
     return new Promise(function (resolver) {
@@ -107,7 +88,6 @@
     });
     estado = nuevo;
     aplicar();
-    if (estado.conSesion) mostrarAviso();
   }
 
   // Configuración (arena/ajustes.js) avisa cuando cambian tu nombre o tu foto.

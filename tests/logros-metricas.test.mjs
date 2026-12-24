@@ -125,11 +125,11 @@ test('la cuenta: correo, foto y red, conexiones, equipos, créditos, clips, difu
     ahora: Date.parse('2026-12-22T12:00:00Z'),
     perfil: { correo: true, foto: true, redes: 2 }, cuentas: { discord: true, total: 4 }, equipos: { creados: 1, plantilla: 5 },
     creditos: { ganados: true, racha: 8 }, clips: 3, recompensas: { clips: 2 }, difusiones: { directos: 2, espectadores: 41 },
-    propuestos: 1, desde: '2024-12-20 10:00:00', memoria: { alta: '2026-12-22T10:00:00.000Z' },
+    desde: '2024-12-20 10:00:00', memoria: { alta: '2026-12-22T10:00:00.000Z' },
   });
   assert.deepEqual(
-    [m.presentado, m.redes, m.discord, m.cuentas, m.equiposCreados, m.plantilla, m.creditos, m.bono, m.clips, m.clipsPremiados, m.directosMes, m.espectadores, m.organizados, m.anios, m.pionero],
-    [3, 2, 1, 4, 1, 5, 1, 8, 3, 2, 2, 41, 1, 2, 1],
+    [m.presentado, m.redes, m.discord, m.cuentas, m.equiposCreados, m.plantilla, m.creditos, m.bono, m.clips, m.clipsPremiados, m.directosMes, m.espectadores, m.anios, m.pionero],
+    [3, 2, 1, 4, 1, 5, 1, 8, 3, 2, 2, 41, 2, 1],
   );
   assert.equal(medir({ memoria: { alta: '2027-01-01T04:00:00.000Z' } }).pionero, 0);
   // La ficha está completa con foto, red, frase, país y portada.

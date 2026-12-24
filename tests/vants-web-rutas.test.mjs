@@ -11,13 +11,13 @@ const sitio = 'https://vants.cc';
 const arena = 'https://arena.vants.cc';
 const { rutas } = JSON.parse(await readFile(new URL('./fixtures/rutas-en-uso.json', import.meta.url), 'utf8'));
 
-// Destino esperado de cada servicio, como lo hacía el Worker `vants`:
-//   web  → el propio `vants`, con la ruta tal cual.
+// Destino esperado de cada servicio:
+//   plataforma → vants-integraciones (src/plataforma.js), con la ruta tal cual.
 //   int  → vants-integraciones sin el prefijo /int (o sin /api en /api/ai/*).
 //   fn   → vants-functions con la ruta tal cual.
 //   auth → vants-integraciones con la petición original (host incluido).
 function destino(servicio, ruta, base) {
-  if (servicio === 'web') return ['web', sitio + ruta];
+  if (servicio === 'plataforma') return ['int', sitio + ruta];
   if (servicio === 'fn') return ['fn', 'https://fn.vants.cc' + ruta];
   if (servicio === 'auth') return ['int', base + ruta];
   if (ruta.startsWith('/api/ai/')) return ['int', sitio + ruta.slice(4)];
@@ -30,7 +30,7 @@ async function entorno(t) {
     llamadas.push([nombre, req.url, req.method]);
     return Response.json({ ok: true }, { headers: { 'x-servicio': nombre } });
   };
-  const e = await crearEntorno({ web: true, bindings: { VANTS_WEB: eco('web'), VANTS_INT: eco('int'), VANTS_FN: eco('fn') } });
+  const e = await crearEntorno({ web: true, bindings: { VANTS_INT: eco('int'), VANTS_FN: eco('fn') } });
   t.after(() => e.dispose());
   e.llamadas = llamadas;
   e.pedir = (ruta, opciones = {}, base = sitio) => e.mf.dispatchFetch(base + ruta, { redirect: 'manual', ...opciones });
@@ -39,7 +39,7 @@ async function entorno(t) {
 
 test('cada ruta antigua en uso llega una vez a su servicio, en vants.cc y en arena.vants.cc', async (t) => {
   const e = await entorno(t);
-  assert.ok(rutas.length > 100);
+  assert.ok(rutas.length > 90);
   for (const base of [sitio, arena]) {
     for (const [method, ruta, servicio] of rutas) {
       const body = ['GET', 'HEAD'].includes(method) ? undefined : '{}';
@@ -70,7 +70,7 @@ test('los logros, las insignias y las rutas internas no salen de vants-web', asy
 
 test('un método que la ruta no admite recibe 405 sin llegar al servicio', async (t) => {
   const e = await entorno(t);
-  for (const [method, ruta] of [['GET', '/api/torneos/gestionar'], ['DELETE', '/api/account/perfil'], ['GET', '/fn/stripe-webhook']]) {
+  for (const [method, ruta] of [['GET', '/api/torneos/inscribir'], ['DELETE', '/api/account/perfil'], ['GET', '/fn/stripe-webhook']]) {
     const r = await e.pedir(ruta, { method });
     assert.equal(r.status, 405, `${method} ${ruta}`);
     assert.ok(r.headers.get('allow'));
@@ -99,13 +99,3 @@ test('los avisos de Allstar llegan a vants-integraciones con su cabecera y su cu
   assert.deepEqual(recibido, []);
 });
 
-test('las páginas que Arena no tiene siguen llegando a la web anterior con su host', async (t) => {
-  const e = await entorno(t);
-  for (const base of [sitio, arena]) {
-    for (const ruta of ['/control', '/publicar', '/ai/', '/pro/usuario', '/maps/config', '/lxic/g/collect', '/manifest.webmanifest', '/kick/']) {
-      const r = await e.pedir(ruta, {}, base);
-      assert.equal(r.status, 200, base + ruta);
-      assert.deepEqual(e.llamadas.splice(0), [['web', base + ruta, 'GET']], base + ruta);
-    }
-  }
-});

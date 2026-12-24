@@ -16,7 +16,9 @@ const ROUTER = {
   has_user_worker: true,
   static_routing: { user_worker: RUTAS.filter((r) => !r.startsWith('!')), asset_worker: RUTAS.filter((r) => r.startsWith('!')).map((r) => r.slice(1)) },
 };
-const OTROS_SERVICIOS = ['VANTS_FN', 'VANTS_TRACK', 'VANTS_RECURSOS', 'VANTS_BUS', 'VANTS_AI', 'VANTS_GATEWAY', 'VANTS_COMMAND'];
+const OTROS_SERVICIOS = ['VANTS_FN', 'VANTS_BOT'];
+// Lo que vants-integraciones sirve en src/plataforma.js: torneos, equipos, nombre de la cuenta y clips.
+const DE_PLATAFORMA = /^\/(?:api|clipper)\//;
 
 async function sembrar(mf) {
   const db = await mf.getD1Database('DB');
@@ -29,14 +31,17 @@ async function sembrar(mf) {
   return db;
 }
 
-// legado: doble del Worker `vants` antiguo (binding VANTS_WEB), al que pasa todo lo que la
-// web nueva no atiende. web: arranca la entrada de producción (src/vants-web.js) en vez de
-// src/worker.js, que es la Arena que esa entrada envuelve. entrada: otro módulo que la envuelva para una prueba.
+// plataforma: doble de la parte de vants-integraciones que atiende /api/... y /clipper/...; int es el doble de lo demás.
+// web: arranca la entrada de producción (src/vants-web.js) en vez de la de pruebas (tests/helpers/entrada.js), que
+// solo tiene la Arena. entrada: otro módulo que la envuelva para una prueba.
 // salas: false, sin las salas del chat en directo. dueno: el pid de la cuenta del dueño de VANTS.
-export async function crearEntorno({ int = crearIntFalso(), legado = null, bindings = {}, puerto = 0, web = false, salas = true, dueno = '', entrada = web ? 'src/vants-web.js' : 'src/worker.js' } = {}) {
+export async function crearEntorno({ int = crearIntFalso(), plataforma = null, bindings: { VANTS_INT, PLATAFORMA, ...bindings } = {}, puerto = 0, web = false, salas = true, dueno = '', entrada = web ? 'src/vants-web.js' : 'tests/helpers/entrada.js' } = {}) {
+  const aPlataforma = PLATAFORMA ?? (plataforma ? (request) => plataforma.fetch(request) : () => new Response('ok'));
+  const aInt = VANTS_INT ?? ((request) => int.fetch(request));
+  const conDoble = PLATAFORMA || plataforma || !VANTS_INT;
   const serviceBindings = {
-    VANTS_INT: (request) => int.fetch(request),
-    VANTS_WEB: legado ? (request) => legado.fetch(request) : () => new Response('ok'),
+    PLATAFORMA: aPlataforma,
+    VANTS_INT: (request) => (conDoble && DE_PLATAFORMA.test(new URL(request.url).pathname) ? aPlataforma : aInt)(request),
   };
   for (const nombre of OTROS_SERVICIOS) serviceBindings[nombre] = () => new Response('ok');
 

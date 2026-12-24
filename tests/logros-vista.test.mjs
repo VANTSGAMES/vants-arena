@@ -15,7 +15,7 @@ const PRONTO = LOGROS.filter((l) => !l.metrica).length;
 async function preparar(t, { inicial, movil = false, ruta = '/#perfil/logros', antes } = {}) {
   const int = crearIntFalso();
   const estado = montarLogros(int, inicial);
-  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
+  const e = await crearEntorno({ int, plataforma: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
   t.after(() => e.dispose());
   const { browser, page } = await abrir(e, '/', { cookie: int.crearSesion(JHOAN) });
   t.after(() => browser.close());

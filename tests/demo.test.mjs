@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
-const AVISO = 'Esta sección todavía es una demostración: aquí no se compra ni se registra nada.';
 // El token trae otro nombre: la demo debe mostrar el nick de /api/arena/yo ("Jhoan").
 const JHOAN = { sub: 'google-oauth2|111', name: 'Nombre Del Token', picture: 'https://pic.test/111.png' };
 const lateral = (page) => page.locator('button.feiss');
@@ -17,7 +16,6 @@ test('arena-sesion.js en la demo', async (t) => {
     try {
       await lateral(page).filter({ hasText: 'Entrar' }).waitFor();
       assert.equal(await page.getAttribute('button.profile', 'aria-label'), 'Entrar');
-      assert.equal(await page.locator('#vants-aviso-sesion').count(), 0);
       await lateral(page).click();
       await page.waitForURL('**/entrar');
     } finally {
@@ -55,17 +53,31 @@ test('arena-sesion.js en la demo', async (t) => {
     }
   });
 
-  await t.test('con sesión, el aviso sale en las secciones de demostración y no en las propias', async () => {
+  await t.test('las pantallas de ejemplo de la demo no se abren: ni la tienda, ni los paneles internos, ni una dirección que no existe', async () => {
     const { browser, page } = await abrir(e, '/#tienda', { cookie: e.int.crearSesion(JHOAN) });
+    const demo = page.locator('#root > main:not(#va-page)');
     try {
-      const aviso = page.locator('#vants-aviso-sesion');
-      await aviso.waitFor();
-      assert.equal((await aviso.innerText()).trim(), AVISO);
-      for (const propia of ['inicio', 'equipos', 'torneos', 'planes', 'perfil', 'cs2/play']) {
-        await page.evaluate((h) => { location.hash = '#' + h; }, propia);
-        await page.locator(`#va-page[data-route="${propia}"]`).waitFor();
-        await aviso.waitFor({ state: 'hidden' });
+      await page.locator('#va-page[data-route="planes"]').waitFor();
+      for (const ruta of ['patrocinios', 'core', 'admin', 'no-existe']) {
+        await page.evaluate((h) => { location.hash = '#' + h; }, ruta);
+        await page.locator('#va-page[data-route="inicio"]').waitFor();
+        assert.equal(new URL(page.url()).hash, '#inicio', ruta);
+        assert.equal(await demo.isVisible(), false, ruta);
+        await page.evaluate(() => { location.hash = '#planes'; });
+        await page.locator('#va-page[data-route="planes"]').waitFor();
       }
+      // Ni se ofrecen: fuera la tienda, el carrito y «Gestión»; y la billetera lleva a tus créditos.
+      for (const [ancho, alto] of [[1440, 900], [900, 900], [390, 844]]) {
+        await page.setViewportSize({ width: ancho, height: alto });
+        const nombres = await page.locator('#root > :not(main, footer), #va-barra').locator('button:visible, a:visible').evaluateAll((els) => els.map((el) => (el.getAttribute('aria-label') || el.textContent).trim()));
+        assert.ok(nombres.length > 3, `${ancho}: ${nombres}`);
+        assert.doesNotMatch(nombres.join(' · '), /tienda|carrito|gesti[oó]n|patrocinio|administraci/i, String(ancho));
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.getByRole('button', { name: 'Billetera' }).click();
+      await page.locator('#va-page[data-route="perfil"]').waitFor();
+      assert.equal(new URL(page.url()).hash, '#perfil?movimientos');
+      assert.equal(await page.locator('dialog[open]').count(), 0);
     } finally {
       await browser.close();
     }
@@ -86,7 +98,6 @@ test('arena-sesion.js en la demo', async (t) => {
       await page.getByRole('button', { name: 'Torneos' }).first().click();
       await page.waitForFunction(() => location.hash === '#torneos');
       assert.deepEqual(errores, []);
-      assert.equal(await page.locator('#vants-aviso-sesion').count(), 0);
     } finally {
       e.int.fallarRefresh = false;
       await browser.close();

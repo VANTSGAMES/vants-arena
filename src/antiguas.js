@@ -1,15 +1,14 @@
 // Direcciones de la web anterior que ya tienen sección en la nueva. Siguen en Google, en Discord y en los
 // avisos y correos que manda vants-integraciones, así que se conservan y llevan a su sección.
-// Las que no están aquí pasan al Worker `vants` (src/legado.js): docs/web-anterior.md dice qué les falta.
+// Las que no están aquí dan la 404 de la web nueva (public/no-encontrada.html).
 // Son redirecciones temporales (302) porque las secciones se navegan por fragmento y eso va a cambiar.
 
 const EXACTAS = new Map(
   Object.entries({
     "/#cs2/play": ["/play"],
-    "/#torneos": ["/torneos", "/torneos/competir", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
+    "/#torneos": ["/torneos", "/torneos/competir", "/torneos/crear", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
     "/#torneos?finalizados": ["/resultados"],
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
-    "/#torneos?proponer": ["/torneos/crear"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
     "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
     "/#equipos?mios": ["/mi-equipo", "/mi-equipo/plantilla"],
@@ -21,19 +20,18 @@ const EXACTAS = new Map(
       "/resumen", "/estadisticas", "/progreso", "/track", "/perfil/estadisticas", "/workspace", "/nube",
     ],
     "/#perfil/logros": ["/logros", "/insignias", "/perfil/logros"],
+    "/#perfil?movimientos": ["/perfil/creditos"],
     "/#perfil/historial": ["/perfil/partidas"],
     "/#configuracion": ["/perfil/ajustes"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/guia", "/servicios"],
-    "/descargas": ["/descargar"],
+    "/descargas": ["/descargar", "/apps", "/clipper", "/VANTSMovil.apk"],
+    "/#cs2/clips/manage": ["/clips/publicar", "/clips/biblioteca"],
     "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
-    "/#planes": ["/membresias", "/recargar"],
+    "/#planes": ["/membresias", "/recargar", "/tienda"],
     "/#configuracion/plan": ["/transacciones"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
 );
-
-// Con consulta es la vuelta de YouTube, que termina en la página anterior.
-const SIN_CONSULTA = new Map([["/perfil/creditos", "/#perfil?movimientos"]]);
 
 const FAMILIAS = [
   [/^\/[a-z]{2}\/tournaments(?:\/|$)/, "/#torneos"],
@@ -41,28 +39,42 @@ const FAMILIAS = [
   [/^\/jugadores\/[^/]+$/, "/#ranking"],
   [/^\/equipos\/[^/]+$/, "/#equipos"],
   [/^\/track\/[^/]+$/, "/#perfil"],
+  [/^\/clips(?:\/|$)/, "/#cs2/clips"],
+  [/^\/tienda\//, "/#planes"],
 ];
+
+// www.vants.cc → vants.cc con 301, conservando ruta y consulta.
+export function redireccionWww(url) {
+  if (url.hostname !== "www.vants.cc") return null;
+  return new Response(null, { status: 301, headers: { location: "https://vants.cc" + url.pathname + url.search } });
+}
 
 // Conexiones, con el resultado si es la vuelta de vincular una cuenta: ?linked=<red> o ?linkerr=<motivo>.
 // Vuelven aquí el vinculador (/es/settings/connections) y Epic Games (/perfil/cuentas).
+const seguro = (v) => (/^\w{1,120}$/.test(v) ? v : "error");
 export function conexiones({ searchParams }) {
-  const seguro = (v) => (/^\w{1,120}$/.test(v) ? v : "error");
   for (const clave of ["linked", "linkerr"]) {
     if (searchParams.has(clave)) return `/#configuracion/conexiones?${clave}=${seguro(searchParams.get(clave))}`;
   }
   return "/#configuracion/conexiones";
 }
 
-// Ruta de la web nueva para una dirección antigua, o null si todavía la atiende `vants`.
+// Ruta de la web nueva para una dirección antigua, o null si no la hay.
 export function destinoAntiguo(url) {
-  const { pathname, search, searchParams } = url;
+  const { pathname, searchParams } = url;
   const ruta = pathname.replace(/\/$/, "");
   if (ruta === "/perfil/cuentas") return conexiones(url);
+  // La vuelta de conectar YouTube desde VANTS PC (?youtube=conectado|cancelado|error&motivo=…). Se abre en el navegador,
+  // que puede no tener la sesión: por eso es una página suelta.
+  if (ruta === "/perfil/creditos" && searchParams.has("youtube")) {
+    const motivo = searchParams.get("motivo") ?? "";
+    return "/youtube?estado=" + seguro(searchParams.get("youtube")) + (motivo ? "&motivo=" + seguro(motivo) : "");
+  }
   // La vuelta de Stripe (vants-functions): ?paid=<plan> o ?paid=cancel.
   if (/^\/(?:membresias|transacciones)$/.test(ruta) && searchParams.has("paid")) {
     return "/#planes?pago=" + (searchParams.get("paid") === "cancel" ? "cancelado" : "hecho");
   }
-  const exacta = EXACTAS.get(ruta) ?? (search ? undefined : SIN_CONSULTA.get(ruta));
+  const exacta = EXACTAS.get(ruta);
   if (exacta) return exacta;
   // El perfil de un jugador: vants.cc/u/<dirección>, que es la que se comparte.
   const jugador = ruta.match(/^\/u\/([A-Za-z0-9-]{3,24})$/);

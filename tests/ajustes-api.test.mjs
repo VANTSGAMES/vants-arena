@@ -1,4 +1,4 @@
-// /api/arena/ajustes: tu nombre, tu foto y tus redes, sin salir de Arena. El nombre lo guarda el Worker `vants`
+// /api/arena/ajustes: tu nombre, tu foto y tus redes, sin salir de Arena. El nombre lo guarda vants-integraciones
 // (la fuente de los equipos y los torneos) y Arena se queda su copia; la foto y las redes, vants-integraciones.
 import test from 'node:test';
 import assert from 'node:assert/strict';

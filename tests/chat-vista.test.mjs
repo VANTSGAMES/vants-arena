@@ -12,7 +12,7 @@ const opcion = (p, name) => p.getByRole('menuitem', { name, exact: true });
 
 async function preparar(t, opciones = {}) {
   const int = montarChat(crearIntFalso());
-  const e = await crearEntorno({ int, legado: equipoPublicado, dueno: PID_DUENO, ...opciones });
+  const e = await crearEntorno({ int, plataforma: equipoPublicado, dueno: PID_DUENO, ...opciones });
   t.after(() => e.dispose());
   const errores = [];
   async function navegador(user, { movil = false } = {}) {

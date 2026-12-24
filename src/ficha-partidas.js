@@ -66,12 +66,10 @@ export async function deArena(env, pid) {
 
   const totales = {};
   const carrera = {};
-  const organizadas = new Set();
   for (const f of datos) {
     const { mejores = {}, memoria = {} } = JSON.parse(f.datos);
     for (const k of TOTALES) if (mejores[k] > (totales[k] ?? 0)) totales[k] = mejores[k];
     for (const [mapa, [jugadas, ganadas]] of Object.entries(memoria.mapas ?? {})) if (jugadas > (carrera[mapa]?.[0] ?? 0)) carrera[mapa] = [jugadas, ganadas];
-    for (const slug of lista(memoria.organizadas)) organizadas.add(slug);
   }
   const rivales = Map.groupBy(contra, (c) => c.id);
   const deCatalogo = niveles.filter((n) => DE_CATALOGO.has(n.logro));
@@ -88,6 +86,5 @@ export async function deArena(env, pid) {
     totales,
     logros: { conseguidos: deCatalogo.length + descubiertos, secretos: descubiertos, niveles: Object.fromEntries(deCatalogo.map((n) => [n.logro, n.nivel])) },
     amigos: sinAmigos.length ? null : { total: amigos[0]?.total ?? 0, lista: amigos.map(({ total, ...f }) => f) },
-    organizadas,
   };
 }

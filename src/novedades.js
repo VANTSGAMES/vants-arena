@@ -1,9 +1,9 @@
 // GET /api/arena/novedades — lo nuevo en VANTS para la Arena, de más reciente a más antiguo:
 // - Mejoras de la web nueva: MEJORAS, aquí abajo. Cada cambio que se lanza a vants.cc y se nota en la
 //   web añade aquí su entrada, con la fecha en que llegó a producción (la del PR fusionado).
-// - Anuncios que publica VANTS: /api/articles del Worker antiguo (binding VANTS_WEB; los guarda
-//   integraciones en pt_articulos). Sin los de demostración ni el autor.
-// - Torneos próximos y en curso: /api/tournaments del Worker antiguo (src/torneos.js), por su fecha de inicio.
+// - Anuncios que publica VANTS: /api/articles de vants-integraciones (los guarda en
+//   pt_articulos). Sin los de demostración ni el autor.
+// - Torneos próximos y en curso: /api/tournaments (src/torneos.js), por su fecha de inicio.
 // - Eventos de la comunidad: /eventos?todos=1 de vants-integraciones (src/recompensas.js), por su fecha de inicio.
 // Cada fuente puede fallar sola: `fuentes` dice cuál falló y entonces la respuesta no se guarda en caché.
 // GET /api/arena/novedades/<slug> — un anuncio entero (/api/articles/<slug>), sin el autor.
@@ -13,6 +13,22 @@ import { leerEventos } from "./recompensas.js";
 import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
+  {
+    id: "mejora-adios-web-anterior",
+    fecha: "2026-12-24T12:00:00Z",
+    titulo: "Los enlaces antiguos de clips y tienda abren la web nueva",
+    resumen: "Los de clips llevan a Highlights y los de la tienda, a Planes. Si una dirección no existe, te lo decimos y te llevamos al inicio.",
+    enlace: "#inicio",
+    arte: "core",
+  },
+  {
+    id: "mejora-menu-movil",
+    fecha: "2026-12-24T12:00:00Z",
+    titulo: "El móvil estrena barra y menú",
+    resumen: "Abajo tienes Inicio, Torneos, Highlights y Ranking, y en «Menú», el buscador y todo lo demás. La billetera abre tus créditos, y se van la tienda y el carrito, que eran de muestra.",
+    enlace: "#perfil?movimientos",
+    arte: "core",
+  },
   {
     id: "mejora-fortnite",
     fecha: "2026-12-24T03:57:00Z",
@@ -153,7 +169,7 @@ const MEJORAS = [
     id: "mejora-ficha-torneo",
     fecha: "2026-12-22T08:50:00Z",
     titulo: "Cada torneo, con su cuadro y su inscripción, dentro de la web nueva",
-    resumen: "Abre un torneo para ver sus datos, los equipos confirmados, el cuadro y los partidos, e inscribe a tu equipo. También puedes proponer el tuyo.",
+    resumen: "Abre un torneo para ver sus datos, los equipos confirmados, el cuadro y los partidos, e inscribe a tu equipo.",
     enlace: "#torneos",
     arte: "venue",
   },
@@ -273,7 +289,7 @@ const MEJORAS = [
     id: "mejora-torneos",
     fecha: "2026-12-21T04:42:50Z",
     titulo: "Torneos próximos, en curso y finalizados",
-    resumen: "Descubre los torneos de VANTS y sigue tus inscripciones y los torneos que has propuesto desde la misma sección.",
+    resumen: "Descubre los torneos de VANTS y sigue tus inscripciones desde la misma sección.",
     enlace: "#torneos",
     arte: "crown",
   },
@@ -349,7 +365,7 @@ function anuncio(a, conCuerpo = false) {
 }
 
 async function pedirWeb(env, ruta) {
-  return env.VANTS_WEB.fetch(
+  return env.VANTS_INT.fetch(
     new Request("https://vants.cc" + ruta, {
       headers: { Accept: "application/json" },
       redirect: "manual",
@@ -441,36 +457,15 @@ export async function leerNovedades(env) {
   });
 }
 
-// El Worker antiguo da la lista de 20 en 20. Para encontrar un anuncio en ella se miran como mucho estas páginas.
-const PAGINAS_ANUNCIOS = 5;
-
-// Un anuncio sin el cuerpo, buscado en la lista. undefined si no está, null si la lista falla.
-async function buscarEnLista(env, slug) {
-  for (let pag = 1; pag <= PAGINAS_ANUNCIOS; pag++) {
-    const r = await pedirWeb(env, "/api/articles?pag=" + pag);
-    if (!r.ok) return null;
-    const datos = await r.json().catch(() => null);
-    const items = datos && datos.ok === true && datos.data && datos.data.items;
-    if (!Array.isArray(items)) return null;
-    const hallado = items.find((a) => a && a.slug === slug);
-    if (hallado) return anuncio(hallado) ?? undefined;
-    if (items.length < 20) return undefined;
-  }
-  return undefined;
-}
-
-// El anuncio entero. Hoy la ruta /api/articles/<slug> del Worker antiguo no llega a ejecutarse (devuelve la
-// página web): en ese caso, o si falla, el anuncio se busca en la lista y sale sin cuerpo.
+// El anuncio entero.
 export async function leerAnuncio(env, slug) {
   if (!SLUG.test(slug)) return json({ ok: false, error: "no_encontrado" }, 404);
   try {
     const r = await pedirWeb(env, "/api/articles/" + slug);
     if (r.status === 404) return json({ ok: false, error: "no_encontrado" }, 404);
-    const datos = r.ok && /^application\/json\b/i.test(r.headers.get("content-type") || "") ? await r.json().catch(() => null) : null;
-    let a;
-    if (datos && datos.ok === true) a = anuncio(datos.data, true) ?? undefined;
-    else a = await buscarEnLista(env, slug);
-    if (a === null) return json({ ok: false, error: "no_disponible" }, 502);
+    const datos = r.ok ? await r.json() : null;
+    if (!datos || datos.ok !== true) return json({ ok: false, error: "no_disponible" }, 502);
+    const a = anuncio(datos.data, true);
     if (!a || a.slug !== slug) return json({ ok: false, error: "no_encontrado" }, 404);
     return new Response(JSON.stringify({ ok: true, anuncio: a }), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },

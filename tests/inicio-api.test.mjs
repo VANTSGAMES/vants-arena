@@ -61,7 +61,7 @@ async function entorno(t, opciones = {}) {
   const e = await crearEntorno({
     ...opciones,
     int: { fetch: (request) => s.int(request) },
-    bindings: { VANTS_WEB: (request) => s.web(request) },
+    bindings: { PLATAFORMA: (request) => s.web(request) },
   });
   t.after(() => e.dispose());
   return { e, s };

@@ -64,14 +64,7 @@ test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
     await boton(social, 'Chat global').click();
     const chat = page.locator('#va-chat');
     const input = chat.getByPlaceholder('Escribe un mensaje');
-    assert.ok(
-      await input.evaluate((input) => {
-        const aviso = document.querySelector('#vants-aviso-sesion').getBoundingClientRect();
-        const caja = input.getBoundingClientRect();
-        return !aviso.height || aviso.top >= caja.bottom || aviso.bottom <= caja.top;
-      }),
-      'el aviso no puede cubrir el chat',
-    );
+    await input.waitFor();
     await page.keyboard.press('Escape');
     await boton(page, 'Difusión').click();
     await enlace(social, 'Vincular Twitch').click(); // sin canales, Difusión lleva a Conexiones

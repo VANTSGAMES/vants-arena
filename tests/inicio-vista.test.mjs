@@ -71,7 +71,7 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
     if (url.pathname !== '/api/tournaments' || !items) return new Response('ok');
     return Response.json({ ok: true, data: { pag: 1, total: items.length, items } });
   };
-  const e = await crearEntorno({ int, bindings: { VANTS_WEB: antiguo } });
+  const e = await crearEntorno({ int, bindings: { PLATAFORMA: antiguo } });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
   t.after(() => browser.close());
@@ -226,7 +226,7 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   const copas = bloque(vista, 'torneos');
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
-  assert.equal(await copas.getByRole('link', { name: 'Proponer torneo' }).getAttribute('href'), '#torneos?proponer');
+  assert.doesNotMatch(await texto(copas), /prop[oó]n|organiza/i);
   assert.equal(await texto(bloque(vista, 'cifras').locator('[data-cifra="torneos"] b')), '0');
 
   const cs2 = bloque(vista, 'ranking-cs2');

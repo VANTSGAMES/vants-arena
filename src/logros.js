@@ -82,7 +82,7 @@ async function deServicios(env, request, user, memoria) {
       return null;
     });
   const pedir = (ruta) => pedirServicio(env.VANTS_INT, INT + ruta, request, { espera: 7000 });
-  const [estado, conexiones, creditos, recompensas, clips, equipos, foto, publico, torneos, copas] = await Promise.all([
+  const [estado, conexiones, creditos, recompensas, clips, equipos, foto, publico, copas] = await Promise.all([
     leer("faceit", pedir("/logros/estado")),
     leer("conexiones", cuentasVinculadas(request, env)),
     leer("creditos", pedir("/creditos")),
@@ -91,7 +91,6 @@ async function deServicios(env, request, user, memoria) {
     leer("equipos", plantillas(env, request)),
     leer("foto", leerFoto(env, request)),
     leer("redes", pedir("/perfil/publico")),
-    leer("propuestos", pedir("/mis-torneos")),
     leer("torneos", copasDe(env, request, memoria.copas ?? {})),
   ]);
   const { cuentas, yo } = conexiones ?? { cuentas: [], yo: null };
@@ -110,9 +109,6 @@ async function deServicios(env, request, user, memoria) {
     equipos: equipos ?? {},
     perfil: { correo: user.email_verified === true, foto: foto?.propia === true, redes: Object.values(publico?.redes ?? {}).filter((v) => typeof v === "string" && v.trim()).length },
     pid: typeof foto?.pid === "string" && /^[0-9a-f]{16}$/.test(foto.pid) ? foto.pid : null,
-    propuestos: lista(torneos?.torneos).filter((x) => x && ["live", "finished"].includes(x.estado)).length,
-    // Las suyas, para su ficha pública (src/fichas.js). Sin respuesta, las que ya se sabían.
-    organizadas: torneos ? lista(torneos.torneos).map((x) => x && x.slug).filter((x) => typeof x === "string" && /^[a-z0-9][a-z0-9-]{0,139}$/.test(x)).slice(0, 100) : memoria.organizadas ?? [],
     copas: copas ?? memoria.copas ?? {},
   };
 }
@@ -217,7 +213,7 @@ async function deFicha(env, sub) {
 async function revisar(env, request, user, antes, ahora) {
   const [s, ficha] = await Promise.all([deServicios(env, request, user, antes.memoria), deFicha(env, user.sub)]);
   Object.assign(s.perfil, ficha);
-  const memoria = { ...antes.memoria, copas: s.copas, organizadas: s.organizadas, faceit: s.vinculado ?? antes.memoria.faceit ?? false };
+  const memoria = { ...antes.memoria, copas: s.copas, faceit: s.vinculado ?? antes.memoria.faceit ?? false };
   memoria.alta ??= ahora;
   if (!memoria.desde && s.pid) memoria.desde = await registroDe(env, s.pid);
   const { nivel, elo } = s.faceit;

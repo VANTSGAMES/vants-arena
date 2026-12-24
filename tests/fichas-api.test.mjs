@@ -15,7 +15,7 @@ const HEX = 'f00dfeed12345678';
 async function preparar(t, { inicial, perfil, dueno, membresia } = {}) {
   const int = crearIntFalso();
   const estado = montarFichas(int, { inicial, perfil, membresia });
-  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn }, dueno: dueno ? PID : '' });
+  const e = await crearEntorno({ int, plataforma: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn }, dueno: dueno ? PID : '' });
   t.after(() => e.dispose());
   async function jugador(user = JHOAN) {
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(user) } });
@@ -364,43 +364,6 @@ test('un equipo en el que está por dos lados sale una vez, con el cargo oficial
   const { jugador, ver } = await preparar(t, { perfil: { ...PERFIL, equipos: [{ ...vants, rol: 'CEO', oficial: true }, { ...vants, rol: 'Capitán', oficial: false }, ...PERFIL.equipos] } });
   await (await jugador()).mia();
   assert.deepEqual((await ver('jhoan')).d.equipos.map((x) => [x.slug, x.rol]), [['vants', 'CEO'], ['los-v', 'Capitán']]);
-});
-
-test('las copas que ha organizado salen con sus datos públicos', async (t) => {
-  const { jugador, ver, estado } = await preparar(t);
-  estado.torneos = [
-    { slug: 'copa-mia', nombre: 'Copa Mía', is_demo: false, estado: 'finished', starts_at: '2026-12-01T20:00:00Z', game: { slug: 'cs2', nombre: 'CS2' }, prize: { value: 50, currency: 'USD' }, max_teams: 8 },
-    { slug: 'ajena', nombre: 'Ajena', is_demo: false, estado: 'finished', starts_at: '2026-12-02T20:00:00Z' },
-  ];
-  const yo = await jugador();
-  await yo.mia();
-  await yo.pedir('logros');
-  await yo.mia();
-  const { d } = await ver('jhoan');
-  assert.deepEqual(d.copas.map((c) => c.slug), ['copa-mia']);
-  assert.deepEqual(d.copas[0].premio, { valor: 50, moneda: 'USD' });
-});
-
-test('de sus copas terminadas se guarda quién ganó, y con ellas sus cifras y su salón de la fama', async (t) => {
-  const { jugador, ver, estado, envejecer } = await preparar(t);
-  const copa = (slug, dia, valor) => ({ slug, nombre: 'Copa ' + slug, is_demo: false, estado: 'finished', starts_at: `2026-12-${dia}T20:00:00Z`, prize: { value: valor, currency: 'USD' } });
-  estado.torneos = [copa('copa-mia', '10', 50), copa('copa-dos', '12', 30), copa('copa-tres', '14', 20)];
-  estado.servicios['/mis-torneos'] = { torneos: ['copa-mia', 'copa-dos', 'copa-tres'].map((slug) => ({ slug, estado: 'finished' })) };
-  const cuadro = (gana, ...equipos) => ({ equipos: equipos.map((name, i) => ({ id: 'id' + i, name, status: 'confirmado' })), bracket: [{ ronda: 'f', slot: 0, team_a: 'id0', team_b: 'id1', ganador: gana, estado: 'final' }] });
-  estado.cuadros = { 'copa-mia': cuadro('id0', 'Los V', 'Rayo'), 'copa-dos': cuadro('id1', 'Fénix', 'Los V'), 'copa-tres': cuadro(null, 'Los V', 'Lince') };
-  const yo = await jugador();
-  await yo.pedir('logros');
-  await yo.mia();
-  const { d } = await ver('jhoan');
-  assert.deepEqual(d.copas.map((c) => [c.slug, c.campeon]), [['copa-tres', undefined], ['copa-dos', 'Los V'], ['copa-mia', 'Los V']]);
-  assert.deepEqual(d.organizador, {
-    copas: 3, ultima: '2026-12-14T20:00:00.000Z', equipos: 4, repiten: 25, repartido: [{ valor: 80, moneda: 'USD' }], ganadores: 1, salon: [{ nombre: 'Los V', copas: 2 }],
-  });
-  // Lo que ya se sabe no se vuelve a pedir.
-  await envejecer();
-  estado.pedidas.length = 0;
-  await ver('jhoan', '?ahora');
-  assert.deepEqual(estado.pedidas.filter((p) => p.includes('bracket')), ['/api/torneos/bracket?torneo=copa-tres']);
 });
 
 test('vants.cc/u/<dirección> abre su perfil dentro de Arena', async (t) => {

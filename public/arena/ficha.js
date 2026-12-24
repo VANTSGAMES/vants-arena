@@ -18,7 +18,6 @@ import { logoRed, nombreRed } from './redes.js';
 const SEMANAS = 53;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const PLANES = { pro: 'Plan PRO', creator: 'Plan CREATOR', socio: 'Socio VANTS' };
-const COPAS = 10; // las que salen antes de «Ver más»
 const AMIGOS = 6;
 const REDES_MOVIL = 2; // en el móvil caben estas y «compartir»; las demás salen con +N
 
@@ -163,32 +162,6 @@ export function activarClips(el) {
 const vacia = (d, html) => (d.sinRespuesta ? nada('No se ha podido leer ahora mismo. Vuelve a abrir el perfil en un momento.') : html);
 
 // ── Canal ──
-const ESTADO = { upcoming: 'Próxima', ongoing: 'En juego', live: 'En juego' };
-function copas(d, { propia, estado }) {
-  const lista = d.copas;
-  if (!lista.length) {
-    return titulo(propia ? 'Tus copas' : 'Sus copas') + vacia(d, `<div class="va-fi-aviso-copa">${icono('trofeo')}<div><h3>${propia ? 'Todavía no has organizado copas' : 'Todavía no ha organizado copas'}</h3>
-      <p>${propia ? 'Propón un torneo a VANTS: cuando esté aprobado, saldrá aquí con su campeón y su premio.' : 'Cuando organice un torneo en VANTS lo verás aquí, con su campeón y su premio.'}</p>
-      ${propia ? '<a class="va-btn va-accent" href="#torneos?proponer">Proponer un torneo</a>' : ''}</div></div>`);
-  }
-  const visibles = estado.copas ? lista : lista.slice(0, COPAS);
-  const porDia = Map.groupBy(visibles, (c) => (c.empieza ? new Date(c.empieza).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/[.,]/g, '') : 'Sin fecha'));
-  return `${titulo(propia ? 'Tus copas' : 'Sus copas')}<div class="va-fi-copas">${[...porDia].map(([dia, suyas]) => `<h3>${esc(dia)} <span>${plural(suyas.length, 'copa', 'copas')}</span></h3>
-    <ul>${suyas.map((c) => `<li><a href="#torneos?${esc(c.slug)}"><span class="va-fi-logo">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async">` : icono('trofeo')}</span>
-      <div><b>${esc(c.nombre)}</b><small>${icono('grupo')}${[c.nombreJuego, c.plazas ? `${c.plazas} equipos` : '', ESTADO[c.estado]].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <span class="va-fi-campeon">${c.campeon ? `${icono('trofeo')}${cara(null, c.campeon)}<span><span class="va-rk-oculto">Campeón: </span>${esc(c.campeon)}</span>` : ''}</span>
-      ${c.premio ? `<strong>${numero(c.premio.valor, 2)} <small>${esc(c.premio.moneda)}</small></strong>` : ''}${icono('punta')}</a></li>`).join('')}</ul>`).join('')}</div>
-    ${visibles.length < lista.length ? verMas('copas', 'Ver más') : ''}`;
-}
-function elCreador(o, copasSuyas) {
-  const primera = copasSuyas.at(-1)?.empieza;
-  const cifra = (valor, nombre, nota) => `<div><dt>${nombre}</dt><dd>${valor}</dd>${nota ? `<small>${nota}</small>` : ''}</div>`;
-  return `<h2 class="va-fi-menor">El creador${primera ? ` · Desde ${mesYAnio(primera, 'short')}` : ''}</h2><dl class="va-fi-creador">
-    ${cifra(numero(o.copas), o.copas === 1 ? 'Copa' : 'Copas', o.ultima ? `Última ${haceCuanto(o.ultima)}` : '')}
-    ${o.equipos ? cifra(numero(o.equipos), 'Equipos', o.repiten ? `${o.repiten} % repite` : '') : ''}
-    ${(o.repartido ?? []).map((r) => cifra(numero(r.valor, 2), `${esc(r.moneda)} repartidos`, `a ${plural(o.ganadores, 'ganador', 'ganadores')}`)).join('')}</dl>`;
-}
-const salon = (lista) => `${titulo('Salón de la fama')}<ol class="va-fi-salon">${lista.map((c, i) => `<li><span>${i + 1}.º</span>${cara(null, c.nombre)}<div><b>${esc(c.nombre)}</b><small>${plural(c.copas, 'copa', 'copas')}</small></div></li>`).join('')}</ol>`;
 function comoJuega(d, propia) {
   const f = d.faceit;
   if (!f && !d.partidas.length) {
@@ -203,19 +176,15 @@ function comoJuega(d, propia) {
     ${d.partidas.length ? partidas(d.partidas, 3) : ''}`;
 }
 
-export function canal(d, { propia = false, base = '#perfil', estado = {} }) {
-  if (!d) return `<div class="va-fi-canal"><div class="va-fi-ancha">${bloque('copas', hueco(24) + hueco(62).repeat(3))}</div><div class="va-fi-lado">${bloque('juego', hueco(24) + hueco(48).repeat(3))}</div></div>`;
+export function canal(d, { propia = false, base = '#perfil' }) {
+  if (!d) return `<div class="va-fi-canal"><div class="va-fi-ancha">${bloque('clips', hueco(24) + hueco(200))}</div><div class="va-fi-lado">${bloque('juego', hueco(24) + hueco(48).repeat(3))}</div></div>`;
   const c = d.jugador.creador;
-  const o = d.organizador;
   return `<div class="va-fi-canal">
     <div class="va-fi-lado">
-      ${o ? bloque('creador', elCreador(o, d.copas)) : ''}
       ${c ? bloque('emite', `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${logoRed(c.red, { plano: true })}<b>${propia ? 'Transmites' : 'Transmite'} en ${nombreRed(c.red)}</b><span>Abrir ${icono('fuera')}</span></a>`, 'va-fi-emite') : ''}
-      ${o?.salon?.length ? bloque('salon', salon(o.salon)) : ''}
       ${bloque('juego', titulo(propia ? 'Tu juego' : 'Su juego', `${base}/analisis`) + comoJuega(d, propia), 'va-fi-juego')}
     </div>
     <div class="va-fi-ancha">
-      ${bloque('copas', copas(d, { propia, estado }))}
       ${bloque('clips', titulo('Clips', d.clips.length ? `${base}/highlights` : '') + (d.clips.length ? clips(d.clips, { tope: 3, jugador: d.jugador }) : vacia(d, propia ? nada('Todavía no tienes clips.', '#cs2/clips', 'Ver highlights') : nada('Todavía no tiene clips.'))))}
     </div></div>`;
 }

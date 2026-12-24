@@ -10,7 +10,7 @@ const previo = 'https://vants-web.vants.workers.dev';
 const clip = 'a'.repeat(32);
 
 test('producción despliega src/vants-web.js con la misma D1, los mismos servicios y sin almacenes antiguos', async () => {
-  const toml = await readFile('wrangler.toml', 'utf8');
+  const toml = await readFile('wrangler.toml', 'utf8').then((s) => s.replace(/\r\n/g, '\n'));
   assert.match(toml, /^name = "vants-web"$/m);
   assert.match(toml, /^main = "src\/vants-web\.js"$/m);
   for (const dominio of ['vants.cc', 'www.vants.cc', 'arena.vants.cc', 'fn.vants.cc']) {
@@ -32,7 +32,7 @@ test('producción despliega src/vants-web.js con la misma D1, los mismos servici
   assert.doesNotMatch(toml, /^\[triggers\]|^crons\b/m);
   assert.match(toml, /^\[\[durable_objects\.bindings\]\]\nname = "REVISOR"\nclass_name = "RevisorDifusiones"$/m);
   assert.match(toml, /^\[\[migrations\]\]\ntag = "v1"\nnew_sqlite_classes = \["RevisorDifusiones"\]$/m);
-  assert.equal([...toml.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)].length, 9);
+  assert.deepEqual([...toml.matchAll(/^binding = "(\w+)"\nservice = "([^"]+)"/gm)].map((m) => m[1] + ' ' + m[2]), ['VANTS_FN vants-functions', 'VANTS_INT vants-integraciones', 'VANTS_BOT vantsbot']);
   // Un solo archivo de despliegue: el que usa Workers Builds.
   await assert.rejects(readFile('wrangler.vants-web.json', 'utf8'), { code: 'ENOENT' });
 });
@@ -63,10 +63,9 @@ test('la portada, el login con rotación y el jugador de Arena funcionan en ambo
 
 test('los contratos de lectura usan el servicio, host, prefijo y consulta esperados', async (t) => {
   const eco = (nombre) => (req) => Response.json([nombre, req.url, req.headers.get('authorization')]);
-  const e = await entorno(t, { VANTS_WEB: eco('web'), VANTS_INT: eco('int'), VANTS_FN: eco('fn') });
+  const e = await entorno(t, { VANTS_INT: eco('int'), VANTS_FN: eco('fn'), VANTS_BOT: eco('bot') });
   for (const [ruta, servicio, destino = sitio + ruta] of [
-    ['/api/tournaments?game=cs2', 'web'], ['/api/torneos/bracket', 'web'],
-    ['/api/clips/featured', 'web'], ['/bot/salud', 'web'], ['/api/torneos-live/sala/smoke/estado', 'web'],
+    ['/api/tournaments?game=cs2', 'int'], ['/api/torneos/bracket', 'int'], ['/api/teams/vants', 'int'], ['/clipper/salud', 'int'], ['/bot/salud', 'bot', 'https://bot.vants.cc/salud'],
     ['/fn/linker/', 'fn', 'https://fn.vants.cc/fn/linker/'],
     ['/int/clips/mios?n=2', 'int', 'https://int.vants.cc/clips/mios?n=2'],
     ['/api/ai/estado', 'int', sitio + '/ai/estado'],
@@ -85,11 +84,12 @@ test('las escrituras llegan una vez, con el cuerpo intacto y sin seguir redirecc
     recibidas.push([req.url, req.method, req.headers.get('stripe-signature'), await req.text()]);
     return new Response(null, { status: 307, headers: { location: '/otro' } });
   };
-  const e = await entorno(t, { VANTS_FN: recibir, VANTS_WEB: recibir, VANTS_INT: recibir });
+  const e = await entorno(t, { VANTS_FN: recibir, VANTS_BOT: recibir, VANTS_INT: recibir });
   const body = ' { "test": true }\n';
   for (const [ruta, destino, method] of [
     ['/fn/stripe-webhook', 'https://fn.vants.cc/fn/stripe-webhook', 'POST'],
     ['/int/clips', 'https://int.vants.cc/clips', 'POST'],
+    ['/bot/', 'https://bot.vants.cc/', 'POST'],
     ['/clipper/v1/clips', sitio + '/clipper/v1/clips', 'PUT'],
     ['/api/torneos/inscribir', sitio + '/api/torneos/inscribir', 'POST'],
   ]) {
@@ -101,7 +101,7 @@ test('las escrituras llegan una vez, con el cuerpo intacto y sin seguir redirecc
 });
 
 test('Clipper mantiene Range, HEAD y las respuestas parciales', async (t) => {
-  const e = await entorno(t, { VANTS_WEB: (req) => new Response(req.method === 'HEAD' ? null : 'abc', {
+  const e = await entorno(t, { VANTS_INT: (req) => new Response(req.method === 'HEAD' ? null : 'abc', {
     status: req.headers.get('range') === 'bytes=0-2' ? 206 : 400,
     headers: { 'content-range': 'bytes 0-2/20' },
   }) });
@@ -116,15 +116,15 @@ test('Clipper mantiene Range, HEAD y las respuestas parciales', async (t) => {
 test('sin proxy abierto, acceso a módulos excluidos ni reenvío de métodos incorrectos', async (t) => {
   let llamadas = 0;
   const contar = () => { llamadas++; return new Response('inesperado'); };
-  const e = await entorno(t, { VANTS_WEB: contar, VANTS_INT: contar, VANTS_FN: contar });
+  const e = await entorno(t, { VANTS_BOT: contar, VANTS_INT: contar, VANTS_FN: contar });
   for (const ruta of [
     '/api/me/achievements', '/api/players/1/badges', '/api/badges', '/api/admin/achievements',
     '/api/webhooks/faceit', '/int/insignias', '/int/logros', '/int/quien', '/int//admin', '/fn/privado',
-    '/api/tournaments/a%2Fb', '/api/otra', '/clipper/v1/archivo/123', '/auth/playgames/otro',
+    '/api/tournaments/a%2Fb', '/api/otra', '/api/youtube/ultimos', '/api/articles', '/api/clips/featured', '/bot/kick', '/clipper/v1/archivo/123', '/auth/playgames/otro',
   ]) {
     assert.equal((await e.pedir(ruta)).status, 404, ruta);
   }
-  const r = await e.pedir('/api/clips/featured', { method: 'DELETE' });
+  const r = await e.pedir('/api/teams', { method: 'DELETE' });
   assert.equal(r.status, 405);
   assert.match(r.headers.get('allow'), /^GET\b/);
   assert.equal((await e.pedir('/api/tournaments', {}, 'https://vants.cc.ejemplo.test')).status, 404);
@@ -151,16 +151,6 @@ test('www redirige al host fijo con la consulta y no redirige escrituras', async
   assert.equal((await e.pedir('/auth/refresh', { method: 'POST' }, www)).status, 405);
 });
 
-test('un fallo o una página del sitio anterior no se presenta como respuesta de API', async (t) => {
-  const e = await entorno(t, { VANTS_WEB: () => new Response('<html>anterior</html>', {
-    headers: { 'content-type': 'text/html; charset=utf-8' },
-  }) });
-  const r = await e.pedir('/api/tournaments');
-  assert.equal(r.status, 502);
-  assert.equal(r.headers.get('cache-control'), 'no-store');
-  assert.doesNotMatch(await r.text(), /anterior/);
-});
-
 test('Integraciones distingue los enlaces desactivados de la subida de un archivo', async (t) => {
   const e = await entorno(t, { VANTS_INT: async (req) => {
     if (req.url === 'https://int.vants.cc/clips') return Response.json({ error: 'enlaces_desactivados' }, { status: 410 });
@@ -182,14 +172,12 @@ test('el instalador de PC conserva el host y el rango solo en la ruta de distrib
       llamadas.push([req.url, req.method, req.headers.get('range')]);
       return new Response(null, { status: 206 });
     },
-    // Lo demás no es el instalador: va a la web anterior, como cualquier página que Arena no tiene.
-    VANTS_WEB: () => new Response('anterior', { status: 203 }),
   });
   const r = await e.pedir(ruta, { method: 'HEAD', headers: { range: 'bytes=0-10' } });
   assert.equal(r.status, 206);
-  assert.equal((await e.pedir(ruta + '.html')).status, 203);
-  assert.equal((await e.pedir(ruta, {}, previo)).status, 203);
-  assert.equal((await e.pedir(ruta, {}, arena)).status, 203);
+  assert.equal((await e.pedir(ruta + '.html')).status, 404);
+  assert.equal((await e.pedir(ruta, {}, previo)).status, 404);
+  assert.equal((await e.pedir(ruta, {}, arena)).status, 404);
   assert.deepEqual(llamadas, [[sitio + ruta, 'HEAD', 'bytes=0-10']]);
 });
 

@@ -4,7 +4,7 @@
 //   /int de la web (int.vants.cc ya no es público). La portada, solo si es la del mismo clip.
 // - Con ellos, por fecha, las jugadas de CS2 que los jugadores tienen en Allstar (vants-integraciones
 //   /allstar/comunidad): con su autor, los destacados marcados y, si hay más, `siguiente` para pedirlas con ?antes=.
-// - Detrás, los últimos vídeos del YouTube de VANTS (Worker antiguo, /api/youtube/ultimos).
+// - Detrás, los últimos vídeos del YouTube de VANTS (/api/youtube/ultimos).
 // Solo los campos que se pintan. No se pasan cookies, cabeceras ni parámetros del cliente.
 import { json } from "./http.js";
 
@@ -133,7 +133,7 @@ export async function leerHighlights(env, antes = null) {
   const [clips, allstar, youtube] = await Promise.all([
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
     leer(env.VANTS_INT, COMUNIDAD),
-    leer(env.VANTS_WEB, "https://vants.cc/api/youtube/ultimos"),
+    leer(env.VANTS_INT, "https://vants.cc/api/youtube/ultimos"),
   ]);
   if (!clips && !allstar && !youtube) return json({ ok: false, error: "servicio_no_disponible" }, 503);
   const jugadas = [

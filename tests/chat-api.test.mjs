@@ -12,7 +12,7 @@ const haceSegundos = (n) => new Date(Date.now() - n * 1000).toISOString();
 
 async function preparar(t, opciones = {}) {
   const int = montarChat(crearIntFalso());
-  const e = await crearEntorno({ int, legado: equipoPublicado, dueno: PID_DUENO, ...opciones });
+  const e = await crearEntorno({ int, plataforma: equipoPublicado, dueno: PID_DUENO, ...opciones });
   t.after(() => e.dispose());
   // Como si todo lo escrito hasta ahora fuera de hace un minuto largo: el límite de velocidad no molesta a la prueba.
   const pasa = (segundos = 90) => e.db.prepare('UPDATE arena_mensajes SET creado = ?').bind(haceSegundos(segundos)).run();

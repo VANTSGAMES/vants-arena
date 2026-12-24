@@ -1,17 +1,14 @@
-// Las direcciones de la web anterior que ya tienen sección en la nueva (las que siguen en Google, en
-// Discord, en los avisos y en los correos de VANTS) abren esa sección y no llegan al Worker `vants`.
-// Las que todavía no la tienen siguen pasando: cada una se quita de aquí cuando se porta.
+// Las direcciones de la web anterior (las que siguen en Google, en Discord, en los avisos y en los correos de VANTS)
+// abren su sección de la nueva. Las que no la tienen dan la 404 de la web nueva.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const CON_SECCION = {
   '/#cs2/play': ['/play'],
-  '/#torneos': ['/torneos', '/torneos/competir', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
+  '/#torneos': ['/torneos', '/torneos/competir', '/torneos/crear', '/torneos/crear?juego=cs2', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
     '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments', '/torneos/No%20vale'],
   '/#torneos?copa-cs2-enero': ['/torneos/copa-cs2-enero'],
-  '/#torneos?proponer': ['/torneos/crear', '/torneos/crear?juego=cs2'],
   '/#torneos?finalizados': ['/resultados'],
   '/#torneos?mios': ['/mi-calendario', '/perfil/torneos'],
   '/#ranking': ['/clasificacion', '/ranking', '/rankings', '/rangos', '/ranked', '/rankeds', '/jugadores', '/jugadores/feiss'],
@@ -27,6 +24,11 @@ const CON_SECCION = {
   '/#u/jhoan': ['/u/jhoan', '/u/Jhoan'],
   '/#perfil/logros': ['/logros', '/insignias', '/perfil/logros'],
   '/#perfil?movimientos': ['/perfil/creditos'],
+  // La vuelta de conectar YouTube desde VANTS PC.
+  '/youtube?estado=conectado': ['/perfil/creditos?youtube=conectado'],
+  '/youtube?estado=cancelado': ['/perfil/creditos?youtube=cancelado'],
+  '/youtube?estado=error&motivo=sin_canal': ['/perfil/creditos?youtube=error&motivo=sin_canal'],
+  '/youtube?estado=error&motivo=error': ['/perfil/creditos?youtube=%3Cb%3E&motivo=%3Cb%3E'],
   '/#perfil/historial': ['/perfil/partidas'],
   '/#configuracion': ['/perfil/ajustes'],
   '/#configuracion/conexiones': ['/perfil/cuentas', '/es/settings/connections'],
@@ -34,33 +36,27 @@ const CON_SECCION = {
   '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
   '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
-  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig'],
+  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig', '/tienda', '/tienda/pases'],
+  '/#cs2/clips': ['/clips', '/clips/recientes', '/clips/juego'],
+  '/#cs2/clips/manage': ['/clips/publicar', '/clips/biblioteca'],
   // La vuelta de Stripe.
   '/#planes?pago=hecho': ['/membresias?paid=pro', '/transacciones?paid=pase'],
   '/#planes?pago=cancelado': ['/membresias?paid=cancel', '/transacciones?paid=cancel'],
   '/#configuracion/plan': ['/transacciones'],
   '/entrar': ['/registro', '/recuperar'],
   '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
-  '/descargas': ['/descargar'],
+  '/descargas': ['/descargar', '/apps', '/clipper', '/VANTSMovil.apk'],
   '/marcas': ['/patrocinadores', '/patrocinantes', '/patrocinio', '/sponsors', '/colabora', '/colaborar'],
 };
 
-// Sin sección nueva todavía: las atiende `vants` (docs/web-anterior.md dice qué falta en cada una).
-const SIN_SECCION = ['/tienda', '/clips', '/clips/publicar',
-  '/control', '/publicar', '/perfil/creditos?youtube=ok'];
-
 async function preparar(t) {
-  const legado = [];
-  const e = await crearEntorno({
-    web: true,
-    legado: { fetch: (r) => { const u = new URL(r.url); legado.push(u.pathname + u.search); return new Response('antigua'); } },
-  });
+  const e = await crearEntorno({ web: true });
   t.after(() => e.dispose());
-  return { e, legado, pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
+  return { e, pedir: (url, init) => e.mf.dispatchFetch(url, { redirect: 'manual', ...init }) };
 }
 
-test('las direcciones antiguas con sección nueva la abren en los dos dominios, sin pasar por vants', async (t) => {
-  const { legado, pedir } = await preparar(t);
+test('las direcciones antiguas con sección nueva la abren en los dos dominios', async (t) => {
+  const { pedir } = await preparar(t);
   for (const host of ['vants.cc', 'arena.vants.cc']) {
     for (const [destino, rutas] of Object.entries(CON_SECCION)) {
       for (const ruta of rutas) {
@@ -74,17 +70,42 @@ test('las direcciones antiguas con sección nueva la abren en los dos dominios, 
   }
   const conBarra = await pedir('https://vants.cc/torneos/');
   assert.equal(conBarra.headers.get('location'), 'https://vants.cc/#torneos');
-  assert.deepEqual(legado, []);
 });
 
-test('las que aún no tienen sección siguen abriendo la página anterior', async (t) => {
-  const { legado, pedir } = await preparar(t);
-  for (const ruta of SIN_SECCION) {
+test('una dirección que no existe da la página 404 de la web nueva', async (t) => {
+  const { pedir } = await preparar(t);
+  for (const ruta of ['/control', '/publicar', '/ai/', '/blog', '/.mcp.json', '/pro/usuario', '/perfil/creditos/otra', '/kick/', '/arena.php']) {
     const r = await pedir('https://vants.cc' + ruta);
-    assert.equal(r.status, 200, ruta);
-    assert.equal(await r.text(), 'antigua', ruta);
+    assert.equal(r.status, 404, ruta);
+    assert.equal(r.headers.get('cache-control'), 'no-store', ruta);
+    assert.match(await r.text(), /Esta página no existe/, ruta);
+    const cabeza = await pedir('https://vants.cc' + ruta, { method: 'HEAD' });
+    assert.equal(cabeza.status, 404, ruta);
   }
-  assert.deepEqual(legado, SIN_SECCION);
+  const envio = await pedir('https://vants.cc/graphql', { method: 'POST', body: '{}' });
+  assert.equal(envio.status, 404);
+  assert.deepEqual(await envio.json(), { ok: false, error: 'no_encontrado' });
+});
+
+test('los archivos que verifican el dominio salen directos', async (t) => {
+  const { pedir } = await preparar(t);
+  for (const n of ['c8812910616d7748', '80230e398ba4bb1f', 'da687349417bc44b']) {
+    const r = await pedir(`https://vants.cc/google${n}.html`);
+    assert.equal(r.status, 200, n);
+    assert.equal((await r.text()).trim(), `google-site-verification: google${n}.html`);
+  }
+  assert.equal((await (await pedir('https://vants.cc/riot.txt')).text()).trim(), '383dea30-3123-4203-b2f8-367829724230');
+  const manicule = 'manicule-verification-a67a4f45-5e2f-42f6-a9d9-491bbb26def2';
+  for (const ruta of ['/', '/.well-known/']) assert.equal((await pedir(`https://vants.cc${ruta}${manicule}.txt`)).status, 200, ruta);
+});
+
+test('www.vants.cc redirige con 301 a vants.cc conservando ruta y consulta', async (t) => {
+  const { pedir } = await preparar(t);
+  for (const ruta of ['/', '/pagina?x=1', '/entrar']) {
+    const r = await pedir('https://www.vants.cc' + ruta);
+    assert.equal(r.status, 301, ruta);
+    assert.equal(r.headers.get('location'), 'https://vants.cc' + ruta);
+  }
 });
 
 test('solo se redirigen las lecturas', async (t) => {
@@ -94,7 +115,7 @@ test('solo se redirigen las lecturas', async (t) => {
 });
 
 test('el mapa del sitio y robots.txt son de la web nueva y no anuncian páginas que redirigen', async (t) => {
-  const { e, legado, pedir } = await preparar(t);
+  const { e, pedir } = await preparar(t);
   const robots = await (await pedir('https://vants.cc/robots.txt')).text();
   assert.match(robots, /^Sitemap: https:\/\/vants\.cc\/sitemap\.xml$/m);
   assert.match(robots, /^Disallow: \/api\/$/m);
@@ -102,7 +123,6 @@ test('el mapa del sitio y robots.txt son de la web nueva y no anuncian páginas 
   assert.match(mapa.headers.get('content-type'), /xml/);
   const direcciones = [...(await mapa.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.ok(direcciones.includes('https://vants.cc/'));
-  assert.deepEqual(legado, []);
   for (const d of direcciones) {
     const r = await e.mf.dispatchFetch(d, { redirect: 'manual' });
     assert.equal(r.status, 200, d);

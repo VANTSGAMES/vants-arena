@@ -252,15 +252,11 @@ export function torneo(page, usuario, signal, slug) {
   async function cargar() {
     try {
       const r = await fetch('/api/arena/torneos/' + slug, { headers: { Accept: 'application/json' }, signal });
-      const j = await r.json().catch(() => null);
       if (r.status === 404) {
-        const [titulo, texto] =
-          j?.error === 'torneo_en_revision'
-            ? ['Este torneo está en revisión', 'Su ficha se abrirá aquí cuando la organización lo apruebe.']
-            : ['Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.'];
-        ficha.innerHTML = vacio('trofeo', titulo, texto, '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
+        ficha.innerHTML = vacio('trofeo', 'Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.', '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
         return;
       }
+      const j = await r.json();
       if (!j?.ok) throw new Error('torneo');
       d = j;
     } catch {

@@ -100,7 +100,7 @@ export function resumirCopa(llaves, equipo) {
 // · faceit: los totales de su cuenta. recientes: sus partidas guardadas, con bajas y muertes.
 // · jugar: las terminadas en Jugar. rivales, companeros, invitados y salas: con quién las jugó.
 export function medir({
-  faceit = {}, recientes = [], jugar = [], rivales = [], companeros = 0, invitados = 0, salas = [], copas = [], propuestos = 0,
+  faceit = {}, recientes = [], jugar = [], rivales = [], companeros = 0, invitados = 0, salas = [], copas = [],
   perfil = {}, cuentas = {}, equipos = {}, creditos = {}, recompensas = {}, clips = 0, difusiones = {}, desde = null, memoria = {}, ahora = Date.now(),
 } = {}) {
   const ordenar = (lista) => lista.map((p) => ({ ...p, ms: Date.parse(p.fecha) })).filter((p) => !Number.isNaN(p.ms)).sort((a, b) => a.ms - b.ms);
@@ -172,7 +172,6 @@ export function medir({
     invicto: cuantas("invicto"),
     sinMapas: cuantas("sinMapas"),
     titulosSeguidos: seguidas(jugadas, (c) => c.titulo),
-    organizados: propuestos,
 
     dias: distintos(dias),
     semanas: semanasSeguidas(dias),

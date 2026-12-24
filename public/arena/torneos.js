@@ -1,11 +1,10 @@
-// Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, las lecturas de cuenta
-// «inscripciones» y «propuestos»), con la forma de la web de referencia: cabecera, banner para
-// creadores, pestañas, filtro por juego y tarjetas. Textos y diseño propios. Cada torneo abre su
-// ficha (#torneos?<slug>, torneo.js), con la inscripción; #torneos?proponer abre la propuesta (proponer.js).
+// Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, la lectura de cuenta
+// «inscripciones»), con la forma de la web de referencia: cabecera, pestañas, filtro por juego y tarjetas.
+// Textos y diseño propios. Los publica VANTS: los jugadores se inscriben, no los crean ni los proponen.
+// Cada torneo abre su ficha (#torneos?<slug>, torneo.js), con la inscripción.
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
 import { esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
-import { proponer } from './proponer.js';
 import { torneo } from './torneo.js';
 import { dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
 
@@ -21,15 +20,6 @@ const JUEGOS = [
 ];
 const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
 const CORTO = { cs2: 'CS2', valorant: 'VALORANT' };
-const PROPUESTO = {
-  pendiente: 'En revisión',
-  rechazado: 'No aprobado',
-  upcoming: 'Publicado',
-  ongoing: 'En curso',
-  live: 'En curso',
-  archive: 'Finalizado',
-  finished: 'Finalizado',
-};
 function fecha(iso) {
   const d = new Date(iso ?? '');
   return Number.isFinite(d.getTime())
@@ -73,13 +63,6 @@ function filaInscripcion(i) {
   return `<li>${SLUG.test(i.slug ?? '') ? `<a class="va-tn-mia" href="${fichaDe(i.slug)}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
 }
 
-function filaPropuesto(p) {
-  const publicado = ['upcoming', 'ongoing', 'live', 'archive', 'finished'].includes(p.estado) && SLUG.test(p.slug ?? '');
-  const contenido = `<span><strong>${esc(p.nombre || p.slug || 'Torneo')}</strong>${p.juego ? `<small>${CORTO[p.juego] ?? esc(p.juego)}</small>` : ''}</span>
-    <span class="va-tn-chip" data-estado="${esc(p.estado)}">${PROPUESTO[p.estado] ?? esc(p.estado ?? '')}</span>`;
-  return `<li>${publicado ? `<a class="va-tn-mia" href="${fichaDe(p.slug)}">${contenido}</a>` : `<div class="va-tn-mia">${contenido}</div>`}</li>`;
-}
-
 // Lecturas de cuenta con el token de la sesión (como lecturas.js). Sin reintentos automáticos.
 // También la usa Equipos (equipos.js) para «Mis equipos».
 export async function leerCuenta(recurso) {
@@ -96,26 +79,18 @@ export async function leerCuenta(recurso) {
 }
 
 export function torneos(page, usuario, signal) {
-  // La dirección puede abrir una pestaña (#torneos?mios o #torneos?finalizados), la propuesta o la ficha de un torneo.
+  // La dirección puede abrir una pestaña (#torneos?mios o #torneos?finalizados) o la ficha de un torneo.
   const pedida = location.hash.split('?')[1];
-  if (pedida === 'proponer') return proponer(page, usuario, signal);
   if (SLUG.test(pedida ?? '') && !RESERVADAS.includes(pedida)) return torneo(page, usuario, signal, pedida);
   let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
   let estado = 'cargando';
   let datos = null;
-  let mios = null; // lecturas de cuenta, una vez por visita; si fallan, otra al volver a la pestaña
-  let fallaronMios = false;
+  let mias = null; // tus inscripciones, una vez por visita; si fallan, otra al volver a la pestaña
 
   page.innerHTML = `<section class="va-tn">
     <div class="va-tn-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.trofeo)}</span>
       <div><p>CS2 · VALORANT</p><h1>Torneos de VANTS</h1></div></div>
-    <div class="va-tn-banner">
-      <p class="va-tn-etiqueta">Creadores de contenido</p>
-      <h2>Lleva a tu comunidad a competir</h2><i class="va-rk-raya" aria-hidden="true"></i>
-      <p>¿Tienes canal en Twitch, Kick o YouTube? Propón un torneo de CS2 o VALORANT: lo revisamos y lo publicamos en VANTS. Hace falta un plan activo.</p>
-      <a class="va-tn-proponer" href="#torneos?proponer">${trazo(ICONOS.trofeo)}<span>Proponer torneo</span></a>
-    </div>
     <div class="va-tn-barra">
       <div class="va-tn-tabs" role="tablist" aria-label="Torneos">${PESTANAS.map(
         ([id, texto]) =>
@@ -152,35 +127,26 @@ export function torneos(page, usuario, signal) {
 
   function listaMia() {
     if (!usuario.conSesion) {
-      return vacio('mios', 'Entra para ver tus torneos', 'Tus inscripciones y los torneos que propongas aparecen aquí.',
+      return vacio('mios', 'Entra para ver tus torneos', 'Tus inscripciones aparecen aquí.',
         `<a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
         <p class="va-rk-otros">¿Tienes cuenta con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>`);
     }
-    return `<div class="va-tn-mios">
-      <div class="va-tn-bloque"><h2>Tus inscripciones</h2><ul class="va-tn-filas" data-lista="inscripciones" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>
-      <div class="va-tn-bloque"><h2>Torneos que propusiste</h2><ul class="va-tn-filas" data-lista="propuestos" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>
-    </div>`;
+    return '<div class="va-tn-bloque"><h2>Tus inscripciones</h2><ul class="va-tn-filas" data-lista="inscripciones" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>';
   }
 
-  function rellenarMios() {
-    mios ??= [leerCuenta('inscripciones'), leerCuenta('propuestos')];
-    const pares = [
-      ['inscripciones', filaInscripcion, 'Todavía no te has inscrito en ningún torneo.'],
-      ['propuestos', filaPropuesto, 'No has propuesto ningún torneo.'],
-    ];
-    pares.forEach(([nombre, fila, sinNada], i) => {
-      mios[i].then(
-        (items) => pintarMio(nombre, items.length ? items.map(fila).join('') : `<li class="va-tn-nota">${sinNada}</li>`),
-        () => {
-          fallaronMios = true;
-          pintarMio(nombre, '<li class="va-tn-nota" role="alert">No se pudo cargar esta lista. Vuelve a abrir la pestaña para intentarlo.</li>');
-        },
-      );
-    });
+  function rellenarMias() {
+    mias ??= leerCuenta('inscripciones');
+    mias.then(
+      (items) => pintarMias(items.length ? items.map(filaInscripcion).join('') : '<li class="va-tn-nota">Todavía no te has inscrito en ningún torneo.</li>'),
+      () => {
+        mias = null;
+        pintarMias('<li class="va-tn-nota" role="alert">No se pudo cargar esta lista. Vuelve a abrir la pestaña para intentarlo.</li>');
+      },
+    );
   }
 
-  function pintarMio(nombre, html) {
-    const ul = panel.querySelector(`[data-lista="${nombre}"]`);
+  function pintarMias(html) {
+    const ul = panel.querySelector('[data-lista="inscripciones"]');
     if (!ul || signal.aborted) return;
     ul.innerHTML = html;
     ul.setAttribute('aria-busy', 'false');
@@ -191,13 +157,7 @@ export function torneos(page, usuario, signal) {
     panel.innerHTML = actual === 'mios' ? listaMia() : listaPublica();
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     panel.querySelector('[data-ir]')?.addEventListener('click', (e) => elegir(e.currentTarget.dataset.ir, true));
-    if (actual === 'mios' && usuario.conSesion) {
-      if (fallaronMios) {
-        mios = null;
-        fallaronMios = false;
-      }
-      rellenarMios();
-    }
+    if (actual === 'mios' && usuario.conSesion) rellenarMias();
   }
 
   function elegir(id, foco = false) {

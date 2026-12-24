@@ -42,12 +42,9 @@ test('sin sesión: los tres planes con su precio y solo lo que dan hoy', async (
   }
   assert.match(await plan('VANTS PRO').innerText(), /39,99 € al año/);
   assert.match(await plan('VANTS CREATOR').innerText(), /79,99 € al año/);
-  // Proponer torneos lo dan los planes de pago; el gratuito no.
-  assert.match(await plan('VANTS PRO').innerText(), /Propón torneos/);
-  assert.doesNotMatch(await plan('Gratis').innerText(), /Propón torneos/);
-  // Nada de la web anterior que aquí no existe, ni de la demo.
+  // Nada de la web anterior que aquí no existe, ni de la demo. Los torneos los publica VANTS: ningún plan deja proponerlos.
   const todo = await vista.innerText();
-  assert.doesNotMatch(todo, /cola prioritaria|sin fee|overlays|marcos|premium|plus\b|simulaci|de prueba|torneos gratis|\bpase\b/i);
+  assert.doesNotMatch(todo, /cola prioritaria|sin fee|overlays|marcos|premium|plus\b|simulaci|de prueba|torneos gratis|prop[oó]n|\bpase\b/i);
   assert.match(todo, /por invitación/i, 'el programa de socios no se vende');
   assert.deepEqual(errores, []);
 });

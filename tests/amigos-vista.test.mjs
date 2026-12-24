@@ -11,7 +11,7 @@ const boton = (p, name) => p.getByRole('button', { name, exact: true });
 
 async function preparar(t) {
   const int = montarChat(crearIntFalso());
-  const e = await crearEntorno({ int, legado: equipoPublicado });
+  const e = await crearEntorno({ int, plataforma: equipoPublicado });
   t.after(() => e.dispose());
   const errores = [];
   async function navegador(user, ruta = '/', { movil = false } = {}) {
