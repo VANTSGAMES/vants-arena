@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { AJENO, DUENO, entrar, EQUIPO, equipoPublicado, JHOAN, montarChat, OTRO } from './helpers/chat-falso.mjs';
+import { AJENO, DUENO, PID_DUENO, entrar, EQUIPO, equipoPublicado, JHOAN, montarChat, OTRO } from './helpers/chat-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const boton = (p, name) => p.getByRole('button', { name, exact: true });
@@ -12,7 +12,7 @@ const opcion = (p, name) => p.getByRole('menuitem', { name, exact: true });
 
 async function preparar(t, opciones = {}) {
   const int = montarChat(crearIntFalso());
-  const e = await crearEntorno({ int, legado: equipoPublicado, ...opciones });
+  const e = await crearEntorno({ int, legado: equipoPublicado, dueno: PID_DUENO, ...opciones });
   t.after(() => e.dispose());
   const errores = [];
   async function navegador(user, { movil = false } = {}) {

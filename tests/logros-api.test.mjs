@@ -66,7 +66,7 @@ test('la primera vez cuenta lo que ya has jugado: FACEIT, tu cuenta y tus conexi
   assert.equal(d.logros['levanta-copa'], undefined);
   assert.ok(Object.keys(d.logros).every((id) => LOGROS.find((l) => l.id === id)?.metrica));
   // Sin identificadores ni nada de los logros antiguos.
-  assert.ok(!/google-oauth2|0123456789abcdef|f-partidas|conseguidos|interno/.test(texto));
+  assert.ok(!/google-oauth2|f-partidas|conseguidos|interno/.test(texto));
   const { results } = await e.db.prepare('SELECT DISTINCT sub FROM arena_logros').all();
   assert.deepEqual(results, [{ sub: JHOAN.sub }]);
 });

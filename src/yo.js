@@ -8,7 +8,9 @@
 import { fallo, pedirServicio } from "./acciones.js";
 import { resumenDeFicha } from "./fichas.js";
 import { json } from "./http.js";
+import { sha16 } from "./huella.js";
 import { equiposDeCuenta } from "./mis-equipos.js";
+import { estrenarNombre } from "./nombres.js";
 
 const MOVIMIENTOS = 10;
 
@@ -63,13 +65,7 @@ const payloads = (res) => (res.results || []).map((f) => JSON.parse(f.payload));
 
 async function darDeAlta(env, user) {
   const alta = await env.DB.prepare("INSERT OR IGNORE INTO arena_accounts (id) VALUES (?)").bind(user.sub).run();
-  const nuevo = alta.meta.changes === 1;
-  if (nuevo) {
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO arena_profiles (legacy_subject, nickname, updated_at) VALUES (?, ?, ?)"
-    ).bind(user.sub, user.name || null, new Date().toISOString()).run();
-  }
-  return nuevo;
+  return alta.meta.changes === 1;
 }
 
 // GET /perfil/foto: { avatar, propia }. `propia` es que la subió el jugador; si no, sale de una cuenta vinculada.
@@ -82,10 +78,10 @@ export function fotoVisible(foto, user) {
   return (foto && foto.propia === true && avatar) || https(user.picture) || avatar;
 }
 
-// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar), y su identificador público si ya lo tiene.
+// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar). El nombre es solo suyo (src/nombres.js).
 export async function identidadVisible(env, request, user, subjects = [user.sub]) {
   const huecos = subjects.map(() => "?").join(",");
-  const [[perfilArena, perfilPublico], foto] = await Promise.all([
+  const [[perfilArena, perfilPublico], suFoto, pid] = await Promise.all([
     env.DB.batch([
       env.DB.prepare(
         `SELECT nickname FROM arena_profiles WHERE legacy_subject IN (${huecos}) AND nickname IS NOT NULL AND nickname <> ''
@@ -94,12 +90,15 @@ export async function identidadVisible(env, request, user, subjects = [user.sub]
       filasDe(env, "perfiles_publicos", "auth0_sub", subjects),
     ]),
     leerFoto(env, request).catch(() => null),
+    sha16(user.sub),
   ]);
+  // El servicio junta las cuentas que comparten un vínculo y contesta con la foto de la principal: si no es esta, no vale.
+  const foto = /^[0-9a-f]{16}$/.test(suFoto?.pid) && suFoto.pid !== pid ? null : suFoto;
   const nickPublico = payloads(perfilPublico)
     .filter((p) => p.nickname)
     .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
-  const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (nickPublico && nickPublico.nickname) || user.name || "Jugador";
-  return { nick: String(nick).slice(0, 40), foto: fotoVisible(foto, user), pid: (foto && foto.pid) ?? null };
+  const nick = (perfilArena.results[0] && perfilArena.results[0].nickname) || (await estrenarNombre(env, user.sub, (nickPublico && nickPublico.nickname) || user.name));
+  return { nick: String(nick).slice(0, 40), foto: fotoVisible(foto, user) };
 }
 
 async function creditosDeCuenta(env, request) {

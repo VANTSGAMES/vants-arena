@@ -6,9 +6,10 @@
 //
 // Canales: «es» y «en» son de todos; «equipo-<slug>», solo de sus jugadores, y eso lo dice vants-integraciones cada vez; y
 // «privado-<pid>-<pid>», de dos jugadores mientras sean amigos (src/amigos.js). A cada uno se le conoce por el `pid` de su ficha (src/fichas.js): nunca sale un `sub`. Los mensajes se guardan en D1 90 días.
-import { campo, fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { campo, fallo, leerCuerpo, repartir } from "./acciones.js";
 import { paisDeEquipo } from "./equipos.js";
 import { fichaDeSesion } from "./fichas.js";
+import { esDueno } from "./nombres.js";
 import { json } from "./http.js";
 import { equiposDeCuenta } from "./mis-equipos.js";
 import { conectarASala, emitir, pedirEntrada } from "./sala.js";
@@ -107,7 +108,7 @@ async function misEquipos(env, request, ficha) {
 async function leer(request, env) {
   const consulta = new URL(request.url).searchParams;
   const ficha = await fichaDeSesion(request, env);
-  const yo = { pid: ficha.pid, moderador: ficha.fundador === 1, silenciado: await silencioDe(env, ficha.pid) };
+  const yo = { pid: ficha.pid, moderador: esDueno(env, ficha.pid), silenciado: await silencioDe(env, ficha.pid) };
   if (!consulta.has("canal")) return { yo, canales: (await Promise.all([misEquipos(env, request, ficha), misPrivados(env, ficha)])).flat() };
 
   const canal = await canalDe(env, request, consulta.get("canal"), ficha);
@@ -141,9 +142,10 @@ async function elegido(env, request, id, ficha) {
 
 const SUBE = "cambio = (SELECT MAX(cambio) + 1 FROM arena_mensajes WHERE canal = ?2)";
 
+// El único moderador es el dueño de VANTS (src/nombres.js).
 async function soloModerador(env, request) {
-  const rol = await pedirServicio(env.VANTS_INT, "https://int.vants.cc/rol", request, { espera: 5000, valida: (d) => typeof d.owner === "boolean" });
-  if (rol.owner !== true) fallo(403, "solo_moderador");
+  const { pid } = await fichaDeSesion(request, env);
+  if (!esDueno(env, pid)) fallo(403, "solo_moderador");
 }
 
 function imagenDe(v) {
@@ -212,8 +214,7 @@ const acciones = {
     const { m, canal } = await elegido(env, request, id, ficha);
     // Lo suyo; el capitán, lo de su equipo; y el dueño de VANTS, lo del chat global.
     if (m.autor !== ficha.pid && !canal.capitan) {
-      if (canal.tipo !== "global" || ficha.fundador !== 1) fallo(403, "no_es_tuyo");
-      await soloModerador(env, request);
+      if (canal.tipo !== "global" || !esDueno(env, ficha.pid)) fallo(403, "no_es_tuyo");
     }
     await env.DB.batch([
       env.DB.prepare(`UPDATE arena_mensajes SET estado = 'borrado', texto = '', imagen = NULL, ${SUBE} WHERE id = ?1`).bind(id, canal.id),
@@ -268,7 +269,7 @@ const acciones = {
   async moderar(request, env) {
     const c = await leerCuerpo(request);
     const hacer = campo(c.hacer, 20);
-    await Promise.all([soloModerador(env, request), fichaDeSesion(request, env)]);
+    await soloModerador(env, request);
     if (hacer === "dejar_hablar") {
       if (typeof c.pid !== "string" || !PID.test(c.pid)) fallo(400, "datos_invalidos");
       await env.DB.prepare("DELETE FROM arena_silencios WHERE pid = ?").bind(c.pid).run();

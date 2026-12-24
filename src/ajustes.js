@@ -8,6 +8,7 @@
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { olvidarGuardado } from "./ficha-servicio.js";
 import { actualizarEnSala } from "./jugar.js";
+import { nombreCogido, quedarseNombre } from "./nombres.js";
 import { fotoVisible, identidadVisible, jugadorConSesion, leerFoto } from "./yo.js";
 
 const FOTO = "https://int.vants.cc/perfil/foto";
@@ -40,6 +41,7 @@ function redValida(clave, valor) {
 }
 
 async function guardarNombre(env, request, sub, nombre) {
+  if (await nombreCogido(env, sub, nombre)) fallo(409, "nick_ocupado");
   const ip = request.headers.get("CF-Connecting-IP");
   await pedirServicio(env.VANTS_WEB, "https://vants.cc/api/account/perfil", request, {
     cuerpo: { nickname: nombre },
@@ -47,10 +49,7 @@ async function guardarNombre(env, request, sub, nombre) {
     // Solo admite el origen de VANTS, y limita por IP: sin ella todos los jugadores compartirían el límite.
     cabeceras: { Origin: "https://vants.cc", ...(ip ? { "CF-Connecting-IP": ip } : {}) },
   });
-  await env.DB.prepare(
-    `INSERT INTO arena_profiles (legacy_subject, nickname, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT(legacy_subject) DO UPDATE SET nickname = excluded.nickname, updated_at = excluded.updated_at`
-  ).bind(sub, nombre, new Date().toISOString()).run();
+  if (!(await quedarseNombre(env, sub, nombre))) fallo(409, "nick_ocupado");
 }
 
 // vants-integraciones solo guarda la foto de quien ya tiene perfil público, y una cuenta estrenada en Arena no lo

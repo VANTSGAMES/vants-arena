@@ -12,10 +12,10 @@ const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email_verified: 
 const haceHoras = (n) => new Date(Date.now() - n * 3600000).toISOString();
 const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 
-async function preparar(t, { sesion = null, ruta, movil = false, torneos = [], antes, ...opciones } = {}) {
+async function preparar(t, { sesion = null, ruta, movil = false, torneos = [], antes, dueno = false, ...opciones } = {}) {
   const int = crearIntFalso();
   const estado = montarFichas(int, opciones);
-  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
+  const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn }, dueno: dueno ? PID : '' });
   t.after(() => e.dispose());
   estado.torneos = torneos;
   if (torneos.length) estado.servicios['/mis-torneos'] = { torneos: torneos.map(({ slug }) => ({ slug, estado: 'finished' })) };
@@ -122,7 +122,7 @@ test('cada pestaña del perfil público enseña lo suyo y tiene su dirección', 
 });
 
 test('el tuyo sale igual, con «Editar perfil»; el del dueño, con su cargo', async (t) => {
-  const { page, vista, errores } = await preparar(t, { sesion: JHOAN, ruta: '/#perfil', dueno: true, perfil: { ...PERFIL, fundador: true }, membresia: { plan: 'socio', activo: true, caduca: null } });
+  const { page, vista, errores } = await preparar(t, { sesion: JHOAN, ruta: '/#perfil', dueno: true, membresia: { plan: 'socio', activo: true, caduca: null } });
   const cabeza = vista.locator('.va-pf-portada');
   await cabeza.locator('.va-pf-redes a').first().waitFor();
   assert.match(await cabeza.innerText(), /Creador verificado[\s\S]*vants\.cc\/u\/jhoan[\s\S]*Venezuela[\s\S]*CEO & Founder at VANTS\./);
