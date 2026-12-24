@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-adios-web-anterior",
+    fecha: "2026-12-24T07:31:00Z",
+    titulo: "Los enlaces antiguos de clips y tienda abren la web nueva",
+    resumen: "Los de clips llevan a Highlights y los de la tienda, a Planes. Si una dirección no existe, te lo decimos y te llevamos al inicio.",
+    enlace: "#inicio",
+    arte: "core",
+  },
+  {
     id: "mejora-fortnite",
     fecha: "2026-12-24T03:57:00Z",
     titulo: "Tu rango de Fortnite, en tu perfil",

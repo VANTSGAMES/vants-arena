@@ -6,6 +6,26 @@
 // deja de pasar; `vants` solo se puede borrar cuando ya no pase nada.
 import { json } from "./http.js";
 
+// Las únicas páginas de la web anterior que se siguen abriendo (docs/web-anterior.md dice qué falta en cada una).
+// `vants` contesta 200 con su diseño a cualquier dirección, así que lo que no esté aquí es un 404 de la web nueva.
+// «comprobacion-despliegue» la mira el despliegue de `vants` (web-deploy.yml de VANTS-web): si no le llega, se revierte.
+const PAGINAS = /^\/(?:control|publicar|ai|lxic|comprobacion-despliegue)(?:\/|$)/;
+const VERIFICACION = /^\/[\w-]+\.html$/; // La de Google Search Console.
+const esPaginaVieja = ({ pathname, searchParams }) =>
+  PAGINAS.test(pathname) || VERIFICACION.test(pathname) || (pathname === "/perfil/creditos" && searchParams.has("youtube"));
+
+// Si `vants` ha contestado con una página que ya no se abre, la 404 de la web nueva en su lugar.
+export async function sinPaginaVieja(request, respuesta, env) {
+  const html = /^text\/html\b/i.test(respuesta.headers.get("content-type") || "");
+  if (respuesta.status !== 200 || !html || esPaginaVieja(new URL(request.url))) return respuesta;
+  await respuesta.body?.cancel();
+  const pagina = await env.ASSETS.fetch(new URL("/no-encontrada", request.url));
+  const headers = new Headers(pagina.headers);
+  headers.set("cache-control", "no-store");
+  headers.delete("etag");
+  return new Response(request.method === "HEAD" ? null : pagina.body, { status: 404, headers });
+}
+
 const CANONICO = "vants.cc";
 // Hosts que el Worker antiguo recibe tal cual. Cualquier otro (workers.dev, la URL que usa otra
 // binding) llega como vants.cc, porque el antiguo redirige a vants.cc lo que no conoce.

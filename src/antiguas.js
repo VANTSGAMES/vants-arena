@@ -1,6 +1,6 @@
 // Direcciones de la web anterior que ya tienen sección en la nueva. Siguen en Google, en Discord y en los
 // avisos y correos que manda vants-integraciones, así que se conservan y llevan a su sección.
-// Las que no están aquí pasan al Worker `vants` (src/legado.js): docs/web-anterior.md dice qué les falta.
+// Las pocas que aún abren la anterior están en src/legado.js; las que no existen dan un 404 de la web nueva.
 // Son redirecciones temporales (302) porque las secciones se navegan por fragmento y eso va a cambiar.
 
 const EXACTAS = new Map(
@@ -24,9 +24,10 @@ const EXACTAS = new Map(
     "/#perfil/historial": ["/perfil/partidas"],
     "/#configuracion": ["/perfil/ajustes"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/guia", "/servicios"],
-    "/descargas": ["/descargar"],
+    "/descargas": ["/descargar", "/apps"],
+    "/#cs2/clips/manage": ["/clips/publicar", "/clips/biblioteca"],
     "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
-    "/#planes": ["/membresias", "/recargar"],
+    "/#planes": ["/membresias", "/recargar", "/tienda"],
     "/#configuracion/plan": ["/transacciones"],
     "/entrar": ["/registro", "/recuperar"],
   }).flatMap(([destino, rutas]) => rutas.map((ruta) => [ruta, destino])),
@@ -41,6 +42,8 @@ const FAMILIAS = [
   [/^\/jugadores\/[^/]+$/, "/#ranking"],
   [/^\/equipos\/[^/]+$/, "/#equipos"],
   [/^\/track\/[^/]+$/, "/#perfil"],
+  [/^\/clips(?:\/|$)/, "/#cs2/clips"],
+  [/^\/tienda\//, "/#planes"],
 ];
 
 // Conexiones, con el resultado si es la vuelta de vincular una cuenta: ?linked=<red> o ?linkerr=<motivo>.

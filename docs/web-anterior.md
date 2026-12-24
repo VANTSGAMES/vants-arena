@@ -18,10 +18,12 @@ Se llega a ellas desde Google, Discord, avisos y correos, no desde la web nueva.
 
 | Dirección | Qué hace | Qué falta |
 | --- | --- | --- |
-| `/tienda` | La tienda de la web anterior | Decidir si la web nueva tendrá tienda |
-| `/clips`, `/clips/publicar`, `/clipper`, `/apps` | Subir y publicar clips en VANTS | El gestor nuevo guarda los vídeos solo en el navegador |
 | `/perfil/creditos?…` | Vuelta de YouTube | Vincular YouTube desde la web nueva |
 | `/control`, `/publicar` | Paneles de la organización. Las propuestas de torneo se aprueban en `/publicar` | Un panel nuevo |
+
+Lo que no está en esa tabla ni tiene sección nueva da la 404 de la web nueva (`PAGINAS` en `src/legado.js`), aunque
+`vants` conteste. `/comprobacion-despliegue` también pasa: la mira el despliegue de `vants`. `/clips` y `/tienda` llevan a
+Highlights y a Planes desde el 24/12/2026.
 
 Las demás (torneos, ranking, equipos, noticias, comunidad, en vivo, registro, soporte…) ya llevan a su sección:
 `src/antiguas.js`. `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` conservan su dirección, pero

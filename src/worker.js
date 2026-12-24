@@ -20,7 +20,7 @@ import { esRutaAuth, reenviarAuth } from "./auth-proxy.js";
 import { inyectarSesion } from "./inyectar.js";
 import { renovar } from "./renovar.js";
 import { manejarYo } from "./yo.js";
-import { redireccionWww, reenviarLegado } from "./legado.js";
+import { redireccionWww, reenviarLegado, sinPaginaVieja } from "./legado.js";
 import { conexiones, destinoAntiguo } from "./antiguas.js";
 
 import { leerCuenta } from "./cuenta.js";
@@ -172,6 +172,7 @@ export default {
     if (metodo === "GET" || metodo === "HEAD") {
       const archivo = await env.ASSETS.fetch(request);
       if (archivo.status !== 404) return archivo;
+      return sinPaginaVieja(request, await reenviarLegado(request, env), env);
     }
     return reenviarLegado(request, env);
   },
