@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-perfil-nuevo",
+    fecha: "2026-12-24T02:05:00Z",
+    titulo: "Tu perfil, nuevo por dentro y por fuera",
+    resumen: "Abre al momento y enseña tu forma reciente, tus mapas con lo que ganas en cada uno, tus logros más raros y tus amigos. El historial tiene filtros y páginas.",
+    enlace: "#perfil",
+    arte: "core",
+  },
+  {
     id: "mejora-clips-allstar",
     fecha: "2026-12-23T10:26:00Z",
     titulo: "Conecta Allstar y elige qué clips enseñas",

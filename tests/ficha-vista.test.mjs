@@ -12,20 +12,22 @@ const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email_verified: 
 const haceHoras = (n) => new Date(Date.now() - n * 3600000).toISOString();
 const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 
-async function preparar(t, { sesion = null, ruta, movil = false, antes, ...opciones } = {}) {
+async function preparar(t, { sesion = null, ruta, movil = false, torneos = [], antes, ...opciones } = {}) {
   const int = crearIntFalso();
   const estado = montarFichas(int, opciones);
   const e = await crearEntorno({ int, legado: { fetch: estado.vants }, bindings: { VANTS_FN: estado.fn } });
   t.after(() => e.dispose());
+  estado.torneos = torneos;
+  if (torneos.length) estado.servicios['/mis-torneos'] = { torneos: torneos.map(({ slug }) => ({ slug, estado: 'finished' })) };
   // El jugador ya ha entrado alguna vez: tiene ficha y sus logros están contados.
   const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(JHOAN) } });
   const cabeceras = { authorization: 'Bearer ' + (await r.json()).access_token, 'content-type': 'application/json' };
   const pedir = async (camino, cuerpo) => (await fetch(e.url + '/api/arena/' + camino, { method: cuerpo ? 'POST' : 'GET', headers: cabeceras, body: cuerpo && JSON.stringify(cuerpo) })).json();
-  await pedir('ficha');
   await pedir('logros');
+  await pedir('ficha');
   await e.db.prepare("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES ('p1','duelo','latam-norte','Mirage','terminada',13,9,?1,?1)").bind(haceHoras(3)).run();
   await e.db.prepare("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES ('p1','google-oauth2|111',2,'Jhoan'), ('p1','google-oauth2|7',1,'Rival')").run();
-  await antes?.(pedir, estado);
+  await antes?.(pedir, e);
   const { browser, page } = await abrir(e, '/', { cookie: sesion ? int.crearSesion(sesion) : undefined });
   t.after(() => browser.close());
   page.setDefaultTimeout(8000);
@@ -37,15 +39,15 @@ async function preparar(t, { sesion = null, ruta, movil = false, antes, ...opcio
   const vista = page.locator('#va-page');
   return { e, estado, page, vista, errores, pedir };
 }
+const torneo = (slug, nombre, fecha, premio) => ({ slug, nombre, is_demo: false, estado: 'finished', starts_at: fecha, game: { slug: 'cs2', nombre: 'CS2' }, prize: { value: premio, currency: 'USD' }, max_teams: 8 });
 const pestana = (vista, nombre) => vista.locator('nav').getByRole('link', { name: nombre, exact: true });
 
 test('cualquiera ve el perfil de un jugador: cabecera, pestañas y su canal', async (t) => {
   const { page, vista, errores } = await preparar(t, { ruta: '/#u/jhoan' });
   const cabeza = vista.locator('.va-pf-portada');
-  await cabeza.locator('h1').waitFor();
-  assert.equal(await cabeza.locator('h1').textContent(), 'Jhoan');
+  await cabeza.getByRole('heading', { level: 1, name: 'Jhoan' }).waitFor();
   assert.equal(await page.title(), 'VANTS · Jhoan');
-  assert.match(await cabeza.innerText(), /Creador verificado[\s\S]*vants\.cc\/u\/jhoan[\s\S]*Venezuela[\s\S]*En VANTS desde junio de 2024/);
+  assert.match(await cabeza.innerText(), /Creador verificado[\s\S]*vants\.cc\/u\/jhoan[\s\S]*Venezuela[\s\S]*Miembro desde junio de 2024/);
   assert.equal(await cabeza.locator('.va-bandera').getAttribute('src'), '/ui/banderas/ve.svg');
   assert.deepEqual(await cabeza.locator('.va-pf-redes a').evaluateAll((as) => as.map((a) => [a.getAttribute('aria-label'), a.href, a.rel])), [
     ['Steam: feis', 'https://steamcommunity.com/profiles/76561190000000000', 'noopener noreferrer'],
@@ -62,7 +64,7 @@ test('cualquiera ve el perfil de un jugador: cabecera, pestañas y su canal', as
   const canal = vista.locator('.va-fi-canal');
   assert.match(await canal.innerText(), /Todavía no ha organizado copas/);
   const clips = canal.locator('.va-fi-clips li');
-  assert.deepEqual(await clips.locator('b').allTextContents(), ['Nuke 3K', 'Ace en Nuke']);
+  assert.deepEqual(await clips.locator('strong').allTextContents(), ['Nuke 3K', 'Ace en Nuke']);
   // El de Allstar se ve en su reproductor, que no se carga hasta que se pulsa y se quita al ver otro.
   assert.equal(await clips.first().locator('iframe').count(), 0);
   assert.match(await clips.first().innerText(), /CS2 · Allstar/i);
@@ -71,7 +73,7 @@ test('cualquiera ve el perfil de un jugador: cabecera, pestañas y su canal', as
   await clips.nth(1).getByRole('button', { name: 'Ver Ace en Nuke' }).click();
   assert.equal(await clips.first().locator('iframe').count(), 0);
   await clips.first().getByRole('button', { name: 'Ver Nuke 3K' }).waitFor();
-  assert.equal(await canal.getByRole('link', { name: /Emite en Twitch/ }).getAttribute('href'), 'https://www.twitch.tv/feistv');
+  assert.equal(await canal.getByRole('link', { name: /Transmite en Twitch/ }).getAttribute('href'), 'https://www.twitch.tv/feistv');
   const juego = canal.locator('.va-fi-juego');
   assert.match(await juego.innerText(), /Nivel 8[\s\S]*1\.690 ELO[\s\S]*52 % de victorias/);
   const filas = juego.locator('.va-fi-partidas li');
@@ -88,14 +90,14 @@ test('cada pestaña del perfil público enseña lo suyo y tiene su dirección', 
   await pestana(vista, 'Resumen').click();
   await vista.locator('[data-bloque="sello"]').waitFor();
   assert.equal(new URL(page.url()).hash, '#u/jhoan/resumen');
-  assert.deepEqual(await vista.locator('.va-pf-bloque h2').allTextContents(), ['Su sello', 'Su año en VANTS', 'Sus mejores jugadas', 'Cómo juega', 'Sus equipos']);
+  assert.deepEqual(await vista.locator('.va-pf-bloque h2').allTextContents(), ['Highlights destacados', 'Logros', 'Su sello', 'Actividad', 'Su cuenta', 'Rango', 'Últimas partidas', 'Equipos', 'Amigos']);
   assert.match(await vista.locator('[data-bloque="actividad"]').innerText(), /3 partidas en los últimos 12 meses/);
   assert.match(await vista.locator('[data-bloque="equipos"]').innerText(), /Los V[\s\S]*Capitán/);
   assert.doesNotMatch(await vista.innerText(), /créditos|correo|Editar/i);
 
   await pestana(vista, 'Análisis').click();
   await vista.locator('.va-fi-analisis').waitFor();
-  assert.match(await vista.locator('.va-fi-analisis').innerText(), /K\/D[\s\S]*1,12[\s\S]*Mirage[\s\S]*50 %/);
+  assert.match(await vista.locator('.va-fi-analisis').innerText(), /Perfil de combate[\s\S]*K\/D[\s\S]*1,12[\s\S]*Forma reciente[\s\S]*Mapas jugados[\s\S]*Mirage[\s\S]*53 %[\s\S]*150 partidas[\s\S]*Por formato/i);
 
   await pestana(vista, 'Historial').click();
   await vista.locator('.va-fi-historial li').first().waitFor();
@@ -164,6 +166,75 @@ test('al ponerse al día tu perfil no se corta el clip que estás viendo', async
   }
 });
 
+test('el de otro sale al momento con lo último que se supo y se pone al día una sola vez', async (t) => {
+  const { page, vista, errores } = await preparar(t, {
+    ruta: '/#novedades',
+    // Lo guardado es de ayer: hay que volver a preguntar.
+    antes: (_, e) => e.db.prepare("UPDATE arena_fichas SET publico = json_set(publico, '$.cuando', ?1)").bind(haceHoras(24)).run(),
+  });
+  const pedidas = [];
+  page.on('request', (r) => r.url().includes('/api/arena/jugador/') && pedidas.push(new URL(r.url()).search));
+  let seguir;
+  const parada = new Promise((r) => (seguir = r));
+  await page.route('**/api/arena/jugador/jhoan?ahora', async (r) => (await parada, r.continue()));
+  await page.evaluate(() => (location.hash = 'u/jhoan/resumen'));
+  const equipos = vista.locator('[data-bloque="equipos"]');
+  await equipos.getByText('Los V').waitFor();
+  await equipos.evaluate((el) => (el.dataset.misma = 'si'));
+  const nueva = page.waitForResponse((r) => r.url().endsWith('?ahora'));
+  seguir();
+  await (await nueva).finished();
+  await page.waitForTimeout(150);
+  assert.equal(await equipos.getAttribute('data-misma'), 'si', 'lo que no cambia no se vuelve a pintar');
+  // Cambiar de pestaña ya no vuelve a pedirlo.
+  await pestana(vista, 'Historial').click();
+  await vista.locator('.va-hi-lista li').first().waitFor();
+  assert.deepEqual(pedidas, ['', '?ahora']);
+  assert.deepEqual(errores, []);
+});
+
+test('el historial se filtra y va por páginas', async (t) => {
+  const { page, vista, errores } = await preparar(t, {
+    ruta: '/#u/jhoan/historial',
+    antes: async (_, e) => {
+      for (let i = 0; i < 24; i++) {
+        await e.db.prepare("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES (?1,'pareja','latam-norte','Nuke','terminada',?2,?3,?4,?4)").bind('n' + i, i % 2 ? 13 : 5, i % 2 ? 5 : 13, haceHoras(30 + i)).run();
+        await e.db.prepare("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES (?1,'google-oauth2|111',1,'Jhoan')").bind('n' + i).run();
+      }
+    },
+  });
+  const filas = vista.locator('.va-hi-lista li');
+  await filas.first().waitFor();
+  assert.equal(await filas.count(), 20);
+  assert.match(await vista.locator('.va-pf-cabeza').innerText(), /27 partidas/);
+  await vista.getByRole('button', { name: 'Página 2' }).click();
+  assert.equal(await filas.count(), 7);
+  assert.equal(await vista.locator('.va-hi-paginas [aria-current="page"]').textContent(), '2');
+  await vista.getByRole('button', { name: 'Filtros' }).click();
+  // Cada mapa sale una vez, aunque FACEIT y Jugar lo escriban de otra forma; al filtrar se vuelve al principio.
+  const mapa = vista.getByLabel('Mapa');
+  assert.deepEqual(await mapa.locator('option').allTextContents(), ['Todos', 'Mirage', 'Nuke']);
+  await vista.getByLabel('Modo').selectOption({ label: 'Pareja' });
+  assert.equal(await vista.locator('.va-hi-paginas [aria-current="page"]').textContent(), '1');
+  await vista.getByLabel('Resultado').selectOption({ label: 'Victorias' });
+  assert.equal(await filas.count(), 12);
+  assert.equal(await vista.locator('.va-hi-lista li:not([data-resultado="gana"])').count(), 0);
+  await mapa.selectOption({ label: 'Mirage' });
+  await vista.getByText('No hay partidas con esos filtros.').waitFor();
+  assert.deepEqual(errores, []);
+});
+
+test('en Configuración eliges si se ven tus amigos', async (t) => {
+  const { page, vista, errores, pedir } = await preparar(t, { sesion: JHOAN, ruta: '/#configuracion' });
+  const boton = vista.getByRole('switch', { name: 'Enseñar mis amigos' });
+  await page.waitForFunction(() => document.querySelector('[aria-label="Enseñar mis amigos"]')?.getAttribute('aria-checked') === 'true');
+  await boton.click();
+  await vista.getByRole('status').filter({ hasText: 'Tus amigos ya no salen en tu perfil' }).waitFor();
+  assert.equal(await boton.getAttribute('aria-checked'), 'false');
+  assert.equal((await pedir('jugador/jhoan')).amigos, null);
+  assert.deepEqual(errores, []);
+});
+
 test('en Configuración cambias tu dirección, tu frase, tu país y tu portada, y se ve en el perfil', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: JHOAN, ruta: '/#configuracion' });
   const form = vista.getByRole('form', { name: 'Tu ficha' });
@@ -184,7 +255,7 @@ test('en Configuración cambias tu dirección, tu frase, tu país y tu portada, 
   const cabeza = vista.locator('.va-pf-portada');
   await cabeza.getByText('Entry de Los V').waitFor();
   assert.match(await cabeza.innerText(), /vants\.cc\/u\/jhoan-cs[\s\S]*Colombia/);
-  assert.match(await cabeza.evaluate((el) => getComputedStyle(el).backgroundImage), /masters\.webp/);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.va-pf-portada')).backgroundImage.includes('masters.webp'));
   assert.deepEqual(errores, []);
 });
 
@@ -196,13 +267,46 @@ test('un perfil que no existe o que está oculto lo dice', async (t) => {
   assert.equal(await enlace(vista, 'Ver el ranking').getAttribute('href'), '#ranking');
 });
 
-test('con copas organizadas, salen por fecha con su premio; en el móvil todo cabe', async (t) => {
-  const { page, vista, errores } = await preparar(t, {
-    ruta: '/#u/' + PID, movil: true,
-    antes: async (pedir, estado) => {
-      estado.torneos = [{ slug: 'copa-mia', nombre: 'Copa Mía', is_demo: false, estado: 'finished', starts_at: '2026-12-01T20:00:00Z', game: { slug: 'cs2', nombre: 'CS2' }, prize: { value: 50, currency: 'USD' }, max_teams: 8 }];
+test('la portada se lee en cualquier ancho y las redes que no caben están detrás de un botón', async (t) => {
+  const { page, vista, errores } = await preparar(t, { ruta: '/#u/jhoan' });
+  await vista.getByRole('heading', { level: 1, name: 'Jhoan' }).waitFor();
+  const redes = vista.locator('.va-pf-redes a:visible');
+  assert.equal(await redes.count(), 5);
+  for (const ancho of [1280, 1100, 900, 768, 390]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    const alto = await vista.locator('.va-pf-datos').evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(alto < 150, `${ancho}: el nombre y sus datos ocupan ${alto} px de alto`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${ancho}: no se sale por los lados`);
+  }
+  assert.equal(await redes.count(), 2);
+  await vista.locator('.va-pf-mas-redes').click();
+  assert.equal(await redes.count(), 5);
+  assert.deepEqual(errores, []);
+});
+
+test('las copas llevan su campeón y salen de diez en diez', async (t) => {
+  const torneos = Array.from({ length: 13 }, (_, i) => torneo('copa-' + i, 'Copa ' + i, haceHoras(48 + i * 24), 10));
+  const { vista, errores } = await preparar(t, {
+    ruta: '/#u/jhoan', torneos,
+    antes: async (_, e) => {
+      for (const { slug } of torneos) await e.db.prepare("INSERT OR REPLACE INTO arena_copas (slug, campeon, equipos) VALUES (?1, 'Los V', '[\"Los V\",\"Nova\"]')").bind(slug).run();
+      await e.db.prepare("UPDATE arena_fichas SET publico = json_remove(publico, '$.copas')").run();
     },
   });
+  const copas = vista.locator('.va-fi-copas a');
+  await copas.first().waitFor();
+  const antes = await copas.count();
+  assert.ok(antes < 13);
+  assert.match(await copas.first().locator('.va-fi-campeon').innerText(), /Los V/);
+  assert.match(await vista.locator('[data-bloque="creador"]').innerText(), /Copas\n13[\s\S]*Equipos\n2[\s\S]*USD repartidos\n130/i);
+  assert.match(await vista.locator('[data-bloque="salon"]').innerText(), /1\.º[\s\S]*Los V[\s\S]*13 copas/);
+  await vista.locator('[data-bloque="copas"]').getByRole('button', { name: 'Ver más' }).click();
+  assert.equal(await copas.count(), 13);
+  assert.deepEqual(errores, []);
+});
+
+test('con copas organizadas, salen por fecha con su premio; en el móvil todo cabe', async (t) => {
+  const { page, vista, errores } = await preparar(t, { ruta: '/#u/' + PID, movil: true, torneos: [torneo('copa-mia', 'Copa Mía', '2026-12-01T20:00:00Z', 50)] });
   const copa = vista.locator('.va-fi-copas a').first();
   await copa.waitFor();
   assert.equal(await copa.getAttribute('href'), '#torneos?copa-mia');

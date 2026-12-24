@@ -96,6 +96,11 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    (`arena_accesos` junta sus accesos), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
    leen cuentas, FACEIT, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. Tablas
    `arena_fichas`, `arena_accesos` y `arena_portadas`. «Creador verificado» es quien ha vinculado su Twitch o su Kick.
+   Ese servicio y `vants` tardan varios segundos, así que la ficha contesta al momento con lo último que se supo
+   (`arena_fichas.publico`, `src/ficha-servicio.js`) y lo de D1 (`src/ficha-partidas.js`). `alDia: false` dice que hay que volver
+   a preguntar (`?ahora`, que lo guarda) y `sinRespuesta`, que algo falta por saberse: la web lo dice, nunca lo da por vacío.
+   Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`). El campeón y los equipos de cada
+   copa terminada se guardan en `arena_copas`.
    Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
    /enviar`, `/borrar`, `/denunciar`, `/bloquear`, `/leido`, `/moderar` y `/entrada`, con sesión. Canales: `es` y `en`, de todos,
    y `equipo-<slug>`, solo de sus jugadores (lo dice `/mis-equipos` en cada petición), y `privado-<pid>-<pid>`, entre dos amigos. Los mensajes se guardan en D1
@@ -239,8 +244,10 @@ Pendiente:
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
     Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
     de lado a lado con foto, insignias, dirección, país, frase y redes, y las pestañas Canal (solo creadores: copas, clips,
-    dónde emite y cómo juega), Resumen, Análisis, Historial, Highlights y Logros. Las piezas están en `ficha.js` y son las
-    mismas para tu perfil y para el que ven los demás (`#u/<dirección>[/pestaña]`, `jugador.js`); en el tuyo, el Resumen
+    dónde emite y cómo juega), Resumen, Análisis, Historial, Highlights y Logros. Las vistas están en `ficha.js` (cabecera, Canal
+    y Resumen), `ficha-analisis.js` y `ficha-historial.js`, con las piezas de `ficha-piezas.js`; `ficha-datos.js` pide los datos y
+    cada vista se pinta primero con huecos, después con lo guardado y otra vez con lo nuevo, solo en los bloques que cambian
+    (`pintarEn`). Los mapas son dibujos propios (`public/ui/mapas`). Son las mismas para tu perfil y para el que ven los demás (`#u/<dirección>[/pestaña]`, `jugador.js`); en el tuyo, el Resumen
     lleva además tu cuenta, tus créditos con los últimos movimientos (`#perfil?movimientos`) y tus equipos. La dirección, la
     frase, el país, la portada y ocultarlo se cambian en Configuración (`ficha-ajustes.js`). Las banderas son imágenes
     (`paises.js`, `public/ui/banderas`) porque Windows no pinta las de los emojis. Sin comentarios. La página suelta

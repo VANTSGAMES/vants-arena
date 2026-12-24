@@ -8,7 +8,7 @@ import { listarCuenta } from './lecturas.js';
 import { activarLogros, vistaLogros } from './logros.js';
 import { activarFicha, formFicha } from './ficha-ajustes.js';
 import { cargarPlan } from './planes.js';
-import { cargarPerfil, huecoFicha, portada, resumen } from './perfil.js';
+import { cargarPerfil, huecoFicha, portada, sinPerfil } from './perfil.js';
 
 const ajustes = [
   ['configuracion', 'Perfil', 'usuario'],
@@ -20,10 +20,10 @@ const ajustes = [
 // El perfil de un creador abre por su Canal, como en la referencia; el de los demás, por el Resumen.
 const perfil = [
   ['perfil/canal', 'Canal', 'emitir'],
-  ['perfil/resumen', 'Resumen', 'usuario'],
+  ['perfil/resumen', 'Resumen', 'rejilla'],
   ['perfil/analisis', 'Análisis', 'datos'],
   ['perfil/historial', 'Historial', 'historia'],
-  ['cs2/clips/manage', 'Highlights', 'clips'],
+  ['perfil/highlights', 'Highlights', 'clips'],
   ['perfil/logros', 'Logros', 'medalla'],
   ['equipos/mios', 'Mis equipos', 'grupo'],
 ];
@@ -158,14 +158,10 @@ function contenido(ruta, u, prefs) {
             ? vacio('grupo', 'Aún no tienes equipos', 'Crea uno o entra con el código de un amigo.') + '<a class="va-btn va-accent" href="#equipos?mios">Crear o unirme a un equipo</a>'
             : vacio('grupo', 'No se pudieron cargar tus equipos', 'Vuelve a intentarlo en un momento.') + '<a class="va-btn" href="#equipos?mios">Ver mis equipos</a>'
       }</section>`;
-    case 'perfil/canal':
-    case 'perfil/analisis':
-    case 'perfil/historial':
-      return u.conSesion ? huecoFicha : resumen(u);
     case 'perfil/logros':
-      return u.conSesion ? vistaLogros : resumen(u);
+      return u.conSesion ? vistaLogros : sinPerfil(u);
     default:
-      return resumen(u);
+      return u.conSesion && (u.datos || ruta !== 'perfil/resumen') ? huecoFicha : sinPerfil(u);
   }
 }
 
@@ -201,12 +197,6 @@ export function cuenta(el, pedida, u, id, prefs, signal) {
   }
   const reintentar = el.querySelector('[data-reintentar]');
   if (reintentar) reintentar.onclick = () => location.reload();
-  // «Ver movimientos» (#perfil?movimientos) deja la lista de movimientos a la vista.
-  const lista = location.hash.split('?')[1] === 'movimientos' && el.querySelector('#va-pf-movimientos');
-  if (lista) {
-    lista.scrollIntoView({ block: 'center' });
-    lista.focus({ preventScroll: true });
-  }
   const nota = el.querySelector('.va-note');
   function avisar(texto) {
     nota.hidden = false;

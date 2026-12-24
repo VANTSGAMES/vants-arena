@@ -1,10 +1,10 @@
 // Tu perfil dentro de Arena (#perfil) con la forma del perfil de la web de referencia: portada, pestañas de la cuenta y,
 // en el Resumen, dos columnas de bloques. Lo que comparte con el que ven los demás está en tests/ficha-vista.test.mjs.
-// - Columna principal: tus jugadas (/api/arena/cuenta/clips), tu sello (mapa, modo y día más jugados)
-//   y tu año en VANTS (actividad de los últimos 12 meses), estos dos de tu ficha (/api/arena/ficha).
-// - Columna lateral: tu cuenta (correo, conexiones, equipos), créditos VANTS (saldo, racha y últimos
-//   movimientos de /api/arena/yo), partidas recientes y tus equipos.
-// Los logros van en su pestaña (tests/logros-vista.test.mjs). Nada de amigos ni comentarios, y nada del texto de la referencia.
+// - Columna principal: tus jugadas, tus logros más raros, tu sello (mapa, modo y día más jugados) y tu actividad de los
+//   últimos 12 meses, todo de tu ficha (/api/arena/ficha).
+// - Columna lateral: tu cuenta (lo comprobado, tu correo y tus conexiones), tus créditos VANTS (saldo, racha y últimos
+//   movimientos de /api/arena/yo), tu rango, tus últimas partidas, tus equipos y tus amigos.
+// El perfil sale al momento con lo que ya se sabe de ti (/api/arena/jugador/<dirección>) y se completa al llegar tu ficha.
 // La antigua página suelta /perfil lleva aquí.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', picture: 'https://pic.test/111.png' };
 const NUEVO = { sub: 'vants|recien', name: 'Recién Llegado' };
-const ARCHIVO = 'https://vants.cc/int/clips/archivo/' + 'a'.repeat(32);
+const archivo = (letra) => 'https://int.vants.cc/clips/archivo/' + letra.repeat(32);
 const haceDias = (n) => new Date(Date.now() - n * 86400000).toISOString();
 const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 
@@ -36,9 +36,11 @@ function datosIniciales() {
       ['pareja', 'Mirage', 13, 10, haceDias(500)],
     ],
     clips: [
-      { titulo: 'Ace en Mirage', juego: 'CS2', origen: 'subido', url: ARCHIVO, creado: '2026-12-20 18:00:00' },
-      { titulo: '<i>Clutch</i>', juego: 'VALORANT', origen: 'clipper', url: 'javascript:alert(1)' },
+      { id: 'c1', titulo: 'Ace en Mirage', juego: 'cs2', video: archivo('a'), creado: '2026-12-20T18:00:00Z' },
+      { id: 'c2', titulo: '<i>Clutch</i>', juego: 'valorant', video: archivo('b'), creado: '2026-12-19T18:00:00Z' },
+      { id: 'c3', titulo: 'Fuera', juego: 'cs2', video: 'javascript:alert(1)' },
     ],
+    equipos: [{ slug: 'los-v', nombre: 'Los V', tag: 'LV', juego: 'cs2', rol: 'Capitán' }],
     fallan: new Set(),
   };
 }
@@ -48,8 +50,9 @@ async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', d
   int.fallan = new Set(servicios);
   const original = int.fetch;
   int.fetch = async (request) => {
-    if (new URL(request.url).pathname === '/clips/mios') {
-      return datos.fallan.has('clips') ? new Response('caído', { status: 503 }) : Response.json({ ok: true, subidos: datos.clips });
+    // Lo que vants-integraciones sabe de un jugador: de ahí salen sus equipos y sus clips.
+    if (new URL(request.url).pathname.startsWith('/u/')) {
+      return datos.fallan.has('perfil') ? new Response('caído', { status: 503 }) : Response.json({ ok: true, perfil: { nick: 'Jhoan', cuentas: [], equipos: datos.equipos ?? [], clips: datos.clips } });
     }
     return original(request);
   };
@@ -80,7 +83,7 @@ async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', d
   const pedidas = [];
   page.on('request', (r) => pedidas.push(new URL(r.url()).pathname));
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
-  if (datos.fallan.has('partidas')) await page.route('**/api/arena/ficha', (r) => r.fulfill({ status: 502, body: '{}' }));
+  if (datos.fallan.has('ficha')) for (const de of ['ficha', 'jugador/**']) await page.route('**/api/arena/' + de, (r) => r.fulfill({ status: 502, body: '{}' }));
   if (ruta !== '/') await page.goto(baseNavegador(e) + ruta);
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
   return { e, page, errores, pedidas };
@@ -108,7 +111,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.equal(await portada.locator('h1').textContent(), 'Jhoan');
     assert.equal(await page.title(), 'VANTS · Jhoan');
     assert.equal(await portada.locator('.va-pf-foto img').getAttribute('src'), 'https://img.test/111-viva.png');
-    assert.match(await portada.innerText(), /vants\.cc\/u\/jhoan[\s\S]*En VANTS desde/i);
+    assert.match(await portada.innerText(), /vants\.cc\/u\/jhoan[\s\S]*Miembro desde/i);
     assert.doesNotMatch(await portada.innerText(), /correo|créditos/i);
     assert.equal(await enlace(portada, 'Editar perfil').getAttribute('href'), '#configuracion');
     // Pestañas en el orden de la referencia.
@@ -116,62 +119,62 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Resumen');
 
     // Dos columnas, cada bloque con su título propio.
-    assert.deepEqual(await vista.locator('.va-pf-principal > .va-pf-bloque h2').allTextContents(), ['Tus mejores jugadas', 'Tu sello', 'Tu año en VANTS']);
-    assert.deepEqual(await vista.locator('.va-pf-lateral > .va-pf-bloque h2').allTextContents(), ['Tu cuenta', 'Créditos VANTS', 'Partidas recientes', 'Tus equipos']);
+    assert.deepEqual(await vista.locator('.va-pf-principal > .va-pf-bloque h2').allTextContents(), ['Highlights destacados', 'Logros', 'Tu sello', 'Actividad']);
+    assert.deepEqual(await vista.locator('.va-pf-lateral > .va-pf-bloque h2').allTextContents(), ['Tu cuenta', 'Créditos VANTS', 'Rango', 'Últimas partidas', 'Equipos', 'Amigos']);
 
-    // Tus mejores jugadas: tus clips; solo se reproducen archivos de VANTS y el texto va escapado.
+    // Highlights destacados: tus clips; solo se reproducen archivos de VANTS y el texto va escapado.
     const jugadas = bloque(vista, 'jugadas');
-    await jugadas.locator('.va-pf-clips li').nth(1).waitFor();
-    assert.equal(await jugadas.locator('.va-pf-clips li').count(), 2);
-    assert.equal(await jugadas.locator('video').count(), 1);
-    assert.equal(await jugadas.locator('video').getAttribute('src'), ARCHIVO);
-    assert.match(await jugadas.locator('.va-pf-clips li').first().innerText(), /CS2[\s\S]*Ace en Mirage/i);
-    assert.match(await jugadas.locator('.va-pf-clips li').nth(1).innerText(), /<i>Clutch<\/i>/i);
-    assert.equal(await enlace(jugadas, 'Ver todos').getAttribute('href'), '#cs2/clips/manage');
+    await jugadas.locator('.va-fi-clips li').nth(1).waitFor();
+    assert.equal(await jugadas.locator('.va-fi-clips li').count(), 2);
+    assert.deepEqual(await jugadas.locator('video').evaluateAll((vs) => vs.map((v) => v.getAttribute('src'))), ['a', 'b'].map((c) => '/int/clips/archivo/' + c.repeat(32)));
+    assert.deepEqual(await jugadas.locator('.va-fi-clips strong').allTextContents(), ['Ace en Mirage', '<i>Clutch</i>']);
+    assert.equal(await enlace(jugadas, 'Ver todos los highlights').getAttribute('href'), '#perfil/highlights');
 
-    // Tu sello: mapa, modo y día más jugados, con su porcentaje.
+    // Tu sello: mapa, modo y día más jugados, con lo que ganas en cada uno.
     const sello = bloque(vista, 'sello');
     await sello.locator('.va-pf-sello li').nth(2).waitFor();
     const tarjetas = await sello.locator('.va-pf-sello li').allInnerTexts();
-    assert.match(tarjetas[0], /67 %[\s\S]*Mapa[\s\S]*Mirage[\s\S]*4 partidas/i);
-    assert.match(tarjetas[1], /67 %[\s\S]*Modo[\s\S]*Pareja[\s\S]*4 partidas/i);
+    assert.match(tarjetas[0], /75 %[\s\S]*Mapa[\s\S]*Mirage[\s\S]*4 partidas/i);
+    assert.match(tarjetas[1], /75 %[\s\S]*Modo[\s\S]*Pareja[\s\S]*4 partidas/i);
     assert.match(tarjetas[2], /\d+ %[\s\S]*Día[\s\S]*(lunes|martes|miércoles|jueves|viernes|sábado|domingo)/i);
 
-    // Tu año en VANTS: las partidas de los últimos 12 meses, día a día.
+    // Actividad: las partidas de los últimos 12 meses, día a día.
     const anio = bloque(vista, 'actividad');
     await anio.getByText('5 partidas en los últimos 12 meses').waitFor();
     assert.equal(await anio.locator('.va-pf-dia').count(), 53 * 7);
     assert.equal(await anio.locator('.va-pf-dia:not([data-n="0"])').count(), 5);
 
-    // Tu cuenta: correo, conexiones y equipos (nunca la dirección de correo).
+    // Tu cuenta: lo que VANTS ha comprobado, tu correo (nunca la dirección) y tus conexiones.
     const cuenta = bloque(vista, 'cuenta');
     await cuenta.getByText('Steam y Twitch').waitFor();
-    assert.match(await cuenta.innerText(), /Correo[\s\S]*Sin confirmar[\s\S]*Conexiones[\s\S]*Steam y Twitch[\s\S]*Equipos[\s\S]*1/i);
+    assert.match(await cuenta.innerText(), /Steam[\s\S]*Sin vincular[\s\S]*Días jugados[\s\S]*Correo[\s\S]*Sin confirmar[\s\S]*Conexiones[\s\S]*Steam y Twitch/i);
 
     // Créditos VANTS: saldo, racha, lo ganado y lo gastado, y los últimos movimientos.
     const creditos = bloque(vista, 'creditos');
     assert.match(await creditos.locator('.va-pf-emblema').innerText(), /980[\s\S]*créditos/i);
     assert.match(await creditos.locator('.va-pf-cifras').innerText(), /Racha[\s\S]*3 días[\s\S]*Ganado[\s\S]*\+750[\s\S]*Gastado[\s\S]*0[\s\S]*Último[\s\S]*12 dic 2026/i);
     assert.equal(await enlace(creditos, 'Ganar créditos').getAttribute('href'), '#recompensas');
+    assert.equal(await creditos.locator('.va-pf-movimientos li').count(), 4);
+    await creditos.getByRole('button', { name: 'Ver más' }).click();
     assert.equal(await creditos.locator('.va-pf-movimientos li').count(), 10);
     assert.match(await creditos.locator('.va-pf-movimientos li').first().innerText(), /bono-12[\s\S]*12 dic 2026[\s\S]*\+120/);
 
-    // Partidas recientes: las cinco últimas, de la más nueva a la más vieja.
+    // Últimas partidas: las cinco últimas, de la más nueva a la más vieja.
     const partidas = bloque(vista, 'partidas');
-    await partidas.locator('.va-fi-partidas li').nth(4).waitFor();
-    assert.equal(await partidas.locator('.va-fi-partidas li').count(), 5);
-    assert.match(await partidas.locator('.va-fi-partidas li').first().innerText(), /Mirage[\s\S]*Pareja[\s\S]*anteayer[\s\S]*13 : 7/i);
-    assert.match(await partidas.locator('.va-fi-partidas li').last().innerText(), /Inferno[\s\S]*Escuadra[\s\S]*8 : 13/i);
+    await partidas.locator('.va-fi-partidas li[data-resultado]').nth(4).waitFor();
+    assert.equal(await partidas.locator('.va-fi-partidas li[data-resultado]').count(), 5);
+    assert.match(await partidas.locator('.va-fi-partidas li[data-resultado]').first().innerText(), /Mirage[\s\S]*Pareja[\s\S]*anteayer[\s\S]*13 : 7/i);
+    assert.match(await partidas.locator('.va-fi-partidas li[data-resultado]').last().innerText(), /Inferno[\s\S]*Escuadra[\s\S]*8 : 13/i);
     assert.equal(await enlace(partidas, 'Ver historial').getAttribute('href'), '#perfil/historial');
 
-    // Tus equipos: tarjeta con juego y rol.
+    // Equipos: tarjeta con juego y rol.
     const equipos = bloque(vista, 'equipos');
     assert.equal(await equipos.locator('.va-pf-equipos li').count(), 1);
     assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /Los V[\s\S]*CS2[\s\S]*Capitán/);
     assert.equal(await enlace(equipos, 'Gestionar').getAttribute('href'), '#equipos?mios');
 
     // Nada de la referencia que VANTS no tiene, ni insignias antiguas, ni texto sin escapar.
-    assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /logro|insignia|amigos|comentario|FEISS/i);
+    assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /insignia|comentario|CSRep|USDC|FEISS/i);
     assert.equal(await vista.locator('a[href^="javascript:"]').count(), 0);
 
     // «Ver movimientos» deja la lista de movimientos a la vista, con el foco.
@@ -191,14 +194,16 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
 
   await t.test('si los créditos o los equipos no responden, se dice en su bloque y el resto sigue', async (t) => {
     const datos = datosIniciales();
-    const { page, errores } = await preparar(t, { datos, servicios: ['/creditos', '/mis-equipos'] });
+    datos.fallan.add('perfil');
+    const { page, errores } = await preparar(t, { datos, servicios: ['/creditos'] });
     const vista = await verPerfil(page);
     assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Jhoan');
     await bloque(vista, 'creditos').getByRole('alert').filter({ hasText: 'No se pudieron cargar tus créditos' }).waitFor();
-    await bloque(vista, 'equipos').getByRole('alert').filter({ hasText: 'No se pudieron cargar tus equipos' }).waitFor();
+    for (const nombre of ['equipos', 'jugadas']) await bloque(vista, nombre).getByText('No se ha podido leer ahora mismo').waitFor();
+    assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /Aún no estás en ningún equipo|Todavía no tienes clips|Sin vincular/, 'no se da por vacío lo que no se sabe');
     assert.doesNotMatch(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /\d/, 'nunca un saldo inventado');
     assert.equal(await vista.locator('.va-pf-bienvenida').count(), 0, 'no es un jugador nuevo');
-    await bloque(vista, 'jugadas').locator('.va-pf-clips li').first().waitFor();
+    assert.equal(await bloque(vista, 'partidas').locator('.va-fi-partidas li[data-resultado]').count(), 5);
     assert.deepEqual(errores, []);
   });
 
@@ -215,7 +220,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     const { page, errores } = await preparar(t, { sesion: NUEVO, datos });
     const vista = await verPerfil(page);
     assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Recién Llegado');
-    assert.match(await vista.locator('.va-pf-bienvenida').innerText(), /Bienvenid[\s\S]*Recién Llegado/);
+    assert.match(await vista.locator('.va-pf-bienvenida').innerText(), /Te damos la bienvenida[\s\S]*Recién Llegado/);
     assert.match(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /^0\s+créditos$/i);
     assert.equal(await vista.locator('.va-pf-movimientos li').count(), 0);
     assert.match(await bloque(vista, 'creditos').innerText(), /Todavía no hay movimientos/);
@@ -223,6 +228,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.equal(await enlace(bloque(vista, 'equipos'), 'Crear o unirme a un equipo').getAttribute('href'), '#equipos?mios');
     await bloque(vista, 'jugadas').getByText('Todavía no tienes clips.').waitFor();
     assert.equal(await enlace(bloque(vista, 'jugadas'), 'Ver highlights').getAttribute('href'), '#cs2/clips');
+    await bloque(vista, 'rango').getByText('Vincula FACEIT y aquí saldrá tu nivel.').waitFor();
     await bloque(vista, 'sello').getByText(/^Juega en el buscador de VANTS o vincula FACEIT/).waitFor();
     assert.equal(await enlace(bloque(vista, 'sello'), 'Jugar').getAttribute('href'), '#cs2/play');
     await bloque(vista, 'actividad').getByText('0 partidas en los últimos 12 meses').waitFor();
@@ -233,14 +239,32 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
 
   await t.test('si una sección no carga, lo dice en su bloque y el resto se ve', async (t) => {
     const datos = datosIniciales();
-    datos.fallan.add('partidas');
+    datos.fallan.add('ficha');
     const { page, errores } = await preparar(t, { datos });
     const vista = await verPerfil(page);
-    for (const nombre of ['sello', 'actividad', 'partidas']) {
-      await bloque(vista, nombre).getByRole('alert').filter({ hasText: /No se pudieron cargar tus partidas/ }).waitFor();
+    for (const nombre of ['jugadas', 'logros', 'sello', 'actividad', 'cuenta', 'rango', 'partidas', 'equipos']) {
+      await bloque(vista, nombre).getByRole('alert').filter({ hasText: 'No se pudo cargar' }).waitFor();
     }
-    await bloque(vista, 'jugadas').locator('.va-pf-clips li').nth(1).waitFor();
-    assert.equal(await vista.locator('.va-pf-movimientos li').count(), 10);
+    await bloque(vista, 'cuenta').getByText('Steam y Twitch').waitFor();
+    assert.equal(await vista.locator('.va-pf-movimientos li').count(), 4);
+    assert.deepEqual(errores, []);
+  });
+
+  await t.test('sale al momento con lo que ya se sabe y se completa al llegar tu ficha', async (t) => {
+    const { page, errores } = await preparar(t, { ruta: '/' });
+    let seguir;
+    const parada = new Promise((r) => (seguir = r));
+    await page.route('**/api/arena/ficha', async (r) => (await parada, r.continue()));
+    await page.evaluate(() => { location.hash = '#perfil'; });
+    const vista = await verPerfil(page);
+    // Tu ficha aún no ha contestado: se ve lo que ven los demás.
+    await bloque(vista, 'partidas').locator('.va-fi-partidas li[data-resultado]').nth(4).waitFor();
+    await bloque(vista, 'partidas').evaluate((el) => (el.dataset.misma = 'si'));
+    const lista = page.waitForResponse((r) => r.url().endsWith('/api/arena/ficha'));
+    seguir();
+    await (await lista).finished();
+    await page.waitForTimeout(150);
+    assert.equal(await bloque(vista, 'partidas').getAttribute('data-misma'), 'si', 'lo que no cambia no se vuelve a pintar');
     assert.deepEqual(errores, []);
   });
 
@@ -253,7 +277,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     await vista.getByRole('alert').filter({ hasText: /No se pudieron cargar los datos de tu cuenta/i }).waitFor();
     await page.unroute('**/api/arena/yo');
     await vista.getByRole('button', { name: 'Reintentar' }).click();
-    await page.locator('#va-page .va-pf-movimientos li').nth(9).waitFor();
+    await page.locator('#va-page .va-pf-movimientos li').nth(3).waitFor();
   });
 
   await t.test('sin sesión invita a entrar', async (t) => {
@@ -266,14 +290,14 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
 
   await t.test('en el móvil va en una columna, con tu cuenta y tus créditos antes que tus jugadas', async (t) => {
     const datos = datosIniciales();
-    for (let i = 0; i < 4; i++) datos.clips.push({ titulo: 'Jugada ' + i, juego: 'CS2', origen: 'subido' });
+    for (const c of 'cdef') datos.clips.push({ id: c, titulo: 'Jugada ' + c, juego: 'cs2', video: archivo(c), creado: '2026-12-01T00:00:00Z' });
     const { page, errores } = await preparar(t, { movil: true, datos });
     const vista = await verPerfil(page);
-    await bloque(vista, 'jugadas').locator('.va-pf-clips li').first().waitFor();
+    await bloque(vista, 'jugadas').locator('.va-fi-clips li').first().waitFor();
     const y = async (nombre) => (await bloque(vista, nombre).boundingBox()).y;
-    assert.ok((await y('cuenta')) < (await y('creditos')));
-    assert.ok((await y('creditos')) < (await y('jugadas')));
-    assert.ok((await y('jugadas')) < (await y('partidas')));
+    const orden = ['cuenta', 'creditos', 'rango', 'jugadas', 'logros', 'actividad', 'sello', 'partidas', 'equipos', 'amigos'];
+    const alturas = await Promise.all(orden.map(y));
+    assert.deepEqual([...alturas].sort((a, b) => a - b), alturas, orden.join(' → '));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar en horizontal');
     // Ningún bloque se sale de la pantalla (aunque la página oculte lo que sobra).
     await bloque(vista, 'actividad').locator('.va-pf-dia').first().waitFor();

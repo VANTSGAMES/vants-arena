@@ -2,7 +2,7 @@
 // Datos y acciones: /api/arena/ficha (src/fichas.js).
 import { pedirArena } from './api.js';
 import { esc, fila, mensajes } from './base.js';
-import { olvidarFicha } from './ficha.js';
+import { olvidarFicha } from './ficha-datos.js';
 import { recortarA } from './imagen.js';
 import { nombrePais, PAISES } from './paises.js';
 
@@ -38,7 +38,7 @@ export const formFicha = () => `<h2>Tu perfil público</h2><p>Lo que ve cualquie
     ${PORTADAS.map(([id, nombre]) => `<label><input type="radio" name="portada" value="${id}"><img src="/ui/${id}.webp" alt="" loading="lazy" decoding="async"><span>${nombre}</span></label>`).join('')}
     <label class="va-fi-propia" hidden><input type="radio" name="portada" value="propia"><img alt=""><span>La tuya</span></label></fieldset>
     ${avisos}<div class="va-aj-botones"><label class="va-btn va-me-archivo">Subir una imagen<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" disabled></label></div></section>
-  <h2>Quién lo ve</h2><section data-fi="oculta">${fila('Ocultar mi perfil', 'Nadie más podrá abrirlo. Tu nombre sigue saliendo en tus equipos y en tus partidas.', '<button type="button" role="switch" aria-label="Ocultar mi perfil" aria-checked="false" disabled></button>')}${avisos}</section>`;
+  <h2>Quién lo ve</h2><section data-fi="oculta">${fila('Ocultar mi perfil', 'Nadie más podrá abrirlo. Tu nombre sigue saliendo en tus equipos y en tus partidas.', '<button type="button" role="switch" aria-label="Ocultar mi perfil" aria-checked="false" disabled></button>')}${fila('Enseñar mis amigos', 'Salen en tu perfil, menos los que tengan el suyo oculto o no quieran salir.', '<button type="button" role="switch" aria-label="Enseñar mis amigos" aria-checked="false" disabled></button>')}${avisos}</section>`;
 
 export function activarFicha(el, usuario, signal) {
   const parte = (nombre) => el.querySelector(`[data-fi="${nombre}"]`);
@@ -46,7 +46,7 @@ export function activarFicha(el, usuario, signal) {
   const galeria = parte('portada').querySelector('fieldset');
   const archivo = parte('portada').querySelector('[type="file"]');
   const propia = galeria.querySelector('.va-fi-propia');
-  const oculta = parte('oculta').querySelector('[role="switch"]');
+  const [oculta, amigos] = parte('oculta').querySelectorAll('[role="switch"]');
   const guardar = form.querySelector('[type="submit"]');
   const ver = form.querySelector('[data-fi-ver]');
   const reintentar = form.querySelector('[data-fi-reintentar]');
@@ -57,7 +57,7 @@ export function activarFicha(el, usuario, signal) {
     parte(nombre).querySelector('.va-aj-error').textContent = error ? texto : '';
   }
   function bloquear(si) {
-    form.querySelector('fieldset').disabled = galeria.disabled = archivo.disabled = guardar.disabled = oculta.disabled = si;
+    form.querySelector('fieldset').disabled = galeria.disabled = archivo.disabled = guardar.disabled = oculta.disabled = amigos.disabled = si;
   }
   function pintar(ficha, imagen) {
     actual = ficha;
@@ -68,6 +68,7 @@ export function activarFicha(el, usuario, signal) {
     propia.hidden = ficha.portada !== 'propia';
     galeria.querySelector(`[value="${ficha.portada ?? PORTADAS[0][0]}"]`).checked = true;
     oculta.setAttribute('aria-checked', String(ficha.oculta));
+    amigos.setAttribute('aria-checked', String(ficha.amigos));
     ver.href = '#u/' + ficha.alias;
     ver.hidden = ficha.oculta;
   }
@@ -130,6 +131,10 @@ export function activarFicha(el, usuario, signal) {
   oculta.onclick = () => {
     const si = oculta.getAttribute('aria-checked') !== 'true';
     hacer('oculta', 'guardar', async () => ({ oculta: si }), si ? 'Tu perfil ya no lo ve nadie más.' : 'Tu perfil vuelve a ser público.');
+  };
+  amigos.onclick = () => {
+    const si = amigos.getAttribute('aria-checked') !== 'true';
+    hacer('oculta', 'guardar', async () => ({ amigos: si }), si ? 'Tus amigos salen en tu perfil.' : 'Tus amigos ya no salen en tu perfil.');
   };
   reintentar.onclick = cargar;
   cargar();
