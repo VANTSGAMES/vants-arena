@@ -307,6 +307,23 @@ function rango(d, propia) {
     ${cifra('ciento', '% victorias', `${numero(c.porciento)} %`, barra(c.porciento))}
     ${mejor ? cifra('sube', 'Mejor ELO', numero(mejor), `<small>Ahora ${numero(f?.elo ?? mejor)}</small>`) : cifra('sube', 'Mejor racha', numero(d.totales.racha ?? 0), '<small>victorias seguidas</small>')}</dl></div>`;
 }
+// Su Fortnite: el rango de la temporada en cada modo, con lo que lleva hacia la siguiente división, y sus cifras de siempre.
+function fortnite(f, propia) {
+  if (!f) return nada('Vincula Epic Games y aquí saldrán tu rango y tus estadísticas.', '#configuracion/conexiones?epic', 'Vincular Epic Games');
+  if (f.oculto) {
+    return nada(propia ? 'Fortnite no deja ver tus estadísticas. Actívalas en el juego, en Ajustes › Cuenta y privacidad › Mostrar estadísticas del juego.' : 'No tiene estadísticas de Fortnite a la vista.');
+  }
+  if (!f.rangos && !f.cifras) return nada('No se ha podido leer ahora mismo. Vuelve a abrir el perfil en un momento.');
+  const modo = (r) => {
+    const notas = [r.progreso === undefined ? '' : `${r.progreso} % hacia la siguiente división`, r.mejor ? `Mejor: ${esc(r.mejor)}` : ''].filter(Boolean);
+    return `<li><span>${esc(r.modo)}</span><b>${esc(r.rango)}${r.puesto === undefined ? '' : ` <small>${numero(r.puesto)}.º</small>`}</b>${r.progreso === undefined ? '' : barra(r.progreso)}${notas.length ? `<p>${notas.map((n) => `<span>${n}</span>`).join('')}</p>` : ''}</li>`;
+  };
+  const c = f.cifras;
+  const cifra = (nombre, valor) => (valor === undefined ? '' : `<div><dt>${nombre}</dt><dd>${valor}</dd></div>`);
+  const con = (v, decimales, detras = '') => (v === undefined ? undefined : numero(v, decimales) + detras);
+  return `${f.rangos?.length ? `<ul class="va-fi-modos">${f.rangos.map(modo).join('')}</ul>` : f.rangos ? nada('Sin rango esta temporada: todavía no hay partidas clasificatorias.') : ''}
+    ${c ? `<dl class="va-fi-dos va-fi-tres">${cifra('Partidas', con(c.partidas))}${cifra('Victorias', con(c.victorias))}${cifra('% victorias', con(c.porciento, 1, ' %'))}${cifra('K/D', con(c.kd, 2))}${cifra('Bajas', con(c.bajas))}${cifra('Top 10', con(c.top10))}</dl>` : ''}`;
+}
 // Lo que hace de fiar a la cuenta: solo lo que VANTS ha comprobado.
 function cuenta(d) {
   const j = d.jugador;
@@ -343,6 +360,7 @@ export function resumen(d, { propia = false, base = '#perfil', estado = {}, u, c
       ${bloque('cuenta', `<h2 class="va-fi-menor va-fi-claro">${su('Su cuenta', 'Tu cuenta')}</h2>` + de(260, () => cuenta(d)) + (propia ? filasDeCuenta(u, conexiones) : ''))}
       ${propia ? bloque('creditos', creditosDe(u, estado)) : ''}
       ${bloque('rango', cabeza('seguridad', 'Rango', 'Rango competitivo · FACEIT') + de(170, () => rango(d, propia)))}
+      ${d && (d.fortnite || propia) ? bloque('fortnite', cabeza('corona', 'Fortnite', d.fortnite?.nick ? esc(d.fortnite.nick) : 'Rango de la temporada y estadísticas') + fortnite(d.fortnite, propia)) : ''}
       ${bloque('partidas', `<div class="va-fi-titulo va-fi-fino"><h2>Últimas partidas</h2>${d?.partidas.length ? `<a href="${base}/historial">Ver historial${icono('ir')}</a>` : ''}</div>`
         + de(300, () => (d.partidas.length ? lineaDePartidas(d.partidas, 5) : vacia(d, su(nada('Aún no ha jugado partidas en VANTS.'), nada('Aún no has jugado partidas en VANTS.', '#cs2/play', 'Jugar'))))))}
       ${bloque('equipos', cabeza('escudo', 'Equipos', su('Los equipos de los que es parte.', 'Los equipos de los que eres parte.'), propia ? accion('#equipos?mios', 'Gestionar') : d?.equipos.length ? `<span class="va-pf-cuantos">${d.equipos.length}</span>` : '')

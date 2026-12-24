@@ -120,7 +120,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
 
     // Dos columnas, cada bloque con su título propio.
     assert.deepEqual(await vista.locator('.va-pf-principal > .va-pf-bloque h2').allTextContents(), ['Highlights destacados', 'Logros', 'Tu sello', 'Actividad']);
-    assert.deepEqual(await vista.locator('.va-pf-lateral > .va-pf-bloque h2').allTextContents(), ['Tu cuenta', 'Créditos VANTS', 'Rango', 'Últimas partidas', 'Equipos', 'Amigos']);
+    assert.deepEqual(await vista.locator('.va-pf-lateral > .va-pf-bloque h2').allTextContents(), ['Tu cuenta', 'Créditos VANTS', 'Rango', 'Fortnite', 'Últimas partidas', 'Equipos', 'Amigos']);
 
     // Highlights destacados: tus clips; solo se reproducen archivos de VANTS y el texto va escapado.
     const jugadas = bloque(vista, 'jugadas');

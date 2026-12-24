@@ -25,9 +25,17 @@ export const PERFIL = {
 // Los clips que ese jugador tiene en Allstar (/allstar/comunidad?pid=).
 export const DE_ALLSTAR = { url: 'https://allstar.gg/iframe?clip=6b2b0343cbbdb485ae3f0dc5&known=true&platform=VANTSGG&useCase=POTG', titulo: 'Nuke 3K', miniatura: 'https://media2.allstar.gg/a/thumbs/b_thumb.jpg', juego: 'cs2', creado: '2026-12-22T23:20:01Z', autor: 'feis', pid: PID };
 
+// Su Fortnite, si ha vinculado Epic Games: las estadísticas vienen en su perfil y el rango, aparte (/epic/rangos?pid=).
+export const FORTNITE = { nombre: 'JhoanEpic', stats: { victorias: 462, partidas: 8673, kills: 21351, kd: 2.6002, winrate: 5.3268, top10: 175, nivel_pase: null, minutos: 87638 }, error_stats: null };
+export const RANGOS = [
+  { modo: 'Batalla campal', rango: 'Élite I', mejor: null, progreso: 72, puesto: null, actualizado: '2026-12-20T05:55:54.238Z' },
+  { modo: 'Recarga', rango: 'Platino II', mejor: 'Platino III', progreso: 85, puesto: null, actualizado: null },
+  { modo: 'Cero construcción', rango: 'Irreal', mejor: null, progreso: null, puesto: 1234, actualizado: null },
+];
+
 export function montarFichas(int, { inicial, perfil = PERFIL, membresia = { plan: null, activo: false } } = {}) {
   const estado = montarLogros(int, inicial);
-  Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/membresia': membresia, '/allstar/comunidad': { clips: [DE_ALLSTAR] } });
+  Object.assign(estado.servicios, { ['/u/' + PID]: { perfil }, '/membresia': membresia, '/allstar/comunidad': { clips: [DE_ALLSTAR] }, '/epic/rangos': { vinculada: true, rangos: RANGOS, error_rangos: null } });
   estado.torneos = []; // los finalizados que publica `vants`
   const cuadros = estado.vants;
   estado.vants = async (request) => {

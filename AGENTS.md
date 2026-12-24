@@ -94,7 +94,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `GET /api/arena/portada/<pid>-<versión>`; con sesión, `GET /api/arena/ficha` y `POST /guardar` y `/portada`. Cada persona
    tiene una dirección propia (`#u/<dirección>`; `/u/<…>` redirige). Se identifica por su `pid`, calculado como en `vants-integraciones`
    (`arena_accesos` dice de qué cuenta es), y nunca sale un `sub`, un correo ni el id de Discord. De `/u/<pid>` de ese servicio se
-   leen cuentas, FACEIT, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. Tablas
+   leen cuentas, FACEIT, Fortnite, equipos y clips, y **no** el sello, las insignias ni los logros antiguos que también manda. El
+   rango de Fortnite va aparte (`/epic/rangos?pid=`): Epic no lo da y `vants-integraciones` lo busca en Osirion. Tablas
    `arena_fichas`, `arena_accesos` y `arena_portadas`. «Creador verificado» es quien ha vinculado su Twitch o su Kick.
    Ese servicio y `vants` tardan varios segundos, así que la ficha contesta al momento con lo último que se supo
    (`arena_fichas.publico`, `src/ficha-servicio.js`) y lo de D1 (`src/ficha-partidas.js`). `alDia: false` dice que hay que volver

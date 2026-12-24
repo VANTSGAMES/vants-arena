@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { montarFichas, PERFIL } from './helpers/fichas-falso.mjs';
+import { FORTNITE, montarFichas, PERFIL, RANGOS } from './helpers/fichas-falso.mjs';
 import { PID } from './helpers/logros-falso.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email: 'privado@correo.test', email_verified: true };
@@ -425,4 +425,51 @@ test('la portada, la frase y tenerlo todo relleno cuentan para los logros', asyn
   await yo.guardar({ frase: 'Entry de Los V', pais: 'VE' });
   await e.db.prepare("UPDATE arena_logros_datos SET revisada = '2026-01-01T00:00:00.000Z'").run();
   assert.deepEqual(await niveles(), [1, 1, 1]);
+});
+
+test('quien ha vinculado Epic Games enseña su rango y sus estadísticas de Fortnite', async (t) => {
+  const { jugador, ver, estado, envejecer } = await preparar(t, { perfil: { ...PERFIL, fortnite: FORTNITE } });
+  const rangos = '/epic/rangos';
+  estado.servicios[rangos] = { vinculada: true, rangos: [...RANGOS, { modo: '<b>x</b>', rango: 7 }, null], error_rangos: null };
+  const yo = await jugador();
+  await yo.mia();
+  const suyo = {
+    nick: 'JhoanEpic',
+    rangos: [
+      { modo: 'Batalla campal', rango: 'Élite I', progreso: 72 },
+      { modo: 'Recarga', rango: 'Platino II', mejor: 'Platino III', progreso: 85 },
+      { modo: 'Cero construcción', rango: 'Irreal', puesto: 1234 },
+    ],
+    cifras: { partidas: 8673, victorias: 462, porciento: 5.3268, kd: 2.6002, bajas: 21351, top10: 175 },
+  };
+  assert.deepEqual((await ver('jhoan')).d.fortnite, suyo);
+
+  // Si el servicio falla, se queda lo que se sabía.
+  estado.servicios[rangos] = { vinculada: true, rangos: null, error_rangos: 'no_disponible' };
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, fortnite: { ...FORTNITE, stats: null, error_stats: 'no_disponible' } } };
+  await envejecer();
+  assert.deepEqual((await ver('jhoan', '?ahora')).d.fortnite, suyo);
+
+  // Quien pone sus estadísticas en privado deja de enseñar las dos cosas.
+  for (const error of ['privadas', 'sin_datos']) {
+    estado.servicios[rangos] = { vinculada: true, rangos: null, error_rangos: error };
+    estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, fortnite: { ...FORTNITE, stats: null, error_stats: error } } };
+    await envejecer();
+    assert.deepEqual((await ver('jhoan', '?ahora')).d.fortnite, { nick: 'JhoanEpic', oculto: true }, error);
+  }
+});
+
+test('sin Epic Games no hay Fortnite ni se pregunta por él, y al desconectarla deja de salir ya', async (t) => {
+  const { jugador, ver, estado } = await preparar(t);
+  const yo = await jugador();
+  await yo.mia();
+  assert.equal((await ver('jhoan')).d.fortnite, null);
+  assert.ok(!estado.pedidas.includes('/epic/rangos'));
+  estado.servicios['/u/' + PID] = { perfil: { ...PERFIL, fortnite: FORTNITE } };
+  await yo.mia();
+  assert.equal((await ver('jhoan')).d.fortnite.rangos.length, 3);
+  estado.servicios['/epic/desvincular'] = {};
+  estado.cae.add('/u/' + PID); // aunque el servicio no conteste
+  assert.equal((await yo.pedir('conexiones/desconectar', { red: 'epic' })).status, 200);
+  assert.equal((await ver('jhoan')).d.fortnite, null);
 });

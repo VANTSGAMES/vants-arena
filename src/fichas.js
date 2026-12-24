@@ -6,7 +6,7 @@
 //
 // El `pid` es el identificador público de una cuenta de VANTS: la huella de su `sub`. Cada cuenta tiene su ficha y nunca la
 // comparte, aunque vants-integraciones junte a las que tienen un mismo vínculo (integraciones/src/perfiles.js): puede ser de otra
-// persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
+// persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos, clips y copas son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
 import { esPais } from "../public/arena/paises.js";
@@ -183,6 +183,7 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
       creador: publico.creador ?? null, redes: publico.redes ?? [],
     },
     faceit: publico.faceit ?? null,
+    fortnite: publico.fortnite ?? null,
     equipos: publico.equipos ?? [],
     clips: publico.clips ?? [],
     ...resto,
