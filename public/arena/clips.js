@@ -22,6 +22,7 @@ const mensaje = mensajes({
   ya_pedida: 'Ya has pedido el clip de esa partida.',
   limite_semanal: 'Ya has pedido todos tus clips de esta semana.',
   steam_requerido: 'Vincula tu cuenta de Steam en Configuración para que Allstar encuentre tus jugadas.',
+  allstar_requerido: 'Conecta Allstar en Configuración › Conexiones para poder pedir clips.',
   plan_requerido: 'Pedir clips va con los planes PRO y CREATOR.',
 });
 
@@ -120,12 +121,14 @@ function pedirClip(alPedirlo) {
 function cupo(caja, c, alPedir) {
   const quedan = c ? c.limite - c.usados : 0;
   const sinSteam = quedan > 0 && !c.steam;
+  const sinAllstar = quedan > 0 && c.conexion?.conectada === false;
   let texto = 'El vídeo de tu mejor jugada en una partida: 3 clips a la semana con PRO y 6 con CREATOR.';
   if (sinSteam) texto = 'Vincula tu cuenta de Steam para que Allstar encuentre tus jugadas.';
+  else if (sinAllstar) texto = 'Conecta Allstar, que es quien hace el vídeo, y podrás pedir tus clips.';
   else if (c?.limite && quedan > 0) texto = `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${plural(quedan)} esta semana.`;
   else if (c?.limite) texto = `Ya has pedido ${c.limite === 1 ? 'tu clip' : `tus ${c.limite} clips`} de esta semana.${c.vuelve ? ` Podrás pedir otro el ${DIA.format(new Date(c.vuelve))}.` : ''}`;
   caja.innerHTML = `<img src="/ui/cs2.webp" alt=""><div><strong>Clips de tus partidas de CS2</strong><p>${texto}</p></div>
-    ${sinSteam ? '<a href="#configuracion/conexiones?steam" class="va-btn va-accent">Vincular Steam</a>' : quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
+    ${sinSteam ? '<a href="#configuracion/conexiones?steam" class="va-btn va-accent">Vincular Steam</a>' : sinAllstar ? '<a href="#configuracion/conexiones?allstar" class="va-btn va-accent">Conectar Allstar</a>' : quedan > 0 ? '<button type="button" class="va-btn va-accent">Pedir clip</button>' : c?.limite ? '' : '<a href="#planes" class="va-btn">Ver planes</a>'}`;
   caja.querySelector('button')?.addEventListener('click', alPedir);
 }
 
@@ -134,7 +137,7 @@ function tarjetaAllstar(caja, c) {
   caja.hidden = !c;
   if (!c) return;
   const lista = conectado(c);
-  const detalle = `${lista ? '' : 'Si usas Allstar, tus jugadas de CS2 salen solas aquí, en tu perfil y en Highlights. '}${textoConexion(c)}`;
+  const detalle = `${lista || c.estado === 'desconectado' ? '' : 'Si usas Allstar, tus jugadas de CS2 salen solas aquí, en tu perfil y en Highlights. '}${textoConexion(c)}`;
   caja.innerHTML = `<span class="va-cx-logo">${icono('clips')}</span>
     <div><strong>Tus clips de Allstar</strong><p>${detalle}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
     <div class="va-allstar-botones">${

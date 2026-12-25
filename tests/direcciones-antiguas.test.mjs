@@ -30,6 +30,7 @@ const CON_SECCION = {
   '/youtube?estado=error&motivo=sin_canal': ['/perfil/creditos?youtube=error&motivo=sin_canal'],
   '/youtube?estado=error&motivo=error': ['/perfil/creditos?youtube=%3Cb%3E&motivo=%3Cb%3E'],
   '/#perfil/historial': ['/perfil/partidas'],
+  '/#guia': ['/guia'],
   '/#configuracion': ['/perfil/ajustes', '/configuracion'],
   '/#configuracion/conexiones': ['/perfil/cuentas', '/cuentas', '/es/settings/connections'],
   // La vuelta de vincular una cuenta: Conexiones dice si salió bien o por qué no.
@@ -46,7 +47,7 @@ const CON_SECCION = {
   '/entrar': ['/registro', '/recuperar', '/login'],
   '/ui/vants-emblema-v.png': ['/favicon.ico'],
   '/ui/vants-compartir.jpg': ['/og.png', '/img/og.jpg'],
-  '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/guia', '/servicios'],
+  '/#soporte': ['/soporte', '/perfil/soporte', '/ayuda', '/servicios'],
   '/descargas': ['/descargar', '/apps', '/clipper', '/VANTSMovil.apk'],
   '/marcas': ['/patrocinadores', '/patrocinantes', '/patrocinio', '/sponsors', '/colabora', '/colaborar'],
 };

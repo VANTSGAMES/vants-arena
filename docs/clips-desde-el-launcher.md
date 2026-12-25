@@ -30,6 +30,7 @@ Con `200 { "ok": true }` el clip queda pedido y llega más tarde. Si no, `{ "ok"
 | 401 | `sin_sesion` | Renovar la sesión y repetir |
 | 403 | `plan_requerido` | El jugador no tiene un plan de pago |
 | 409 | `steam_requerido` | Falta vincular Steam en Configuración › Conexiones |
+| 409 | `allstar_requerido` | Falta conectar Allstar en Configuración › Conexiones |
 | 409 | `ya_pedida` | Esa partida ya se pidió |
 | 410 | `demo_caducada` | Valve ya no la tiene |
 | 422 | `demo_rechazada` | Allstar no la aceptó |

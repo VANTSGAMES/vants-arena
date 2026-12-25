@@ -6,7 +6,7 @@ import { crearConAjustes } from './helpers/ajustes-falso.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan' };
 const KAIRO = { sub: 'vants|kairo', name: 'Kairo' };
-const ORDEN = ['steam', 'faceit', 'discord', 'epic', 'riot', 'twitch', 'kick', 'tiktok'];
+const ORDEN = ['steam', 'faceit', 'discord', 'epic', 'riot', 'twitch', 'kick', 'tiktok', 'youtube'];
 
 const conCuentas = (estado) => {
   estado.vinculos.set(JHOAN.sub, [
@@ -39,15 +39,46 @@ test('GET: qué tienes vinculado, qué se puede vincular y qué todavía no', as
   assert.deepEqual(de((await pedir(JHOAN, 'conexiones')).d, 'riot'), { red: 'riot', estado: 'vinculada', cuenta: 'Jhoan#VEN' });
 });
 
+test('YouTube: sin nombre hasta publicar, se vincula en Google y se desconecta solo el tuyo', async (t) => {
+  const { estado, pedir } = await crearConAjustes(t);
+  const youtube = async () => de((await pedir(JHOAN, 'conexiones')).d, 'youtube');
+  assert.deepEqual(await youtube(), { red: 'youtube', estado: 'libre' });
+  assert.deepEqual((await pedir(JHOAN, 'conexiones/vincular', { red: 'youtube' })).d, { ok: true, url: 'https://accounts.google.com/o/oauth2/v2/auth?state=estado-youtube' });
+  estado.autorizar.youtube = 'https://accounts.google.com.phishing.test/o/oauth2/v2/auth';
+  assert.equal((await pedir(JHOAN, 'conexiones/vincular', { red: 'youtube' })).status, 503);
+
+  estado.youtube.set(JHOAN.sub, '').set(KAIRO.sub, 'Kairo');
+  assert.deepEqual(await youtube(), { red: 'youtube', estado: 'vinculada', cuenta: '' });
+  estado.youtube.set(JHOAN.sub, 'Canal de Jhoan');
+  assert.deepEqual(await youtube(), { red: 'youtube', estado: 'vinculada', cuenta: 'Canal de Jhoan' });
+  assert.doesNotMatch((await pedir(JHOAN, 'conexiones')).texto, /UC-interno/);
+  assert.equal((await pedir(JHOAN, 'conexiones/desconectar', { red: 'youtube' })).status, 200);
+  assert.deepEqual([...estado.youtube.keys()], [KAIRO.sub]);
+  estado.falla = (p) => p === '/youtube/estado';
+  assert.deepEqual(await youtube(), { red: 'youtube', estado: 'desconocido' });
+});
+
 test('GET: cómo está tu conexión con Allstar', async (t) => {
   const { estado, pedir } = await crearConAjustes(t);
-  assert.deepEqual((await pedir(JHOAN, 'conexiones')).d.allstar, { estado: 'sin_steam', visible: true, clips: 0 });
-  estado.allstar.set(JHOAN.sub, { estado: 'conectado', visible: true, clips: 7, revisado: '2026-12-23T08:00:00Z', sub: JHOAN.sub });
+  assert.deepEqual((await pedir(JHOAN, 'conexiones')).d.allstar, { estado: 'sin_steam', conectada: false, visible: true, clips: 0 });
+  estado.allstar.set(JHOAN.sub, { estado: 'conectado', conectada: true, visible: true, clips: 7, revisado: '2026-12-23T08:00:00Z', sub: JHOAN.sub });
   const r = await pedir(JHOAN, 'conexiones');
-  assert.deepEqual(r.d.allstar, { estado: 'conectado', visible: true, clips: 7, revisado: '2026-12-23T08:00:00.000Z' });
+  assert.deepEqual(r.d.allstar, { estado: 'conectado', conectada: true, visible: true, clips: 7, revisado: '2026-12-23T08:00:00.000Z' });
   estado.falla = (p) => p === '/allstar/mios';
   const sin = await pedir(JHOAN, 'conexiones');
   assert.deepEqual([sin.status, sin.d.allstar], [200, null]);
+});
+
+test('Allstar se conecta y se desconecta con permiso del jugador, y si falta algo antes no', async (t) => {
+  const { estado, pedir } = await crearConAjustes(t);
+  assert.deepEqual([(await pedir(JHOAN, 'conexiones/allstar', { conectar: true })).status, (await pedir(JHOAN, 'conexiones/allstar', { conectar: true })).d.error], [409, 'no_cumple']);
+  estado.allstar.set(JHOAN.sub, { estado: 'desconectado', conectada: false, visible: true, clips: 0 });
+  estado.allstarNuevos = 2;
+  const { d } = await pedir(JHOAN, 'conexiones/allstar', { conectar: true });
+  assert.deepEqual([d.conexion.estado, d.conexion.conectada, d.conexion.clips], ['conectado', true, 2]);
+  assert.deepEqual((await pedir(JHOAN, 'conexiones/allstar', { conectar: false })).d, { ok: true, conexion: { estado: 'desconectado', conectada: false, visible: true, clips: 0 } });
+  for (const cuerpo of [{}, { conectar: 'si' }]) assert.equal((await pedir(JHOAN, 'conexiones/allstar', cuerpo)).d.error, 'datos_invalidos');
+  assert.equal((await pedir(null, 'conexiones/allstar', { conectar: true })).status, 401);
 });
 
 test('si un servicio no responde se dice, y el resto sigue', async (t) => {

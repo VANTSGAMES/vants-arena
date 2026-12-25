@@ -3869,7 +3869,7 @@ small.endtime {
     grid-template-columns: 40px minmax(0, 1fr) auto;
   }
   #va-page .va-cx-cuenta > .va-chip + .va-btn,
-  #va-page .va-cx-allstar > .va-btn {
+  #va-page .va-cx-allstar > :is(.va-btn, .va-chip) {
     grid-column: 2 / -1;
     justify-self: start;
   }
@@ -4338,6 +4338,163 @@ small.endtime {
 @media (max-width: 900px) {
   #va-page .va-so {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Guía (guia.js): primeros pasos, los dos caminos para los clips y todas las funciones. */
+#va-page .va-gu {
+  margin-top: 22px;
+}
+#va-page .va-gu h2 {
+  margin: 36px 0 12px;
+}
+#va-page .va-gu p {
+  color: var(--soft);
+  max-width: 75ch;
+}
+#va-page .va-gu :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-gu-pasos {
+  margin-top: 14px !important;
+}
+#va-page .va-gu :is(.va-gu-pasos, section) {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #0f0f11;
+}
+#va-page .va-gu-pasos li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 16px 20px;
+}
+#va-page .va-gu li + li {
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-gu-pasos li > b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+#va-page .va-gu-pasos li[data-hecho] > b {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+#va-page .va-gu-pasos li > b svg {
+  width: 16px;
+  height: 16px;
+}
+#va-page .va-gu-pasos p {
+  margin: 3px 0 0;
+}
+#va-page .va-gu :is(.va-gu-clips, .va-gu-zonas) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+#va-page .va-gu section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 20px 12px;
+}
+#va-page .va-gu section > h3 svg {
+  width: 19px;
+  height: 19px;
+  color: var(--lime);
+}
+#va-page .va-gu-clips section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 20px;
+}
+#va-page .va-gu-clips section > :is(p, ul) {
+  margin: 0;
+  padding: 0 20px 12px;
+}
+#va-page .va-gu-clips section > ul {
+  width: 100%;
+}
+#va-page .va-gu-clips li {
+  padding: 11px 0;
+}
+#va-page .va-gu-clips .va-btn {
+  margin: auto 20px 0;
+}
+#va-page .va-gu-zonas li > :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 13px 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#va-page .va-gu-zonas li:first-child {
+  border-top: 1px solid var(--edge);
+}
+#va-page .va-gu-zonas li > :is(a, button):hover {
+  background: #17171a;
+}
+#va-page .va-gu-zonas li > :is(a, button):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+#va-page .va-gu-zonas :is(b, small) {
+  display: block;
+}
+#va-page .va-gu-zonas small {
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-gu-zonas li svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--soft);
+}
+#va-page .va-gu-pie {
+  margin-top: 26px;
+}
+#va-page .va-gu-pie a {
+  text-decoration: underline;
+}
+#va-page .va-gu kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  #va-page .va-gu :is(.va-gu-clips, .va-gu-zonas) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  #va-page .va-gu-pasos li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding: 15px;
+  }
+  #va-page .va-gu-pasos li > :is(.va-btn, .va-chip) {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
   }
 }
 

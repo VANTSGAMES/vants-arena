@@ -14,6 +14,22 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-guia",
+    fecha: "2026-12-25T00:37:00Z",
+    titulo: "Una guía con todo lo que puedes hacer",
+    resumen: "Los primeros pasos, con lo que te falta por conectar, cómo salen tus clips y todas las secciones de VANTS en una página.",
+    enlace: "#guia",
+    arte: "core",
+  },
+  {
+    id: "mejora-youtube-allstar",
+    fecha: "2026-12-25T00:17:00Z",
+    titulo: "Conecta YouTube y Allstar desde la web",
+    resumen: "Los dos están en tus cuentas vinculadas, con su botón para desconectarlos. Para que tus clips de Allstar salgan en VANTS, ahora hay que conectarlo.",
+    enlace: "#configuracion/conexiones",
+    arte: "core",
+  },
+  {
     id: "mejora-adios-web-anterior",
     fecha: "2026-12-24T12:00:00Z",
     titulo: "Los enlaces antiguos de clips y tienda abren la web nueva",

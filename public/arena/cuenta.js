@@ -57,6 +57,7 @@ export function menu(u) {
       ['#recompensas?codigo', 'Ingresar código', 'mas'],
     ])}
     ${zona('Ayuda', [
+      ['#guia', 'Guía', 'mapa'],
       ['#soporte?disputa', 'Disputas', 'seguridad'],
       ['#soporte', 'Soporte', 'ayuda'],
       ['#configuracion', 'Opciones', 'ajustes'],

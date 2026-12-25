@@ -1,7 +1,9 @@
 // La pestaña Conexiones de Configuración (#configuracion/conexiones): tus cuentas de otras plataformas y los canales
-// de directo que vigila VANTS; y «Conectar Allstar», que dice qué falta para que tus clips salgan solos.
+// de directo que vigila VANTS. Allstar va en la misma lista, pero sin página de proveedor: te reconoce por tu Steam, y
+// conectarlo es dar permiso a VANTS para enseñar tus clips. Su fila dice también qué falta antes.
 // Datos y acciones: /api/arena/conexiones (src/conexiones.js).
-// Vincular lleva a la página del proveedor, que al terminar vuelve aquí con ?linked=<red> o ?linkerr=<motivo>.
+// Vincular lleva a la página del proveedor, que al terminar vuelve aquí con ?linked=<red> o ?linkerr=<motivo>. YouTube
+// pasa antes por /youtube (youtube.js), que también usa VANTS PC: DESDE_AQUI le dice que hay que volver a esta pestaña.
 // Con ?<red> (#configuracion/conexiones?faceit) se abre con esa cuenta a la vista.
 import { buscarClips, porQueNo as porQueNoAllstar, textoConexion, textoNuevos } from './allstar.js';
 import { pedirArena } from './api.js';
@@ -18,9 +20,11 @@ const CUENTAS = {
   twitch: 'Tu canal de Twitch.',
   kick: 'Tu canal de Kick.',
   tiktok: 'Tu perfil de TikTok.',
+  youtube: 'Para publicar en tu canal los clips que haces con VANTS PC.',
 };
 // Con estas también se entra en VANTS: vinculadas llevan a esta cuenta.
 const DE_ENTRADA = ['steam', 'discord'];
+const DESDE_AQUI = 'vants:youtube';
 const DISCORD = 'https://discord.gg/7HdrQffZUj';
 const mensaje = mensajes({});
 // La vuelta de los proveedores es siempre a vants.cc, y la sesión de arena.vants.cc no vale allí.
@@ -48,24 +52,28 @@ const filaCuenta = (c) => `<div class="va-row va-cx-cuenta" data-red="${c.red}" 
     ${accion(c)}
   </div>`;
 // Tu conexión con Allstar: undefined mientras se comprueba, null si no se sabe.
-function filaAllstar(c) {
+function filaAllstar(c, dice = c === undefined ? 'Comprobando…' : textoConexion(c)) {
   const ir = (red) => `<button type="button" class="va-btn" data-ir="${red}">Ir a ${nombreRed(red)}</button>`;
   const fuera = (url, texto) => `<a class="va-btn" href="${url}" target="_blank" rel="noopener noreferrer">${texto}</a>`;
+  const soltar = c?.conectada ? '<button type="button" class="va-btn" data-soltar>Desconectar<span class="va-rk-oculto"> Allstar</span></button>' : '';
+  const listo = '<span class="va-chip">Conectada</span>';
   const buscar = '<button type="button" class="va-btn" data-traer>Buscar clips</button>';
   const hacer = {
     sin_steam: ir('steam'),
     otra_cuenta: ir('steam'),
     sin_discord: ir('discord'),
     fuera_servidor: fuera(DISCORD, 'Entrar en el Discord'),
-    pendiente: buscar,
-    error: buscar,
-    sin_clips: fuera('https://allstar.gg/connectedaccounts', 'Abrir Allstar') + buscar,
-    conectado: '<span class="va-chip">Conectado</span><a class="va-btn" href="#cs2/clips/manage">Ver tus clips</a>',
+    desconectado: '<button type="button" class="va-btn" data-conectar>Conectar<span class="va-rk-oculto"> Allstar</span></button>',
+    pendiente: listo + buscar,
+    error: listo + buscar,
+    sin_clips: listo + buscar,
+    conectado: listo + '<a class="va-btn" href="#cs2/clips/manage">Ver tus clips</a>',
   };
+  if (c?.estado === 'sin_clips') dice += ' <a href="https://allstar.gg/connectedaccounts" target="_blank" rel="noopener noreferrer">Abrir Allstar</a>';
   return `<div class="va-row va-cx-cuenta va-cx-allstar" data-red="allstar" tabindex="-1">
     <span class="va-cx-logo">${icono('clips')}</span>
-    <div><strong>Allstar</strong><p>${c === undefined ? 'Comprobando…' : textoConexion(c)}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
-    ${hacer[c?.estado] ?? ''}
+    <div><strong>Allstar</strong><p>${dice}</p><p class="va-aj-aviso" role="status"></p><p class="va-aj-error" role="alert"></p></div>
+    ${hacer[c?.estado] ?? ''}${soltar}
   </div>`;
 }
 const todas = (estado) => Object.keys(CUENTAS).map((red) => ({ red, estado }));
@@ -74,10 +82,8 @@ export const vistaConexiones = (usuario) =>
   usuario.conSesion
     ? `<h2>Cuentas vinculadas</h2><p>Se autorizan en la página de cada plataforma. VANTS nunca ve tu contraseña.</p>
     <p class="va-aj-aviso" data-cx="hecho" role="status"></p><p class="va-aj-error" data-cx="error" role="alert"></p>
-    <section data-cx="cuentas">${todas('espera').map(filaCuenta).join('')}</section>
+    <section data-cx="cuentas">${todas('espera').map(filaCuenta).join('')}${filaAllstar()}</section>
     <button type="button" class="va-btn va-cx-reintentar" data-cx="reintentar" hidden>Reintentar</button>
-    <h2>Conectar Allstar</h2><p>Allstar graba tus mejores jugadas de CS2. Los clips que tengas allí salen solos en tu perfil y en Highlights.</p>
-    <section data-cx="allstar">${filaAllstar()}</section>
     <h2>Canales de directo</h2><p>Cuando emitas, tu directo sale en la portada de VANTS y se anuncia en el canal #directos de Discord. Sin canal, no se publica nada.</p>
     <section><form class="va-aj-form" aria-label="Canales de directo" novalidate>
       <fieldset disabled>${['twitch', 'kick']
@@ -91,13 +97,15 @@ export const vistaConexiones = (usuario) =>
     </form></section>`
     : `<h2>Cuentas vinculadas</h2><p>Entra en tu cuenta para vincular tus plataformas y tus canales de directo.</p>
     <a class="va-btn va-accent va-cx-entrar" href="${entrarYVolver(RUTA)}">Entrar</a>
-    <section>${todas('invitado').map(filaCuenta).join('')}</section>`;
+    <section>${todas('invitado').map(filaCuenta).join('')}${filaAllstar(null, 'Tus mejores jugadas de CS2, en tu perfil y en Highlights.')}</section>`;
 
-// Por qué no se vinculó: los motivos del vinculador (vants-functions) y de Epic Games (vants-integraciones).
+// Por qué no se vinculó: los motivos del vinculador (vants-functions), de Epic Games (vants-integraciones) y de YouTube
+// (youtube.js).
 function porQueNo(motivo) {
   if (/^(epic_)?cancelado$/.test(motivo)) return 'Has cancelado la autorización: no se ha vinculado nada.';
   if (/^(epic_state|state_invalido)$/.test(motivo)) return 'La autorización ha caducado. Vuelve a pulsar Vincular.';
   if (motivo === 'epic_ya_vinculada') return 'Esa cuenta de Epic Games ya está en otro perfil de VANTS.';
+  if (motivo === 'youtube_permiso') return 'Falta el permiso para subir vídeos. Vuelve a pulsar Vincular y marca esa casilla.';
   if (motivo === 'steam_verify') return 'Steam no ha confirmado tu cuenta. Vuelve a pulsar Vincular.';
   if (/corrective_action/.test(motivo)) {
     const paso = [
@@ -117,9 +125,10 @@ export function activarConexiones(el, signal) {
   const form = el.querySelector('form.va-aj-form');
   const campos = form.querySelector('fieldset');
   const guardar = form.querySelector('[type="submit"]');
-  const cajaAllstar = el.querySelector('[data-cx="allstar"]');
   const deRed = (red) => el.querySelector(`[data-red="${red}"]`);
+  const pintarAllstar = (c) => (deRed('allstar').outerHTML = filaAllstar(c));
   let cuentas = [];
+  sessionStorage.removeItem(DESDE_AQUI);
 
   // Con qué se ha llegado. El resultado de vincular se dice una vez: al recargar ya no sale.
   let llegada = new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -134,7 +143,7 @@ export function activarConexiones(el, signal) {
 
   function enfocar(red) {
     const f = deRed(red);
-    (f?.querySelector('[data-vincular], a.va-btn') ?? f)?.focus();
+    (f?.querySelector('[data-vincular], [data-conectar], a.va-btn') ?? f)?.focus();
   }
 
   function pintarCanales(canales) {
@@ -164,8 +173,7 @@ export function activarConexiones(el, signal) {
       if (e.codigo === 'sin_sesion') el.querySelector('[data-cx="error"]').textContent = mensaje('sin_sesion');
     }
     cuentas = d?.cuentas ?? todas('desconocido');
-    lista.innerHTML = cuentas.map(filaCuenta).join('');
-    cajaAllstar.innerHTML = filaAllstar(d?.allstar ?? null);
+    lista.innerHTML = cuentas.map(filaCuenta).join('') + filaAllstar(d?.allstar ?? null);
     // Sin haberlos leído no se pueden guardar: se borraría el que tenías.
     campos.disabled = guardar.disabled = !d?.canales;
     if (d?.canales) pintarCanales(d.canales);
@@ -184,7 +192,7 @@ export function activarConexiones(el, signal) {
     try {
       const d = await buscarClips();
       if (signal.aborted) return;
-      cajaAllstar.innerHTML = filaAllstar(d.conexion);
+      pintarAllstar(d.conexion);
       enfocar('allstar');
       avisar('allstar', textoNuevos(d.nuevos));
     } catch (e) {
@@ -194,14 +202,40 @@ export function activarConexiones(el, signal) {
       avisar('allstar', porQueNoAllstar(e.codigo), true);
     }
   }
+  function permisoAllstar(conectar) {
+    let conexion;
+    const d = dialogoForm({
+      id: 'va-cx-allstar',
+      titulo: conectar ? 'Conectar Allstar' : 'Desconectar Allstar',
+      cuerpo: conectar
+        ? `<p>VANTS buscará en Allstar los clips de CS2 de tu cuenta de Steam y los enseñará en tu perfil y en Highlights, donde los verán otros jugadores.</p>
+          <p>No necesitamos tu contraseña de Allstar. Puedes ocultar los clips que quieras o desconectarlo cuando quieras.</p>`
+        : '<p>Tus clips de Allstar dejarán de salir en VANTS y no se buscarán más. En tu cuenta de Allstar no cambia nada.</p>',
+      boton: conectar ? 'Conectar' : 'Desconectar',
+      cancelar: 'Cancelar',
+      peligro: !conectar,
+      mensaje: (codigo) => (codigo === 'sin_sesion' ? mensaje(codigo) : codigo === 'no_cumple' ? porQueNoAllstar(codigo) : mensaje('')),
+      async hacer() {
+        ({ conexion } = await pedirArena('conexiones/allstar', { cuerpo: { conectar }, espera: 50000 }));
+      },
+    });
+    d.addEventListener('close', () => {
+      if (conexion === undefined || signal.aborted) return;
+      pintarAllstar(conexion);
+      enfocar('allstar');
+      avisar('allstar', conectar ? 'Allstar conectada.' : 'Allstar desconectada.');
+    });
+  }
   // Al desconectar Steam o Discord cambia lo que falta para Allstar.
   async function revisarAllstar() {
     const d = await pedirArena('conexiones', { signal }).catch(() => null);
-    if (d) cajaAllstar.innerHTML = filaAllstar(d.allstar);
+    if (d) pintarAllstar(d.allstar);
   }
 
   async function irAlProveedor(red, extra) {
-    location.assign((await pedirArena('conexiones/vincular', { cuerpo: { red, ...extra } })).url);
+    const { url } = await pedirArena('conexiones/vincular', { cuerpo: { red, ...extra } });
+    if (red === 'youtube') sessionStorage.setItem(DESDE_AQUI, '1');
+    location.assign(url);
   }
 
   async function vincular(red) {
@@ -242,7 +276,7 @@ export function activarConexiones(el, signal) {
       titulo: `Desconectar ${nombre}`,
       cuerpo: `<p>VANTS dejará de usar esta cuenta. Puedes vincularla otra vez cuando quieras.</p>${
         DE_ENTRADA.includes(red) ? `<p>Si más adelante entras en VANTS con ${nombre}, puede que se abra una cuenta nueva en lugar de esta.</p>` : ''
-      }`,
+      }${red === 'youtube' ? '<p>VANTS PC dejará de subir clips a tu canal. Los que ya publicaste siguen en YouTube.</p>' : ''}`,
       boton: 'Desconectar',
       cancelar: 'Cancelar',
       peligro: true,
@@ -265,14 +299,14 @@ export function activarConexiones(el, signal) {
 
   lista.addEventListener('click', (e) => {
     const red = e.target.closest('[data-red]')?.dataset.red;
+    const ir = e.target.closest('[data-ir]')?.dataset.ir;
     if (e.target.closest('[data-vincular]')) vincular(red);
     else if (e.target.closest('[data-desconectar]')) desconectar(red);
-  });
-  cajaAllstar.addEventListener('click', (e) => {
-    const red = e.target.closest('[data-ir]')?.dataset.ir;
-    if (red) {
-      deRed(red).scrollIntoView({ block: 'center' });
-      (deRed(red).querySelector('.va-btn') ?? deRed(red)).focus();
+    else if (e.target.closest('[data-conectar]')) permisoAllstar(true);
+    else if (e.target.closest('[data-soltar]')) permisoAllstar(false);
+    else if (ir) {
+      deRed(ir).scrollIntoView({ block: 'center' });
+      (deRed(ir).querySelector('.va-btn') ?? deRed(ir)).focus();
     } else if (e.target.closest('[data-traer]')) buscar();
   });
   reintentar.onclick = cargar;

@@ -27,6 +27,7 @@ function abrirMenu(conSesion) {
     <h3>Explorar</h3>
     <nav class="va-me-explorar" aria-label="Explorar">${enlaces(EXPLORAR)}</nav>
     <h3>Ayuda</h3>
+    <a class="va-me-fila" href="#guia">${icono('mapa')}<span><b>Guía</b><small>Qué puedes hacer y cómo empezar</small></span>${icono('ir')}</a>
     <a class="va-me-fila" href="#soporte">${icono('ayuda')}<span><b>Soporte</b><small>Escribe al equipo de VANTS</small></span>${icono('ir')}</a>`;
   d.showModal();
 }

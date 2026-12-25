@@ -28,7 +28,7 @@ const texto = async (loc) => (await loc.innerText()).replace(/\s+/g, ' ').trim()
 const hechas = (estado, ruta) => estado.pedidas.filter(([, m, p]) => m === 'POST' && p === ruta).map(([, , , cuerpo]) => cuerpo);
 const red = (vista, clave) => vista.locator(`[data-red="${clave}"]`);
 // El nombre accesible incluye la cuenta («Vincular Kick»): fuera de su fila también se sabe cuál es.
-const NOMBRES = { steam: 'Steam', discord: 'Discord', epic: 'Epic Games', kick: 'Kick', riot: 'Riot Games' };
+const NOMBRES = { steam: 'Steam', discord: 'Discord', epic: 'Epic Games', kick: 'Kick', riot: 'Riot Games', youtube: 'YouTube' };
 const accion = (vista, clave, verbo) => boton(red(vista, clave), `${verbo} ${NOMBRES[clave]}`);
 
 test('cambiar el nombre se ve al momento en toda la web', async (t) => {
@@ -182,9 +182,41 @@ test('al volver del proveedor se ve si la cuenta quedó vinculada o por qué no'
   await red(vista, 'twitch').getByText('jhoantv').waitFor();
 });
 
-test('Conectar Allstar dice qué falta en cada paso y, al estar todo, busca tus clips', async (t) => {
+test('YouTube se vincula, vuelve a esta pestaña con el resultado y se desconecta', async (t) => {
+  const { e, estado, page, context, vista, errores } = await preparar(t, { ruta: 'configuracion/conexiones' });
+  // Google devuelve a /perfil/creditos?youtube=…, que abre /youtube. `vuelta`: con qué responde.
+  let vuelta;
+  await context.route('https://accounts.google.com/**', (r) => r.fulfill({ status: 302, headers: { location: `${baseNavegador(e)}/perfil/creditos?youtube=${vuelta}` } }));
+  for (const [respuesta, aviso] of [['cancelado', /cancelado la autorización/i], ['error&motivo=permiso', /marca esa casilla/i], ['error&motivo=estado', /ha caducado/i], ['error&motivo=google_token_500', /No se ha podido vincular/i]]) {
+    vuelta = respuesta;
+    await accion(vista, 'youtube', 'Vincular').click();
+    await vista.getByRole('alert').filter({ hasText: aviso }).waitFor();
+  }
+  vuelta = 'conectado';
+  estado.youtube.set(JHOAN.sub, '');
+  await accion(vista, 'youtube', 'Vincular').click();
+  await vista.getByRole('status').filter({ hasText: 'Cuenta de YouTube vinculada' }).waitFor();
+  assert.equal(new URL(page.url()).hash, '#configuracion/conexiones');
+  assert.match(await texto(red(vista, 'youtube')), /publicar en tu canal .* Vinculada Desconectar/i, 'sin nombre de canal se dice para qué sirve');
+
+  await accion(vista, 'youtube', 'Desconectar').click();
+  const d = page.locator('dialog[open]');
+  assert.match(await texto(d), /siguen en YouTube/i);
+  await boton(d, 'Desconectar').click();
+  await vista.getByRole('status').filter({ hasText: 'YouTube desconectada' }).waitFor();
+  assert.equal(estado.youtube.size, 0);
+
+  // Quien conecta desde VANTS PC llega sin haber pasado por aquí: sigue viendo la página que le manda a la app.
+  await page.goto(baseNavegador(e) + '/perfil/creditos?youtube=conectado');
+  await page.getByRole('heading', { name: 'YouTube conectado' }).waitFor();
+  await page.getByText('volver a VANTS PC').waitFor();
+  assert.deepEqual(errores, []);
+});
+
+test('Allstar va en la lista de cuentas: dice qué falta, se conecta, busca tus clips y se desconecta', async (t) => {
   const { estado, page, vista, errores } = await preparar(t, { ruta: 'configuracion/conexiones?allstar' });
   const fila = red(vista, 'allstar');
+  assert.equal(await vista.locator('[data-cx="cuentas"] > [data-red]').last().getAttribute('data-red'), 'allstar');
   await fila.getByText('Vincula primero tu cuenta de Steam').waitFor();
   await page.waitForFunction(() => document.activeElement?.closest('[data-red="allstar"]')); // ?allstar la deja a la vista
   // Lo que falta está en la misma página: el botón lleva a esa cuenta.
@@ -204,10 +236,15 @@ test('Conectar Allstar dice qué falta en cada paso y, al estar todo, busca tus 
   }
   assert.equal(await fila.getByRole('link', { name: 'Entrar en el Discord' }).getAttribute('href'), 'https://discord.gg/7HdrQffZUj');
 
-  // Todo en orden pero sin mirar todavía: se busca en el momento.
-  estado.allstar.set(JHOAN.sub, { estado: 'pendiente', visible: true, clips: 0 });
+  // Con lo demás en orden se conecta aquí mismo, diciendo antes quién verá los clips.
+  estado.allstar.set(JHOAN.sub, { estado: 'desconectado', conectada: false, visible: true, clips: 0 });
   await page.reload();
-  await boton(fila, 'Buscar clips').click();
+  await boton(fila, 'Conectar Allstar').click();
+  const d = page.locator('dialog[open]');
+  assert.match(await texto(d), /otros jugadores/i);
+  await boton(d, 'Conectar').click();
+  await fila.getByRole('status').filter({ hasText: 'Allstar conectada' }).waitFor();
+  await fila.getByText('Conectada', { exact: true }).waitFor();
   await fila.getByText('Allstar no nos ha dado ningún clip de CS2 de tu cuenta de Steam').waitFor();
   const abrirla = fila.getByRole('link', { name: 'Abrir Allstar' });
   assert.deepEqual([await abrirla.getAttribute('href'), await abrirla.getAttribute('rel')], ['https://allstar.gg/connectedaccounts', 'noopener noreferrer']);
@@ -215,7 +252,14 @@ test('Conectar Allstar dice qué falta en cada paso y, al estar todo, busca tus 
   await boton(fila, 'Buscar clips').click();
   await fila.getByText('4 clips en VANTS').waitFor();
   assert.equal(await fila.getByRole('link', { name: 'Ver tus clips' }).getAttribute('href'), '#cs2/clips/manage');
-  assert.equal(hechas(estado, '/allstar/revisar').length, 2);
+  assert.equal(hechas(estado, '/allstar/revisar').length, 1);
+
+  await boton(fila, 'Desconectar Allstar').click();
+  assert.match(await texto(d), /En tu cuenta de Allstar no cambia nada/i);
+  await boton(d, 'Desconectar').click();
+  await fila.getByRole('status').filter({ hasText: 'Allstar desconectada' }).waitFor();
+  assert.equal(await boton(fila, 'Conectar Allstar').evaluate((b) => b === document.activeElement), true);
+  assert.equal(await fila.getByRole('link', { name: 'Ver tus clips' }).count(), 0);
   assert.deepEqual(errores, []);
 });
 

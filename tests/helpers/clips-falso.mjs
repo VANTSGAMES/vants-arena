@@ -8,10 +8,10 @@ export const DEMO = 'http://replay191.valve.net/730/003641568773741215964_089088
 
 // Lo que el jugador ya tiene en Allstar: GET /allstar/mios → propios y conexion; POST /allstar/revisar y /allstar/visible.
 export const PROPIO = { id: '7c2b0343cbbdb485ae3f0dc5', url: CLIP.replace('6b2b', '7c2b'), titulo: 'Mirage 4K', miniatura: 'https://media2.allstar.gg/a/thumbs/c_thumb.jpg', juego: 'cs2', creado: '2026-12-22T20:00:00Z', visible: true };
-export const CONEXION = { estado: 'conectado', visible: true, clips: 1, revisado: '2026-12-23T08:00:00Z' };
+export const CONEXION = { estado: 'conectado', conectada: true, visible: true, clips: 1, revisado: '2026-12-23T08:00:00Z' };
 
 export function montarClips(int, inicial = {}) {
-  const estado = { limite: 3, usados: 0, steam: true, vuelve: null, clips: [], cuenta: [], pedidas: [], rechazo: null, caido: false, propios: [], conexion: { estado: 'sin_steam', visible: true, clips: 0, revisado: null }, nuevos: [], cambios: [], ...inicial };
+  const estado = { limite: 3, usados: 0, steam: true, vuelve: null, clips: [], cuenta: [], pedidas: [], rechazo: null, caido: false, propios: [], conexion: { estado: 'pendiente', conectada: true, visible: true, clips: 0, revisado: null }, nuevos: [], cambios: [], ...inicial };
   const original = int.fetch;
   int.fetch = async (request) => {
     const { pathname } = new URL(request.url);

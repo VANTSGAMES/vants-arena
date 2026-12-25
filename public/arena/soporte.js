@@ -16,7 +16,8 @@ const TEMAS = {
 };
 const ESTADOS = { abierta: 'Recibida', en_revision: 'En revisión', resuelta: 'Resuelta' };
 const AYUDA = [
-  ['¿Dónde conecto Steam, FACEIT, Discord o Twitch?', '#configuracion/conexiones'],
+  ['¿Qué puedo hacer en VANTS y por dónde empiezo?', '#guia'],
+  ['¿Dónde conecto Steam, Discord, Allstar o YouTube?', '#configuracion/conexiones'],
   ['¿Cómo funciona la conexión con Riot?', '/riot'],
   ['¿Cómo me apunto a un torneo?', '#torneos'],
   ['¿Cómo creo un equipo o entro en uno?', '#equipos?mios'],

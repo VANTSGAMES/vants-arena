@@ -3,13 +3,14 @@
 import { pedirArena } from './api.js';
 import { mensajes } from './base.js';
 
-// Qué falta o cómo está (`conexion` en /api/arena/clips y /api/arena/conexiones). No hay que entrar en Allstar desde
-// VANTS: tus clips se encuentran por tu cuenta de Steam.
+// Qué falta o cómo está (`conexion` en /api/arena/clips y /api/arena/conexiones). Conectar es dar permiso a VANTS para
+// buscar tus clips por tu cuenta de Steam: Allstar no tiene una página donde autorizarlo.
 const ESTADOS = {
   sin_steam: 'Vincula primero tu cuenta de Steam: con ella se sabe qué clips son tuyos.',
   otra_cuenta: 'Tu Steam también está en otra cuenta de VANTS y sus clips salen en esa. Si los quieres en esta, desconéctalo y vuelve a vincularlo.',
   sin_discord: 'Vincula tu cuenta de Discord: salen los clips de quienes están en la comunidad de VANTS.',
   fuera_servidor: 'Entra en el servidor de Discord de VANTS con la cuenta que tienes vinculada.',
+  desconectado: 'Conéctalo y tus clips de CS2 saldrán solos en tu perfil y en Highlights.',
   pendiente: 'Todo listo: VANTS buscará tus clips en Allstar.',
   sin_clips: 'Allstar no nos ha dado ningún clip de CS2 de tu cuenta de Steam. Comprueba que en Allstar usas esa misma cuenta.',
   error: 'Allstar no respondió la última vez. Lo volveremos a intentar.',

@@ -141,11 +141,13 @@ test('los que ya tienes en Allstar salen solos: los buscas, los ves y los oculta
   assert.deepEqual(errores, []);
 });
 
-test('sin conectar se lleva a Conexiones; si se acaba de buscar o Allstar no responde, se dice', async (t) => {
-  const { page, vista, estado } = await preparar(t);
+test('sin conectar se lleva a Conexiones y no se pueden pedir clips; si se acaba de buscar o Allstar no responde, se dice', async (t) => {
+  const { page, vista, estado } = await preparar(t, { inicial: { conexion: { estado: 'desconectado', conectada: false, visible: true, clips: 0, revisado: null } } });
   const conectar = tarjeta(vista).getByRole('link', { name: 'Conectar Allstar' });
   assert.equal(await conectar.getAttribute('href'), '#configuracion/conexiones?allstar');
   assert.equal(await tarjeta(vista).getByRole('button').count(), 0);
+  await vista.getByText('Conecta Allstar, que es quien hace el vídeo').waitFor();
+  assert.equal(await vista.getByRole('button', { name: 'Pedir clip' }).count(), 0);
 
   estado.conexion = { ...CONEXION, estado: 'sin_clips', clips: 0 };
   await page.reload();

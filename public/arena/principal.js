@@ -15,6 +15,7 @@ import { novedades } from './novedades.js';
 import { jugador, rutaJugador } from './jugador.js';
 import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
+import { guia } from './guia.js';
 import { barraMovil } from './movil.js';
 
 // Secciones de ejemplo de la demo compilada: van a la de verdad o, si no la hay, a Inicio, como cualquier dirección que no exista.
@@ -80,9 +81,10 @@ export function iniciar(datos) {
     const tarifas = ruta === 'planes';
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
+    const manual = ruta === 'guia';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || !!ficha || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     page.replaceChildren();
     page.hidden = false;
@@ -101,6 +103,7 @@ export function iniciar(datos) {
     else if (tarifas) planes(page, usuario, anterior.signal);
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
+    else if (manual) guia(page, usuario, anterior.signal);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     document.title = 'VANTS · ' + page.querySelector('h1').textContent;
