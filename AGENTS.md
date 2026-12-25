@@ -70,9 +70,10 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Configuración: `/api/arena/ajustes` (`src/ajustes.js`; GET y `POST /<acción>`: `nombre`, `foto`, `redes`) y
    `/api/arena/conexiones` (`src/conexiones.js`; GET y `vincular`, `desconectar`, `canales`). El nombre lo guarda `vants`
    (`/api/account/perfil`, que solo admite el origen vants.cc y limita por IP) y, si lo acepta, Arena actualiza el suyo.
-   La foto, las redes, los canales, Epic Games y Riot son de `vants-integraciones`; las demás cuentas, del vinculador de
+   La foto, las redes, los canales, Epic Games, Riot y YouTube son de `vants-integraciones`; las demás cuentas, del vinculador de
    `vants-functions` (`/fn/linker`). Al vincular se comprueba que la página es la oficial del proveedor, y la vuelta es a
    `/es/settings/connections` o `/perfil/cuentas`, que abren Conexiones con el resultado (`?linked=` o `?linkerr=`).
+   YouTube vuelve a `/youtube`, que también usa VANTS PC: si se empezó en la web, esa página devuelve a Conexiones.
    Canje (`src/canje.js`): `POST /api/arena/canje/codigo`. El PASE S4 se retiró por decisión del propietario: ni se vende ni se
    canjea por créditos, y no debe volver a la web (`vants-integraciones` y `vants-functions` aún lo conocen). Lo que no puede ser un código se para aquí, porque en
    `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
@@ -257,6 +258,8 @@ Pendiente:
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
+    Guía (`#guia`, `public/arena/guia.js`): primeros pasos con lo que falta por conectar, cómo salen los clips y todas las
+    funciones con su enlace. Si una sección cambia, se cambia también ahí.
     Soporte de verdad (`#soporte`, `public/arena/soporte.js`): enviar una consulta, ver las tuyas con su estado y ayuda
     rápida; `#soporte?disputa` (y `?cuenta`, `?torneos`, `?pagos`…) llega con el tema elegido.
     Planes (`#planes`, `public/arena/planes.js`; tu plan, en `/api/arena/planes`, `src/planes.js`, y en Configuración → Plan y
@@ -292,6 +295,8 @@ Pendiente:
     (`integraciones/src/clipsAllstar.js`) los lee por su SteamID y los guarda en `player_integrations` y `player_clips`;
     solo de quien tiene Steam y Discord vinculados en la misma cuenta y está en el servidor de Discord. La web los pide en
     `/allstar/comunidad`: en Highlights con autor, filtros, destacados y «Cargar más» (`src/highlights.js`), y en el perfil
-    (`src/fichas.js`). «Conectar Allstar» está en Configuración › Conexiones y en «Tus clips» se buscan y se ocultan
-    (`/api/arena/clips/revisar` y `/visible`). VANTS nunca pide la contraseña de Allstar. Si cambian los
+    (`src/fichas.js`). Solo de quien pulsa «Conectar» en su fila de Configuración › Conexiones
+    (`allstar_conexiones`; al desconectar se borran de VANTS): Allstar no tiene página para autorizarlo. En «Tus clips» se buscan y se ocultan
+    (`/api/arena/clips/revisar` y `/visible`). Sus condiciones prohíben descargar, editar o volver a subir los vídeos sin un acuerdo
+    escrito, así que no se les pone la intro de VANTS ni van a YouTube. VANTS nunca pide la contraseña de Allstar. Si cambian los
     dos, se lanza primero el servicio y después la web.

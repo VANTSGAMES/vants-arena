@@ -124,8 +124,10 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
   assert.equal(new Set(dias).size, dias.length);
   assert.equal(await panel.locator('.va-nv-arte img').count(), await items(panel).count());
 
+  // Las etiquetas son las de VANTS, no las de la demo («Actualización», «Aviso», «Guía»).
+  for (const e of await textos(panel.locator('.va-nv-chip'))) assert.match(e, /^(Mejora|Anuncio|Torneo|Evento)$/);
   const todo = await vista.innerText();
-  assert.doesNotMatch(todo, /Actualización|\bAviso\b|Guía|overskill|Lince|Organiza una copa|Una sala para cada formato|Tu plantilla, paso a paso|demostración|nick-privado/i);
+  assert.doesNotMatch(todo, /Actualización|\bAviso\b|overskill|Lince|Organiza una copa|Una sala para cada formato|Tu plantilla, paso a paso|demostración|nick-privado/i);
 
   // Filtros por tipo.
   await pestanas.nth(2).click();

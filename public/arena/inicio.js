@@ -68,8 +68,8 @@ const fallo = (titulo, fuente) =>
 
 function heroe(usuario) {
   const nota = usuario.conSesion
-    ? `<p class="va-in-nota">Hola, ${esc(usuario.nick)}. Elige modo, sigue el ranking y apúntate al próximo torneo.</p>`
-    : `<p class="va-in-nota">Puedes mirarlo todo sin cuenta. Para jugar, entra con Steam.</p>
+    ? `<p class="va-in-nota">Hola, ${esc(usuario.nick)}. Elige modo, sigue el ranking y apúntate al próximo torneo. <a href="#guia">Ver la guía</a></p>`
+    : `<p class="va-in-nota">Puedes mirarlo todo sin cuenta. Para jugar, entra con Steam. <a href="#guia">Ver la guía</a></p>
        <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>`;
   return `<div class="va-in-heroe">
     <img class="va-in-emblema" src="/ui/vants-emblema-v.png" alt="" width="72" height="72">

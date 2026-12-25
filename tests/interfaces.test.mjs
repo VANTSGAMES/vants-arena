@@ -13,7 +13,7 @@ const enlace = (p, name) => p.getByRole('link', { name, exact: true });
 test('Cuenta, comunidad y Highlights en Chromium', async (t) => {
   const int = crearIntFalso();
   montarDifusion(int, { canales: { twitch: null, kick: null } });
-  montarClips(int, { limite: 0 });
+  montarClips(int, { limite: 0, conexion: { estado: 'sin_steam', conectada: false, visible: true, clips: 0, revisado: null } });
   const e = await crearEntorno({ int });
   t.after(() => e.dispose());
   const { page, browser } = await abrir(e, '/', { cookie: e.int.crearSesion(jugador) });

@@ -1,10 +1,12 @@
 // /api/arena/conexiones — tus cuentas de otras plataformas y los canales de directo que vigila VANTS.
 // GET: cada plataforma con su estado (vinculada, libre, no_disponible o desconocido) y tus canales (null si no se
-// pueden leer). POST /<acción>: vincular (devuelve la página del proveedor), desconectar y canales.
+// pueden leer). POST /<acción>: vincular (devuelve la página del proveedor), desconectar, allstar (da o retira el permiso
+// para leer tus clips de Allstar, que no tiene página para autorizarlo) y canales.
 //
-// Casi todas las lleva el vinculador de vants-functions; Epic Games y Riot, vants-integraciones. Las claves y el
+// Casi todas las lleva el vinculador de vants-functions; Epic Games, Riot y YouTube, vants-integraciones. Las claves y el
 // estado de cada autorización viven allí. Al terminar, el proveedor vuelve a /es/settings/connections o a
-// /perfil/cuentas, que abren Conexiones con el resultado (src/antiguas.js).
+// /perfil/cuentas, que abren Conexiones con el resultado (src/antiguas.js). YouTube vuelve a /youtube, que comparte con
+// VANTS PC (public/arena/youtube.js).
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { conexionDe } from "./clips.js";
 import { olvidarGuardado } from "./ficha-servicio.js";
@@ -22,10 +24,12 @@ const PROVEEDORES = {
   twitch: "https://id.twitch.tv/oauth2/authorize",
   kick: "https://id.kick.com/oauth/authorize",
   tiktok: "https://www.tiktok.com/v2/auth/authorize/",
+  youtube: "https://accounts.google.com/o/oauth2/v2/auth",
 };
 const PROPIOS = {
   epic: { estado: "/epic/yo", vincular: "/epic/inicio", desconectar: "/epic/desvincular" },
   riot: { estado: "/riot/estado", vincular: "/riot/conectar", desconectar: "/riot/desconectar" },
+  youtube: { estado: "/youtube/estado", vincular: "/youtube/conectar", desconectar: "/youtube/desconectar" },
 };
 const CANAL = /^[a-z0-9_]{2,25}$/;
 
@@ -54,7 +58,8 @@ function estadoDe(red, d) {
   return { red, estado: "vinculada", cuenta: typeof d.cuenta === "string" ? d.cuenta.trim().slice(0, 60) : "" };
 }
 
-// Cada plataforma con su estado y la respuesta de /yo (canales y FACEIT), o null si no respondió.
+// Cada plataforma con su estado y la respuesta de /yo (canales y FACEIT), o null si no respondió. Sin YouTube, que solo
+// sirve para publicar clips: los logros (src/logros.js) cuentan estas.
 export async function cuentasVinculadas(request, env) {
   // Lo que no responde sale como desconocido. Si vants-integraciones no admite la sesión, no hay sesión; el
   // vinculador contesta lo mismo (401) cuando falla por dentro, así que el suyo no cuenta.
@@ -68,7 +73,7 @@ export async function cuentasVinculadas(request, env) {
     pedir(env.VANTS_INT, INT + "/yo"),
   ]);
   const vinculos = mias && Array.isArray(mias.vinculos) ? mias.vinculos : null;
-  const cuentas = Object.keys(PROVEEDORES).map((red) => {
+  const cuentas = Object.keys(PROVEEDORES).filter((red) => red !== "youtube").map((red) => {
     if (red === "epic") return estadoDe(red, epic && { vinculada: epic.vinculada === true, cuenta: epic.nombre });
     if (red === "riot") return estadoDe(red, riot && { vinculada: riot.conectado === true, cuenta: riot.riot, disponible: riot.disponible === true });
     const v = vinculos && vinculos.find((x) => x && x.platform === red);
@@ -79,10 +84,10 @@ export async function cuentasVinculadas(request, env) {
 }
 
 async function leer(request, env) {
-  const [{ cuentas, yo }, clips] = await Promise.all([
-    cuentasVinculadas(request, env),
-    pedirServicio(env.VANTS_INT, INT + "/allstar/mios", request, { espera: 7000 }).catch(() => null),
-  ]);
+  const pedir = (ruta) => pedirServicio(env.VANTS_INT, INT + ruta, request, { espera: 7000 }).catch(() => null);
+  const [{ cuentas, yo }, youtube, clips] = await Promise.all([cuentasVinculadas(request, env), pedir(PROPIOS.youtube.estado), pedir("/allstar/mios")]);
+  // El nombre del canal no se sabe hasta que se publica el primer clip.
+  cuentas.push(estadoDe("youtube", youtube && { vinculada: youtube.conectado === true, cuenta: youtube.canal?.titulo }));
   const c = yo && yo.canales;
   const nombre = (v) => (typeof v === "string" && CANAL.test(v) ? v : null);
   return { cuentas, allstar: conexionDe(clips?.conexion), canales: c ? { twitch: nombre(c.twitch), kick: nombre(c.kick) } : null };
@@ -106,6 +111,15 @@ const acciones = {
     else await pedirServicio(env.VANTS_FN, LINKER + "api/link/unlink", request, { cuerpo: { platform: red } });
     await olvidarGuardado(request, env, "redes", "faceit", "fortnite", "creador", "nivel", "clips");
     return { red };
+  },
+
+  async allstar(request, env) {
+    const { conectar } = await leerCuerpo(request);
+    if (typeof conectar !== "boolean") fallo(400, "datos_invalidos");
+    // Al conectar se buscan los clips, y Allstar puede tardar.
+    const d = await pedirServicio(env.VANTS_INT, INT + (conectar ? "/allstar/conectar" : "/allstar/desconectar"), request, { cuerpo: {}, errores: ["no_cumple"], espera: 45000 });
+    await olvidarGuardado(request, env, "clips");
+    return { conexion: conexionDe(d.conexion) };
   },
 
   async canales(request, env) {

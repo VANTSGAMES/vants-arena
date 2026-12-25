@@ -31,7 +31,7 @@ test('GET: lo que te queda y tus clips, solo con enlaces de Allstar', async (t) 
   ] });
   const r = await pedir('clips');
   assert.deepEqual([r.status, r.cache], [200, 'no-store']);
-  assert.deepEqual(r.d, { ok: true, limite: 3, usados: 3, steam: true, vuelve: '2026-12-30T05:00:00.000Z', conexion: { estado: 'sin_steam', visible: true, clips: 0 }, propios: [], clips: [
+  assert.deepEqual(r.d, { ok: true, limite: 3, usados: 3, steam: true, vuelve: '2026-12-30T05:00:00.000Z', conexion: { estado: 'pendiente', conectada: true, visible: true, clips: 0 }, propios: [], clips: [
     { estado: 'creando', fecha: '2026-12-23T05:00:00.000Z' },
     { estado: 'listo', fecha: '2026-12-22T23:20:01.000Z', titulo: 'Nuke 3K', poster: LISTO.miniatura, enlace: LISTO.url, id: 'allstar-6b2b0343cbbdb485ae3f0dc5' },
     { estado: 'listo', fecha: '2026-12-22T23:20:01.000Z', titulo: 'Nuke 3K', enlace: LISTO.url.replace('6b2b', '7c2b'), id: 'allstar-7c2b0343cbbdb485ae3f0dc5' },
@@ -45,7 +45,7 @@ test('GET: los que ya tenías en Allstar salen aparte, sin repetir el que pedist
     { ...PROPIO, id: '6b2b0343cbbdb485ae3f0dc5', url: LISTO.url, visible: false }, PROPIO, { ...PROPIO, url: 'https://malo.example/iframe?clip=1' }, null,
   ] });
   const { d } = await pedir('clips');
-  assert.deepEqual(d.conexion, { estado: 'conectado', visible: true, clips: 1, revisado: '2026-12-23T08:00:00.000Z' });
+  assert.deepEqual(d.conexion, { estado: 'conectado', conectada: true, visible: true, clips: 1, revisado: '2026-12-23T08:00:00.000Z' });
   assert.deepEqual(d.clips.map((c) => c.estado), ['creando']);
   assert.deepEqual(d.propios.map((c) => [c.id, c.visible]), [['allstar-6b2b0343cbbdb485ae3f0dc5', false], ['allstar-7c2b0343cbbdb485ae3f0dc5', true]]);
   assert.deepEqual(d.propios[1], { id: 'allstar-7c2b0343cbbdb485ae3f0dc5', titulo: 'Mirage 4K', poster: PROPIO.miniatura, enlace: PROPIO.url, fecha: '2026-12-22T20:00:00.000Z', visible: true });
@@ -56,7 +56,7 @@ test('GET: los que ya tenías en Allstar salen aparte, sin repetir el que pedist
 test('POST revisar y visible: busca tus clips y los oculta, uno o todos', async (t) => {
   const { estado, pedir } = await crear(t);
   estado.nuevos = [PROPIO];
-  assert.deepEqual((await pedir('clips/revisar', {})).d, { ok: true, nuevos: 1, conexion: { estado: 'conectado', visible: true, clips: 1, revisado: '2026-12-23T09:00:00.000Z' } });
+  assert.deepEqual((await pedir('clips/revisar', {})).d, { ok: true, nuevos: 1, conexion: { estado: 'conectado', conectada: true, visible: true, clips: 1, revisado: '2026-12-23T09:00:00.000Z' } });
   assert.deepEqual((await pedir('clips/visible', { visible: false, sub: 'otro' })).d, { ok: true });
   assert.deepEqual((await pedir('clips/visible', { clip: 'allstar-' + PROPIO.id, visible: false })).d, { ok: true });
   assert.deepEqual(estado.cambios, [['todos', false], [PROPIO.id, false]]);

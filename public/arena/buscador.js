@@ -17,7 +17,8 @@ const SECCIONES = [
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],
   ['Configuración', 'configuracion', 'ajustes'],
-  ['Conexiones: FACEIT, Steam, Discord, Twitch y Kick', 'configuracion/conexiones', 'link'],
+  ['Conexiones: FACEIT, Steam, Discord, YouTube, Allstar, Twitch y Kick', 'configuracion/conexiones', 'link'],
+  ['Guía: qué puedes hacer en VANTS', 'guia', 'mapa'],
   ['Soporte', 'soporte', 'ayuda'],
 ];
 const EMBLEMA = '/ui/vants-emblema-v.png';

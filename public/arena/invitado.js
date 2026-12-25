@@ -45,6 +45,7 @@ const ENLACES = [
   ['Jugar', '/es/cs2/play'],
   ['Ranking', '/es/cs2/rankings'],
   ['VANTS PC', '/descargas'],
+  ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],
 ];
