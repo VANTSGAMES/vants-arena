@@ -9,6 +9,7 @@ import { analisis } from './ficha-analisis.js';
 import { olvidarFicha, seguirMia } from './ficha-datos.js';
 import { highlights, historial } from './ficha-historial.js';
 import { activarEstado, pintarEn } from './ficha-piezas.js';
+import { revelarLogros } from './logros.js';
 import { registrar } from './progreso.js';
 import { consultar } from './lecturas.js';
 import { nombreRed } from './redes.js';
@@ -107,7 +108,8 @@ export async function cargarPerfil(el, ruta, u, signal, repintar) {
   if (signal.aborted || !d?.revisar || revisado || ruta === 'perfil/logros') return;
   revisado = true;
   try {
-    await pedirArena('logros', { espera: 30000 });
+    const logros = await pedirArena('logros', { espera: 30000 });
+    if (!signal.aborted) revelarLogros(logros);
     olvidarFicha();
     await seguirMia(null, pintar, signal);
   } catch {

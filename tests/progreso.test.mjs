@@ -5,8 +5,8 @@ import { medalla, HITOS, simbolo } from '../public/arena/medallas.js';
 import { GRUPOS } from '../public/arena/logros-catalogo.js';
 
 test('los rangos cuentan victorias, los niveles cuentan partidas, sin tomar el ELO de FACEIT', () => {
-  assert.deepEqual(avance({ jugadas: 0, ganadas: 0 }), { rango: 1, nivel: 1 });
-  assert.deepEqual(avance({ jugadas: 43, ganadas: 0, elo: 2400 }), { rango: 1, nivel: 44 });
+  assert.deepEqual(avance({ jugadas: 0, ganadas: 0 }), { rango: 0, nivel: 0 });
+  assert.deepEqual(avance({ jugadas: 43, ganadas: 0, elo: 2400 }), { rango: 0, nivel: 43 });
   assert.equal(avance({ jugadas: 3, ganadas: 4 }), null);
   assert.equal(avance({}), null);
   assert.equal(avance(null), null);
@@ -15,7 +15,7 @@ test('los rangos cuentan victorias, los niveles cuentan partidas, sin tomar el E
     assert.equal(avance({ jugadas: meta, ganadas: meta }).rango, i + 1);
     if (i) assert.equal(avance({ jugadas: meta, ganadas: meta - 1 }).rango, i);
   }
-  assert.deepEqual(avance({ jugadas: 1150, ganadas: 700 }), { rango: 12, nivel: 1151 });
+  assert.deepEqual(avance({ jugadas: 1150, ganadas: 700 }), { rango: 12, nivel: 1150 });
 });
 
 test('sin anuncios al entrar, al repetir, al bajar o al faltar datos. Si suben ambos, primero el rango', () => {
@@ -31,8 +31,8 @@ test('doce rangos, once marcos con número dinámico y diecisiete símbolos para
   assert.match(medalla('nivel', 107), />107<\/text>/);
   assert.equal(panel(undefined), '');
   const html = coleccion(avance({ jugadas: 39, ganadas: 18 }));
-  assert.equal((html.match(/data-muestra="rango"/g) || []).length, 12);
-  assert.equal((html.match(/data-muestra="nivel"/g) || []).length, 11);
+  assert.equal((html.match(/data-muestra="rango"/g) || []).length, 6);
+  assert.equal((html.match(/data-muestra="nivel"/g) || []).length, 5);
   const iconos = GRUPOS.map(g => simbolo(g.id)).filter(Boolean);
   assert.equal(new Set(iconos).size, 17);
   assert.equal(simbolo('secretos'), '');
@@ -43,8 +43,26 @@ test('hay un solo rango de cuenta y una meta común, sin distintivos de un juego
   assert.match(html, /Rango VANTS/);
   assert.match(html, /Todos los juegos/);
   assert.match(html, /Carmesí I</);
-  assert.match(html, /1 victoria para Carmesí II/);
+  assert.match(html, /Falta 1 victoria/);
   assert.doesNotMatch(html, /CS2|Fortnite|VALORANT|FACEIT/);
   assert.match(panel({ jugadas: 87, ganadas: 66 }), /Rango máximo/);
-  assert.match(panel({ jugadas: 0, ganadas: 0 }), /Acero I/);
+  const inicio = panel({ jugadas: 0, ganadas: 0 });
+  assert.match(inicio, /Sin rango/);
+  assert.doesNotMatch(inicio, /Acero I|vp-medalla/);
+  const parcial = coleccion(avance({jugadas:1,ganadas:1}));
+  assert.match(parcial,/Acero I</);
+  assert.doesNotMatch(parcial,/Acero II|Prisma|Cénit|Nivel 90/);
+  assert.equal((parcial.match(/data-muestra/g)||[]).length,2);
+});
+
+test('el estreno de un grupo revela primero la insignia, luego su icono y no repite el icono', async () => {
+  const { avisosLogros } = await import('../public/arena/logros.js');
+  const [a,b] = GRUPOS[0].logros;
+  const logrado = { nivel:1, nuevo:true, estreno:true };
+  const avisos = logros => avisosLogros({ logros, secretos:[] });
+  assert.deepEqual(avisos({}),[]);
+  assert.deepEqual(avisos({[a.id]:logrado}).map(x=>x.tipo), ['insignia','icono']);
+  assert.equal(avisos({[a.id]:logrado,[b.id]:logrado}).filter(x=>x.tipo==='icono').length,1);
+  assert.deepEqual(avisos({[a.id]:{nivel:1},[b.id]:logrado}).map(x=>x.tipo),['insignia']);
+  assert.deepEqual(avisos({[a.id]:{nivel:1}}),[]);
 });

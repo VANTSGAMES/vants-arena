@@ -329,7 +329,7 @@ test('con tres juegos hay una única colección VANTS y un solo aviso por ascens
   assert.equal(await aviso.locator('b').textContent(),'Acero II');
   assert.doesNotMatch(await aviso.textContent(), /CS2|Fortnite|VALORANT/);
   await page.keyboard.press('Escape');
-  assert.equal(await aviso.locator('b').textContent(),'Nivel 4');
+  assert.equal(await aviso.locator('b').textContent(),'Nivel 3');
   await page.keyboard.press('Escape');
   await ganar('cs2');
   await page.reload();
@@ -339,8 +339,13 @@ test('con tres juegos hay una única colección VANTS y un solo aviso por ascens
   await page.keyboard.press('Escape');
   await panel.locator('summary').click();
   await panel.locator('.vp-celda').first().waitFor();
-  assert.equal(await panel.locator('[data-muestra="rango"]').count(),12);
-  assert.equal(await panel.locator('[data-muestra="nivel"]').count(),11);
+  assert.equal(await panel.locator('[data-muestra="rango"]').count(),3);
+  assert.equal(await panel.locator('[data-muestra="nivel"]').count(),1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await panel.locator('[data-muestra="rango"]').last().click();
+  assert.equal(await page.locator('.vp-aviso b').textContent(),'Oro I');
+  assert.equal(await page.locator('.vp-aviso').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await page.keyboard.press('Escape');
   assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   assert.deepEqual(errores,[]);
 });

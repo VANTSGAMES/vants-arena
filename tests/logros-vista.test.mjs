@@ -40,7 +40,12 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Logros');
   assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Jhoan');
 
-  assert.equal(await vista.locator('.va-lg-grupo .vp-icono').count(), 17);
+  const visibles = await vista.locator('.va-lg-grupo .vp-icono').count();
+  assert.ok(visibles > 0 && visibles < 17);
+  const bloqueados = vista.locator('.va-lg-grupo:not(:has([data-clase="conseguido"]))');
+  assert.equal(await bloqueados.locator('.vp-simbolo').count(),0);
+  assert.equal(await vista.locator('.va-lg-insignia.pendiente .vp-sello').count(),0);
+  assert.ok(await vista.locator('.va-lg-insignia.pendiente .vp-candado').count()>0);
   const total = await vista.locator('.va-lg-total').innerText();
   const n = Number(total.match(/^(\d+) de/)[1]);
   assert.match(total, new RegExp(`^${n} de ${MEDIBLES} conseguidos`));
@@ -71,17 +76,12 @@ test('la colección global de VANTS se puede probar en móvil y no anuncia una s
   const { page, vista } = await preparar(t, { movil: true, ruta: '/#perfil' });
   const panel = vista.locator('.vp-panel');
   await panel.locator('summary').click();
-  await panel.locator('.vp-celda').first().waitFor();
+  await panel.locator('.vp-cerrada').first().waitFor();
   assert.equal(await page.locator('.vp-aviso').count(), 0);
-  assert.equal(await panel.locator('.vp-celda').count(), 23);
-  await panel.locator('[data-muestra="rango"]').last().click();
-  assert.match(await page.locator('.vp-aviso').innerText(), /Cénit/);
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.vp-aviso').count(), 0);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await panel.locator('[data-muestra="nivel"]').last().click();
-  assert.equal(await page.locator('.vp-cifra text').last().textContent(), '90');
-  assert.equal(await page.locator('.vp-aviso').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await panel.locator('button.vp-celda').count(), 0);
+  assert.equal(await panel.locator('.vp-cerrada').count(), 23);
+  assert.doesNotMatch(await panel.innerText(), /Cénit|Acero|Prisma/);
+  assert.equal(await panel.locator('.vp-medalla').count(),0);
   assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 });
 
@@ -118,6 +118,9 @@ test('al pulsar uno se ve cada nivel, con su rareza y cuándo lo conseguiste', a
   await lista(vista);
   assert.match(await vista.locator('.va-lg-aviso').innerText(), /Horas de vuelo/);
   assert.equal(await tarjeta(vista, 'partidas').locator('.va-lg-nuevo').count(), 1);
+  await page.locator('.vp-aviso[data-tipo="insignia"]').waitFor();
+  assert.match(await page.locator('.vp-aviso').innerText(), /Horas de vuelo/);
+  await page.keyboard.press('Escape');
   await tarjeta(vista, 'partidas').getByRole('button').click();
   assert.match((await d.locator('.va-lg-niveles li').allInnerTexts())[2], new RegExp(String(new Date().getFullYear())));
   await page.keyboard.press('Escape');

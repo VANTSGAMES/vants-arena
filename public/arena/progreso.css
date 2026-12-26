@@ -125,3 +125,20 @@ button.vp-simbolo { flex:none; width:46px; height:46px; padding:0; color:#ff3453
 .vp-barra { background:#393840; height:6px; margin:8px 0 13px; border-radius:8px; overflow:hidden; }
 .vp-barra i { background:linear-gradient(90deg,#e50934,#ff5a6c); border-radius:inherit; display:block; height:100%; }
 .va-lite .vp-escena *, .va-lite .vp-panel * { animation:none!important; transition:none!important; }
+
+.vp-panel .vp-cerrada { display:grid; gap:8px; place-items:center; min-width:0; padding:12px 2px; background:#ffffff03; border:1px solid #ffffff08; border-radius:9px; font:600 11px/1.3 Inter,sans-serif; color:#aaaab6; text-align:center; }
+.vp-candado { width:24px; height:auto; display:block; color:#777885; }
+.vp-dato > .vp-candado { width:40px; margin:8px; }
+.vp-cerrada .vp-candado { width:27px; margin:10px auto; }
+.vp-aviso .vp-mensaje { min-width:0; overflow-wrap:anywhere; }
+.vp-escena :is(.va-lg-insignia,.vp-icono) { display:block; width:84%; height:auto; margin:auto; }
+.vp-aviso:is([data-tipo=insignia],[data-tipo=icono]) b { font-size:clamp(18px,5vw,25px); }
+.vp-icono .vp-placa, .vp-escena .va-lg-insignia .vp-sello { transform-origin:center; transform-box:fill-box; }
+@keyframes vp-placa { 0% {opacity:0;transform:perspective(180px) rotateY(-66deg) translateY(9px) scale(.6)} 65% {opacity:1;transform:perspective(180px) rotateY(5deg) scale(1.06)} 100% {transform:none} }
+@keyframes vp-brillo { 0% {opacity:0;stroke-dashoffset:1} 50% {opacity:.94} 100% {opacity:0;stroke-dashoffset:-1} }
+@media (prefers-reduced-motion:no-preference) {
+  .vp-icono .vp-placa, .vp-escena .va-lg-insignia { animation:vp-placa .62s var(--retardo,0s) both; }
+  .vp-icono .vp-borde { stroke-dasharray:.4 .6; animation:vp-brillo 1.16s .25s ease-in-out both; }
+  .vp-escena .vp-icono .vp-glifo { animation-delay:.45s; }
+  .vp-escena .va-lg-insignia .vp-sello { animation:vp-encender .54s .45s both; }
+}

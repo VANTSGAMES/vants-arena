@@ -115,32 +115,59 @@ export function medalla(tipo, n, zona = 'vista') {
     ${zona === 'salto' || zona === 'hero' ? particulas(tipo, n) : ''}</svg>`;
 }
 
-// Los diecisiete grupos temáticos de Logros. Vitrina, Edición limitada y Secretos conservan sus dibujos.
-const TRAZOS = new Map(Object.entries({
-  primeros: 'M12 20V4M12 4L5 11M12 4L19 11M6 19H18',
-  trayectoria: 'M4 18H8V14H13V10H18V5M14 5H19V10',
-  rachas: 'M14 2L4 14H11L10 22L20 9H13Z',
-  jugadas: 'M4 3L8 4L18 16L16 18L4 8ZM13 19L19 13M17 17L21 21M4 21L10 15M14 8L18 4L21 3L20 7L17 10M5 14L10 19',
-  pulso: 'M19 12A7 7 0 1 1 5 12A7 7 0 1 1 19 12M2 12H8M16 12H22M12 2V8M12 16V22M12 12H12.1',
-  arsenal: 'M3 5H21V10H14L12 14H9L8 19H4L6 10H3ZM7 8H18',
-  territorio: 'M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21',
-  economia: 'M4 8L12 4L20 8L12 12ZM4 12L12 16L20 12M4 16L12 20L20 16',
-  ascenso: 'M3 7L8 12L12 5L16 12L21 7L18 17H6ZM7 20H17',
-  rivalidad: 'M4 12V8L8 4H16L20 8V12L17 15V19H7V15ZM8 10L10 12M16 10L14 12M12 16V19',
-  fronteras: 'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z',
-  copas: 'M7 4H17V8Q17 14 12 15Q7 14 7 8ZM7 6H3Q3 12 8 12M17 6H21Q21 12 16 12M12 15V20M8 20H16',
-  constancia: 'M20 13A8 8 0 1 1 4 13A8 8 0 1 1 20 13M12 13L15 9M10 2H14M18 7L20 5',
-  comunidad: 'M15 8A3 3 0 1 1 9 8A3 3 0 1 1 15 8M6 19Q6 14 12 14Q18 14 18 19ZM5 7Q2 10 6 12M19 7Q22 10 18 12M3 15L2 18M21 15L22 18',
-  ficha: 'M4 10L6 6L12 3L18 6L20 10V17L15 20V12L18 10L12 12L6 10L9 12V20L4 17ZM12 4V8',
-  grabadas: 'M4 6H20V19H4ZM10 10V15L15 12.5ZM5 3H19M9 3L7 6M15 3L13 6',
-  deportividad: 'M12 3L20 6V11Q20 17 12 21Q4 17 4 11V6ZM8 12L11 15L16 9',
+// Pictogramas macizos. Cada pareja contiene la silueta y un corte de color.
+const SELLOS = new Map(Object.entries({
+  primeros: ['M4 2H7V23H4ZM8 3Q11 1 15 3T23 3L19 8L22 13Q18 15 15 13T8 13Z','M8 3Q12 1 15 3V13Q11 11 8 13Z'],
+  trayectoria: ['M7 10Q11 1 22 2Q23 13 14 17L7 10ZM13 8A2.5 2.5 0 1 0 18 8A2.5 2.5 0 1 0 13 8M6 10L1 9L6 5L11 5ZM14 18L15 23L19 18L19 13ZM6 12L12 18L9 20L4 15Z','M3 17L7 21L1 23ZM6 10L1 9L6 5L11 5Z'],
+  rachas: ['M12 1Q20 5 17 13Q20 12 20 8Q26 19 14 23Q18 17 12 13Q12 17 9 18L9 22Q-2 17 6 7Q5 12 8 12Q13 7 12 1Z','M12 14Q17 20 12 23Q8 21 12 14Z'],
+  jugadas: ['M10 1H22L14 10H21L4 24L9 14H2Z','M2 14L14 10H21L4 24L9 14Z'],
+  pulso: ['M10.5 1H13.5V6H10.5ZM10.5 18H13.5V23H10.5ZM1 10.5H6V13.5H1ZM18 10.5H23V13.5H18ZM2 9Q3 3 9 2V5Q6 6 5 9ZM15 2Q21 3 22 9H19Q18 6 15 5ZM22 15Q21 21 15 22V19Q18 18 19 15ZM9 22Q3 21 2 15H5Q6 18 9 19Z','M12 7L17 12L12 17L7 12Z'],
+  arsenal: ['M2 9L5 4L8 9V18H2ZM9 6L12 1L15 6V18H9ZM16 9L19 4L22 9V18H16Z','M2 19H8V22H2ZM9 19H15V22H9ZM16 19H22V22H16Z'],
+  territorio: ['M2 7L7 5Q5 9 9 15L8 19L2 22ZM10 17L12 20L15 16V22L10 20ZM17 13L19 7L22 6V19L17 21Z','M12 1A6 6 0 0 1 18 7Q18 10 12 18Q6 10 6 7A6 6 0 0 1 12 1ZM9.7 7A2.3 2.3 0 1 0 14.3 7A2.3 2.3 0 1 0 9.7 7'],
+  economia: ['M1 5H23V18H1ZM4 10V13L6 15H18L20 13V10L18 8H6ZM9 11.5A3 3 0 1 0 15 11.5A3 3 0 1 0 9 11.5','M3 19H21V21H3Z'],
+  ascenso: ['M1 10L12 2L23 10V15L12 8L1 15Z','M1 17L12 10L23 17V22L12 15L1 22Z'],
+  rivalidad: ['M2 8L7 2H17L22 8V15L18 17L17 21H15V18H13V22H11V18H9V21H7L6 17L2 15ZM5 9L11 12L8 14L5 13ZM19 9L13 12L16 14L19 13Z','M5 9L11 12L8 14L5 13ZM19 9L13 12L16 14L19 13Z'],
+  fronteras: ['M3 12A9 9 0 0 1 20 8L4 16ZM6 19L21 11A9 9 0 0 1 6 19Z','M4 11Q-2 21 21 7L18 6L23 4Q26 9 7 18Q-5 23 4 11Z'],
+  copas: ['M6 2H18V8Q18 14 14 15V18H18V21H6V18H10V15Q6 14 6 8ZM5 4H1Q1 12 7 13L6 10Q4 9 4 7H5ZM19 4H23Q23 12 17 13L18 10Q20 9 20 7H19Z','M12 4L13 7L16 7L14 9L15 12L12 10L9 12L10 9L8 7L11 7Z'],
+  constancia: ['M2 5H5V7H9V5H15V7H19V5H22V22H2ZM5 10V19H19V10ZM6 2H8V6H6ZM16 2H18V6H16Z','M6 14L9 13L11 15L16 10L18 12L11 19Z'],
+  comunidad: ['M8 7A4 4 0 1 0 16 7A4 4 0 1 0 8 7M5 21V18Q5 13 12 13T19 18V21Z','M7 6A3 3 0 1 0 7 10Q5 8 7 6M1 19V16Q1 13 6 13Q3 15 4 19ZM17 6A3 3 0 1 1 17 10Q19 8 17 6M23 19V16Q23 13 18 13Q21 15 20 19Z'],
+  ficha: ['M1 4H23V20H1ZM5 10A2.5 2.5 0 1 0 10 10A2.5 2.5 0 1 0 5 10M3 17H12Q12 14 7.5 14T3 17ZM14 8H20V10H14ZM14 12H19V14H14Z','M14 15.5H18V17.5H14Z'],
+  grabadas: ['M2 7L22 2V6L2 11ZM2 12H22V22H2ZM10 13V21L16 17Z','M5 6L9 5L7 10L3 11ZM14 4L18 3L16 8L12 9Z'],
+  deportividad: ['M12 1L22 5V11Q22 17 12 23Q2 17 2 11V5ZM5 7V11Q5 16 12 19Q19 16 19 11V7L12 4Z','M6 11L9 9L11 12L16 7L18 10L11 17Z'],
 }));
 
-export function simbolo(clave) {
-  const trazo = TRAZOS.get(clave);
-  if (!trazo) return '';
-  return `<svg class="vp-icono" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
-    <path class="vp-borde" d="M24 2L44 13L43 31L24 46L5 31L4 13Z" fill="#250c15" pathLength="1" stroke="currentColor" stroke-width="2"/>
-    <path d="M18 37L24 41L30 37" stroke="currentColor" stroke-width="2"/>
-    <g transform="translate(12 11)"><path class="vp-glifo" d="${trazo}" stroke="#fff5f6" stroke-width="2"/></g></svg>`;
+export const candado = `<svg class="vp-candado" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M7 12V9a7 7 0 0 1 14 0v3h2v12H5V12ZM10 12h8V9a4 4 0 0 0-8 0ZM13 19v2h2v-2a2 2 0 1 0-2 0"/></svg>`;
+
+export function sello(clave, tinta = '#ff2447', metal = '#f8fbff') {
+  const par = SELLOS.get(clave);
+  if (!par) return '';
+  return `<g class="vp-sello" fill-rule="evenodd" stroke="none"><path d="${par[0]}" fill="${metal}"/><path d="${par[1]}" fill="${tinta}"/></g>`;
+}
+
+export function simbolo(clave, zona = 'grupo') {
+  if (!SELLOS.has(clave)) return '';
+  const id = `vi-${zona}-${clave}`;
+  const grad = (k, c) => `<linearGradient id="${id+k}" x1=".15" x2=".75" y2="1">${c.map((color,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${color}"/>`).join('')}</linearGradient>`;
+  const placa = 'M8 29L30 7H92V70L69 93H8Z';
+  const cara = 'M13 31L32 12H87V68L67 88H13Z';
+  return `<svg class="vp-icono" viewBox="0 0 100 104" fill="none" aria-hidden="true" stroke-linejoin="round">
+    <defs>${grad('a',['#e5edfc','#828596','#252434','#545462','#191924','#9d9daa'])}
+      ${grad('b',['#45434c','#292932','#14141b','#08080e','#1b1a22'])}
+      ${grad('c',['#f6f6fb','#ffffff','#e1e3eb','#a7afc6'])}
+      ${grad('r',['#ffbac0','#ff2547','#f9002f','#8a041a','#ff2848'])}</defs>
+    <g class="vp-placa">
+      <path d="M10 35L32 12H94V73L70 97H10Z" fill="#030307" stroke="#030307" stroke-width="3"/>
+      <path d="${placa}" fill="url(#${id}a)" stroke="#05050b" stroke-width="1.4"/>
+      <path d="${cara}" fill="url(#${id}b)" stroke="#101018" stroke-width="2"/>
+      <path d="M15 32L33 14H82L15 56Z" fill="#fff" opacity=".05"/>
+      <path d="M11 40V30L31 10H45M89 58V69L68 90H55" stroke="url(#${id}r)" stroke-width="4"/>
+      <path d="M14 39V31L32 13H45M86 58V67L66 87H55" stroke="#ff4058" opacity=".48"/>
+      <path class="vp-borde" d="${placa}" pathLength="1" stroke="#fff" stroke-width="1.6" opacity="0"/>
+      <path d="M20 82H40L47 76H20ZM80 18H60L53 24H80Z" fill="#ffffff" opacity=".07"/>
+      <path d="M19 76H23L19 82ZM26 76H30L26 82ZM33 76H37L33 82Z" fill="#ff2442"/>
+      <circle cx="80" cy="19" r="2.6" stroke="#08080e" stroke-width="1" fill="url(#${id}a)"/>
+      <path d="M78 21L82 17" stroke="#050508" stroke-width="1.1"/>
+    </g>
+    <g transform="translate(23 23) scale(2.25)"><g class="vp-glifo">${sello(clave, 'url(#'+id+'r)', 'url(#'+id+'c)')}</g></g>
+  </svg>`;
 }

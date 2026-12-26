@@ -1,5 +1,6 @@
 // Los dibujos de los logros, hechos para VANTS, y la insignia que los enmarca: un escudo acabado en V, con el color de su
 // rareza y una marca por cada nivel conseguido. Son trazos en una cuadrícula de 24 × 24.
+import { candado, sello } from './medallas.js';
 import { esc } from './base.js';
 
 const o = (x, y, r) => `M${x + r} ${y}a${r} ${r} 0 1 1 ${-2 * r} 0 ${r} ${r} 0 1 1 ${2 * r} 0`;
@@ -179,10 +180,19 @@ export function insignia(nombre, { rareza, nivel, niveles, clase }) {
         return `<path class="va-lg-marca${i < nivel ? ' si' : ''}" d="M${x - 3} 70l3 2.600 3-2.600"/>`;
       }).join('')
     : '';
+  if (clase !== 'conseguido' || !nivel) {
+    return `<svg viewBox="0 0 64 76" class="va-lg-insignia ${clase} ${rareza}" aria-hidden="true">
+      <path d="M4 17L18 3H60V51L46 65H4Z" fill="#141419" stroke="#37373f"/>
+      <g transform="translate(18 20)" style="color:#666673">${candado.replace('<svg ', '<svg width="28" height="28" ')}</g>${marcas}</svg>`;
+  }
+  const temas = { bandera:'primeros', pista:'trayectoria', rayo:'jugadas', mira:'pulso', mapa:'territorio',
+    billete:'economia', escalera:'ascenso', copa:'copas', calendario:'constancia', dos:'comunidad',
+    carnet:'ficha', claqueta:'grabadas', escudo:'deportividad' };
+  const signo = sello(temas[nombre]) || `<g class="vp-sello">${dibujo(nombre)}</g>`;
   return `<svg viewBox="0 0 64 76" class="va-lg-insignia ${clase} ${rareza}" ${caja}>
-    <path class="va-lg-marco" d="M8 3h48l5 6-4 35L32 65 7 44 3 9z"/>
-    <path class="va-lg-luz" d="M8 3h48l5 6H3z M3 9l4 35 25 21V60L11 42 8 9z"/>
-    <path class="va-lg-fondo" d="M11 8h42l3 3-3 30L32 59 11 41 8 11z"/>
-    <path class="va-lg-reflejo" d="M11 8h42l3 3L10 27 8 11z"/>
-    <svg x="17" y="13" width="30" height="30" viewBox="0 0 24 24">${dibujo(nombre)}</svg>${marcas}</svg>`;
+    <path d="M3 18L18 3H61V50L46 65H3Z" fill="#1a1a23" stroke="var(--tono,#ededff)" stroke-width="1.7"/>
+    <path d="M6 20L20 6H58L6 46Z" fill="white" opacity=".07" stroke="none"/>
+    <path d="M4 26V18L18 4H25M39 64H46L60 50V43" stroke="#ff2345" stroke-width="3"/>
+    <path d="M13 57H22M53 11H50" stroke="var(--tono,#ededff)" stroke-width="2"/>
+    <svg x="15" y="17" width="34" height="34" viewBox="0 0 24 24">${signo}</svg>${marcas}</svg>`;
 }

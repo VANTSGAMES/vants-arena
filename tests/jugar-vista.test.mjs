@@ -156,12 +156,12 @@ test('Jugar con la cola de VANTS', async (t) => {
     // Cada jugador ve sus ascensos aunque el resultado lo haya apuntado el otro.
     const aviso = a.page.locator('.vp-aviso');
     await Promise.all([
-      aviso.locator('b', { hasText: 'Acero II' }).waitFor().then(async () => {
+      aviso.locator('b', { hasText: 'Acero I' }).waitFor().then(async () => {
         await aviso.getByRole('button', { name: 'Siguiente ascenso' }).click();
-        await aviso.locator('b', { hasText: 'Nivel 2' }).waitFor();
+        await aviso.locator('b', { hasText: 'Nivel 1' }).waitFor();
       }),
       partidaB.getByText('Ganó el equipo A · 13–9').waitFor(),
-      b.page.locator('.vp-aviso b', { hasText: 'Nivel 2' }).waitFor(),
+      b.page.locator('.vp-aviso b', { hasText: 'Nivel 1' }).waitFor(),
     ]);
     await partidaB.getByRole('button', { name: 'Volver a la sala' }).click();
     await vistaB.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
