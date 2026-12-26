@@ -16,6 +16,7 @@ import { jugador, rutaJugador } from './jugador.js';
 import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
 import { guia } from './guia.js';
+import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
 
 // Secciones de ejemplo de la demo compilada: van a la de verdad o, si no la hay, a Inicio, como cualquier dirección que no exista.
@@ -34,6 +35,11 @@ const estilos = document.createElement('link');
 estilos.rel = 'stylesheet';
 estilos.href = '/arena/interfaz.css';
 document.head.append(estilos);
+const progreso = document.createElement('link');
+progreso.rel = 'stylesheet';
+progreso.href = '/arena/progreso.css';
+document.head.append(progreso);
+activarProgreso();
 
 let usuario;
 export function abrirCuenta() {

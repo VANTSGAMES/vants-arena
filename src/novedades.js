@@ -14,6 +14,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-rango-vants",
+    fecha: "2026-12-26T16:18:00Z",
+    titulo: "Tu rango VANTS en Logros",
+    resumen: "Consulta tu rango, nivel e iconos en el perfil. Elige «Desde cero» y simula una victoria para probar las animaciones sin cambiar el progreso de tu cuenta.",
+    enlace: "#perfil/logros",
+    arte: "crown",
+  },
+  {
     id: "mejora-guia",
     fecha: "2026-12-25T00:37:00Z",
     titulo: "Una guía con todo lo que puedes hacer",

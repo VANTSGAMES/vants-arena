@@ -282,7 +282,7 @@ function progreso(l, { mejores, conseguidos }) {
   const suyos = conseguidos.filter((c) => c.logro === l.id);
   const valor = mejores[l.metrica] ?? 0;
   if (!valor && !suyos.length) return null;
-  return { valor, nivel: suyos.length, fechas: suyos.map((c) => c.conseguido), ...(suyos.some((c) => !c.visto) && { nuevo: true }) };
+  return { valor, nivel: suyos.length, fechas: suyos.map((c) => c.conseguido), ...(suyos.some((c) => !c.visto) && { nuevo: true }), ...(suyos.some((c) => c.nivel === 1 && !c.visto) && { estreno: true }) };
 }
 
 async function leer(request, env) {

@@ -2,6 +2,8 @@
 // pantalla de la web de referencia. Textos, marca y código propios.
 // Tu sala (tú en el centro, invitados y huecos que se completan solos), modo, región, Buscar y, al
 // emparejar, la partida con mapa, equipos y el resultado. La vista se actualiza sola cada pocos segundos.
+import { olvidarFicha, seguirMia } from './ficha-datos.js';
+import { registrar } from './progreso.js';
 import { invitarAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, icono } from './base.js';
@@ -194,10 +196,17 @@ export function jugar(page, usuario, signal) {
   }
 
   function pintar(d) {
+    const anterior = datos?.partida;
     datos = d;
     const nueva = JSON.stringify(d);
     if (nueva === firma) return;
     firma = nueva;
+    const p = d.partida;
+    if (p?.estado === 'terminada' && anterior?.estado === 'en_juego' && anterior.creada === p.creada) {
+      // Una sola lectura al cerrar la partida, también si el resultado lo apuntó otro jugador.
+      olvidarFicha();
+      seguirMia(null, ficha => registrar(ficha, p), signal).catch(() => {}); // se recupera al abrir el perfil
+    }
     const activo = document.activeElement;
     const enfoque = raiz.contains(activo) ? activo.dataset.accion || (activo.matches('[data-modo]') ? 'modo' : '') : '';
     raiz.innerHTML = d.partida ? vistaPartida(d) : vistaSala(d);

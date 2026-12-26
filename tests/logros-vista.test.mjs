@@ -40,6 +40,12 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Logros');
   assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Jhoan');
 
+  const visibles = await vista.locator('.va-lg-grupo .vp-icono').count();
+  assert.ok(visibles > 0 && visibles < 17);
+  const bloqueados = vista.locator('.va-lg-grupo:not(:has([data-clase="conseguido"]))');
+  assert.equal(await bloqueados.locator('.vp-simbolo').count(),0);
+  assert.equal(await vista.locator('.va-lg-insignia.pendiente .vp-sello').count(),0);
+  assert.ok(await vista.locator('.va-lg-insignia.pendiente .vp-candado').count()>0);
   const total = await vista.locator('.va-lg-total').innerText();
   const n = Number(total.match(/^(\d+) de/)[1]);
   assert.match(total, new RegExp(`^${n} de ${MEDIBLES} conseguidos`));
@@ -64,6 +70,19 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.equal(await vista.locator('.va-lg-nuevo').count(), 0);
   assert.match(await page.title(), /VANTS · Jhoan/);
   assert.deepEqual(errores, []);
+});
+
+test('la colección global de VANTS se puede probar en móvil y no anuncia una subida al entrar', async (t) => {
+  const { page, vista } = await preparar(t, { movil: true, ruta: '/#perfil' });
+  const panel = vista.locator('.vp-panel');
+  await panel.locator('summary').click();
+  await panel.locator('.vp-cerrada').first().waitFor();
+  assert.equal(await page.locator('.vp-aviso').count(), 0);
+  assert.equal(await panel.locator('button.vp-celda').count(), 0);
+  assert.equal(await panel.locator('.vp-cerrada').count(), 23);
+  assert.doesNotMatch(await panel.innerText(), /Cénit|Acero|Prisma/);
+  assert.equal(await panel.locator('.vp-medalla').count(),0);
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 });
 
 test('a punto de caer: los tres que menos te faltan', async (t) => {
@@ -99,6 +118,9 @@ test('al pulsar uno se ve cada nivel, con su rareza y cuándo lo conseguiste', a
   await lista(vista);
   assert.match(await vista.locator('.va-lg-aviso').innerText(), /Horas de vuelo/);
   assert.equal(await tarjeta(vista, 'partidas').locator('.va-lg-nuevo').count(), 1);
+  await page.locator('.vp-aviso[data-tipo="insignia"]').waitFor();
+  assert.match(await page.locator('.vp-aviso').innerText(), /Horas de vuelo/);
+  await page.keyboard.press('Escape');
   await tarjeta(vista, 'partidas').getByRole('button').click();
   assert.match((await d.locator('.va-lg-niveles li').allInnerTexts())[2], new RegExp(String(new Date().getFullYear())));
   await page.keyboard.press('Escape');
@@ -169,4 +191,64 @@ test('en el móvil todo cabe, y el menú de la cuenta lleva a ellos', async (t) 
   await tarjeta(vista, 'racha').getByRole('button').click();
   const caja = await page.locator('dialog.va-lg-detalle[open]').boundingBox();
   assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.height <= 844);
+});
+
+test('una actualización repetida o atrasada no vuelve a celebrar y una ficha ajena nunca avisa', async t => {
+  const { page, vista } = await preparar(t, { ruta: '/#perfil' });
+  await vista.locator('.vp-panel').waitFor();
+  const avisos = await page.evaluate(async () => {
+    const { registrar } = await import('/arena/progreso.js');
+    const ver = (jugadas, privada = true, pid = 'prueba') => {
+      registrar({ jugador: { pid }, ficha: privada ? {} : null, progresoVants: { jugadas, ganadas: 0 } });
+      const aviso = document.querySelector('.vp-aviso');
+      aviso?.querySelector('button').click();
+      return aviso?.dataset.tipo ?? null;
+    };
+    return [ver(1), ver(2, false), ver(2), ver(2), ver(1), ver(2), ver(70, true, 'otra'), ver(3)];
+  });
+  assert.deepEqual(avisos, [null, null, 'nivel', null, null, null, null, 'nivel']);
+});
+
+test('Logros permite simular victorias entre juegos sin cambiar la cuenta ni ocultar los logros reales', async t => {
+  const { page, vista, errores } = await preparar(t, { movil:true });
+  await lista(vista);
+  const modulo = vista.locator('.vp-coleccion');
+  await modulo.locator('[data-vp-ganar]').waitFor();
+  const real = await vista.locator('.va-lg-total').innerText();
+  const inicial = await modulo.locator('[data-vp-total]').innerText();
+  const memoria = () => page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('vants:progreso:')));
+  const antes = await memoria();
+  const escrituras = [];
+  page.on('request', r => { if (r.url().includes('/api/arena/') && r.method() !== 'GET') escrituras.push(r.method()); });
+  assert.equal(await modulo.locator('[data-vp-item] svg.vp-medalla').count(), 0);
+  await modulo.locator('[data-vp-modo]').selectOption('cero');
+  await modulo.locator('[data-vp-ganar]').click();
+  for (const tipo of ['rango','nivel','insignia','icono']) {
+    const aviso = page.locator('.vp-aviso[data-tipo="'+tipo+'"]');
+    await aviso.waitFor();
+    assert.match(await aviso.innerText(), /simulación/i);
+    await aviso.locator('button').click();
+  }
+  for (const juego of ['fortnite','valorant']) {
+    await modulo.locator('[data-vp-juego]').selectOption(juego);
+    await modulo.locator('[data-vp-ganar]').click();
+  }
+  assert.match(await modulo.locator('[data-vp-total]').innerText(), /3 victorias.+Nivel 3/);
+  assert.equal(await modulo.locator('[data-vp-titulo]').textContent(), 'Oro I');
+  assert.ok(await modulo.locator('.vp-podio .vp-medalla').evaluate(svg => svg.clientWidth >= 140));
+  await modulo.locator('[data-vp-tab="nivel"]').click();
+  assert.equal(await modulo.locator('button[data-vp-item]').count(),1);
+  await modulo.locator('[data-vp-tab="icono"]').click();
+  assert.equal(await modulo.locator('.vp-icono').count(),2);
+  await modulo.locator('[data-vp-modo]').selectOption('cerca');
+  await modulo.locator('[data-vp-ganar]').click();
+  assert.equal(await page.locator('.vp-aviso b').textContent(), 'Carmesí III');
+  await modulo.locator('[data-vp-salir]').click();
+  assert.equal(await page.locator('.vp-aviso').count(),0);
+  assert.equal(await modulo.locator('[data-vp-total]').innerText(), inicial);
+  assert.equal(await vista.locator('.va-lg-total').innerText(),real);
+  assert.deepEqual(await memoria(), antes);
+  assert.deepEqual(escrituras, []);
+  assert.deepEqual(errores, []);
+  assert.ok(await modulo.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 });

@@ -97,6 +97,7 @@ test('sus partidas de VANTS y de FACEIT salen juntas, con sus días y sus mapas'
     { origen: 'faceit', mapa: 'mirage', resultado: 1, propias: 13, rivales: 7, fecha: '2026-12-20T22:00:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48, sala: '1-aaa' },
   ]);
   assert.equal(d.totalPartidas, 3);
+  assert.deepEqual(d.progresoVants, { jugadas: 1, ganadas: 1 });
   assert.deepEqual(d.dias, { '2026-12-20': 1, '2026-12-21': 2 });
   // Por modo. De FACEIT, los de toda su carrera; el K/D, de las partidas que se han visto.
   assert.deepEqual(d.mapas, [
@@ -435,4 +436,34 @@ test('sin Epic Games no hay Fortnite ni se pregunta por él, y al desconectarla 
   estado.cae.add('/u/' + PID); // aunque el servicio no conteste
   assert.equal((await yo.pedir('conexiones/desconectar', { red: 'epic' })).status, 200);
   assert.equal((await ver('jhoan')).d.fortnite, null);
+});
+
+test('las partidas de Jugar y de distintos juegos de torneo suman al mismo perfil una sola vez', async t => {
+  const { jugador, e, ver, sql } = await preparar(t, { perfil: { ...PERFIL, fortnite: FORTNITE, valorant: { tier_id: 27 } } });
+  const yo = await jugador();
+  const inicial = (await yo.mia()).d;
+  await yo.pedir("logros");
+  assert.deepEqual(inicial.progresoVants, { jugadas: 0, ganadas: 0 });
+  const { registrarTorneo } = await import('../src/progreso-vants.js');
+  const anotar = (juego, partida, resultado, sub = JHOAN.sub) =>
+    registrarTorneo({ DB: e.db }, { sub, juego, partida, resultado });
+  await sql("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES ('local1','duelo','latam-norte','Mirage','terminada',13,7,'2026-12-21','2026-12-21')");
+  await sql("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES ('local1',?,1,'Jhoan')", JHOAN.sub);
+  await anotar('fortnite','final-1','victoria');
+  await anotar('fortnite','final-1','victoria');
+  await anotar('valorant','final-1','victoria');
+  await anotar('cs2','local1','victoria');
+  await anotar('lol','otro','derrota');
+  await anotar('warzone','final-1','victoria',OTRO.sub);
+  assert.deepEqual((await yo.mia()).d.progresoVants, { jugadas: 4, ganadas: 3 });
+  await sql("INSERT INTO arena_accesos (sub,pid) VALUES (?,?)", 'otro-acceso', inicial.jugador.pid);
+  await anotar('fortnite','final-1','victoria','otro-acceso');
+  await anotar('freefire','final-2','empate','otro-acceso');
+  await assert.rejects(anotar('inventado','final-3','victoria'));
+  await assert.rejects(anotar('cs2','','victoria'));
+  await assert.rejects(anotar('cs2','x','pendiente'));
+  const publica = (await ver('jhoan')).d;
+  assert.deepEqual(publica.progresoVants,{ jugadas: 5, ganadas: 3 });
+  assert.equal(publica.progresoCS2, undefined);
+  assert.equal(publica.totalPartidas, 3);
 });

@@ -4,6 +4,9 @@
 import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, mensajes } from './base.js';
 import { GRUPOS, LOGROS, NOMBRES_RAREZA, SECRETOS } from './logros-catalogo.js';
+import { simbolo, candado } from './medallas.js';
+import { actualizarColeccion } from './coleccion.js';
+import { mostrar } from './progreso.js';
 import { icono, insignia } from './logros-dibujos.js';
 
 const CERCA = 3;
@@ -44,8 +47,12 @@ function tarjeta(l) {
 const oculto = `<li class="va-lg-tarjeta" data-clase="pendiente"><div>${insignia('interrogante', { rareza: 'comun', nivel: 0, niveles: 1, clase: 'pendiente' })}<b>Por descubrir</b></div></li>`;
 
 function grupo(g, logros, extra = '', de = logros.length, suyos = logros.filter((l) => l.clase === 'conseguido').length) {
+  const dibujo = suyos ? simbolo(g.id) : '';
+  const marca = dibujo
+    ? `<button type="button" class="vp-simbolo" style="--retardo:${(GRUPOS.indexOf(g) % 4) * 55}ms" aria-label="Animar icono de ${esc(g.nombre)}">${dibujo}</button>`
+    : `<span class="va-pf-sim">${suyos ? icono(g.dibujo) : candado}</span>`;
   return `<section class="va-lg-grupo">
-    <div class="va-pf-cabeza"><span class="va-pf-sim">${icono(g.dibujo)}</span><div><h2>${esc(g.nombre)}</h2><p>${esc(g.texto)}</p></div><span class="va-lg-de">${suyos} / ${de}</span></div>
+    <div class="va-pf-cabeza">${marca}<div><h2>${esc(g.nombre)}</h2><p>${esc(g.texto)}</p></div><span class="va-lg-de">${suyos} / ${de}</span></div>
     <ul class="va-lg-rejilla">${logros.map(tarjeta).join('')}${extra}</ul></section>`;
 }
 
@@ -130,7 +137,39 @@ export function activarLogrosDe(el) {
   });
 }
 
-export const vistaLogros = '<div class="va-lg" aria-live="polite"><p class="va-pf-cargando">Contando lo que has jugado…</p><div class="va-lg-hueco"></div></div>';
+// Los eventos salen de los desbloqueos de la cuenta, nunca de abrir una tarjeta ajena.
+export function avisosLogros(d) {
+  const avisos = [];
+  const vistos = new Set();
+  const fichas = [...LOGROS, ...d.secretos.map(l => ({ ...l, metrica: 'secreto' }))];
+  for (const l of fichas) {
+    const estado = d.logros[l.id] ?? l;
+    if (!estado.nuevo || !estado.nivel) continue;
+    const dato = conProgreso(l, estado);
+    avisos.push({ tipo:'insignia', antes:0, titulo:'¡Insignia desbloqueada!', nombre:l.nombre,
+      detalle:NOMBRES_RAREZA[dato.rareza], dibujo:dibujada(dato) });
+    const g = GRUPOS.find(grupo => grupo.id === l.grupo);
+    if (!g || vistos.has(g.id) || !estado.estreno) continue;
+    const anteriores = g.logros.some(logro => d.logros[logro.id]?.nivel && !d.logros[logro.id].estreno);
+    const dibujo = simbolo(g.id,'aviso');
+    if (!anteriores && dibujo) {
+      vistos.add(g.id);
+      avisos.push({ tipo:'icono', antes:0, titulo:'¡Icono desbloqueado!', nombre:g.nombre, detalle:'Primer logro del grupo', dibujo });
+    }
+  }
+  return avisos;
+}
+
+export function revelarLogros(datos) {
+  const avisos = avisosLogros(datos);
+  if (!avisos.length) return;
+  mostrar(avisos);
+  pedirArena('logros/visto', { cuerpo: {} }).catch(() => {});
+}
+
+const cargaLogros = '<div class="va-lg" aria-live="polite"><p class="va-pf-cargando">Contando lo que has jugado…</p><div class="va-lg-hueco"></div></div>';
+
+export const vistaLogros = '<section class="vp-coleccion" aria-label="Progreso VANTS" hidden></section>' + cargaLogros;
 
 export async function activarLogros(el, signal) {
   const caja = el.querySelector('.va-lg');
@@ -143,7 +182,7 @@ export async function activarLogros(el, signal) {
     if (signal.aborted) return;
     caja.innerHTML = `<div class="va-pf-aviso" role="alert"><p>No se pudieron cargar tus logros. ${esc(mensaje(error?.codigo))}</p><button class="va-btn" type="button">Reintentar</button></div>`;
     caja.querySelector('button').onclick = () => {
-      el.querySelector('.va-lg').outerHTML = vistaLogros;
+      el.querySelector('.va-lg').outerHTML = cargaLogros;
       activarLogros(el, signal);
     };
     return;
@@ -151,6 +190,8 @@ export async function activarLogros(el, signal) {
   if (signal.aborted) return;
   const { html, porId, nuevos } = pintar(datos);
   caja.innerHTML = html;
+  actualizarColeccion(el, { logros: datos.logros }, signal);
+  if (nuevos) revelarLogros(datos);
   caja.addEventListener('click', (e) => {
     const filtro = e.target.closest('[data-filtro]');
     if (filtro) {
@@ -164,6 +205,4 @@ export async function activarLogros(el, signal) {
     const suya = e.target.closest('button')?.closest('[data-logro], [data-cerca]');
     if (suya) detalle(porId.get(suya.dataset.logro ?? suya.dataset.cerca), datos.reparto);
   });
-  // Ya se han visto: la próxima vez no salen como nuevos.
-  if (nuevos) pedirArena('logros/visto', { cuerpo: {} }).catch(() => {});
 }

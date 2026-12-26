@@ -9,6 +9,7 @@
 // persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos y clips son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
+import { TABLA_TORNEOS } from "./progreso-vants.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { crearTablasComunidad, mudarComunidad } from "./comunidad-tablas.js";
@@ -35,6 +36,7 @@ const IMAGEN_MAX = 400_000; // caracteres en base64
 const VALE_MS = 60000; // lo que se tarda en volver a preguntar por alguien
 const PLANES = ["pro", "creator", "socio"];
 const TABLAS = [
+  TABLA_TORNEOS,
   `CREATE TABLE IF NOT EXISTS arena_fichas (
     pid TEXT PRIMARY KEY, alias TEXT NOT NULL UNIQUE, nick TEXT NOT NULL, foto TEXT, frase TEXT, pais TEXT, portada TEXT,
     oculta INTEGER NOT NULL DEFAULT 0, fundador INTEGER NOT NULL DEFAULT 0, plan TEXT, plan_hasta TEXT,

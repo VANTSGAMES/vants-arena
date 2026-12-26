@@ -1,5 +1,6 @@
 // Lo que se enseña en la ficha de un jugador y está en D1: sus partidas de Jugar y de FACEIT, sus mapas, sus días, sus logros y
 // sus amigos. De los demás solo sale quien tiene su perfil a la vista: nunca un `sub`, ni el nombre de quien no lo tiene.
+import { TOTALES_VANTS } from "./progreso-vants.js";
 import { LOGROS } from "../public/arena/logros-catalogo.js";
 import { limpio, lista } from "./ficha-servicio.js";
 import { mapaDe } from "./logros.js";
@@ -46,7 +47,7 @@ export async function deArena(env, pid) {
   const [partidas, cuantas, contra, dias, mapas, niveles, datos, amigos, sinAmigos] = (
     await env.DB.batch([
       s(`${SUYAS} SELECT * FROM suyas ORDER BY fecha DESC LIMIT ${PARTIDAS}`),
-      s(`${SUYAS} SELECT COUNT(*) AS n FROM suyas`),
+      s(`${SUYAS}${TOTALES_VANTS}`),
       s(`SELECT DISTINCT p.id, ${QUIEN} FROM arena_accesos a JOIN arena_partida_jugadores j ON j.sub = a.sub JOIN arena_partidas p ON p.id = j.partida AND p.estado = 'terminada'
           JOIN arena_partida_jugadores o ON o.partida = p.id AND o.equipo <> j.equipo JOIN arena_accesos b ON b.sub = o.sub JOIN arena_fichas f ON f.pid = b.pid AND f.oculta = 0
         WHERE a.pid = ?1 ORDER BY p.terminada DESC, f.nick LIMIT ${PARTIDAS * 5}`),
@@ -81,6 +82,7 @@ export async function deArena(env, pid) {
         sala: p.origen === "faceit" && SALA.test(id) ? id : null, contra: rivales.get(id)?.map(({ id: _, ...f }) => f),
       })),
     totalPartidas: cuantas[0].n,
+    progresoVants: { jugadas: cuantas[0].jugadas, ganadas: cuantas[0].ganadas },
     dias: Object.fromEntries(dias.map((d) => [d.dia, d.n])),
     mapas: mapasDe(mapas, carrera),
     totales,
