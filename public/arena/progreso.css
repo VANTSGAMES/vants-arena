@@ -1,4 +1,4 @@
-/* CS2 · Perfil, Logros y celebraciones. No requiere vídeo, reproductor ni imágenes remotas. */
+/* VANTS · Perfil, Logros y celebraciones. No requiere vídeo, reproductor ni imágenes remotas. */
 .vp-medalla, .vp-icono { display:block; overflow:visible; flex:none; }
 .vp-medalla { width:100%; height:auto; }
 .vp-medalla .vp-esquirla, .vp-medalla .vp-pulso, .vp-medalla .vp-frente, .vp-medalla .vp-trazo { opacity:0; }
@@ -119,32 +119,9 @@ button.vp-simbolo { flex:none; width:46px; height:46px; padding:0; color:#ff3453
 @media (prefers-reduced-motion:reduce) {
   .vp-aviso *, .vp-aviso, .vp-panel *, .vp-simbolo * { animation:none!important;transition:none!important; }
 }
-/* Progreso de los otros juegos. El catálogo se dibuja solo al abrirlo. */
-.vx-panel { margin-top:12px; }
-.vx-panel strong { justify-content:space-between; margin-bottom:6px; }
-.vx-panel strong span { font-size:11px; text-transform:uppercase; }
-.vx-datos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); gap:9px; margin:14px 0; }
-.vx-actual { background:#ffffff04; border-radius:12px; padding:8px; }
-.vx-actual b { font-size:clamp(15px,3.6cqi,20px); overflow-wrap:anywhere; }
-.vx-actual small { margin:0 0 3px; overflow-wrap:anywhere; }
-.vx-actual .vp-medalla { width:60px; }
-.vp-aviso .vp-mensaje { min-width:0; overflow-wrap:anywhere; }
-.vp-aviso .vp-mensaje small { letter-spacing:.09em; }
-.vp-celda .vp-icono { max-width:48px; margin:7px auto; }
-.vx-panel .vp-rejilla { grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr)); }
-.vx-panel .vp-celda span { overflow-wrap:anywhere; }
-.vp-escena :is(.vx-ala,.vx-vuelo,.vx-corte,.vx-orbita,.vx-remate) { transform-origin:center; transform-box:fill-box; }
-@keyframes vx-desplegar { 0% { opacity:0;transform:translateX(-22px) scale(.1) } 70% { opacity:1;transform:translateX(2px) scale(1.13) } 100% {transform:none} }
-@keyframes vx-girar { 0% { transform:rotate(-195deg) scale(.38); opacity:0 } 68% { opacity:1;transform:rotate(12deg) scale(1.08) } 100% {transform:none} }
-@keyframes vx-flotar { 0% { transform:translateY(-48px) rotate(26deg) scale(.36);opacity:0 } 65% {transform:translateY(5px) rotate(-7deg) scale(1.12);opacity:1} 100% {transform:none} }
-@keyframes vx-tallar { 0% { transform:translate(38px,-22px) skewY(29deg);opacity:0 } 68% {transform:translate(-3px,2px);opacity:1} 100% {transform:none} }
-@media (prefers-reduced-motion:no-preference) {
-  .vp-escena .vx-ala { animation:vx-desplegar .55s .38s both; }
-  .vp-escena .vx-orbita { animation:vx-girar .89s .05s both; }
-  .vp-escena .vx-vuelo { animation:vx-flotar .58s .35s both; }
-  .vp-escena .vx-corte { animation:vx-tallar .49s calc(.08s + var(--i)*.12s) both; }
-  .vp-escena .vx-remate { animation:vp-encender .38s calc(.72s + var(--i,0)*.07s) both; }
-  .vp-escena .vx-valorant .vp-glifo { animation-name:vx-tallar; animation-duration:.64s; }
-  .vp-escena .vx-fortnite .vp-glifo { animation-name:vx-flotar; animation-duration:.64s; }
-}
+
+.vp-panel strong { flex-wrap:wrap; }
+.vp-panel .vp-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; color:#ceccd6; font:600 12px/1.4 Inter,sans-serif; }
+.vp-barra { background:#393840; height:6px; margin:8px 0 13px; border-radius:8px; overflow:hidden; }
+.vp-barra i { background:linear-gradient(90deg,#e50934,#ff5a6c); border-radius:inherit; display:block; height:100%; }
 .va-lite .vp-escena *, .va-lite .vp-panel * { animation:none!important; transition:none!important; }

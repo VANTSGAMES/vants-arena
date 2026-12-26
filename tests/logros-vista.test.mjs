@@ -67,9 +67,9 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.deepEqual(errores, []);
 });
 
-test('la colección de CS2 se puede probar en móvil y no anuncia una subida al entrar', async (t) => {
+test('la colección global de VANTS se puede probar en móvil y no anuncia una subida al entrar', async (t) => {
   const { page, vista } = await preparar(t, { movil: true, ruta: '/#perfil' });
-  const panel = vista.locator('.vp-panel:not([data-vx])');
+  const panel = vista.locator('.vp-panel');
   await panel.locator('summary').click();
   await panel.locator('.vp-celda').first().waitFor();
   assert.equal(await page.locator('.vp-aviso').count(), 0);
@@ -192,11 +192,11 @@ test('en el móvil todo cabe, y el menú de la cuenta lleva a ellos', async (t) 
 
 test('una actualización repetida o atrasada no vuelve a celebrar y una ficha ajena nunca avisa', async t => {
   const { page, vista } = await preparar(t, { ruta: '/#perfil' });
-  await vista.locator('.vp-panel:not([data-vx])').waitFor();
+  await vista.locator('.vp-panel').waitFor();
   const avisos = await page.evaluate(async () => {
     const { registrar } = await import('/arena/progreso.js');
     const ver = (jugadas, privada = true, pid = 'prueba') => {
-      registrar({ jugador: { pid }, ficha: privada ? {} : null, progresoCS2: { jugadas, ganadas: 0 } });
+      registrar({ jugador: { pid }, ficha: privada ? {} : null, progresoVants: { jugadas, ganadas: 0 } });
       const aviso = document.querySelector('.vp-aviso');
       aviso?.querySelector('button').click();
       return aviso?.dataset.tipo ?? null;

@@ -9,6 +9,7 @@
 // persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos y clips son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
+import { TABLA_TORNEOS } from "./progreso-vants.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { crearTablasComunidad, mudarComunidad } from "./comunidad-tablas.js";
@@ -35,6 +36,7 @@ const IMAGEN_MAX = 400_000; // caracteres en base64
 const VALE_MS = 60000; // lo que se tarda en volver a preguntar por alguien
 const PLANES = ["pro", "creator", "socio"];
 const TABLAS = [
+  TABLA_TORNEOS,
   `CREATE TABLE IF NOT EXISTS arena_fichas (
     pid TEXT PRIMARY KEY, alias TEXT NOT NULL UNIQUE, nick TEXT NOT NULL, foto TEXT, frase TEXT, pais TEXT, portada TEXT,
     oculta INTEGER NOT NULL DEFAULT 0, fundador INTEGER NOT NULL DEFAULT 0, plan TEXT, plan_hasta TEXT,
@@ -161,23 +163,9 @@ export async function resumenDeFicha(env, user, identidad) {
   };
 }
 
-// Solo en la lectura privada y con una respuesta reciente. No se guardan el Riot ID ni el nivel del pase en la ficha pública.
-function progresoPropio(perfil, publico, lecturaProgreso) {
-  if (!perfil) return {};
-  const nivel = perfil.fortnite?.stats?.nivel_pase;
-  const tier = perfil.valorant?.tier_id;
-  const grupo = perfil.valorant?.fuente === "valotracker" && tier !== 27 && !/[123]$/.test(perfil.valorant?.tier ?? "");
-  return {
-    lecturaProgreso,
-    ...(!publico.fortnite?.oculto && Number.isInteger(nivel) && nivel > 0 && nivel <= 9999 && { nivelPase: nivel }),
-    ...(Number.isInteger(tier) && tier >= 3 && tier <= 27 && { valorant: { tier, ...(grupo && { grupo: true }) } }),
-  };
-}
-
 // Todo lo que se enseña de él. Lo de otros servicios sale de lo guardado, sin esperar a nadie; se les vuelve a preguntar si no
 // hay nada, o si tiene más de `cada` ms. `alDia` dice si lo que va es reciente, y `sinRespuesta`, que falta por saberse.
-async function componer(env, pid, fila, { cada = Infinity, propia = false } = {}) {
-  const lectura = Date.now();
+async function componer(env, pid, fila, { cada = Infinity } = {}) {
   const arena = deArena(env, pid);
   let publico = publicoDe(fila);
   let perfil = null;
@@ -196,7 +184,6 @@ async function componer(env, pid, fila, { cada = Infinity, propia = false } = {}
     },
     faceit: publico.faceit ?? null,
     fortnite: publico.fortnite ?? null,
-    ...(propia && progresoPropio(perfil, publico, lectura)),
     equipos: publico.equipos ?? [],
     clips: publico.clips ?? [],
     ...(await arena),
@@ -292,7 +279,7 @@ async function suFicha(request, env) {
 
 async function leer(request, env) {
   const { user, fila } = await suFicha(request, env);
-  const [d, revisar] = await Promise.all([componer(env, fila.pid, fila, { cada: 0, propia: true }), tocaRevisar(env, user.sub)]);
+  const [d, revisar] = await Promise.all([componer(env, fila.pid, fila, { cada: 0 }), tocaRevisar(env, user.sub)]);
   return { ficha: editable(fila, d.amigos !== null), revisar, ...d };
 }
 

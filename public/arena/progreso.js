@@ -1,7 +1,6 @@
-import { avisoVX, listaVX } from './galeria.js';
 import { medalla, HITOS, luz } from './medallas.js';
 
-// Progresión visual de CS2 dentro de Jugar. No otorga créditos ni altera el ranking de FACEIT.
+// Progresión única de la cuenta VANTS. No otorga créditos ni altera el ranking de FACEIT.
 export const RANGOS = [
   ['Acero I', 0], ['Acero II', 1], ['Oro I', 3], ['Oro II', 6], ['Oro III', 10],
   ['Prisma I', 15], ['Prisma II', 21], ['Prisma III', 28], ['Carmesí I', 36],
@@ -43,15 +42,19 @@ export function panel(datos) {
   if (!a) return '';
   const { rango, nivel } = a;
   const meta = RANGOS[rango]?.[1];
-  const victoria = meta ? `${datos.ganadas} / ${cuenta(meta)}` : 'Rango máximo';
+  const victoria = meta ? `${cuenta(meta - datos.ganadas)} para ${RANGOS[rango][0]}` : 'Rango máximo';
+  const inicio = RANGOS[rango - 1][1];
+  const porcentaje = meta ? Math.round(100 * (datos.ganadas - inicio) / (meta - inicio)) : 100;
   const jugadas = `${datos.jugadas} ${datos.jugadas === 1 ? 'partida terminada' : 'partidas terminadas'}`;
   const pieza = (tipo, valor, texto) => `<div class="vp-dato">
     ${medalla(tipo, valor, 'actual')}<div><b>${nombre(tipo, valor)}</b><small>${texto}</small></div></div>`;
   return `<div class="vp-panel">
-    <strong>Progreso VANTS <span>CS2</span></strong>
+    <strong>Rango VANTS <span>Todos los juegos</span></strong>
     <div class="vp-par">${pieza('rango', rango, victoria)}${pieza('nivel', nivel, jugadas)}</div>
+    <div class="vp-meta"><span>${cuenta(datos.ganadas)} en total</span><span>${meta ? 'Próxima meta · ' + meta : 'Cénit'}</span></div>
+    <div class="vp-barra" aria-hidden="true"><i style="width:${porcentaje}%"></i></div>
     <details><summary>Ver rangos y niveles</summary>
-      <p>En Jugar, cada partida terminada suma un nivel. Las victorias suben el rango. Pulsa una insignia para ver su animación.</p>
+      <p>Las victorias registradas en VANTS se acumulan entre juegos. Cada partida terminada suma un nivel. Los rangos externos no cambian. Pulsa una insignia para verla en movimiento.</p>
       <div data-vp-lista data-rango="${rango}" data-nivel="${nivel}"></div>
     </details></div>`;
 }
@@ -68,10 +71,10 @@ const mayores = (a, b) => ({ rango: Math.max(a.rango, b.rango), nivel: Math.max(
 
 export function registrar(ficha, partida) {
   const pid = ficha?.jugador?.pid;
-  const datos = ficha?.progresoCS2;
+  const datos = ficha?.progresoVants;
   const a = avance(datos);
   if (!a || !pid || !ficha.ficha) return; // solo la ficha privada del jugador, nunca la de otro perfil
-  const clave = 'vants:cs2:progreso:1:' + pid;
+  const clave = 'vants:progreso:1:' + pid;
   let antes = anterior(clave);
   // Primera partida observada de principio a fin, incluso si aún no se visitó el perfil.
   if (!antes && partida?.estado === 'terminada' && partida.resultado && [1, 2].includes(partida.tuEquipo)) {
@@ -103,18 +106,17 @@ function siguiente() {
   if (!evento) return;
   const { tipo, antes, valor } = evento;
   const titulo = antes ? `¡Subiste de ${tipo}!` : `Vista previa · ${tipo}`;
-  const extra = evento.juego && avisoVX(evento);
-  const detalle = extra?.detalle ?? (antes ? `${nombre(tipo, antes)} → ${nombre(tipo, valor)}`
-    : tipo === 'rango' ? cuenta(RANGOS[valor - 1][1]) : valor === 1 ? 'Nivel inicial' : `Desde ${valor - 1} partidas`);
+  const detalle = antes ? `${nombre(tipo, antes)} → ${nombre(tipo, valor)}`
+    : tipo === 'rango' ? cuenta(RANGOS[valor - 1][1]) : valor === 1 ? 'Nivel inicial' : `Desde ${valor - 1} partidas`;
   aviso = document.createElement('aside');
   aviso.className = 'vp-aviso';
   aviso.dataset.tipo = tipo;
   aviso.dataset.muestra = antes ? 'no' : 'si';
-  aviso.style.setProperty('--luz', extra?.color ?? luz(tipo, valor));
-  aviso.innerHTML = `<div class="vp-escena">${extra?.dibujo ?? medalla(tipo, valor, 'salto')}
+  aviso.style.setProperty('--luz', luz(tipo, valor));
+  aviso.innerHTML = `<div class="vp-escena">${medalla(tipo, valor, 'salto')}
     ${Array.from({ length: 16 }, (_, i) => `<i style="--g:${i * 22.5}deg;--r:${52 + (i % 4) * 10}px"></i>`).join('')}</div>
-    <div class="vp-mensaje" role="status"><small>VANTS · ${extra?.etiqueta ?? 'CS2'}</small>
-      <strong>${titulo}</strong><b>${extra?.nombre ?? nombre(tipo, valor)}</b><span>${detalle}</span></div>
+    <div class="vp-mensaje" role="status"><small>VANTS · Cuenta</small>
+      <strong>${titulo}</strong><b>${nombre(tipo, valor)}</b><span>${detalle}</span></div>
     <button type="button" aria-label="${pendientes.length ? 'Siguiente ascenso' : 'Cerrar aviso'}">${pendientes.length ? '›' : '×'}</button>`;
   aviso.querySelector('button').onclick = siguiente;
   document.body.append(aviso);
@@ -134,14 +136,12 @@ export function mostrar(eventos) {
 export function activarProgreso() {
   document.addEventListener('toggle', e => {
     if (!e.target.matches?.('.vp-panel details[open]')) return;
-    const otra = e.target.querySelector('[data-vx-lista]');
-    if (otra && !otra.childElementCount) otra.innerHTML = listaVX(otra.dataset.vxLista);
     const caja = e.target.querySelector('[data-vp-lista]');
     if (caja && !caja.childElementCount) caja.innerHTML = coleccion({ rango: Number(caja.dataset.rango), nivel: Number(caja.dataset.nivel) });
   }, true);
   document.addEventListener('click', e => {
     const boton = e.target.closest('.vp-celda');
-    if (boton) mostrar([{ juego: boton.dataset.juego, tipo: boton.dataset.muestra, valor: Number(boton.dataset.valor) }]);
+    if (boton) mostrar([{ tipo: boton.dataset.muestra, valor: Number(boton.dataset.valor) }]);
     const icono = e.target.closest('.vp-simbolo');
     if (icono) for (const animacion of icono.getAnimations({ subtree: true })) {
       animacion.currentTime = 0;

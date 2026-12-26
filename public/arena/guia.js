@@ -51,7 +51,7 @@ const FUNCIONES = [
     ['Ranking', 'FACEIT, VALORANT y la carrera de la semana, que reparte créditos a los tres primeros.', '#ranking'],
   ]],
   ['Tu perfil', 'usuario', [
-    ['Resumen y análisis', 'En Jugar de CS2, cada partida terminada suma un nivel y las victorias suben tu rango VANTS. En el resumen puedes reproducir las animaciones. FACEIT va por separado.', '#perfil'],
+    ['Resumen y análisis', 'Tu cuenta tiene un solo rango VANTS para todos los juegos. Cada victoria registrada suma al rango y cada partida terminada suma un nivel. Los rangos externos se conservan aparte.', '#perfil'],
     ['Historial', 'Tus partidas, una a una.', '#perfil/historial'],
     ['Logros', 'Se consiguen jugando y usando VANTS. Los que ganas no se pierden.', '#perfil/logros'],
     ['Personalizarlo', 'Cambia tu nombre, tu foto, tu portada, tu país y tus redes, o escóndelo.', '#configuracion'],
