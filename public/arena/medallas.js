@@ -144,6 +144,8 @@ export function sello(clave, tinta = '#ff2447', metal = '#f8fbff') {
   return `<g class="vp-sello" fill-rule="evenodd" stroke="none"><path d="${par[0]}" fill="${metal}"/><path d="${par[1]}" fill="${tinta}"/></g>`;
 }
 
+export const tieneSimbolo = clave => SELLOS.has(clave);
+
 export function simbolo(clave, zona = 'grupo') {
   if (!SELLOS.has(clave)) return '';
   const id = `vi-${zona}-${clave}`;

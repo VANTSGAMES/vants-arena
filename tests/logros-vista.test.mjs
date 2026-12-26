@@ -208,3 +208,47 @@ test('una actualización repetida o atrasada no vuelve a celebrar y una ficha aj
   });
   assert.deepEqual(avisos, [null, null, 'nivel', null, null, null, null, 'nivel']);
 });
+
+test('Logros permite simular victorias entre juegos sin cambiar la cuenta ni ocultar los logros reales', async t => {
+  const { page, vista, errores } = await preparar(t, { movil:true });
+  await lista(vista);
+  const modulo = vista.locator('.vp-coleccion');
+  await modulo.locator('[data-vp-ganar]').waitFor();
+  const real = await vista.locator('.va-lg-total').innerText();
+  const inicial = await modulo.locator('[data-vp-total]').innerText();
+  const memoria = () => page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('vants:progreso:')));
+  const antes = await memoria();
+  const escrituras = [];
+  page.on('request', r => { if (r.url().includes('/api/arena/') && r.method() !== 'GET') escrituras.push(r.method()); });
+  assert.equal(await modulo.locator('[data-vp-item] svg.vp-medalla').count(), 0);
+  await modulo.locator('[data-vp-modo]').selectOption('cero');
+  await modulo.locator('[data-vp-ganar]').click();
+  for (const tipo of ['rango','nivel','insignia','icono']) {
+    const aviso = page.locator('.vp-aviso[data-tipo="'+tipo+'"]');
+    await aviso.waitFor();
+    assert.match(await aviso.innerText(), /simulación/i);
+    await aviso.locator('button').click();
+  }
+  for (const juego of ['fortnite','valorant']) {
+    await modulo.locator('[data-vp-juego]').selectOption(juego);
+    await modulo.locator('[data-vp-ganar]').click();
+  }
+  assert.match(await modulo.locator('[data-vp-total]').innerText(), /3 victorias.+Nivel 3/);
+  assert.equal(await modulo.locator('[data-vp-titulo]').textContent(), 'Oro I');
+  assert.ok(await modulo.locator('.vp-podio .vp-medalla').evaluate(svg => svg.clientWidth >= 140));
+  await modulo.locator('[data-vp-tab="nivel"]').click();
+  assert.equal(await modulo.locator('button[data-vp-item]').count(),1);
+  await modulo.locator('[data-vp-tab="icono"]').click();
+  assert.equal(await modulo.locator('.vp-icono').count(),2);
+  await modulo.locator('[data-vp-modo]').selectOption('cerca');
+  await modulo.locator('[data-vp-ganar]').click();
+  assert.equal(await page.locator('.vp-aviso b').textContent(), 'Carmesí III');
+  await modulo.locator('[data-vp-salir]').click();
+  assert.equal(await page.locator('.vp-aviso').count(),0);
+  assert.equal(await modulo.locator('[data-vp-total]').innerText(), inicial);
+  assert.equal(await vista.locator('.va-lg-total').innerText(),real);
+  assert.deepEqual(await memoria(), antes);
+  assert.deepEqual(escrituras, []);
+  assert.deepEqual(errores, []);
+  assert.ok(await modulo.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+});
