@@ -437,3 +437,20 @@ test('sin Epic Games no hay Fortnite ni se pregunta por él, y al desconectarla 
   assert.equal((await yo.pedir('conexiones/desconectar', { red: 'epic' })).status, 200);
   assert.equal((await ver('jhoan')).d.fortnite, null);
 });
+
+test('solo la ficha privada recibe el nivel de pase y el rango de VALORANT con datos válidos', async t => {
+  const perfil = { ...PERFIL, fortnite: { ...FORTNITE, stats: { ...FORTNITE.stats, nivel_pase: 62 } },
+    valorant: { tier_id: 22, tier: 'Ascendente 2', riot: 'ignorar#privado', fuente:'riot' } };
+  const { jugador, ver, estado } = await preparar(t, { perfil });
+  const yo = await jugador();
+  const d = (await yo.mia()).d;
+  assert.equal(d.nivelPase,62);
+  assert.deepEqual(d.valorant,{tier:22});
+  const publica = (await ver('jhoan')).d;
+  assert.equal(publica.nivelPase,undefined);
+  assert.equal(publica.valorant,undefined);
+  estado.servicios['/u/'+PID] = { perfil: { ...perfil, fortnite:{...perfil.fortnite, error_stats:'privadas'}, valorant:{ tier_id:30 } } };
+  const sin = (await yo.mia()).d;
+  assert.equal(sin.nivelPase,undefined);
+  assert.equal(sin.valorant,undefined);
+});

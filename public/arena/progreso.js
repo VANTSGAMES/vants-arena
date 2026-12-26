@@ -1,3 +1,4 @@
+import { avisoVX, listaVX } from './galeria.js';
 import { medalla, HITOS, luz } from './medallas.js';
 
 // Progresión visual de CS2 dentro de Jugar. No otorga créditos ni altera el ranking de FACEIT.
@@ -102,17 +103,18 @@ function siguiente() {
   if (!evento) return;
   const { tipo, antes, valor } = evento;
   const titulo = antes ? `¡Subiste de ${tipo}!` : `Vista previa · ${tipo}`;
-  const detalle = antes ? `${nombre(tipo, antes)} → ${nombre(tipo, valor)}`
-    : tipo === 'rango' ? cuenta(RANGOS[valor - 1][1]) : valor === 1 ? 'Nivel inicial' : `Desde ${valor - 1} partidas`;
+  const extra = evento.juego && avisoVX(evento);
+  const detalle = extra?.detalle ?? (antes ? `${nombre(tipo, antes)} → ${nombre(tipo, valor)}`
+    : tipo === 'rango' ? cuenta(RANGOS[valor - 1][1]) : valor === 1 ? 'Nivel inicial' : `Desde ${valor - 1} partidas`);
   aviso = document.createElement('aside');
   aviso.className = 'vp-aviso';
   aviso.dataset.tipo = tipo;
   aviso.dataset.muestra = antes ? 'no' : 'si';
-  aviso.style.setProperty('--luz', luz(tipo, valor));
-  aviso.innerHTML = `<div class="vp-escena">${medalla(tipo, valor, 'salto')}
+  aviso.style.setProperty('--luz', extra?.color ?? luz(tipo, valor));
+  aviso.innerHTML = `<div class="vp-escena">${extra?.dibujo ?? medalla(tipo, valor, 'salto')}
     ${Array.from({ length: 16 }, (_, i) => `<i style="--g:${i * 22.5}deg;--r:${52 + (i % 4) * 10}px"></i>`).join('')}</div>
-    <div class="vp-mensaje" role="status"><small>VANTS · CS2</small>
-      <strong>${titulo}</strong><b>${nombre(tipo, valor)}</b><span>${detalle}</span></div>
+    <div class="vp-mensaje" role="status"><small>VANTS · ${extra?.etiqueta ?? 'CS2'}</small>
+      <strong>${titulo}</strong><b>${extra?.nombre ?? nombre(tipo, valor)}</b><span>${detalle}</span></div>
     <button type="button" aria-label="${pendientes.length ? 'Siguiente ascenso' : 'Cerrar aviso'}">${pendientes.length ? '›' : '×'}</button>`;
   aviso.querySelector('button').onclick = siguiente;
   document.body.append(aviso);
@@ -132,12 +134,14 @@ export function mostrar(eventos) {
 export function activarProgreso() {
   document.addEventListener('toggle', e => {
     if (!e.target.matches?.('.vp-panel details[open]')) return;
+    const otra = e.target.querySelector('[data-vx-lista]');
+    if (otra && !otra.childElementCount) otra.innerHTML = listaVX(otra.dataset.vxLista);
     const caja = e.target.querySelector('[data-vp-lista]');
     if (caja && !caja.childElementCount) caja.innerHTML = coleccion({ rango: Number(caja.dataset.rango), nivel: Number(caja.dataset.nivel) });
   }, true);
   document.addEventListener('click', e => {
     const boton = e.target.closest('.vp-celda');
-    if (boton) mostrar([{ tipo: boton.dataset.muestra, valor: Number(boton.dataset.valor) }]);
+    if (boton) mostrar([{ juego: boton.dataset.juego, tipo: boton.dataset.muestra, valor: Number(boton.dataset.valor) }]);
     const icono = e.target.closest('.vp-simbolo');
     if (icono) for (const animacion of icono.getAnimations({ subtree: true })) {
       animacion.currentTime = 0;

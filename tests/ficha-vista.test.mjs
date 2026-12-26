@@ -309,3 +309,35 @@ test('en el móvil el Canal cabe entero', async (t) => {
   assert.equal(salidos, 0);
   assert.deepEqual(errores, []);
 });
+
+test('colecciones separadas, apertura accesible y ascensos por modo al actualizar la ficha propia', async t => {
+  const perfil = { ...PERFIL, fortnite:{...FORTNITE,stats:{...FORTNITE.stats,nivel_pase:59}},valorant:{tier_id:20,tier:'Diamante 3'} };
+  const { page, vista, errores, estado } = await preparar(t,{sesion:JHOAN,ruta:'/#perfil/resumen',perfil,movil:true});
+  await vista.locator('[data-vx="fortnite"] .vx-actual').first().waitFor();
+  assert.equal(await page.locator('.vp-aviso').count(),0);
+  for (const [juego,total] of [['fortnite',18],['valorant',25]]) {
+    const p = vista.locator('[data-vx="'+juego+'"]');
+    await p.locator('summary').click();
+    await p.locator('button[data-muestra="icono"]').first().waitFor();
+    assert.equal(await p.locator('button[data-muestra="icono"]').count(),17);
+    assert.equal(await p.locator('button[data-muestra="nivel"]').count(),11);
+    assert.equal(await p.locator('button[data-muestra="rango"]').count(),total);
+    await p.locator('button[data-muestra="rango"]').last().click();
+    await page.locator('.vp-aviso[data-muestra="si"] .vx-'+juego).waitFor();
+    await page.keyboard.press('Escape');
+    await p.locator('summary').click();
+  }
+  estado.servicios['/epic/rangos'] = { vinculada:true, rangos:[{modo:'Recarga',rango:'Platino III'}] };
+  estado.servicios['/u/'+PID] = { perfil:{...perfil,fortnite:{...FORTNITE,stats:{...FORTNITE.stats,nivel_pase:60}},valorant:{tier_id:21,tier:'Ascendente 1'}} };
+  await page.reload();
+  const aviso = page.locator('.vp-aviso[data-muestra="no"]');
+  for(const parte of [/Fortnite[\s\S]*Recarga[\s\S]*Platino III/i,/Fortnite[\s\S]*Nivel 60/i,/VALORANT[\s\S]*Ascendente 1/i]) {
+    await aviso.waitFor();
+    assert.match(await aviso.textContent(),parte);
+    await page.keyboard.press('Escape');
+  }
+  await page.reload();
+  await vista.locator('[data-vx="valorant"] .vx-actual').first().waitFor();
+  assert.equal(await page.locator('.vp-aviso').count(),0);
+  assert.deepEqual(errores,[]);
+});

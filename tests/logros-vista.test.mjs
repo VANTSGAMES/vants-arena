@@ -69,7 +69,7 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
 
 test('la colección de CS2 se puede probar en móvil y no anuncia una subida al entrar', async (t) => {
   const { page, vista } = await preparar(t, { movil: true, ruta: '/#perfil' });
-  const panel = vista.locator('.vp-panel');
+  const panel = vista.locator('.vp-panel:not([data-vx])');
   await panel.locator('summary').click();
   await panel.locator('.vp-celda').first().waitFor();
   assert.equal(await page.locator('.vp-aviso').count(), 0);
@@ -192,7 +192,7 @@ test('en el móvil todo cabe, y el menú de la cuenta lleva a ellos', async (t) 
 
 test('una actualización repetida o atrasada no vuelve a celebrar y una ficha ajena nunca avisa', async t => {
   const { page, vista } = await preparar(t, { ruta: '/#perfil' });
-  await vista.locator('.vp-panel').waitFor();
+  await vista.locator('.vp-panel:not([data-vx])').waitFor();
   const avisos = await page.evaluate(async () => {
     const { registrar } = await import('/arena/progreso.js');
     const ver = (jugadas, privada = true, pid = 'prueba') => {

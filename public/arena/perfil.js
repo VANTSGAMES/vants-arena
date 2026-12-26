@@ -9,7 +9,8 @@ import { analisis } from './ficha-analisis.js';
 import { olvidarFicha, seguirMia } from './ficha-datos.js';
 import { highlights, historial } from './ficha-historial.js';
 import { activarEstado, pintarEn } from './ficha-piezas.js';
-import { registrar } from './progreso.js';
+import { registrar, mostrar } from './progreso.js';
+import { detectar } from './escalas.js';
 import { consultar } from './lecturas.js';
 import { nombreRed } from './redes.js';
 
@@ -57,6 +58,7 @@ export async function cargarPerfil(el, ruta, u, signal, repintar) {
   function pintar(nueva) {
     d = nueva;
     registrar(d);
+    mostrar(detectar(d));
     // La cabecera y las pestañas se pintaron con lo último que se sabía: si ha cambiado algo, se ponen al día.
     const { alias, frase, pais, portada: imagen, desde, creador, fundador, plan } = d.jugador;
     const ahora = { alias, frase, pais, portada: imagen, desde, creador: !!creador, fundador, plan };
