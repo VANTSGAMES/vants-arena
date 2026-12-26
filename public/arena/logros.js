@@ -4,6 +4,7 @@
 import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, mensajes } from './base.js';
 import { GRUPOS, LOGROS, NOMBRES_RAREZA, SECRETOS } from './logros-catalogo.js';
+import { simbolo } from './medallas.js';
 import { icono, insignia } from './logros-dibujos.js';
 
 const CERCA = 3;
@@ -44,8 +45,12 @@ function tarjeta(l) {
 const oculto = `<li class="va-lg-tarjeta" data-clase="pendiente"><div>${insignia('interrogante', { rareza: 'comun', nivel: 0, niveles: 1, clase: 'pendiente' })}<b>Por descubrir</b></div></li>`;
 
 function grupo(g, logros, extra = '', de = logros.length, suyos = logros.filter((l) => l.clase === 'conseguido').length) {
+  const dibujo = simbolo(g.id);
+  const marca = dibujo
+    ? `<button type="button" class="vp-simbolo" style="--retardo:${(GRUPOS.indexOf(g) % 4) * 55}ms" aria-label="Animar icono de ${esc(g.nombre)}">${dibujo}</button>`
+    : `<span class="va-pf-sim">${icono(g.dibujo)}</span>`;
   return `<section class="va-lg-grupo">
-    <div class="va-pf-cabeza"><span class="va-pf-sim">${icono(g.dibujo)}</span><div><h2>${esc(g.nombre)}</h2><p>${esc(g.texto)}</p></div><span class="va-lg-de">${suyos} / ${de}</span></div>
+    <div class="va-pf-cabeza">${marca}<div><h2>${esc(g.nombre)}</h2><p>${esc(g.texto)}</p></div><span class="va-lg-de">${suyos} / ${de}</span></div>
     <ul class="va-lg-rejilla">${logros.map(tarjeta).join('')}${extra}</ul></section>`;
 }
 

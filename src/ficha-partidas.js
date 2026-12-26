@@ -46,7 +46,8 @@ export async function deArena(env, pid) {
   const [partidas, cuantas, contra, dias, mapas, niveles, datos, amigos, sinAmigos] = (
     await env.DB.batch([
       s(`${SUYAS} SELECT * FROM suyas ORDER BY fecha DESC LIMIT ${PARTIDAS}`),
-      s(`${SUYAS} SELECT COUNT(*) AS n FROM suyas`),
+      s(`${SUYAS} SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE origen = 'vants') AS jugadas,
+          COUNT(*) FILTER (WHERE origen = 'vants' AND propias > rivales) AS ganadas FROM suyas`),
       s(`SELECT DISTINCT p.id, ${QUIEN} FROM arena_accesos a JOIN arena_partida_jugadores j ON j.sub = a.sub JOIN arena_partidas p ON p.id = j.partida AND p.estado = 'terminada'
           JOIN arena_partida_jugadores o ON o.partida = p.id AND o.equipo <> j.equipo JOIN arena_accesos b ON b.sub = o.sub JOIN arena_fichas f ON f.pid = b.pid AND f.oculta = 0
         WHERE a.pid = ?1 ORDER BY p.terminada DESC, f.nick LIMIT ${PARTIDAS * 5}`),
@@ -81,6 +82,7 @@ export async function deArena(env, pid) {
         sala: p.origen === "faceit" && SALA.test(id) ? id : null, contra: rivales.get(id)?.map(({ id: _, ...f }) => f),
       })),
     totalPartidas: cuantas[0].n,
+    progresoCS2: { jugadas: cuantas[0].jugadas, ganadas: cuantas[0].ganadas },
     dias: Object.fromEntries(dias.map((d) => [d.dia, d.n])),
     mapas: mapasDe(mapas, carrera),
     totales,

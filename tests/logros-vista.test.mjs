@@ -40,6 +40,7 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Logros');
   assert.equal(await vista.locator('.va-pf-portada h1').textContent(), 'Jhoan');
 
+  assert.equal(await vista.locator('.va-lg-grupo .vp-icono').count(), 17);
   const total = await vista.locator('.va-lg-total').innerText();
   const n = Number(total.match(/^(\d+) de/)[1]);
   assert.match(total, new RegExp(`^${n} de ${MEDIBLES} conseguidos`));
@@ -64,6 +65,24 @@ test('la pestaña cuenta los conseguidos y enseña cada grupo con sus insignias'
   assert.equal(await vista.locator('.va-lg-nuevo').count(), 0);
   assert.match(await page.title(), /VANTS · Jhoan/);
   assert.deepEqual(errores, []);
+});
+
+test('la colección de CS2 se puede probar en móvil y no anuncia una subida al entrar', async (t) => {
+  const { page, vista } = await preparar(t, { movil: true, ruta: '/#perfil' });
+  const panel = vista.locator('.vp-panel');
+  await panel.locator('summary').click();
+  await panel.locator('.vp-celda').first().waitFor();
+  assert.equal(await page.locator('.vp-aviso').count(), 0);
+  assert.equal(await panel.locator('.vp-celda').count(), 23);
+  await panel.locator('[data-muestra="rango"]').last().click();
+  assert.match(await page.locator('.vp-aviso').innerText(), /Cénit/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.vp-aviso').count(), 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await panel.locator('[data-muestra="nivel"]').last().click();
+  assert.equal(await page.locator('.vp-cifra text').last().textContent(), '90');
+  assert.equal(await page.locator('.vp-aviso').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
 });
 
 test('a punto de caer: los tres que menos te faltan', async (t) => {
@@ -169,4 +188,20 @@ test('en el móvil todo cabe, y el menú de la cuenta lleva a ellos', async (t) 
   await tarjeta(vista, 'racha').getByRole('button').click();
   const caja = await page.locator('dialog.va-lg-detalle[open]').boundingBox();
   assert.ok(caja.x >= 0 && caja.x + caja.width <= 390 && caja.height <= 844);
+});
+
+test('una actualización repetida o atrasada no vuelve a celebrar y una ficha ajena nunca avisa', async t => {
+  const { page, vista } = await preparar(t, { ruta: '/#perfil' });
+  await vista.locator('.vp-panel').waitFor();
+  const avisos = await page.evaluate(async () => {
+    const { registrar } = await import('/arena/progreso.js');
+    const ver = (jugadas, privada = true, pid = 'prueba') => {
+      registrar({ jugador: { pid }, ficha: privada ? {} : null, progresoCS2: { jugadas, ganadas: 0 } });
+      const aviso = document.querySelector('.vp-aviso');
+      aviso?.querySelector('button').click();
+      return aviso?.dataset.tipo ?? null;
+    };
+    return [ver(1), ver(2, false), ver(2), ver(2), ver(1), ver(2), ver(70, true, 'otra'), ver(3)];
+  });
+  assert.deepEqual(avisos, [null, null, 'nivel', null, null, null, null, 'nivel']);
 });

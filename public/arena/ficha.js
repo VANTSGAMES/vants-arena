@@ -12,6 +12,7 @@ import {
 } from './ficha-piezas.js';
 import { nombreJuego } from './juegos.js';
 import { logrosMejores } from './logros.js';
+import { panel } from './progreso.js';
 import { bandera, nombrePais } from './paises.js';
 import { logoRed, nombreRed } from './redes.js';
 
@@ -319,6 +320,7 @@ export function resumen(d, { propia = false, base = '#perfil', estado = {}, u, c
   const total = d ? plural(enElAnio(d.dias), 'partida', 'partidas') + ' en los últimos 12 meses' : 'Las partidas de los últimos 12 meses';
   return `<div class="va-pf"><div class="va-pf-cols">
     <div class="va-pf-principal">
+      ${bloque('progreso', de(146, () => panel(d.progresoCS2)))}
       ${bloque('jugadas', cabeza('clips', 'Highlights destacados', su('Las jugadas más recientes de este perfil.', 'Tus jugadas más recientes.'), d?.clips.length ? accion(`${base}/highlights`, 'Ver todos los highlights') : '')
         + de(288, () => (d.clips.length ? clips(d.clips, { forma: 'vertical', tope: 8, jugador: d.jugador, faceit: d.faceit }) : vacia(d, su(nada('Todavía no tiene clips.'), nada('Todavía no tienes clips.', '#cs2/clips', 'Ver highlights'))))))}
       ${bloque('logros', cabeza('medalla', 'Logros', su('Los más raros de este perfil.', 'Los más raros que tienes.'), accion(`${base}/logros`, 'Ver todos los logros')) + de(420, () => logrosMejores(d.logros, propia)))}

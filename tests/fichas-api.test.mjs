@@ -97,6 +97,7 @@ test('sus partidas de VANTS y de FACEIT salen juntas, con sus días y sus mapas'
     { origen: 'faceit', mapa: 'mirage', resultado: 1, propias: 13, rivales: 7, fecha: '2026-12-20T22:00:00.000Z', bajas: 21, muertes: 14, asistencias: 3, adr: 88.1, hs: 48, sala: '1-aaa' },
   ]);
   assert.equal(d.totalPartidas, 3);
+  assert.deepEqual(d.progresoCS2, { jugadas: 1, ganadas: 1 });
   assert.deepEqual(d.dias, { '2026-12-20': 1, '2026-12-21': 2 });
   // Por modo. De FACEIT, los de toda su carrera; el K/D, de las partidas que se han visto.
   assert.deepEqual(d.mapas, [
