@@ -27,7 +27,7 @@ const fuentes = () => ({
   valo: {
     ok: true,
     jugadores: [
-      { nick: 'Lumen', tier: 'Ascendente', region: 'latam', tier_id: 21, actualizado: '2026-12-21T03:58:50.988Z',
+      { pid: 'a501bcf3d4e67890', nick: 'Lumen', tier: 'Ascendente', region: 'latam', tier_id: 21, actualizado: '2026-12-21T03:58:50.988Z',
         icono: 'https://media.valorant-api.com/competitivetiers/x/21/largeicon.png' },
     ],
   },
@@ -119,6 +119,22 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
 
   // Las pestañas no vuelven a pedir los datos.
   assert.equal(pedidas.length, 1);
+  assert.deepEqual(errores, []);
+});
+
+test('en VALORANT, pasar el ratón por la fila abre la tarjeta del jugador y su perfil', async t => {
+  const { page, vista, errores } = await preparar(t);
+  const pid = 'a501bcf3d4e67890';
+  await page.route('**/api/arena/tarjeta/' + pid, r => r.fulfill({
+    json: { ok: true, jugador: { pid, alias: 'lumen', nick: 'Lumen' } },
+  }));
+  await vista.getByRole('tab', { name: 'VALORANT' }).click();
+  const fila = vista.locator('.va-rk-fila', { hasText: 'Lumen' });
+  assert.equal(await fila.getAttribute('href'), '#u/' + pid);
+  await fila.locator('.va-rk-nombre').hover();
+  const tarjeta = page.getByRole('dialog', { name: 'Lumen' });
+  await tarjeta.waitFor();
+  assert.equal(await tarjeta.getByRole('link', { name: 'Ver perfil' }).getAttribute('href'), '#u/lumen');
   assert.deepEqual(errores, []);
 });
 

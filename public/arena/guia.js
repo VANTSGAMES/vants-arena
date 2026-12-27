@@ -48,7 +48,7 @@ const FUNCIONES = [
     ['Jugar', 'Busca partida de CS2 en 1 contra 1, 2 contra 2 o 5 contra 5, solo o con amigos. La cola busca rivales de nivel similar. Un equipo propone el marcador y el otro lo confirma o lo impugna.', '#cs2/play'],
     ['Torneos', 'Mira los próximos, inscribe a tu equipo y sigue el cuadro y los partidos.', '#torneos'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
-    ['Ranking', 'FACEIT, VALORANT y la carrera semanal. Las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
+    ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS. En la carrera semanal, las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
     ['Rivales y rachas', 'Consulta tus enfrentamientos, las mejores rachas, los campeones diarios y el salón de la fama.', '#ranking?rivales'],
   ]],
   ['Tu perfil', 'usuario', [

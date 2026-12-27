@@ -27,7 +27,6 @@ function jugadorCs2(j) {
   if (!nombre) return null;
   return {
     nombre,
-    pid: typeof j.pid === "string" && /^[0-9a-f]{16}$/.test(j.pid) ? j.pid : null, // su identificador público, para abrir su perfil
     faceit,
     avatar: enlace(j.avatar, "https://"),
     pais: typeof j.pais === "string" && /^[a-z]{2}$/.test(j.pais) ? j.pais : null,
@@ -74,6 +73,8 @@ async function leerFuente(env, [url, clave, elegir]) {
       if (jugadores.length >= MAXIMO) break;
       const jugador = fila && typeof fila === "object" ? elegir(fila) : null;
       if (!jugador) continue;
+      // Ambas tablas usan el identificador público de VANTS para abrir la tarjeta y el perfil.
+      if (typeof fila.pid === "string" && /^[0-9a-f]{16}$/.test(fila.pid)) jugador.pid = fila.pid;
       jugadores.push({ pos: jugadores.length + 1, ...sinVacios(jugador) });
       const ms = fecha(fila.actualizado);
       if (ms !== null && (ultima === null || ms > ultima)) ultima = ms;
