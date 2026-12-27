@@ -10440,3 +10440,37 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-va-datos strong { font:700 26px/1.15 Chakra,Inter,sans-serif; overflow-wrap:anywhere; }
 #va-page :is(.va-va-datos,.va-va-vincular) p { margin:6px 0 0; color:var(--soft); font-size:14px; line-height:1.6; }
 #va-page .va-va-vincular .va-btn { margin-top:18px; }
+
+/* Perfiles en la plantilla y copas 1v1 */
+#va-page .va-eq-roster a { display:inline-flex; align-items:center; gap:5px; color:inherit; vertical-align:middle }
+#va-page .va-eq-roster img { border-radius:50%; object-fit:cover }
+#va-page .va-eq-roster a:hover b, #va-page [data-copas] small, #va-page .va-copa-dialogo small { color:#bdff41 }
+#va-page [data-crear-copa] { margin-left:auto }
+#va-page .va-tn-cabeza { flex-wrap:wrap }
+#va-page [data-copas] header, #va-page [data-copas] li, #va-page [data-copas] article div, #va-page .va-copa-dialogo footer {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+#va-page [data-copas] header, #va-page [data-copas] li, #va-page .va-copa-dialogo footer { justify-content:space-between }
+#va-page .va-copa-dialogo, #va-page [data-copas] article {
+  padding:22px; background:#101012; color:#fff; border:1px solid var(--edge); border-radius:14px; overflow-wrap:anywhere }
+#va-page .va-copa-dialogo { margin:auto; width:min(440px,92vw); max-height:90dvh; overflow:auto; box-sizing:border-box }
+#va-page .va-copa-dialogo::backdrop { background:#000b }
+#va-page .va-copa-dialogo form, #va-page .va-copa-dialogo label { display:grid; gap:12px; font-size:14px }
+#va-page .va-copa-dialogo label { gap:5px }
+#va-page .va-copa-dialogo :is(input,select) { padding:12px; background:#050506; border:1px solid #353539; border-radius:8px; color:white; font:inherit; min-width:0 }
+#va-page .va-copa-dialogo :is(h2,p), #va-page [data-copas] h2 { margin:0 }
+#va-page [data-copas] :is(h3,p) { margin:8px 0 }
+#va-page [data-copas] :is(p,li), #va-page .va-copa-dialogo p { font-size:14px; color:#d0d0d5; line-height:1.5 }
+#va-page [data-copas] a, #va-page .va-copa-dialogo a { color:#bdff41 }
+#va-page [data-copas] ul { margin:10px 0 0; padding:0 }
+#va-page [data-copas] li { padding:10px 0; border-top:1px solid var(--edge) }
+#va-page [data-copas] article { margin:14px 0 }
+#va-page [data-aviso-copas]:not(:empty), #va-page .va-copa-dialogo [role="alert"] { color:#ffcb85; margin:8px 0; font-size:14px }
+#va-page .va-copa-dialogo button:disabled { opacity:.5; cursor:not-allowed }
+#va-page .va-tn-panel .va-rk-vacio[hidden] { display:none }
+#va-page .va-copa-dialogo :is(select,input), #va-page .va-copa-dialogo button, #va-page [data-copas] button { margin:0 }
+#va-page .va-copa-dialogo :is(select,input) { width:100%; box-sizing:border-box }
+#va-page .va-copa-dialogo footer { margin-top:8px }
+#va-page .va-copa-dialogo [role="alert"]:empty { display:none }
+#va-page [data-crear-copa] { display:inline-flex; align-items:center; justify-content:center; cursor:pointer }
+#va-page [data-copas] { overflow-wrap:anywhere }
+#va-page [data-copas] button { max-width:100%; height:auto; min-height:40px; padding-block:6px }

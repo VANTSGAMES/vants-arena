@@ -1,7 +1,7 @@
 // Lo que en el Resumen de tu perfil solo ves tú: tu correo y tus conexiones, y tus créditos VANTS con sus movimientos. Los datos
 // son de /api/arena/yo (`u.datos`) y de /api/arena/cuenta/conexiones.
 import { esc, icono } from './base.js';
-import { accion, cabeza, numero, plural, verMas } from './ficha-piezas.js';
+import { accion, cabeza, numero, verMas } from './ficha-piezas.js';
 
 const MOVIMIENTOS = 4;
 const enumerar = (nombres) => (nombres.length < 2 ? nombres.join('') : nombres.slice(0, -1).join(', ') + ' y ' + nombres.at(-1));
@@ -35,7 +35,7 @@ export function creditosDe(u, estado = {}) {
     <div class="va-pf-saldo">
       <div class="va-pf-emblema">${c ? `<b>${numero(c.saldo)}</b><span>créditos</span>` : '<b>—</b><span>No disponible</span>'}</div>
       <dl class="va-pf-cifras">
-        ${cifra('Racha', c ? plural(Number(c.racha) || 0, 'día', 'días') : '—', 'bono diario seguido')}
+        ${cifra('VANTS PC', 'Edición', '10 créditos en Gratis · incluida desde PRO')}
         ${cifra('Ganado', !c ? '—' : ganado ? '+' + numero(ganado) : '0', 'en tus últimos movimientos')}
         ${cifra('Gastado', !c ? '—' : gastado ? '−' + numero(gastado) : '0', 'en tus últimos movimientos')}
         ${cifra('Último', todos.length ? esc(fechaCorta(todos[0].creado)) : '—', 'movimiento')}

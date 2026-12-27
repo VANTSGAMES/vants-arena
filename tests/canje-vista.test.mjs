@@ -55,7 +55,7 @@ test('un código VANTS suma sus créditos; si no vale, dice por qué y se puede 
   d = page.getByRole('dialog', { name: 'Canjear un código VANTS' });
   await d.getByRole('textbox', { name: 'Código' }).fill('VANTS-OTRO-0001');
   await d.getByRole('button', { name: 'Canjear', exact: true }).click();
-  await canje.getByRole('status').filter({ hasText: 'Código canjeado. No daba créditos' }).waitFor();
+  await canje.getByRole('status').filter({ hasText: 'Código canjeado. Recompensa añadida a tu cuenta.' }).waitFor();
   assert.doesNotMatch(await vista.innerText(), /CHAMPION|insignia/i);
   assert.deepEqual(errores, []);
 });

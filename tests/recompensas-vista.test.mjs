@@ -2,8 +2,7 @@
 // pestañas y tarjetas tipo boleto.
 // - Descubrir: los sorteos que publica VANTS (GET /api/arena/recompensas), lo que da créditos y el canje
 //   (tests/canje-vista.test.mjs).
-// - En juego (con sesión): créditos, racha y bono diario (/api/arena/cuenta/creditos, que se reclama en
-//   /int/creditos/bono) y los torneos en los que juegas (/api/arena/cuenta/inscripciones).
+// - En juego muestra el saldo y el precio de la edición.
 // - Historial: las recompensas cobradas (/api/arena/cuenta/recompensas) y los sorteos finalizados.
 // Nada de logros ni insignias antiguos, y nada del texto de la referencia ni de la demo.
 import test from 'node:test';
@@ -119,20 +118,20 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   const ganar = seccion(panel, 'Gana créditos');
   assert.equal(await tarjetas(ganar).count(), 7);
   const textos = await tarjetas(ganar).allInnerTexts();
-  assert.match(textos[0], /Inscribe a tu equipo[\s\S]*\+20/);
-  assert.match(textos[1], /Gana un partido[\s\S]*\+10/);
-  assert.match(textos[2], /Llega a la final[\s\S]*\+100/);
-  assert.match(textos[3], /Gana el torneo[\s\S]*\+250/);
-  assert.match(textos[4], /Publica un clip desde VANTS PC[\s\S]*\+5[\s\S]*Hasta 3 al día/);
-  assert.match(textos[5], /Carrera de la semana[\s\S]*\+150[\s\S]*\+100 y \+50[\s\S]*3 rivales distintos/);
-  assert.match(textos[6], /Bono diario[\s\S]*\+10[\s\S]*50[\s\S]*\+2 por día de racha[\s\S]*hasta \+12/);
+  assert.match(textos[0], /Completa una partida[\s\S]*\+1/);
+  assert.match(textos[1], /Gana una partida[\s\S]*\+2/);
+  assert.match(textos[2], /Gana un partido[\s\S]*\+5/);
+  assert.match(textos[3], /Llega a la final[\s\S]*\+10/);
+  assert.match(textos[4], /Gana el torneo[\s\S]*\+20/);
+  assert.match(textos[5], /Carrera de la semana[\s\S]*\+15[\s\S]*\+10 y \+5[\s\S]*3 rivales distintos/);
+  assert.match(textos[6], /Edita tus clips[\s\S]*10/);
+  assert.doesNotMatch(textos.join(' '), /bono diario|inscribe a tu equipo/i);
   assert.equal(await tarjetas(ganar).nth(3).getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
-  assert.equal(await tarjetas(ganar).nth(4).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
+  assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
   // Los datos de una tarjeta caben en cuatro líneas, sin apretarse en una columna estrecha.
   const altos = await tarjetas(ganar).locator('.va-rc-cuando').evaluateAll((datos) => datos.map((d) => Math.round(d.getBoundingClientRect().height)));
   assert.ok(altos.every((alto) => alto <= 80), 'altos: ' + altos);
   assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver la carrera' }).getAttribute('href'), '#ranking?semana');
-  assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Entra para reclamar' }).getAttribute('href'), '/entrar');
 
   const canje = seccion(panel, 'Canjea un código');
   assert.equal(await tarjetas(canje).count(), 1);
@@ -155,7 +154,7 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   assert.deepEqual(errores, []);
 });
 
-test('con sesión: saldo, racha, bono diario que se reclama, torneos en juego e historial', async (t) => {
+test('con sesión: saldo sin abono diario, torneos en juego e historial', async (t) => {
   const { vista, datos, errores, pedidas } = await preparar(t, { sesion: true });
   const saldo = vista.locator('.va-rc-saldo');
   await saldo.getByText('120').waitFor();
@@ -164,27 +163,21 @@ test('con sesión: saldo, racha, bono diario que se reclama, torneos en juego e 
   const panel = vista.getByRole('tabpanel');
   const ganar = seccion(panel, 'Gana créditos');
   await tarjetas(ganar).first().waitFor();
-  assert.equal(await tarjetas(ganar).nth(4).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
-  await tarjetas(ganar).nth(6).getByRole('button', { name: 'Reclamar bono' }).click();
+  assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
+  await vista.getByRole('tab', { name: 'En juego' }).click();
   assert.equal(await vista.getByRole('tab', { name: 'En juego' }).getAttribute('aria-selected'), 'true');
 
   const resumen = panel.locator('.va-rc-resumen[aria-busy="false"]');
   await resumen.waitFor();
-  assert.match(await resumen.innerText(), /Saldo[\s\S]*120[\s\S]*de 250[\s\S]*Racha[\s\S]*4[\s\S]*Bono de hoy[\s\S]*Disponible/i);
+  assert.match(await resumen.innerText(), /Saldo[\s\S]*120[\s\S]*de 250[\s\S]*Edición en VANTS PC/i);
   const torneos = seccion(panel, 'Torneos en juego').locator('[data-lista="torneos"][aria-busy="false"] li');
   await torneos.first().waitFor();
   assert.equal(await torneos.count(), 1, 'sin los torneos acabados ni las inscripciones rechazadas');
   assert.match(await torneos.first().innerText(), /Copa CS2 de enero[\s\S]*<i>Los Prueba<\/i> \[LP\]/);
   assert.equal(await torneos.first().locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
 
-  await resumen.getByRole('button', { name: 'Reclamar bono' }).click();
-  await panel.getByRole('status').filter({ hasText: '+21 créditos' }).waitFor();
-  assert.match(await resumen.innerText(), /141[\s\S]*Racha[\s\S]*5[\s\S]*Reclamado/i);
-  assert.equal(await saldo.getAttribute('aria-label'), '141 créditos');
   assert.equal(await resumen.getByRole('button', { name: 'Reclamar bono' }).count(), 0);
-  assert.equal(datos.bonos.length, 1);
-  assert.equal(datos.bonos[0][0], 'POST');
-  assert.match(datos.bonos[0][1], /^Bearer \S+$/);
+  assert.equal(datos.bonos.length, 0);
 
   await vista.getByRole('tab', { name: 'Historial' }).click();
   const cobradas = seccion(panel, 'Tus recompensas').locator('[data-lista="cobradas"][aria-busy="false"] li');

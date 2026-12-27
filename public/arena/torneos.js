@@ -1,8 +1,9 @@
 // Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, la lectura de cuenta
 // «inscripciones»), con la forma de la web de referencia: cabecera, pestañas, filtro por juego y tarjetas.
-// Textos y diseño propios. Los publica VANTS: los jugadores se inscriben, no los crean ni los proponen.
+// Textos y diseño propios. Los torneos de la comunidad se gestionan en copas.js.
 // Cada torneo abre su ficha (#torneos?<slug>, torneo.js), con la inscripción.
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
+import { montarCopas } from './copas.js';
 import { esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { torneo } from './torneo.js';
@@ -90,7 +91,10 @@ export function torneos(page, usuario, signal) {
 
   page.innerHTML = `<section class="va-tn">
     <div class="va-tn-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.trofeo)}</span>
-      <div><p>CS2 · VALORANT</p><h1>Torneos de VANTS</h1></div></div>
+      <div><p>CS2 · VALORANT</p><h1>Torneos de VANTS</h1></div>
+      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="/entrar">Crear torneo</a>'}
+    </div>
+    <dialog class="va-copa-dialogo" aria-labelledby="titulo-copa"></dialog>
     <div class="va-tn-barra">
       <div class="va-tn-tabs" role="tablist" aria-label="Torneos">${PESTANAS.map(
         ([id, texto]) =>
@@ -100,11 +104,15 @@ export function torneos(page, usuario, signal) {
         ([id, texto]) => `<button type="button" data-juego="${id}" aria-pressed="${id === juego}">${texto}</button>`,
       ).join('')}</div>
     </div>
+    <div data-aviso-copas role="status"></div>
+    <div data-copas></div>
     <div class="va-tn-panel" id="va-tn-panel" role="tabpanel" aria-labelledby="va-tn-tab-${actual}"></div>
   </section>`;
   const panel = page.querySelector('#va-tn-panel');
   const botones = [...page.querySelectorAll('[role="tab"]')];
   const filtros = page.querySelector('.va-tn-juegos');
+
+  const copas = montarCopas(page, usuario, signal, () => elegir('mios'));
 
   function listaPublica() {
     if (estado === 'cargando') {
@@ -155,6 +163,7 @@ export function torneos(page, usuario, signal) {
   function pintar() {
     filtros.hidden = actual === 'mios';
     panel.innerHTML = actual === 'mios' ? listaMia() : listaPublica();
+    copas(actual, juego);
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     panel.querySelector('[data-ir]')?.addEventListener('click', (e) => elegir(e.currentTarget.dataset.ir, true));
     if (actual === 'mios' && usuario.conSesion) rellenarMias();

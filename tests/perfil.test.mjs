@@ -152,7 +152,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     // Créditos VANTS: saldo, racha, lo ganado y lo gastado, y los últimos movimientos.
     const creditos = bloque(vista, 'creditos');
     assert.match(await creditos.locator('.va-pf-emblema').innerText(), /980[\s\S]*créditos/i);
-    assert.match(await creditos.locator('.va-pf-cifras').innerText(), /Racha[\s\S]*3 días[\s\S]*Ganado[\s\S]*\+750[\s\S]*Gastado[\s\S]*0[\s\S]*Último[\s\S]*12 dic 2026/i);
+    assert.match(await creditos.locator('.va-pf-cifras').innerText(), /VANTS PC[\s\S]*Edición[\s\S]*Ganado[\s\S]*\+750[\s\S]*Gastado[\s\S]*0[\s\S]*Último[\s\S]*12 dic 2026/i);
     assert.equal(await enlace(creditos, 'Ganar créditos').getAttribute('href'), '#recompensas');
     assert.equal(await creditos.locator('.va-pf-movimientos li').count(), 4);
     await creditos.getByRole('button', { name: 'Ver más' }).click();

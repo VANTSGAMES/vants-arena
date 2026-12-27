@@ -36,6 +36,7 @@ async function preparar(t, { movil = false, cambiar } = {}) {
   const original = int.fetch;
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
+    if (ruta === '/roster-oficial') return Response.json({ ok: true, jugadores: datos.oficial ?? [] });
     const slug = ruta.match(/^\/equipos\/([a-z0-9-]+)$/)?.[1];
     if (slug) return Response.json({ ok: true, vants: slug in datos.miembros, miembros: datos.miembros[slug] ?? [] });
     return original(request);
@@ -129,4 +130,16 @@ test('en el móvil las tarjetas van en una columna y nada se sale', async (t) =>
   assert.ok(b.y >= a.y + a.height - 1, 'una debajo de otra');
   assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= 390));
   assert.deepEqual(errores, []);
+});
+
+test('en la plantilla y en jugadores la foto y el nombre abren la cuenta oficial', async t => {
+  const pid = 'ba1234567890abcd';
+  const { vista } = await preparar(t, { cambiar(d) {
+    d.oficial = [{ nombre:'FEISS', cuenta:'FE1SS', rol:'CEO', pid, avatar:'https://vants.cc/foto.png' }];
+  } });
+  const fila = vista.locator('.va-eq-jugador').filter({ hasText:'FE1SS' });
+  await fila.waitFor();
+  assert.equal(await fila.locator('.va-eq-avatar img').getAttribute('src'), 'https://vants.cc/foto.png');
+  assert.equal(await fila.locator('a[href="#u/' + pid + '"]').count(), 2);
+  assert.equal(await vista.locator('.va-eq-roster a[data-jugador="' + pid + '"]').getAttribute('href'), '#u/' + pid);
 });

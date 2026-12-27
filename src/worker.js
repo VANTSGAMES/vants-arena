@@ -8,7 +8,8 @@ import { atenderChat } from "./chat.js";
 import { atenderClips } from "./clips.js";
 import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
-import { atenderFicha, leerJugador, servirPortada } from "./fichas.js";
+import { asegurarTablas as prepararFichas, atenderFicha, leerJugador, servirPortada } from "./fichas.js";
+import { atenderCopas } from "./copas.js";
 import { atenderJugar } from "./jugar.js";
 import { atenderLogros } from "./logros.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
@@ -51,6 +52,7 @@ const enlaces = new Map([
 
 const CON_ACCIONES = [
   ["/api/arena/ficha", atenderFicha],
+  ["/api/arena/copas", atenderCopas],
   ["/api/arena/jugar", atenderJugar],
   ["/api/arena/tickets", atenderTickets],
   ["/api/arena/mis-equipos", atenderMisEquipos],
@@ -150,6 +152,7 @@ export default {
           case "/api/arena/inicio":
             return await leerInicio(env);
           case "/api/arena/equipos":
+            await prepararFichas(env);
             return await leerEquipos(env);
           case "/api/arena/highlights":
             return await leerHighlights(env, url.searchParams.get("antes"));

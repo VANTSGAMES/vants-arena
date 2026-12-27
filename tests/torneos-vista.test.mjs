@@ -1,6 +1,6 @@
 // La sección Torneos de Arena muestra los torneos publicados de verdad (GET /api/arena/torneos)
 // con la forma de la web de referencia: cabecera, pestañas Descubrir / Mis torneos / Finalizados,
-// filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Los publica VANTS: aquí no se crean ni se proponen.
+// filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Las copas de la comunidad tienen su propio formulario.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -36,6 +36,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
   const original = int.fetch;
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
+    if (ruta === '/membresia') return Response.json({ ok:true, activo:false });
     if (ruta === '/mis-inscripciones') return Response.json({ ok: true, inscripciones: datos.inscripciones });
     return original(request);
   };
@@ -89,7 +90,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.match(await copa.innerText(), /16 equipos/);
   assert.equal(await copa.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.doesNotMatch(await vista.innerText(), /VANTS Valorant Open|CS2 Masters|Fortnite|30 duelos|USDC|overskill/i);
-  assert.doesNotMatch(await vista.innerText(), /prop[oó]n|organiza|crear torneo/i, 'los torneos los publica VANTS');
+  assert.ok(await vista.getByRole('link', { name: 'Crear torneo' }).isVisible());
 
   // Filtro por juego.
   await vista.getByRole('button', { name: 'VALORANT', exact: true }).click();
@@ -171,4 +172,24 @@ test('la dirección puede abrir una pestaña: #torneos?mios y #torneos?finalizad
     await vista.getByText('Copa CS2 de enero').waitFor();
     assert.match(await elegida.innerText(), /^descubrir$/i);
   }
+});
+
+test('desde el móvil se crea una copa, se ve en Mis torneos y se indica el cupo mensual', async t => {
+  const { page, vista, errores } = await preparar(t, { sesion:true, movil:true });
+  const abrir = vista.getByRole('button', { name:'Crear torneo' });
+  await abrir.click();
+  const dialogo = vista.getByRole('dialog', { name:'Crear torneo' });
+  await dialogo.getByLabel('Nombre del torneo').fill('Copa de prueba');
+  await dialogo.getByLabel('Juego').selectOption('valorant');
+  assert.equal(await dialogo.locator('option[value="8"]').evaluate(o => o.disabled), true);
+  assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= 390));
+  await dialogo.getByRole('button', { name:'Publicar torneo' }).click();
+  const copa = vista.locator('[data-copas] article').filter({ hasText:'Copa de prueba' });
+  await copa.waitFor();
+  await copa.getByRole('button', { name: 'Inscribirme' }).click();
+  await copa.getByText('1 de 4 plazas', { exact:false }).waitFor();
+  await abrir.click();
+  await dialogo.getByText('Alcanzaste el límite mensual.').waitFor();
+  assert.ok(await dialogo.getByRole('button', { name:'Publicar torneo' }).isDisabled());
+  assert.deepEqual(errores, []);
 });

@@ -1,7 +1,7 @@
 // GET /api/arena/recompensas: lo público de Recompensas.
 // - Los sorteos que publica VANTS: los eventos de tipo «sorteo» de vants-integraciones
 //   (/eventos?todos=1), separados en próximos y finalizados, con solo los campos que se pintan.
-// - La tabla de créditos de VANTS (torneos, clips, bono diario), que integraciones solo
+// - La tabla de créditos de VANTS (torneos y partidas), que integraciones solo
 //   da con sesión y aquí es una copia de sus reglas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,15 +18,15 @@ const evento = (extra = {}) => ({
 
 const REGLAS = {
   premios: [
-    { motivo: 'inscripcion', creditos: 20 },
-    { motivo: 'partido', creditos: 10 },
-    { motivo: 'finalista', creditos: 100 },
-    { motivo: 'campeon', creditos: 250 },
-    { motivo: 'clip', creditos: 5 },
+    { motivo: 'partida', creditos: 1 },
+    { motivo: 'victoria', creditos: 2 },
+    { motivo: 'partido', creditos: 5 },
+    { motivo: 'finalista', creditos: 10 },
+    { motivo: 'campeon', creditos: 20 },
   ],
-  clipsDia: 3,
-  carrera: { creditos: [150, 100, 50], rivales: 3 },
-  bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
+  partidasDia: 5,
+  editarClip: 10,
+  carrera: { creditos: [15, 10, 5], rivales: 3 },
 };
 
 function servicio() {
@@ -141,14 +141,14 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
   }
 });
 
-test('en producción el bono diario llega a integraciones con la sesión y solo por POST', async (t) => {
+test('en producción el cobro del editor llega a integraciones con la sesión y solo por POST', async (t) => {
   const { e, s } = await entorno(t, { web: true });
-  const r = await e.mf.dispatchFetch('https://arena.vants.cc/int/creditos/bono', {
+  const r = await e.mf.dispatchFetch('https://arena.vants.cc/int/creditos/editar', {
     method: 'POST',
     headers: { Authorization: 'Bearer prueba', Accept: 'application/json' },
   });
   assert.equal(r.status, 404); // el falso solo conoce /eventos: lo que importa es que la petición le llegó
-  assert.deepEqual(s.llamadas, ['POST https://int.vants.cc/creditos/bono  Bearer prueba']);
+  assert.deepEqual(s.llamadas, ['POST https://int.vants.cc/creditos/editar  Bearer prueba']);
 });
 
 test('tickets gratuitos: un número por cuenta, sin duplicados ni cambios al cerrar', async t => {

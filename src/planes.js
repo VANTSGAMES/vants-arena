@@ -12,7 +12,7 @@ const PERIODOS = { mensual: "mo", anual: "yr" };
 const COBRO = "https://fn.vants.cc/fn/stripe-checkout/api/checkout/start";
 const VUELTA = "https://vants.cc/membresias"; // vuelve con ?paid=…, que abre #planes?pago=… (src/antiguas.js)
 
-async function leer(request, env) {
+export async function leer(request, env) {
   const m = await pedirServicio(env.VANTS_INT, "https://int.vants.cc/membresia", request);
   if (m.activo !== true || !PLANES.includes(m.plan)) return { plan: { id: "gratis" } };
   const hasta = fechaDeServicio(m.caduca);

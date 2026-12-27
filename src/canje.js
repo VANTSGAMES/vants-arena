@@ -4,7 +4,7 @@
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 
 const INT = "https://int.vants.cc";
-const ERRORES_CODIGO = ["codigo_invalido", "codigo_no_existe", "codigo_caducado", "codigo_agotado", "ya_canjeado", "demasiados_intentos", "sin_perfil"];
+const ERRORES_CODIGO = ["codigo_retirado", "codigo_invalido", "codigo_no_existe", "codigo_caducado", "codigo_agotado", "ya_canjeado", "demasiados_intentos", "sin_perfil"];
 
 // «vants ab12 cd34» → «VANTS-AB12-CD34», igual que hace el servicio (normalizarCodigo en integraciones/src/codigos.js).
 // Lo que no puede ser un código se para aquí: allí cada fallo gasta uno de los intentos de esa hora.

@@ -56,7 +56,7 @@ test('la primera vez cuenta lo que ya has jugado: FACEIT, tu cuenta y tus conexi
   assert.equal(d.logros.cumple.valor, 2);
   assert.equal(d.logros.plantilla.nivel, 1);
   assert.equal(d.logros['en-el-archivo'].valor, 2);
-  assert.equal(d.logros['con-premio'].valor, 1);
+  assert.equal(d.logros['con-premio'].valor, 1, 'cuenta la victoria y excluye los abonos históricos por clips e inscripciones');
   assert.equal(d.logros['a-cero'].valor, 1); // 13-0 en Nuke
   assert.equal(d.logros.estreno.nivel, 1);
   assert.equal(d.logros['todo-primeros'].nivel, 1);

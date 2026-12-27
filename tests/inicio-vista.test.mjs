@@ -170,9 +170,9 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   assert.equal(await carrera.locator('li').filter({ hasText: 'Libre' }).count(), 6);
   // Lo que gana cada puesto, solo en la tabla de todas las partidas.
   const premios = (tabla) => carrera.locator(`[data-tabla="${tabla}"] li`).evaluateAll((filas) => filas.map((li) => li.querySelector('.va-ca-premio')?.textContent.trim() ?? ''));
-  assert.deepEqual(await premios('semana'), ['+150', '+100', '+50']);
+  assert.deepEqual(await premios('semana'), ['+15', '+10', '+5']);
   assert.deepEqual(await premios('duelos'), ['', '', '']);
-  assert.match(await texto(carrera.locator('[data-tabla="semana"] > p')), /3 rivales distintos ganan 150, 100 y 50 créditos VANTS/);
+  assert.match(await texto(carrera.locator('[data-tabla="semana"] > p')), /3 rivales distintos ganan 15, 10 y 5 créditos VANTS/);
 
   await sembrarCarrera(e);
   await page.reload();
@@ -193,11 +193,11 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   assert.match(await texto(carrera.locator('.va-ca-dias [aria-current]')), /^(lun|mar|mié|jue|vie|sáb|dom) \d{2}:\d{2}$/i);
   assert.equal(await alturas(carrera), 1, 'la hora va en la misma línea que el día');
   // Con un solo rival todavía no se cobra; con tres, sí.
-  assert.deepEqual(await premios('semana'), ['', '', '+150']);
+  assert.deepEqual(await premios('semana'), ['', '', '+15']);
   await sembrarPremio(e);
   await page.reload();
   await listo(carrera);
-  assert.deepEqual(await premios('semana'), ['+150', '', '']);
+  assert.deepEqual(await premios('semana'), ['+15', '', '']);
   assert.deepEqual(errores, []);
 });
 

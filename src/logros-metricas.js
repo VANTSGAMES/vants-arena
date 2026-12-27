@@ -175,7 +175,6 @@ export function medir({
 
     dias: distintos(dias),
     semanas: semanasSeguidas(dias),
-    bono: n(creditos.racha),
     anios: Number.isNaN(registro) ? 0 : Math.max(0, Math.floor((ahora - registro) / ANIO)),
     pionero: si(alta < FIN_2026),
 
@@ -192,7 +191,7 @@ export function medir({
     equiposCreados: n(equipos.creados),
     plantilla: n(equipos.plantilla),
     clips: n(clips),
-    clipsPremiados: n(recompensas.clips),
+    partidasPremiadas: n(recompensas.partidas),
     directosMes: n(difusiones.directos),
     espectadores: n(difusiones.espectadores),
 

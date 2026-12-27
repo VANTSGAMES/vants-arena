@@ -2,7 +2,7 @@
 // - La lista sale de la API pública de vants-integraciones (/api/teams), sin los de
 //   demostración, y se muestran como mucho MAXIMO equipos.
 // - La plantilla de cada equipo sale de /api/teams/<slug> (nombre, rol y país) y se completa con
-//   /int/equipos/<slug> de vants-integraciones (foto y nivel de FACEIT de los miembros de la comunidad).
+//   /int/equipos/<slug> o /int/roster-oficial para VANTS TEAM (cuenta, foto y nivel de FACEIT).
 // - Se devuelve solo lo que se pinta, y el `pid` público de cada jugador para abrir su perfil: sin identificadores
 //   internos, slugs de jugador, biografías ni países escritos a mano. El logo se sirve desde vants.cc/int (int.vants.cc ya no es público).
 // No se pasan cookies, cabeceras ni parámetros del cliente.
@@ -64,12 +64,45 @@ export const plantillaDe = async (env, slug) => plantilla(await leer(env.VANTS_I
 // La bandera de un equipo: el país del primero de su plantilla que lo tenga puesto.
 export const paisDeEquipo = async (env, slug) => (await plantillaDe(env, slug))?.paises[0] ?? null;
 
+// El equipo oficial lleva su propia plantilla verificada. La lista de /api/teams solo
+// trae el texto del cargo y puede conservar el nombre anterior al cambio de cuenta.
+function plantillaOficial(datos) {
+  if (!Array.isArray(datos?.jugadores) || !datos.jugadores.length) return null;
+  const filas = datos.jugadores.filter(j => j && typeof j === "object");
+  return plantilla(
+    { data: { plantilla: filas.map((j, i) => ({ slug: String(i), nombre: texto(j.cuenta, 32) ?? j.nombre, rol: j.rol, pais: j.pais })) } },
+    { vants: true, miembros: filas.map((j, i) => ({ slug: String(i), pid: j.pid, avatar: j.avatar, nivel: j.faceit?.nivel, elo: j.faceit?.elo })) },
+  );
+}
+
+// El identificador lo da el servicio de equipos. Nunca se busca una cuenta por apodo.
+async function completar(env, jugadores) {
+  const ids = [...new Set(jugadores.map(j => j.pid).filter(Boolean))].slice(0, 80);
+  if (!ids.length) return;
+  const { results } = await env.DB.prepare(
+    `SELECT pid, nick, foto, oculta FROM arena_fichas WHERE pid IN (${ids.map(() => "?").join(",")})`
+  ).bind(...ids).all();
+  const cuentas = new Map(results.map(f => [f.pid, f]));
+  for (const j of jugadores) {
+    const f = cuentas.get(j.pid);
+    if (!f) continue;
+    if (f.oculta) {
+      delete j.avatar;
+      delete j.pid;
+      continue;
+    }
+    j.nombre = f.nick;
+    if (f.foto?.startsWith("https://")) j.avatar = f.foto;
+  }
+}
+
 async function detallar(env, e) {
   const [detalle, miembros] = await Promise.all([
     leer(env.VANTS_INT, "https://vants.cc/api/teams/" + e.slug),
-    leer(env.VANTS_INT, "https://int.vants.cc/equipos/" + e.slug),
+    leer(env.VANTS_INT, e.slug === "vants" ? "https://int.vants.cc/roster-oficial" : "https://int.vants.cc/equipos/" + e.slug),
   ]);
-  const p = plantilla(detalle, miembros);
+  const p = e.slug === "vants" ? plantillaOficial(miembros) ?? plantilla(detalle, null) : plantilla(detalle, miembros);
+  if (p) await completar(env, p.jugadores);
   const tag = typeof e.tag === "string" && /^[A-Za-z0-9]{1,6}$/.test(e.tag) ? e.tag.toUpperCase() : null;
   const equipo = limpio({
     slug: e.slug,

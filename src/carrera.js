@@ -14,7 +14,7 @@ const ZONA = -4 * 3600000; // la hora de Venezuela
 const MAXIMO = 100;
 const PODIO = 3;
 const JUGADA_S = 300; // lo mínimo entre que se forma y se apunta
-export const PREMIOS = [150, 100, 50]; // créditos del primero, el segundo y el tercero
+export const PREMIOS = [15, 10, 5]; // créditos del primero, el segundo y el tercero
 export const RIVALES = 3;
 const PRIMERA = "2026-12-21T04:00:00.000Z"; // la primera semana con premios
 

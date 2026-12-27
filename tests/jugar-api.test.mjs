@@ -314,3 +314,31 @@ test('el emparejamiento prioriza nivel, amplía el margen y mantiene las salas e
   const equipos = formarEquipos(grupos,5);
   for (const eq of equipos) assert.equal(eq.reduce((s,i) => s+grupos[i].n,0),5);
 });
+
+test('solo la confirmación de un duelo de al menos cinco minutos envía el pago y reintenta sin duplicar', async t => {
+  const e = await crearEntorno();
+  t.after(() => e.dispose());
+  const llamadas = [];
+  const original = e.int.fetch;
+  e.int.fetch = async req => {
+    if (req.url !== 'https://interno/premios/partida') return original(req);
+    llamadas.push(await req.json());
+    return Response.json({ ok: llamadas.length > 1 }, { status: llamadas.length > 1 ? 200 : 503 });
+  };
+  const a = await jugador(e, 'premioA'), b = await jugador(e, 'premioB');
+  for (const j of [a,b]) await j.accion('sala', { modo:'duelo', region:'latam-sur' });
+  await a.accion('buscar');
+  const p = (await b.accion('buscar')).d.partida;
+  await e.db.prepare("UPDATE arena_partidas SET creada=strftime('%Y-%m-%dT%H:%M:%fZ','now','-6 minutes') WHERE id=?").bind(p.id).run();
+  const propuesta = { partida:p.id, a:13, b:6 };
+  assert.equal((await a.accion('resultado', propuesta)).status, 200);
+  assert.equal((await a.accion('confirmar', propuesta)).status, 409);
+  assert.equal(llamadas.length, 0);
+  assert.equal((await b.accion('confirmar', propuesta)).status, 200);
+  assert.equal(llamadas.length, 1);
+  assert.equal(llamadas[0].id, p.id);
+  assert.deepEqual(llamadas[0].jugadores.map(j => j.ganada).sort(), [false,true]);
+  await b.accion('lobby');
+  assert.deepEqual(llamadas[1], llamadas[0]);
+  assert.equal((await e.db.prepare('SELECT count(*) AS n FROM arena_premios_partida').first()).n, 0);
+});
