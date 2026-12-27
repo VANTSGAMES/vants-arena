@@ -199,3 +199,13 @@ test('en el móvil la tabla cabe sin desplazarse de lado', async (t) => {
   assert.ok(await vista.locator('ol.va-rk-lista > li').first().isVisible());
   assert.deepEqual(errores, []);
 });
+
+test('las ocho pestañas caben sin desplazamiento horizontal en portátil, tableta y móvil', async t => {
+  const { page, vista } = await preparar(t);
+  await page.evaluate(() => document.fonts.ready);
+  const tabs = vista.getByRole('tablist');
+  for (const width of [1440,1280,1080,900,768,390,320]) {
+    await page.setViewportSize({width, height:900});
+    assert.ok(await tabs.evaluate(el => el.scrollWidth <= el.clientWidth), 'pestañas visibles a ' + width);
+  }
+});
