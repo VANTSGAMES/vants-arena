@@ -33,7 +33,8 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `/api/arena/novedades` y `/api/arena/novedades/<slug>` → solo GET (`src/salud.js`, `src/yo.js`,
    `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`,
    `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
-   devuelve solo lo que se muestra (sin XP antigua ni identificadores internos), junto con la carrera del día y de la semana
+   devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). En VALORANT salen todos los miembros del
+   Discord de VANTS con rol de rango, también sin cuenta VANTS (`soloDiscord`), por decisión del propietario. Va junto con la carrera del día y de la semana
    (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar (6 si empieza de 18 a 20 h de Venezuela), de lunes a domingo con la hora de
    Venezuela. La semana da créditos VANTS (`PREMIOS`: 150, 100 y 50; que sean créditos lo decidió el propietario, las
    cantidades son una propuesta) a los tres primeros

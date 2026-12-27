@@ -27,8 +27,9 @@ const fuentes = () => ({
   valo: {
     ok: true,
     jugadores: [
-      { nick: 'Lumen', tier: 'Ascendente', region: 'latam', tier_id: 21, actualizado: '2026-12-21T03:58:50.988Z',
+      { pid: '4924bf0c30a8d687', cuenta: true, nick: 'Lumen', tier: 'Ascendente', region: 'latam', tier_id: 21, actualizado: '2026-12-21T03:58:50.988Z',
         icono: 'https://media.valorant-api.com/competitivetiers/x/21/largeicon.png' },
+      { pid: '5924bf0c30a8d688', cuenta: false, nick: '<i>Sombra</i>', tier: 'Plata', region: null, tier_id: 9, actualizado: '2026-12-21T03:58:50.988Z' },
     ],
   },
   fallan: false,
@@ -109,8 +110,16 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
   assert.equal(await pestanas.first().getAttribute('aria-selected'), 'false');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking VALORANT de VANTS');
   await panel.locator('ol.va-rk-lista > li').first().waitFor();
-  assert.equal(await panel.locator('ol.va-rk-lista > li').count(), 1);
-  assert.match(await panel.locator('ol.va-rk-lista > li').first().innerText(), /Lumen[\s\S]*Ascendente[\s\S]*LATAM/);
+  const deValorant = panel.locator('ol.va-rk-lista > li');
+  assert.equal(await deValorant.count(), 2);
+  assert.match(await deValorant.first().innerText(), /Lumen[\s\S]*Ascendente[\s\S]*LATAM/);
+  assert.doesNotMatch(await deValorant.first().innerText(), /Discord/);
+  assert.equal(await deValorant.first().locator('a').getAttribute('href'), '#u/4924bf0c30a8d687');
+  // Quien no tiene cuenta VANTS sale con su nombre de Discord, sin perfil que abrir.
+  assert.match(await deValorant.nth(1).innerText(), /2[\s\S]*<i>Sombra<\/i>[\s\S]*Miembro del Discord[\s\S]*Plata/);
+  assert.equal(await deValorant.nth(1).locator('a').count(), 0);
+  // Para salir ya no hace falta vincular nada.
+  assert.match(await panel.locator('aside').innerText(), /No hace falta tener cuenta VANTS/);
 
   await pestanas.nth(2).click();
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking del día');

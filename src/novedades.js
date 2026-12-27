@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-ranking-valorant-discord",
+    fecha: "2026-12-27T18:33:00Z",
+    titulo: "El ranking de VALORANT, con todo el Discord",
+    resumen: "Salen todos los miembros del Discord de VANTS que tienen rol de rango, también los que aún no tienen cuenta en la web.",
+    enlace: "#ranking?valorant",
+    arte: "crown",
+  },
+  {
     id: "mejora-partidas-acuerdo",
     fecha: "2026-12-27T05:17:00Z",
     titulo: "Tu modo de CS2 y un resultado entre dos equipos",
