@@ -7,6 +7,7 @@
 //   (repo VANTSGAMES/VANTS-web). Si cambian allí, se cambian aquí.
 // Lo de cada cuenta (créditos, racha, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
 // No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
+import { MARCA, publicarNumeros, tickets } from "./tickets.js";
 import { PREMIOS, RIVALES } from "./carrera.js";
 
 const MAXIMO = 12;
@@ -47,6 +48,11 @@ function sorteo(e) {
     termina: fecha(e.termina),
     enlace,
   };
+  const marca = MARCA.exec(salida.descripcion ?? '');
+  if (marca && salida.termina && salida.termina > empieza) {
+    salida.tickets = Number(marca[1]);
+    salida.descripcion = salida.descripcion.slice(marca[0].length) || null;
+  }
   return Object.fromEntries(Object.entries(salida).filter(([, v]) => v !== null));
 }
 
@@ -69,21 +75,27 @@ export async function leerEventos(env) {
   }
 }
 
-async function leerSorteos(env) {
+async function publicados(env) {
   const eventos = await leerEventos(env);
+  return eventos?.filter(e => e && String(e.tipo ?? '').trim().toLowerCase() === 'sorteo')
+    .map(sorteo).filter(Boolean) ?? null;
+}
+
+export const atenderTickets = (request,env,accion) => tickets(request,env,accion,publicados);
+
+async function leerSorteos(env) {
+  const eventos = await publicados(env);
   if (!eventos) return null;
   const ahora = Date.now();
-  const proximos = [];
-  const finalizados = [];
-  for (const e of eventos) {
-    if (!e || typeof e !== "object" || String(e.tipo ?? "").trim().toLowerCase() !== "sorteo") continue;
-    const s = sorteo(e);
-    if (!s) continue;
-    (Date.parse(s.termina ?? s.empieza) < ahora ? finalizados : proximos).push(s);
+  const proximos = [], finalizados = [];
+  for (const s of eventos) {
+    (Date.parse(s.termina ?? s.empieza) <= ahora ? finalizados : proximos).push(s);
   }
   proximos.sort((a, b) => a.empieza.localeCompare(b.empieza));
   finalizados.sort((a, b) => b.empieza.localeCompare(a.empieza));
-  return { proximos: proximos.slice(0, MAXIMO), finalizados: finalizados.slice(0, MAXIMO) };
+  const visibles = { proximos: proximos.slice(0, MAXIMO), finalizados: finalizados.slice(0, MAXIMO) };
+  await publicarNumeros(env.DB, [...visibles.proximos,...visibles.finalizados], ahora);
+  return visibles;
 }
 
 export async function leerRecompensas(env) {
@@ -91,7 +103,7 @@ export async function leerRecompensas(env) {
   return new Response(JSON.stringify({ ok: true, sorteos, ...REGLAS }), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": sorteos ? "public, max-age=60" : "no-store",
+      "Cache-Control": sorteos && !sorteos.proximos.some(s => s.tickets) ? "public, max-age=60" : "no-store",
     },
   });
 }

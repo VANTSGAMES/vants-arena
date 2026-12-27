@@ -15,6 +15,7 @@ export const ENTRAR_CON_STEAM = conSteam('/es/cs2/play');
 
 // Con un enlace de invitación (#cs2/play?sala=CODIGO) se entra y se vuelve al mismo enlace, que mete en la sala.
 export function jugarSinSesion(page) {
+  const conModo = /^modo=(duelo|pareja|equipo)$/.test(location.hash.split("?")[1] ?? "");
   const invitado = /^sala=[A-Za-z0-9]{6}$/.test(location.hash.split('?')[1] ?? '');
   page.innerHTML = `<section class="va-conecta" aria-labelledby="va-conecta-titulo">
   <span class="va-conecta-icono">${STEAM_ICONO}</span>
@@ -24,7 +25,7 @@ export function jugarSinSesion(page) {
       ? 'Entra con tu cuenta de Steam y te llevamos directo a la sala de tu amigo.'
       : 'Vincula tu cuenta de Steam y entra a la cola de CS2. Rankings, torneos y highlights se pueden ver sin cuenta.'
   }</p>
-  <a class="va-steam" href="${invitado ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+  <a class="va-steam" href="${invitado || conModo ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
   <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="${entrarYVolver()}">Entra aquí</a>.</p>
 </section>`;
 }

@@ -154,3 +154,39 @@ test('al cerrar la semana se piden los premios una vez, y si el servicio falla s
   assert.deepEqual(await visita(lunes + 7 * 86400000), []);
   assert.deepEqual((await e.db.prepare('SELECT semana FROM arena_carrera_pagos ORDER BY semana').all()).results.map((f) => f.semana), ['2026-12-21', '2026-12-28']);
 });
+
+test('actividad, rivales, rachas y campeones solo cuentan marcadores cerrados y no filtran cuentas', async t => {
+  const { partida, leer } = await preparar(t);
+  const hoy = Date.parse((await leer()).c.dia.desde);
+  const jugar = (min, extra={}) => partida({a:['steam|1'], b:['steam|2'], fin:hoy+min*MINUTO, ...extra});
+  await jugar(-1);
+  await jugar(1);
+  await jugar(2);
+  await jugar(3, {puntos:[4,8]});
+  await jugar(4, {estado:'disputa'});
+  await jugar(5, {estado:'pendiente'});
+  await jugar((Date.now()-hoy)/MINUTO, {estado:'en_juego'});
+  const {c, texto} = await leer();
+  assert.equal(c.actividad.filter(p=>p.estado==='terminada').length,4);
+  assert.equal(c.actividad.filter(p=>p.estado==='en_juego').length,1);
+  assert.equal(c.actividad.find(p=>p.estado==='en_juego').a, null);
+  assert.equal(c.rachas[0].nombre,'Nick 1');
+  assert.ok(c.rachas[0].racha >= 2);
+  assert.equal(c.rivales[0].jugadas, c.semana.jugadores[0].jugadas);
+  assert.equal(c.campeones[0].nombre,'Nick 1');
+  assert.equal(c.fama[0].titulos,1);
+  assert.doesNotMatch(texto,/steam\||"sub"|reportada_por/);
+});
+
+test('hora doble de Caracas según el inicio de partida, sin duplicar derrotas', async t => {
+  const { e, partida, leer } = await preparar(t);
+  await leer();
+  const { leerCarrera } = await import('../src/carrera.js');
+  for (const hora of ['21:59','22:00','23:59']) {
+    await partida({a:['steam|1'], b:['steam|2'], fin:Date.parse('2027-01-06T'+hora+':00Z')+10*MINUTO, minutos:10});
+  }
+  await partida({a:['steam|1'], b:['steam|2'], fin:Date.parse('2027-01-07T00:10:00Z'), minutos:10});
+  const c = await leerCarrera({DB:e.db}, Date.parse('2027-01-07T01:00:00Z'));
+  assert.deepEqual(c.dia.jugadores.map(j=>j.puntos),[18,4]);
+  assert.equal(c.semana.jugadores[0].puntos,18);
+});

@@ -111,9 +111,10 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
   assert.equal(await cifras.getByRole('link', { name: 'Ver ranking' }).getAttribute('href'), '#ranking');
 
   const modos = bloque(vista, 'modos').getByRole('link');
-  assert.equal(await modos.count(), 4);
-  for (const nombre of ['Duels', 'Wingman', 'Competitivo', 'Retake']) {
-    assert.equal(await bloque(vista, 'modos').getByRole('link', { name: new RegExp(nombre) }).getAttribute('href'), '#cs2/play', nombre);
+  assert.equal(await modos.count(), 3);
+  assert.match(await texto(bloque(vista, 'modos')), /Retake.*Próximamente/i);
+  for (const [nombre, modo] of Object.entries({Duels:'duelo', Wingman:'pareja', Competitivo:'equipo'})) {
+    assert.equal(await bloque(vista, 'modos').getByRole('link', { name: new RegExp(nombre) }).getAttribute('href'), '#cs2/play?modo=' + modo, nombre);
   }
 
   const directos = bloque(vista, 'directos');
@@ -177,6 +178,8 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   await page.reload();
   await listo(carrera);
   assert.match(await texto(carrera), /En curso.*2 jugadores en carrera esta semana.*Cierra en \d+ (día|h|min)/);
+  assert.match(await texto(bloque(vista, 'actividad')), /Mirage.*13–5/);
+  assert.match(await texto(bloque(vista, 'rachas')), /Kira.*1 victoria/);
   const [semana, duelos] = [carrera.locator('[data-tabla="semana"]'), carrera.locator('[data-tabla="duelos"]')];
   assert.match(await texto(semana.locator('li').nth(0)), /1.*<b>Kira<\/b>.*3 pts/);
   assert.equal(await semana.locator('li').nth(0).locator('a[data-jugador]').getAttribute('href'), '#u/' + 'a'.repeat(16));
@@ -184,7 +187,7 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   assert.match(await texto(semana.locator('li').nth(2)), /3.*Libre/);
   assert.equal(await semana.getByRole('link', { name: 'Ver tabla' }).getAttribute('href'), '#ranking?semana');
   assert.match(await texto(duelos.locator('li').nth(0)), /<b>Kira<\/b>/);
-  assert.equal(await duelos.getByRole('link', { name: 'Jugar un duelo' }).getAttribute('href'), '#cs2/play');
+  assert.equal(await duelos.getByRole('link', { name: 'Jugar un duelo' }).getAttribute('href'), '#cs2/play?modo=duelo');
   // Los siete días, y hoy con la hora.
   assert.equal(await carrera.locator('.va-ca-dias > *').count(), 7);
   assert.match(await texto(carrera.locator('.va-ca-dias [aria-current]')), /^(lun|mar|mié|jue|vie|sáb|dom) \d{2}:\d{2}$/i);

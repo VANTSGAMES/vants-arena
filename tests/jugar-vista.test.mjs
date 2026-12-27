@@ -58,6 +58,13 @@ test('Jugar con la cola de VANTS', async (t) => {
     assert.deepEqual(errores, []);
   });
 
+  await t.test('el modo elegido en Inicio abre la sala correspondiente', async (t) => {
+    const { page } = await navegador(t, e, CARLA, { ruta: '/#cs2/play?modo=pareja' });
+    const vista = await verSala(page);
+    await vista.locator('h1', { hasText: 'Pareja' }).waitFor();
+    assert.equal(await vista.getByLabel('Modo').inputValue(), 'pareja');
+  });
+
   await t.test('invitar: el enlace mete al amigo en tu sala y los dos lo ven', async (t) => {
     const a = await navegador(t, e, JHOAN);
     const vista = await verSala(a.page);
@@ -122,7 +129,7 @@ test('Jugar con la cola de VANTS', async (t) => {
     await vista.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
   });
 
-  await t.test('emparejar: los dos ven la partida, uno apunta el resultado y vuelven a la sala', async (t) => {
+  await t.test('emparejar: los dos ven la partida, uno propone y el otro confirma antes de volver a la sala', async (t) => {
     const a = await navegador(t, e, JHOAN);
     const b = await navegador(t, e, BEA);
     const vistaA = await verSala(a.page);
@@ -152,6 +159,9 @@ test('Jugar con la cola de VANTS', async (t) => {
     await partidaA.getByLabel('Rondas del equipo A').fill('13');
     await partidaA.getByLabel('Rondas del equipo B').fill('9');
     await partidaA.getByRole('button', { name: 'Guardar resultado' }).click();
+    await partidaA.getByText('Pendiente de confirmación').waitFor();
+    assert.equal(await partidaA.getByRole('button', { name: 'Confirmar resultado' }).count(), 0);
+    await partidaB.getByRole('button', { name: 'Confirmar resultado' }).click();
     await partidaA.getByText('Ganó el equipo A · 13–9').waitFor();
     // Cada jugador ve sus ascensos aunque el resultado lo haya apuntado el otro.
     const aviso = a.page.locator('.vp-aviso');

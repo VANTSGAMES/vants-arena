@@ -10378,3 +10378,39 @@ dialog.va .va-bu-campo [data-close] {
   display: inline;
   text-decoration: underline;
 }
+
+#va-page .va-in-modo[aria-disabled] { cursor:default; filter:grayscale(.65); }
+#va-page .va-jg-acuerdo { text-align:center; line-height:1.55; overflow-wrap:anywhere; }
+#va-page .va-jg-acuerdo :is(button,a,code) { margin:8px 4px; }
+#va-page .va-jg-acuerdo code { display:block; user-select:all; }
+
+/* Actividad y clasificaciones de Jugar */
+#va-page .va-competicion, #va-page .va-competicion-vacia {
+  margin:0; padding:0; overflow:hidden; list-style:none; border:1px solid var(--edge);
+  border-radius:12px; background:#101014; color:#f6f6f8; font:500 14px/1.5 Inter,sans-serif;
+}
+#va-page .va-competicion-vacia { padding:24px; color:#bbbcc5; }
+#va-page .va-competicion li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; padding:15px; }
+#va-page .va-competicion li+li { border-top:1px solid var(--edge); }
+#va-page .va-competicion span { color:#acadb6; min-width:24px; font-variant-numeric:tabular-nums; }
+#va-page .va-competicion b { overflow-wrap:anywhere; }
+#va-page .va-competicion small { color:#aaaab5; font-size:12px; font-weight:500; }
+#va-page .va-competicion strong { font-variant-numeric:tabular-nums; text-align:right; }
+#va-page .va-competicion .va-en-curso, #va-page ol.va-competicion li:first-child strong { color:#ceff45; }
+@media(max-width:760px) {
+  #va-page .va-competicion li { padding:12px; gap:8px; font-size:13px; }
+  #va-page .va-competicion small { display:block; }
+  #va-page .va-rk-tabs { flex-wrap:wrap; }
+  #va-page .va-rk-tabs button { padding:0 10px; flex-grow:1; }
+}
+
+#va-page .va-tk { padding:14px 18px; display:grid; gap:8px; font:500 14px/1.5 Inter,sans-serif; }
+#va-page .va-tk :is(a,b,strong,summary) { color:#ceff45; font-weight:700; }
+#va-page .va-tk summary { cursor:pointer; padding-block:8px; }
+#va-page .va-tk :is(small,p) { color:#bbbdc4; font-size:13px; }
+#va-page .va-tk-rejilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(41px,1fr)); gap:5px; margin:14px 0; max-height:240px; overflow:auto; }
+#va-page .va-tk-rejilla button { background:#202028; color:white; padding:0; min-height:42px; border:1px solid #42424a; border-radius:7px; cursor:pointer; }
+#va-page .va-tk-rejilla button[aria-pressed=true] { color:#111; background:#ceff45; }
+#va-page .va-tk button:disabled { opacity:.48; cursor:default; }
+#va-page .va-tk-rejilla button:disabled { text-decoration:line-through; }
+#va-page .va-tk button:focus-visible { outline:2px solid white; outline-offset:-3px; }

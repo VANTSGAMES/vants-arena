@@ -73,7 +73,7 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
 
   const pestanas = vista.getByRole('tab');
   assert.deepEqual(await pestanas.allTextContents().then((x) => x.map((s) => s.trim())), [
-    'CS2 · FACEIT', 'VALORANT', 'Día', 'Semana',
+    'CS2 · FACEIT', 'VALORANT', 'Día', 'Semana', 'Rivales', 'Rachas', 'Campeones', 'Salón de la fama',
   ]);
   assert.equal(await pestanas.first().getAttribute('aria-selected'), 'true');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking FACEIT de VANTS');
@@ -146,6 +146,14 @@ test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la 
   assert.match(datos, /Cierra en\s*\d+ (día|h|min)/i);
   assert.match(await panel.locator('aside').innerText(), /ganar, 3[\s\S]*150, 100 y 50 créditos VANTS[\s\S]*3 rivales distintos/);
   assert.equal(await panel.getByText('+150 créditos').count(), 0);
+  await vista.getByRole('tab', {name:'Rivales'}).click();
+  assert.match(await panel.innerText(), /Kira.*Runa|Runa.*Kira/is);
+  await vista.getByRole('tab', {name:'Rachas'}).click();
+  assert.match(await panel.innerText(), /1 victoria/i);
+  for (const name of ['Campeones','Salón de la fama']) {
+    await vista.getByRole('tab', {name}).click();
+    assert.match(await panel.innerText(), /sin resultados/i);
+  }
   await sembrarPremio(e);
   await page.reload();
   assert.match(await filas.filter({ hasText: '+150 créditos' }).innerText(), /Kira[\s\S]*3 partidas · 3 ganadas · \+150 créditos/);

@@ -2,6 +2,7 @@
 // referencia: pestañas, cabecera, fila de datos, tabla y panel lateral. Textos y diseño propios.
 // El día y la semana son los puntos de las partidas de Jugar.
 import { esc } from './base.js';
+import { CLASIFICACIONES, clasificacion } from './competicion.js';
 import { puntos, quedan } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 
@@ -40,12 +41,14 @@ const PESTANAS = [
     id: 'semana', texto: 'Semana', etiqueta: 'Buscador de VANTS', titulo: 'Ranking semanal',
     detalle: 'Puntos acumulados de lunes a domingo en el buscador de VANTS.',
   },
+  ...CLASIFICACIONES,
 ];
 
 const PUNTOS = [
   'Jugar suma 1 punto y ganar, 3.',
   'A igual puntos, va delante quien más ha ganado.',
-  'Una partida apuntada nada más formarse no cuenta.',
+  'Hora doble · Las victorias suman 6 puntos si la partida empieza de 18:00 a 20:00 de Venezuela.',
+  'Ambos equipos deben confirmar el resultado. Solo cuentan partidas de al menos cinco minutos.',
 ];
 const REGLAS = {
   cs2: [
@@ -190,7 +193,7 @@ function tabla(id, estado, datos) {
     return vacio(
       id,
       `Nadie ha jugado ${id === 'dia' ? 'hoy' : 'esta semana'} todavía`,
-      'Juega una partida en VANTS y apunta el resultado: la primera te pone en cabeza.',
+      'Juega una partida en VANTS y confirma el marcador con el otro equipo.',
       '<a class="va-rk-secundario" href="#cs2/play">Jugar</a>',
     );
   }
@@ -216,7 +219,7 @@ function lateral(id, conSesion, premios) {
   let tarjeta;
   if (enJugar(id) && conSesion) {
     tarjeta = `<h2>Súmate a la carrera</h2>
-      <p>Busca partida en VANTS, juégala y apunta el resultado: los puntos salen aquí enseguida.</p>
+      <p>Busca partida en VANTS, juégala y confirma el resultado con el rival.</p>
       <a class="va-rk-cta" href="#cs2/play">Jugar</a>`;
   } else if (id === 'valorant') {
     tarjeta = `<h2>¿No sales en la tabla?</h2>
@@ -247,7 +250,7 @@ export function ranking(page, usuario, signal) {
   page.innerHTML = `<section class="va-rk">
     <div class="va-rk-tabs" role="tablist" aria-label="Rankings">${PESTANAS.map(
       (p) =>
-        `<button type="button" role="tab" id="va-rk-tab-${p.id}" aria-controls="va-rk-panel" aria-selected="${p.id === actual}" tabindex="${p.id === actual ? 0 : -1}">${trazo(ICONOS[p.id])}<span>${p.texto}</span></button>`,
+        `<button type="button" role="tab" id="va-rk-tab-${p.id}" aria-controls="va-rk-panel" aria-selected="${p.id === actual}" tabindex="${p.id === actual ? 0 : -1}">${trazo(ICONOS[p.dibujo ?? p.id])}<span>${p.texto}</span></button>`,
     ).join('')}</div>
     <div class="va-rk-panel" id="va-rk-panel" role="tabpanel" aria-labelledby="va-rk-tab-${actual}"></div>
   </section>`;
@@ -257,17 +260,19 @@ export function ranking(page, usuario, signal) {
   function pintar() {
     const p = PESTANAS.find((x) => x.id === actual);
     const fuente = fuenteDe(actual, datos);
+    const especial = p.dibujo && estado === 'listo' && datos?.carrera;
+    const contenido = especial ? clasificacion(actual, datos.carrera[actual]) : tabla(actual, estado, datos);
     // div y no header: la demo fija todos los header arriba al desplazar.
     panel.innerHTML = `<div class="va-rk-cabecera">
         <span class="va-rk-icono">${trazo(ICONOS[actual === 'dia' || actual === 'semana' ? actual : 'trofeo'])}</span>
-        <p class="va-rk-etiqueta">${p.etiqueta}</p>
+        <p class="va-rk-etiqueta">${p.etiqueta ?? 'Competición VANTS'}</p>
         <h1>${p.titulo}</h1><i class="va-rk-raya" aria-hidden="true"></i>
         <p>${p.detalle}</p>
       </div>
       ${estado === 'listo' && fuente ? filaDatos(actual, fuente) : ''}
       <div class="va-rk-cuerpo">
-        <div class="va-rk-tabla" aria-busy="${estado === 'cargando'}">${tabla(actual, estado, datos)}</div>
-        ${lateral(actual, !!usuario.conSesion, datos?.carrera?.premios)}
+        <div class="va-rk-tabla" aria-busy="${estado === 'cargando'}">${contenido}</div>
+        ${lateral(p.dibujo ? 'dia' : actual, !!usuario.conSesion, datos?.carrera?.premios)}
       </div>`;
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     // Si una foto no carga se ve la inicial del jugador.

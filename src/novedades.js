@@ -9,10 +9,35 @@
 // GET /api/arena/novedades/<slug> — un anuncio entero (/api/articles/<slug>), sin el autor.
 // No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
 import { json } from "./http.js";
+import { MARCA } from "./tickets.js";
 import { leerEventos } from "./recompensas.js";
 import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
+  {
+    id: "mejora-partidas-acuerdo",
+    fecha: "2026-12-27T05:17:00Z",
+    titulo: "Tu modo de CS2 y un resultado entre dos equipos",
+    resumen: "Elige 1v1, 2v2 o 5v5 en Inicio. La cola busca rivales de nivel parecido. Al terminar, un equipo propone el resultado y el otro lo confirma o lo impugna.",
+    enlace: "#cs2/play",
+    arte: "duo",
+  },
+  {
+    id: "mejora-rachas-rivales",
+    fecha: "2026-12-27T05:16:00Z",
+    titulo: "Rivales, rachas y campeones en el ranking",
+    resumen: "Consulta las partidas recientes en Inicio y el salón de la fama en Ranking. Si la partida empieza entre las 18:00 y las 20:00 de Venezuela, la victoria vale 6 puntos.",
+    enlace: "#ranking?rachas",
+    arte: "crown",
+  },
+  {
+    id: "mejora-tickets",
+    fecha: "2026-12-27T05:15:00Z",
+    titulo: "Elige tu número en los sorteos con tickets",
+    resumen: "En los sorteos que habiliten tickets podrás reservar un número gratis por cuenta. Cuando termine el plazo, consulta el número ganador en Historial.",
+    enlace: "#recompensas",
+    arte: "store",
+  },
   {
     id: "mejora-logros-perfil",
     fecha: "2026-12-27T04:37:00Z",
@@ -460,7 +485,7 @@ async function leerEventosNuevos(env) {
         id: "evento-" + id,
         tipo: "evento",
         titulo,
-        resumen: texto(e.descripcion, 240),
+        resumen: texto(e.descripcion, 240)?.replace(MARCA, "") || null,
         fecha: cuando,
         lugar: texto(e.lugar, 80),
         enlace,

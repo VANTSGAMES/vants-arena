@@ -34,10 +34,10 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`,
    `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos), junto con la carrera del día y de la semana
-   (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar, de lunes a domingo con la hora de
+   (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar (6 si empieza de 18 a 20 h de Venezuela), de lunes a domingo con la hora de
    Venezuela. La semana da créditos VANTS (`PREMIOS`: 150, 100 y 50; que sean créditos lo decidió el propietario, las
    cantidades son una propuesta) a los tres primeros
-   con tres rivales distintos (`RIVALES`; el resultado lo apunta un solo jugador). Al cerrar la semana, la primera visita al
+   con tres rivales distintos (`RIVALES`; un equipo propone el marcador y el rival debe confirmarlo). Al cerrar la semana, la primera visita al
    ranking pide el abono a `vants-integraciones` (`https://interno/premios/carrera`, solo por Service Binding), que paga cada
    puesto una sola vez; lo pagado queda en `arena_carrera_pagos`. Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` de `vants-integraciones` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
@@ -58,7 +58,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
    que llegó a producción.
    Jugar tiene su propia cola (`src/jugar.js`): `GET /api/arena/jugar` (tu sala, la cola y tu partida) y
-   `POST /api/arena/jugar/<acción>` (`sala`, `unirse`, `salir`, `buscar`, `cancelar`, `resultado`, `lobby`), siempre
+   `POST /api/arena/jugar/<acción>` (`sala`, `unirse`, `salir`, `buscar`, `cancelar`, `resultado`, `confirmar`, `disputar`, `lobby`), siempre
    con la sesión en `Authorization`. Guarda salas, partidas y resultados en D1 (`arena_salas`, `arena_sala_miembros`,
    `arena_partidas`, `arena_partida_jugadores`; el propio código crea las tablas si no existen) y nunca devuelve el
    `sub` de nadie. La cola antigua de `vants-functions` (`/fn/mm`) no se usa: solo admite jugadores con fila en
@@ -74,6 +74,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `vants-functions` (`/fn/linker`). Al vincular se comprueba que la página es la oficial del proveedor, y la vuelta es a
    `/es/settings/connections` o `/perfil/cuentas`, que abren Conexiones con el resultado (`?linked=` o `?linkerr=`).
    YouTube vuelve a `/youtube`, que también usa VANTS PC: si se empezó en la web, esa página devuelve a Conexiones.
+   Tickets (`src/tickets.js`): sorteos gratuitos con números, activados por evento. Ver `docs/competicion.md`.
    Canje (`src/canje.js`): `POST /api/arena/canje/codigo`. El PASE S4 se retiró por decisión del propietario: ni se vende ni se
    canjea por créditos, y no debe volver a la web (`vants-integraciones` y `vants-functions` aún lo conocen). Lo que no puede ser un código se para aquí, porque en
    `vants-integraciones` cada fallo gasta uno de los intentos de esa hora.
@@ -272,8 +273,7 @@ Pendiente:
     Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
-    y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y el
-    resultado. La vista se actualiza sola cada 3 s.
+    y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y un marcador que debe confirmar el rival. La vista se actualiza sola cada 3 s.
     Falta: la dirección en la barra sin `#`, reescribir títulos que
     coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
     cuenta de Steam conectada a overskill).

@@ -249,3 +249,17 @@ test('en el móvil las tarjetas caben sin desplazarse de lado', async (t) => {
   assert.ok(await vista.getByRole('tab', { name: 'Historial' }).isVisible());
   assert.deepEqual(errores, []);
 });
+
+test('en móvil se elige un número libre y se conserva al volver a Recompensas', async t => {
+  const {page, vista, datos, errores} = await preparar(t,{sesion:true,movil:true});
+  Object.assign(datos.eventos[0], {descripcion:'[tickets:20] Un ticket por cuenta',empieza:'2026-01-01T00:00:00Z',termina:'2035-01-01T00:00:00Z'});
+  await page.reload();
+  await vista.getByText('Elegir número',{exact:true}).click();
+  await vista.getByRole('button',{name:'Número 7',exact:true}).click();
+  await vista.getByRole('button',{name:'Reservar el 7'}).click();
+  await vista.getByText('Tu número es el 7',{exact:true}).waitFor();
+  await page.reload();
+  await vista.getByText('Tu número es el 7',{exact:true}).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(errores,[]);
+});

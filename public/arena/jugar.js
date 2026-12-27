@@ -25,6 +25,7 @@ const ERRORES = {
   solo_lider: 'Solo el líder de la sala puede hacerlo.',
   sala_grande: 'Sois demasiados para ese modo.',
   resultado_invalido: 'Revisa el resultado: rondas de 0 a 99 y no 0–0.',
+  propuesta_invalida: 'El marcador ha cambiado o tu equipo ya lo propuso. Revisa la partida.',
   ya_reportada: 'Otro jugador ya apuntó el resultado.',
   sin_partida: 'Esa partida ya no está abierta.',
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.',
@@ -115,7 +116,7 @@ export function jugar(page, usuario, signal) {
       ? '<p>Aún no hay jugadores suficientes para formar los dos equipos. Invita a un amigo o sigue esperando.</p>'
       : '';
     return `<p class="va-jg-buscando"><span class="va-jg-giro" aria-hidden="true"></span><strong>Buscando partida</strong> <span data-reloj>${transcurrido(sala.buscandoDesde)}</span></p>
-<p>${n} ${n === 1 ? 'jugador buscando' : 'jugadores buscando'} ${MODOS[sala.modo][0]} en ${REGIONES[sala.region]}</p>${pocos}`;
+<p>${n} ${n === 1 ? 'jugador buscando' : 'jugadores buscando'} ${MODOS[sala.modo][0]} en ${REGIONES[sala.region]}</p>${pocos}<p class="va-jg-nota">Buscamos un nivel parecido. El margen aumenta durante los primeros tres minutos.</p>`;
   }
 
   function cabeza(sala) {
@@ -157,7 +158,7 @@ export function jugar(page, usuario, signal) {
 
   function vistaPartida(d) {
     const p = d.partida;
-    const titulo = { en_juego: 'Partida encontrada', terminada: 'Partida terminada' }[p.estado] || 'Partida sin resultado';
+    const titulo = { en_juego: 'Partida encontrada', pendiente: 'Pendiente de confirmación', disputa: 'Resultado en disputa', terminada: 'Partida terminada' }[p.estado] || 'Partida sin resultado';
     const equipo = (n, jugadores) => `<div class="va-jg-equipo" data-equipo="${n}"${p.tuEquipo === n ? ' data-tuyo' : ''}>
   <h3>Equipo ${n === 1 ? 'A' : 'B'}</h3>
   <ul>${jugadores.map((j) => `<li><span class="va-jg-mini"><img alt="" src="${foto(j.foto)}"></span><b>${esc(j.nick)}</b>${j.tu ? '<small>Tú</small>' : ''}</li>`).join('')}</ul>
@@ -167,7 +168,7 @@ export function jugar(page, usuario, signal) {
       cierre = `<ol class="va-jg-pasos">
   <li>Quedad en el <a href="${DISCORD}" target="_blank" rel="noopener noreferrer">Discord de VANTS</a> para jugar juntos.</li>
   <li>El primer jugador del equipo A crea una partida privada de CS2 en ${esc(p.mapa)} e invita a los demás.</li>
-  <li>Al acabar, cualquiera de los jugadores apunta aquí el resultado.</li>
+  <li>Al acabar, un jugador propone el marcador y el equipo contrario lo confirma.</li>
 </ol>
 <form class="va-jg-resultado">
   <label><span>Rondas del equipo A</span><input type="number" name="a" min="0" max="99" step="1" inputmode="numeric" required></label>
@@ -177,11 +178,24 @@ export function jugar(page, usuario, signal) {
 </form>
 <p class="va-jg-error" role="alert" hidden></p>
 <button type="button" class="va-jg-enlace" data-accion="lobby">Salir de la partida</button>`;
+    } else if (p.estado === 'pendiente' || p.estado === 'disputa') {
+      cierre = `<div class="va-jg-acuerdo" role="status">
+        ${p.estado === 'disputa' ? `<p>El marcador se impugnó. Esta partida no puntúa. Si necesitas ayuda, copia la referencia y envíala a Soporte.</p>
+          <code>${esc(p.id)}</code><a class="va-btn" href="#soporte?disputa">Abrir soporte</a>` :
+          `<p class="va-jg-final">Equipo A · ${p.resultado.a}–${p.resultado.b} · Equipo B</p>
+          ${p.puedeConfirmar ? `<p>El otro equipo propone este marcador. Si lo impugnas, la partida quedará sin puntos.</p>
+            <button type="button" class="va-btn va-accent" data-accion="confirmar">Confirmar resultado</button>
+            <button type="button" class="va-btn" data-accion="disputar">Impugnar resultado</button>` :
+            '<p>Tu equipo envió el marcador. Falta que lo confirme un rival.</p>'}
+          <p>El plazo vence cuatro horas después de formar la partida.</p>`}
+        </div>
+        <p class="va-jg-error" role="alert" hidden></p>
+        <button type="button" class="va-jg-enlace" data-accion="lobby">Volver a la sala</button>`;
     } else {
       const r = p.resultado;
       const final = r
         ? `${r.a > r.b ? 'Ganó el equipo A' : r.b > r.a ? 'Ganó el equipo B' : 'Empate'} · ${r.a}–${r.b}`
-        : 'Nadie apuntó el resultado en 4 horas.';
+        : 'El resultado no se confirmó en 4 horas.';
       cierre = `<p class="va-jg-final">${final}</p>
 <p class="va-jg-error" role="alert" hidden></p>
 <button type="button" class="va-btn va-accent" data-accion="lobby">Volver a la sala</button>`;
@@ -202,7 +216,7 @@ export function jugar(page, usuario, signal) {
     if (nueva === firma) return;
     firma = nueva;
     const p = d.partida;
-    if (p?.estado === 'terminada' && anterior?.estado === 'en_juego' && anterior.creada === p.creada) {
+    if (p?.estado === 'terminada' && ['en_juego', 'pendiente'].includes(anterior?.estado) && anterior.id === p.id) {
       // Una sola lectura al cerrar la partida, también si el resultado lo apuntó otro jugador.
       olvidarFicha();
       seguirMia(null, ficha => registrar(ficha, p), signal).catch(() => {}); // se recupera al abrir el perfil
@@ -224,7 +238,9 @@ export function jugar(page, usuario, signal) {
 
   async function cargar() {
     try {
-      pintar(await pedir());
+      const previa = datos;
+      const actual = await pedir();
+      if (!signal.aborted && !ocupado && previa === datos) pintar(actual);
     } catch (e) {
       if (!datos) fallo(e);
     }
@@ -305,7 +321,9 @@ export function jugar(page, usuario, signal) {
   raiz.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    if (b.dataset.accion) hacer(b.dataset.accion);
+    if (['confirmar','disputar'].includes(b.dataset.accion)) {
+      hacer(b.dataset.accion, { partida: datos.partida.id, ...datos.partida.resultado });
+    } else if (b.dataset.accion) hacer(b.dataset.accion);
     else if (b.hasAttribute('data-invitar')) invitar();
     else if (b.hasAttribute('data-codigo')) unirseConCodigo();
     else if (b.hasAttribute('data-region')) region();
@@ -322,7 +340,7 @@ export function jugar(page, usuario, signal) {
     e.preventDefault();
     const a = Number(e.target.a.value);
     const b = Number(e.target.b.value);
-    hacer('resultado', { a, b });
+    hacer('resultado', { a, b, partida: datos.partida.id });
   });
 
   // La vista se mantiene al día: invitados que entran, la cola y la partida.
@@ -349,5 +367,15 @@ export function jugar(page, usuario, signal) {
         await cargar();
         avisar(mensaje(e.codigo));
       });
-  } else cargar();
+  } else {
+    const modo = new URLSearchParams(location.hash.split('?')[1]).get('modo');
+    if (Object.hasOwn(MODOS, modo)) {
+      history.replaceState(null, '', location.pathname + location.search + '#cs2/play');
+      pedir('sala', { modo }).then(pintar).catch(async e => {
+        if (signal.aborted) return;
+        await cargar();
+        avisar(mensaje(e.codigo));
+      });
+    } else cargar();
+  }
 }

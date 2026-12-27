@@ -56,8 +56,8 @@ export function carrera({ desde, hasta, total, jugadores, duelos }, premios) {
       ${dias(desde)}
     </div>
     <div class="va-ca-tablas">
-      ${tabla('semana', 'datos', 'Todas las partidas', `Jugar suma 1 punto y ganar, 3. El lunes, los tres primeros con ${premios.rivales} rivales distintos ganan ${uno}, ${dos} y ${tres} créditos VANTS.`, jugadores, `<span>A igual puntos, quien más ha ganado</span>${ir('#ranking?semana', 'Ver tabla')}`, premios.creditos)}
-      ${tabla('duelos', 'medalla', 'Solo duelos', 'Los mismos puntos, contando solo los 1v1.', duelos, ir('#cs2/play', 'Jugar un duelo'))}
+      ${tabla('semana', 'datos', 'Todas las partidas', `Jugar suma 1 punto y ganar, 3. Si empiezas entre las 18:00 y las 20:00 de Venezuela, ganar suma 6. El lunes, los tres primeros con ${premios.rivales} rivales distintos ganan ${uno}, ${dos} y ${tres} créditos VANTS.`, jugadores, `<span>A igual puntos, quien más ha ganado</span>${ir('#ranking?semana', 'Ver tabla')}`, premios.creditos)}
+      ${tabla('duelos', 'medalla', 'Solo duelos', 'Los mismos puntos, contando solo los 1v1.', duelos, ir('#cs2/play?modo=duelo', 'Jugar un duelo'))}
     </div>
   </div>`;
 }
