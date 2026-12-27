@@ -123,7 +123,7 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   assert.match(textos[2], /Gana un partido[\s\S]*\+5/);
   assert.match(textos[3], /Llega a la final[\s\S]*\+10/);
   assert.match(textos[4], /Gana el torneo[\s\S]*\+20/);
-  assert.match(textos[5], /Carrera de la semana[\s\S]*\+150[\s\S]*\+100 y \+50[\s\S]*3 rivales distintos/);
+  assert.match(textos[5], /Carrera de la semana[\s\S]*\+15[\s\S]*\+10 y \+5[\s\S]*3 rivales distintos/);
   assert.match(textos[6], /Edita tus clips[\s\S]*10/);
   assert.doesNotMatch(textos.join(' '), /bono diario|inscribe a tu equipo/i);
   assert.equal(await tarjetas(ganar).nth(3).getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');

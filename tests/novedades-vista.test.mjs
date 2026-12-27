@@ -117,7 +117,7 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
 
   // Mejoras de la web: llevan a su sección. La fecha sale solo en la primera de cada día.
   const premios = item(panel, 'Recompensas con tus créditos de verdad');
-  assert.match(await premios.innerText(), /Mejora[\s\S]*bono diario/i);
+  assert.match(await premios.innerText(), /Mejora[\s\S]*partidas y los torneos/i);
   assert.equal(await premios.getByRole('link', { name: 'Recompensas con tus créditos de verdad' }).getAttribute('href'), '#recompensas');
   assert.equal((await premios.locator('.va-nv-dia').innerText()).trim(), '', 'el mismo día ya tiene su fecha más arriba');
   const dias = (await textos(panel.locator('.va-nv-dia b')));

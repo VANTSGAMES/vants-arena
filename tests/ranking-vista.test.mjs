@@ -169,8 +169,8 @@ test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la 
   const datos = await panel.locator('dl.va-rk-datos').innerText();
   assert.match(datos, /2 jugadores/);
   assert.match(datos, /Cierra en\s*\d+ (día|h|min)/i);
-  assert.match(await panel.locator('aside').innerText(), /ganar, 3[\s\S]*150, 100 y 50 créditos VANTS[\s\S]*3 rivales distintos/);
-  assert.equal(await panel.getByText('+150 créditos').count(), 0);
+  assert.match(await panel.locator('aside').innerText(), /ganar, 3[\s\S]*15, 10 y 5 créditos VANTS[\s\S]*3 rivales distintos/);
+  assert.equal(await panel.getByText('+15 créditos').count(), 0);
   await vista.getByRole('tab', {name:'Rivales'}).click();
   assert.match(await panel.innerText(), /Kira.*Runa|Runa.*Kira/is);
   await vista.getByRole('tab', {name:'Rachas'}).click();
@@ -181,7 +181,7 @@ test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la 
   }
   await sembrarPremio(e);
   await page.reload();
-  assert.match(await filas.filter({ hasText: '+150 créditos' }).innerText(), /Kira[\s\S]*3 partidas · 3 ganadas · \+150 créditos/);
+  assert.match(await filas.filter({ hasText: '+15 créditos' }).innerText(), /Kira[\s\S]*3 partidas · 3 ganadas · \+15 créditos/);
   await vista.getByRole('tab', { name: 'Día' }).click();
   assert.doesNotMatch(await panel.innerText(), /créditos/, 'el día no da premios');
   assert.deepEqual(errores, []);

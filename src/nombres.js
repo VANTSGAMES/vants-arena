@@ -8,8 +8,7 @@
 import { sha16 } from "./huella.js";
 
 const DUENO = "a8a8e1459d18d86b";
-export const pidDueno = (env) => env.DUENO ?? DUENO;
-export const esDueno = (env, pid) => pid === pidDueno(env);
+export const esDueno = (env, pid) => pid === (env.DUENO ?? DUENO);
 
 // Lo que se lee al ver un nombre: FE1SS, Feiss y fe_1ss son lo mismo.
 const COMO = { 0: "o", 1: "i", l: "i", 3: "e", 4: "a", 5: "s", $: "s" };

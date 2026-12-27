@@ -96,14 +96,14 @@ test('las dos cuentas de una persona suman juntas', async (t) => {
 test('cobran los tres primeros que se han enfrentado a tres rivales distintos', async (t) => {
   const { partida, leer } = await preparar(t);
   const { carrera, hoy } = await leer().then(({ c }) => ({ carrera: c, hoy: Date.parse(c.dia.desde) }));
-  assert.deepEqual(carrera.premios, { creditos: [150, 100, 50], rivales: 3 });
+  assert.deepEqual(carrera.premios, { creditos: [15, 10, 5], rivales: 3 });
   // 1 gana cinco veces, siempre al mismo; 2 gana a tres distintos; 3 pierde con tres distintos.
   for (let i = 0; i < 5; i++) await partida({ a: ['steam|1'], b: ['steam|9'], fin: hoy });
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|2'], b: ['steam|' + rival], fin: hoy });
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|3'], b: ['steam|' + rival], puntos: [1, 13], fin: hoy });
   const { c } = await leer();
-  assert.deepEqual(c.semana.jugadores.slice(0, 2).map((j) => [j.nombre, j.puntos, j.premio, j.faltan]), [['Nick 1', 15, undefined, 2], ['Nick 2', 9, 150, undefined]]);
-  assert.deepEqual(c.semana.jugadores.filter((j) => j.premio).map((j) => [j.nombre, j.premio]), [['Nick 2', 150], ['Nick 3', 100]]);
+  assert.deepEqual(c.semana.jugadores.slice(0, 2).map((j) => [j.nombre, j.puntos, j.premio, j.faltan]), [['Nick 1', 15, undefined, 2], ['Nick 2', 9, 15, undefined]]);
+  assert.deepEqual(c.semana.jugadores.filter((j) => j.premio).map((j) => [j.nombre, j.premio]), [['Nick 2', 15], ['Nick 3', 10]]);
   assert.ok([...c.dia.jugadores, ...c.semana.duelos].every((j) => !('premio' in j || 'faltan' in j)), 'solo se premia la semana entera');
 });
 
@@ -141,7 +141,7 @@ test('al cerrar la semana se piden los premios una vez, y si el servicio falla s
 
   assert.deepEqual(await visita(lunes - 1000), [], 'la semana sigue abierta, y las de antes de haber premios no se pagan');
   estado = 502;
-  const pedido = ['POST', '/premios/carrera', { semana: '2026-12-21', ganadores: [{ sub: 'steam|2', creditos: 150 }, { sub: 'steam|3', creditos: 100 }] }];
+  const pedido = ['POST', '/premios/carrera', { semana: '2026-12-21', ganadores: [{ sub: 'steam|2', creditos: 15 }, { sub: 'steam|3', creditos: 10 }] }];
   assert.deepEqual(await visita(lunes), [pedido]);
   estado = 200;
   assert.deepEqual(await visita(lunes + 1000), [pedido]);

@@ -194,7 +194,7 @@ const TABLA = [
   ['constancia', 'Constancia', 'Días, semanas y años en VANTS.', 'calendario', [
     ['dia-tras-dia', 'Día tras día', 'Juega en días distintos.', 'dias', '7C 30R 100E 365L', 'calendario'],
     ['cada-semana', 'Cada semana', 'Juega varias semanas seguidas.', 'semanas', '4R 12E 26L', 'semanas'],
-    ['fichar', 'Fichar', 'Recoge el bono diario varios días seguidos.', 'bono', '3C 7R 30E 100L', 'moneda'],
+    ['fichar', 'En el cuadro', 'Gana eliminatorias en torneos de VANTS.', 'eliminatorias', '3C 7R 30E 100L', 'moneda'],
     ['cumple', 'Velas en la tarta', 'Cumple años en VANTS.', 'anios', '1R 2E 3L', 'tarta'],
     ['temporadas', 'Temporada a temporada', 'Juega en varias temporadas.', null, '2R 3E 5L', 'hoja'],
   ]],
@@ -229,7 +229,7 @@ const TABLA = [
   ]],
   ['grabadas', 'Jugadas grabadas', 'Los vídeos que subes a VANTS.', 'claqueta', [
     ['en-el-archivo', 'En el archivo', 'Sube jugadas a VANTS.', 'clips', '1C 10R 50E', 'claqueta'],
-    ['con-premio', 'Jugada con premio', 'Gana créditos con tus jugadas.', 'clipsPremiados', '1C 10R', 'moneda'],
+    ['con-premio', 'Jugada con premio', 'Recibe créditos por partidas confirmadas.', 'partidasPremiadas', '1C 10R', 'moneda'],
     ['elegida', 'Elegida', 'Consigue que VANTS destaque una jugada tuya.', null, '1E', 'estrella'],
     ['canal-vants', 'En el canal de VANTS', 'Consigue que VANTS publique una jugada tuya.', null, '1E 5E 25L', 'pantalla'],
     ['camara-mapas', 'Una cámara por mapa', 'Graba jugadas en mapas distintos.', null, '3R 6E', 'camara'],

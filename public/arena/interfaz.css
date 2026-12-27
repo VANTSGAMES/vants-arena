@@ -10467,3 +10467,10 @@ dialog.va .va-bu-campo [data-close] {
 #va-page [data-aviso-copas]:not(:empty), #va-page .va-copa-dialogo [role="alert"] { color:#ffcb85; margin:8px 0; font-size:14px }
 #va-page .va-copa-dialogo button:disabled { opacity:.5; cursor:not-allowed }
 #va-page .va-tn-panel .va-rk-vacio[hidden] { display:none }
+#va-page .va-copa-dialogo :is(select,input), #va-page .va-copa-dialogo button, #va-page [data-copas] button { margin:0 }
+#va-page .va-copa-dialogo :is(select,input) { width:100%; box-sizing:border-box }
+#va-page .va-copa-dialogo footer { margin-top:8px }
+#va-page .va-copa-dialogo [role="alert"]:empty { display:none }
+#va-page [data-crear-copa] { display:inline-flex; align-items:center; justify-content:center; cursor:pointer }
+#va-page [data-copas] { overflow-wrap:anywhere }
+#va-page [data-copas] button { max-width:100%; height:auto; min-height:40px; padding-block:6px }

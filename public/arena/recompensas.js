@@ -246,8 +246,8 @@ export function recompensas(page, usuario, signal) {
         const accion =
           tipo === 'Partidas' ? enlace('#cs2/play?modo=duelo', 'Jugar') : enlace('#torneos', 'Ver torneos');
         return boleto({
-          arte, cinta: `+${entero(p.creditos)} créditos`, tipo, nombre, linea: 'Se abona solo',
-          cifra: `+${entero(p.creditos)}`, unidad: 'créditos', etiqueta: 'Cuándo', valor: cuando,
+          arte, cinta: `+${entero(p.creditos)} ${p.creditos === 1 ? 'crédito' : 'créditos'}`, tipo, nombre, linea: 'Se abona solo',
+          cifra: `+${entero(p.creditos)}`, unidad: p.creditos === 1 ? 'crédito' : 'créditos', etiqueta: 'Cuándo', valor: cuando,
           nota: tipo === 'Partidas' ? `Primeras ${entero(partidasDia)} al día` : detalle, accion,
         });
       });
@@ -264,7 +264,7 @@ export function recompensas(page, usuario, signal) {
     }));
     const canjes = [
       boleto({
-        arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Insignia de evento',
+        arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Premio de evento',
         cifra: 'VANTS', unidad: 'XXXX-XXXX', etiqueta: 'Uso', valor: 'Una vez por cuenta',
         accion: conSesion ? boton('data-canje="codigo"', 'Canjear código') : enlace(entrarYVolver('recompensas?codigo'), 'Entra para canjear'),
       }),
@@ -272,7 +272,7 @@ export function recompensas(page, usuario, signal) {
     return `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
       <div class="va-rc-seccion">${titulo('moneda', 'Gana créditos', 'En Duels, otros modos y copas de la comunidad cuentan las primeras cinco partidas de al menos 5 minutos con resultado confirmado por ambos lados. Los torneos oficiales tienen premios propios.')}
         <ul class="va-rc-lista">${ganar.join('')}</ul></div>
-      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS se dan en sorteos, eventos y avisos, y desbloquean insignias.')}
+      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS de sorteos y eventos desbloquean premios de la comunidad.')}
         <ul class="va-rc-lista">${canjes.join('')}</ul>
         <p class="va-rc-aviso" data-aviso="canje" role="status" aria-live="polite"></p></div>`;
   }
@@ -284,7 +284,7 @@ export function recompensas(page, usuario, signal) {
     return `<div class="va-rc-seccion">${titulo('moneda', 'Tus créditos', 'Tu saldo cambia cuando ganas o gastas créditos.')}
         <div class="va-rc-resumen" aria-busy="true"><p class="va-tn-nota">Cargando…</p></div>
         <p class="va-rc-aviso" role="status" aria-live="polite"></p></div>
-      <div class="va-rc-seccion">${titulo('trofeo', 'Torneos en juego', 'Mientras sigas en el torneo sumas créditos por cada partido ganado, por llegar a la final y por ganarla.')}
+      <div class="va-rc-seccion">${titulo('trofeo', 'Torneos en juego', 'En torneos oficiales, los premios por partido y por llegar a la final se abonan a la cuenta que inscribió al equipo.')}
         <ul class="va-tn-filas" data-lista="torneos" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>`;
   }
 

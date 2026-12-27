@@ -125,10 +125,11 @@ test('copas de la comunidad con cupo real, privacidad y resultados bilaterales',
   const e = await crearEntorno();
   t.after(() => e.dispose());
   const llamadas = [];
+  let pro = false;
   const original = e.int.fetch;
   e.int.fetch = async req => {
     const ruta = new URL(req.url).pathname;
-    if (ruta === '/membresia') return Response.json({ ok: true, activo: false });
+    if (ruta === '/membresia') return Response.json({ ok: true, activo: pro, plan: 'pro' });
     if (ruta === '/premios/partida') {
       llamadas.push(await req.json());
       return Response.json({ ok: true });
@@ -170,4 +171,10 @@ test('copas de la comunidad con cupo real, privacidad y resultados bilaterales',
   assert.equal((await b('confirmar', partido)).status, 409);
   assert.equal((await lista())[0].campeon, partido.ganador);
   assert.equal(llamadas.length, 0, 'en menos de cinco minutos no se cobra');
+  pro = true;
+  for (let i = 0; i < 7; i++) assert.equal((await a('crear', { ...datos, plazas: 32 })).status, 200);
+  assert.equal((await a('crear', datos)).status, 409);
+  pro = false;
+  const dobles = await Promise.all([c('crear', datos), c('crear', datos)]);
+  assert.deepEqual(dobles.map(d => d.status).sort(), [200,409]);
 });

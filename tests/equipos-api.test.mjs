@@ -57,6 +57,7 @@ function servicios() {
     },
     int(request) {
       s.registrar(request);
+      if (new URL(request.url).pathname === '/roster-oficial') return Response.json({ ok: true, jugadores: s.oficial ?? [] });
       const slug = new URL(request.url).pathname.match(/^\/equipos\/([^/]+)$/)?.[1];
       if (!slug || s.fallos.has('miembros:' + slug)) return new Response('caído', { status: 502 });
       return Response.json(s.miembros[slug] ?? { ok: true, vants: false, miembros: [] });
@@ -106,7 +107,7 @@ test('los equipos llegan con su plantilla y los jugadores, solo con lo que se pi
   assert.doesNotMatch(JSON.stringify(datos), /fosst-valorant|vants-feiss|Panama|privado|is_demo|Demo|int\.vants\.cc/);
   assert.deepEqual(s.llamadas.sort(), [
     'GET https://int.vants.cc/equipos/meta-sports  ',
-    'GET https://int.vants.cc/equipos/vants  ',
+    'GET https://int.vants.cc/roster-oficial  ',
     'GET https://vants.cc/api/teams  ',
     'GET https://vants.cc/api/teams/meta-sports  ',
     'GET https://vants.cc/api/teams/vants  ',
@@ -188,15 +189,20 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
 });
 test('la plaza de dirección de VANTS abre la ficha del dueño y usa la foto actual', async t => {
   const pid = 'ba1234567890abcd';
-  const { e, s } = await entorno(t, { dueno: pid });
+  const { e, s } = await entorno(t);
   const leer = async () => (await (await fetch(e.url + '/api/arena/equipos')).json());
-  s.plantillas.vants[0].nombre = 'FE1SS';
+  s.oficial = [
+    { nombre: 'FEISS', cuenta: 'FE1SS', rol: 'CEO', pid, avatar: 'https://vants.cc/antigua.png', faceit: { nivel: 1, elo: 234 } },
+    { nombre: 'Coach', cuenta: 'xazzyN', rol: 'Coach', pid: 'ca1234567890abcd', avatar: 'https://vants.cc/coach.png' },
+  ];
   s.plantillas['meta-sports'].push(jugador({ nombre: 'FE1SS', slug: 'vants-feiss', rol: 'CEO' }));
   await leer();
   await e.db.prepare("INSERT INTO arena_fichas(pid,nick,alias,foto,creada,actualizada) VALUES (?,'FE1SS','fe1ss','https://vants.cc/foto.png','hoy','hoy')").bind(pid).run();
   const d = await leer();
   const jefe = d.equipos.find(e => e.slug === 'vants').plantilla[0];
   assert.equal(jefe.pid, pid);
+  assert.equal(jefe.nombre, 'FE1SS');
+  assert.equal(d.equipos.find(e => e.slug === 'vants').plantilla[1].pid, 'ca1234567890abcd');
   assert.equal(jefe.avatar, 'https://vants.cc/foto.png');
   assert.equal(d.jugadores.find(j => j.equipo === 'VTS' && j.rol === 'CEO').pid, pid);
   assert.equal(d.equipos.find(e => e.slug === 'meta-sports').plantilla[1].pid, undefined);

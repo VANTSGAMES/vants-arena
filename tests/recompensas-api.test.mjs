@@ -26,7 +26,7 @@ const REGLAS = {
   ],
   partidasDia: 5,
   editarClip: 10,
-  carrera: { creditos: [150, 100, 50], rivales: 3 },
+  carrera: { creditos: [15, 10, 5], rivales: 3 },
 };
 
 function servicio() {
@@ -141,14 +141,14 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
   }
 });
 
-test('en producción el bono diario llega a integraciones con la sesión y solo por POST', async (t) => {
+test('en producción el cobro del editor llega a integraciones con la sesión y solo por POST', async (t) => {
   const { e, s } = await entorno(t, { web: true });
-  const r = await e.mf.dispatchFetch('https://arena.vants.cc/int/creditos/bono', {
+  const r = await e.mf.dispatchFetch('https://arena.vants.cc/int/creditos/editar', {
     method: 'POST',
     headers: { Authorization: 'Bearer prueba', Accept: 'application/json' },
   });
   assert.equal(r.status, 404); // el falso solo conoce /eventos: lo que importa es que la petición le llegó
-  assert.deepEqual(s.llamadas, ['POST https://int.vants.cc/creditos/bono  Bearer prueba']);
+  assert.deepEqual(s.llamadas, ['POST https://int.vants.cc/creditos/editar  Bearer prueba']);
 });
 
 test('tickets gratuitos: un número por cuenta, sin duplicados ni cambios al cerrar', async t => {

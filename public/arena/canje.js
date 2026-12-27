@@ -7,6 +7,7 @@ const entero = (n) => Math.round(n).toLocaleString('es-ES');
 const mensaje = mensajes({
   codigo_invalido: 'Escribe el código entero, como VANTS-AB12-CD34.',
   codigo_no_existe: 'Ese código no existe. Revisa que esté bien escrito.',
+  codigo_retirado: 'Los códigos de créditos se han retirado. Puedes ganar créditos jugando.',
   codigo_caducado: 'Ese código ha caducado.',
   codigo_agotado: 'Ese código ya se ha usado todas las veces que se podía.',
   ya_canjeado: 'Ya has canjeado este código con tu cuenta.',
@@ -30,7 +31,7 @@ export function canje({ avisar, alCambiar }) {
       hacer: async (campos) => {
         const { creditos } = await pedirArena('canje/codigo', { cuerpo: { codigo: campos.codigo } });
         if (creditos) alCambiar();
-        avisar(creditos ? `Código canjeado: +${entero(creditos)} créditos.` : 'Código canjeado. No daba créditos.');
+        avisar(creditos ? `Código canjeado: +${entero(creditos)} créditos.` : 'Código canjeado. Recompensa añadida a tu cuenta.');
       },
     });
   }

@@ -36,6 +36,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
   const original = int.fetch;
   int.fetch = async (request) => {
     const ruta = new URL(request.url).pathname;
+    if (ruta === '/membresia') return Response.json({ ok:true, activo:false });
     if (ruta === '/mis-inscripciones') return Response.json({ ok: true, inscripciones: datos.inscripciones });
     return original(request);
   };
@@ -171,4 +172,24 @@ test('la dirección puede abrir una pestaña: #torneos?mios y #torneos?finalizad
     await vista.getByText('Copa CS2 de enero').waitFor();
     assert.match(await elegida.innerText(), /^descubrir$/i);
   }
+});
+
+test('desde el móvil se crea una copa, se ve en Mis torneos y se indica el cupo mensual', async t => {
+  const { page, vista, errores } = await preparar(t, { sesion:true, movil:true });
+  const abrir = vista.getByRole('button', { name:'Crear torneo' });
+  await abrir.click();
+  const dialogo = vista.getByRole('dialog', { name:'Crear torneo' });
+  await dialogo.getByLabel('Nombre del torneo').fill('Copa de prueba');
+  await dialogo.getByLabel('Juego').selectOption('valorant');
+  assert.equal(await dialogo.locator('option[value="8"]').evaluate(o => o.disabled), true);
+  assert.ok(await page.evaluate(() => document.scrollingElement.scrollWidth <= 390));
+  await dialogo.getByRole('button', { name:'Publicar torneo' }).click();
+  const copa = vista.locator('[data-copas] article').filter({ hasText:'Copa de prueba' });
+  await copa.waitFor();
+  await copa.getByRole('button', { name: 'Inscribirme' }).click();
+  await copa.getByText('1 de 4 plazas', { exact:false }).waitFor();
+  await abrir.click();
+  await dialogo.getByText('Alcanzaste el límite mensual.').waitFor();
+  assert.ok(await dialogo.getByRole('button', { name:'Publicar torneo' }).isDisabled());
+  assert.deepEqual(errores, []);
 });

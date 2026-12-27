@@ -119,7 +119,7 @@ export function montarCopas(page, usuario, signal, alCrear) {
       <label>Nombre del torneo<input required minlength="3" maxlength="60" name="nombre" placeholder="Copa del viernes"></label>
       <label>Juego<select name="juego"><option value="cs2">CS2</option><option value="valorant" ${juego === 'valorant' ? 'selected' : ''}>VALORANT</option></select></label>
       <label>Jugadores<select name="plazas">${[2,4,8,16,32].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''} ${n > limite.plazas ? 'disabled' : ''}>${n}${n > limite.plazas ? ' · PRO' : ''}</option>`).join('')}</select></label>
-      <p>${usados} de ${limite.maximo} este mes · hasta ${limite.plazas} jugadores.</p>
+      <p>Has creado ${usados} de ${limite.maximo} este mes. Máximo de ${limite.plazas} jugadores por torneo. Cancelar no devuelve el cupo.</p>
       ${lleno ? '<b>Alcanzaste el límite mensual.</b>' : ''}
       ${limite.maximo === 1 ? '<a href="#planes">Con PRO puedes crear 8 al mes de hasta 32 jugadores</a>' : ''}
       <div role="alert"></div>
