@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-fichas-comunidad",
+    fecha: "2026-12-27T18:50:00Z",
+    titulo: "Tu perfil de VALORANT antes de registrarte",
+    resumen: "Abre tu ficha desde el ranking. Al entrar con Discord o vincularlo a tu cuenta de VANTS, la misma dirección lleva a tu perfil con tu rango.",
+    enlace: "#ranking?valorant",
+    arte: "player",
+  },
+  {
     id: "mejora-ranking-valorant-discord",
     fecha: "2026-12-27T18:33:00Z",
     titulo: "El ranking de VALORANT, con todo el Discord",

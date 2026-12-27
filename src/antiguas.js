@@ -80,7 +80,7 @@ export function destinoAntiguo(url) {
   const exacta = EXACTAS.get(ruta);
   if (exacta) return exacta;
   // El perfil de un jugador: vants.cc/u/<dirección>, que es la que se comparte.
-  const jugador = ruta.match(/^\/u\/([A-Za-z0-9-]{3,24})$/);
+  const jugador = ruta.match(/^\/u\/(valorant-[a-f0-9]{16}|[A-Za-z0-9-]{3,24})$/);
   if (jugador) return "/#u/" + jugador[1].toLowerCase();
   const ficha = ruta.match(/^\/(noticias|torneos)\/([^/]+)$/);
   if (ficha) return (ficha[1] === "noticias" ? "/#novedades" : "/#torneos") + (/^[a-z0-9][a-z0-9-]{0,139}$/.test(ficha[2]) ? "?" + ficha[2] : "");

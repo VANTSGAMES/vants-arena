@@ -22,7 +22,7 @@ export function tarjetas(u) {
     const guardada = vistas.get(pid);
     if (guardada && Date.now() - guardada.a < VALE_MS) return guardada.d;
     const d = u.conSesion ? await pedirArena('tarjeta/' + pid) : await fetch('/api/arena/tarjeta/' + pid).then((r) => (r.ok ? r.json() : Promise.reject(new Error('tarjeta'))));
-    vistas.set(pid, { d, a: Date.now() });
+    if (!pid.startsWith('valorant-')) vistas.set(pid, { d, a: Date.now() });
     return d;
   }
   function cerrar() {
@@ -60,12 +60,13 @@ export function tarjetas(u) {
       <strong>${esc(j.nick)}</strong>
       ${j.pais ? `<p>${bandera(j.pais)}${esc(nombrePais(j.pais))}</p>` : ''}
       ${insignias || canal ? `<div class="va-tj-insignias">${insignias ? `<span>${insignias}</span>` : ''}${canal}</div>` : ''}
+      ${j.soloDiscord ? `<p>VALORANT · ${esc(j.valorant.rango ?? 'Sin rango')}${j.valorant.region ? ' · ' + esc(j.valorant.region.toUpperCase()) : ''}</p>` : ''}
       <div class="va-tj-botones" data-relacion></div><p class="va-am-error" role="alert" hidden></p>
       ${j.oculta ? '' : `<a class="va-tj-perfil" href="${direccion}">${icono('usuario')}<span>Ver perfil</span>${icono('ir')}</a>`}`;
     document.body.append(caja);
     const error = caja.querySelector('.va-am-error');
-    if (!relacion?.propia) {
-      ponerBotones(caja.querySelector('[data-relacion]'), { pid, nick: j.nick, foto: j.foto, volver: direccion.slice(1) }, u.conSesion ? relacion : null, {
+    if (!j.soloDiscord && !relacion?.propia) {
+      ponerBotones(caja.querySelector('[data-relacion]'), { pid: j.pid, nick: j.nick, foto: j.foto, volver: direccion.slice(1) }, u.conSesion ? relacion : null, {
         alCambiar: (r) => (d.relacion = r),
         alFallar: (texto) => {
           error.textContent = texto;

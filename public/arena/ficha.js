@@ -314,6 +314,17 @@ function cuenta(d) {
 
 // El Resumen. `u` son los datos de tu sesión: con ellos salen, además, tu correo, tus conexiones y tus créditos. Sin `d` se ven
 // los huecos de lo que va a llegar o, si no ha llegado (`fallo`), que no se ha podido leer.
+export function rangoValorant(v) {
+  return `<div class="va-va-rango">
+    <div class="va-va-cab"><h2>VALORANT</h2><a href="#ranking?valorant">Ver ranking ${icono('ir')}</a></div>
+    <div class="va-va-datos">
+      ${v.icono ? `<img src="${esc(v.icono)}" width="58" height="58" alt="" referrerpolicy="no-referrer">` : ''}
+      <div><strong>${esc(v.rango ?? 'Sin rango')}</strong>
+      <p>${v.region ? esc(v.region.toUpperCase()) + ' · ' : ''}Puesto ${v.pos} de la comunidad</p></div>
+    </div>
+  </div>`;
+}
+
 export function resumen(d, { propia = false, base = '#perfil', estado = {}, u, conexiones, fallo } = {}) {
   const de = (alto, html) => (d ? html() : fallo ? `<p class="va-pf-fallo" role="alert">No se pudo cargar. Vuelve a abrir el perfil para intentarlo.</p>` : hueco(alto));
   const su = (uno, tuyo) => (propia ? tuyo : uno);
@@ -330,6 +341,7 @@ export function resumen(d, { propia = false, base = '#perfil', estado = {}, u, c
     <div class="va-pf-lateral">
       ${bloque('cuenta', `<h2 class="va-fi-menor va-fi-claro">${su('Su cuenta', 'Tu cuenta')}</h2>` + de(260, () => cuenta(d)) + (propia ? filasDeCuenta(u, conexiones) : ''))}
       ${propia ? bloque('creditos', creditosDe(u, estado)) : ''}
+      ${d?.jugador.valorant ? bloque('valorant', rangoValorant(d.jugador.valorant)) : ''}
       ${bloque('rango', cabeza('seguridad', 'Rango', 'Rango competitivo · FACEIT') + de(170, () => rango(d, propia)))}
       ${d && (d.fortnite || propia) ? bloque('fortnite', cabeza('corona', 'Fortnite', d.fortnite?.nick ? esc(d.fortnite.nick) : 'Rango de la temporada y estadísticas') + fortnite(d.fortnite, propia)) : ''}
       ${bloque('partidas', `<div class="va-fi-titulo va-fi-fino"><h2>Últimas partidas</h2>${d?.partidas.length ? `<a href="${base}/historial">Ver historial${icono('ir')}</a>` : ''}</div>`

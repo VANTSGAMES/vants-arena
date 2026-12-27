@@ -49,6 +49,7 @@ const FUNCIONES = [
     ['Torneos', 'Mira los próximos, inscribe a tu equipo y sigue el cuadro y los partidos.', '#torneos'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
     ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS. En la carrera semanal, las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
+    ['Perfil de VALORANT', 'Si tienes rango en el Discord de VANTS, tu ficha ya aparece en el ranking. Entra con ese Discord o vincúlalo en Conexiones si usas Steam o Google. La ficha abrirá tu perfil automáticamente.', '#ranking?valorant'],
     ['Rivales y rachas', 'Consulta tus enfrentamientos, las mejores rachas, los campeones diarios y el salón de la fama.', '#ranking?rivales'],
   ]],
   ['Tu perfil', 'usuario', [

@@ -3,8 +3,8 @@
 // último que se supo de él y, si no estaba al día, otra vez cuando llega lo nuevo.
 import { ponerBotones } from './amigos.js';
 import { pedirArena } from './api.js';
-import { esc, icono, tabs, vacio } from './base.js';
-import { activarCabecera, activarClips, cabecera, cabeceraHueco, canal, resumen } from './ficha.js';
+import { entrarYVolver, esc, icono, tabs, vacio } from './base.js';
+import { activarCabecera, activarClips, cabecera, cabeceraHueco, canal, rangoValorant, resumen } from './ficha.js';
 import { analisis } from './ficha-analisis.js';
 import { seguirFicha } from './ficha-datos.js';
 import { highlights, historial } from './ficha-historial.js';
@@ -23,7 +23,7 @@ const VISTAS = { canal, resumen, analisis, historial, highlights, logros: (d) =>
 
 // { quien, vista } si la ruta es la de un perfil; si no, null.
 export function rutaJugador(ruta) {
-  const m = ruta.match(/^u\/([a-z0-9-]{3,24})(?:\/([a-z]+))?$/i);
+  const m = ruta.match(/^u\/(valorant-[a-f0-9]{16}|[a-z0-9-]{3,24})(?:\/([a-z]+))?$/i);
   return m ? { quien: m[1].toLowerCase(), vista: m[2] } : null;
 }
 
@@ -77,6 +77,21 @@ export async function jugador(el, { quien, vista }, usuario, signal) {
   function pintar(nueva) {
     d = nueva;
     const j = d.jugador;
+    if (j.soloDiscord) {
+      document.title = 'VANTS · ' + j.nick;
+      el.innerHTML = cabecera({ ...j, frase: 'Miembro del Discord de VANTS' }) +
+        `<div class="va-pf va-va-comunidad">
+          ${rangoValorant(j.valorant)}
+          <div class="va-va-vincular">
+            <h2>¿Es tu perfil?</h2>
+            <p>${usuario.conSesion
+              ? 'Vincula tu Discord en Conexiones. Si es el de esta ficha, aparecerá tu perfil de VANTS.'
+              : 'Entra con Discord para asociar tu perfil. Si usas Steam o Google, vincula este Discord en Conexiones.'}</p>
+            <a class="va-btn va-accent" href="${usuario.conSesion ? '#configuracion/conexiones?discord' : esc(entrarYVolver())}">${usuario.conSesion ? 'Vincular Discord' : 'Entrar en VANTS'}</a>
+          </div>
+        </div>`;
+      return;
+    }
     const base = 'u/' + (j.alias ?? j.pid);
     const mia = !!j.alias && usuario.datos?.ficha?.alias === j.alias;
     const pestanas = PESTANAS.filter(([id]) => id !== 'canal' || j.creador);

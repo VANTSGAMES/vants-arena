@@ -9,6 +9,7 @@
 // persona que entró en el mismo ordenador. arena_accesos dice de qué cuenta es cada ficha. Sus cuentas, FACEIT, Fortnite, equipos y clips son de otros servicios (src/ficha-servicio.js) y las
 // partidas y los logros, de D1. Nunca sale un `sub`, un correo ni el identificador de Discord, y los logros e insignias
 // antiguos que también manda vants-integraciones no se miran.
+import { COMUNIDAD, jugadorValorant, TABLA_VALORANT } from "./valorant.js";
 import { TABLA_TORNEOS } from "./progreso-vants.js";
 import { esPais } from "../public/arena/paises.js";
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
@@ -37,6 +38,7 @@ const VALE_MS = 60000; // lo que se tarda en volver a preguntar por alguien
 const PLANES = ["pro", "creator", "socio"];
 const TABLAS = [
   TABLA_TORNEOS,
+  TABLA_VALORANT,
   `CREATE TABLE IF NOT EXISTS arena_fichas (
     pid TEXT PRIMARY KEY, alias TEXT NOT NULL UNIQUE, nick TEXT NOT NULL, foto TEXT, frase TEXT, pais TEXT, portada TEXT,
     oculta INTEGER NOT NULL DEFAULT 0, fundador INTEGER NOT NULL DEFAULT 0, plan TEXT, plan_hasta TEXT,
@@ -165,7 +167,8 @@ export async function resumenDeFicha(env, user, identidad) {
 
 // Todo lo que se enseña de él. Lo de otros servicios sale de lo guardado, sin esperar a nadie; se les vuelve a preguntar si no
 // hay nada, o si tiene más de `cada` ms. `alDia` dice si lo que va es reciente, y `sinRespuesta`, que falta por saberse.
-async function componer(env, pid, fila, { cada = Infinity } = {}) {
+async function componer(env, pid, fila, { cada = Infinity, miembro } = {}) {
+  const deValorant = miembro ?? jugadorValorant(env, pid).catch(() => null);
   const arena = deArena(env, pid);
   let publico = publicoDe(fila);
   let perfil = null;
@@ -175,8 +178,10 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
     // Solo si nadie lo ha cambiado mientras tanto (otra visita, o su dueño al ocultar un clip).
     if (fila) await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1 AND publico = ?3").bind(pid, JSON.stringify(publico), fila.publico).run();
   }
+  const valorant = (await deValorant)?.valorant;
   return {
     jugador: {
+      ...(valorant && { valorant }),
       alias: fila?.alias ?? null, pid, nick: fila?.nick ?? texto(perfil.nick, 40) ?? "Jugador", foto: fila ? fila.foto : https(perfil.avatar),
       frase: fila ? fraseDe(fila) : esDueno(env, pid) ? FRASE_FUNDADOR : "", pais: fila?.pais ?? publico.pais ?? null, portada: portadaDe(fila),
       fundador: fila ? fila.fundador === 1 : esDueno(env, pid), plan: fila ? planDe(fila) : null, desde: publico.desde ?? fila?.creada.slice(0, 10) ?? null,
@@ -195,7 +200,13 @@ async function componer(env, pid, fila, { cada = Infinity } = {}) {
 // La tarjeta de un jugador: lo que se ve al pasar por encima de su nombre. Si tiene el perfil oculto, solo el nombre y la foto,
 // que ya se ven donde sale; y si aún no ha entrado en la web nueva, lo que sabe vants-integraciones de él.
 export async function tarjetaDe(env, quien) {
-  const id = quien.toLowerCase();
+  let id = quien.toLowerCase();
+  if (COMUNIDAD.test(id)) {
+    await asegurarTablas(env);
+    const miembro = await jugadorValorant(env, id);
+    if (!miembro || miembro.soloDiscord) return miembro;
+    id = miembro.pid;
+  }
   const porPid = PID.test(id);
   if (!porPid && !ALIAS.test(id)) return null;
   await asegurarTablas(env);
@@ -234,16 +245,24 @@ export async function buscarJugadores(env, q) {
 export async function leerJugador(env, quien, { ahora = false } = {}) {
   const nadie = (error = "no_encontrado") => json({ ok: false, error }, 404);
   // Los que valen no llevan nada que decodificar.
-  const id = quien.toLowerCase();
+  let id = quien.toLowerCase();
+  let miembro;
+  if (COMUNIDAD.test(id)) {
+    await asegurarTablas(env);
+    miembro = await jugadorValorant(env, id);
+    if (!miembro) return nadie();
+    if (miembro.soloDiscord) return json({ ok: true, jugador: miembro, alDia: true });
+    id = miembro.pid;
+  }
   if (!PID.test(id) && !ALIAS.test(id)) return nadie();
   await asegurarTablas(env);
   const fila = await env.DB.prepare(`SELECT * FROM arena_fichas WHERE ${PID.test(id) ? "pid" : "alias"} = ?`).bind(id).first();
   if (fila?.oculta) return nadie("perfil_oculto");
   if (!fila && !PID.test(id)) return nadie();
-  const d = await componer(env, fila?.pid ?? id, fila, ahora ? { cada: VALE_MS } : {});
+  const d = await componer(env, fila?.pid ?? id, fila, { miembro, cada: ahora ? VALE_MS : Infinity });
   if (!d) return nadie();
   return new Response(JSON.stringify({ ok: true, ...d }), {
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": d.alDia ? "public, max-age=60" : "no-store" },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": d.alDia && !miembro ? "public, max-age=60" : "no-store" },
   });
 }
 
