@@ -2,8 +2,7 @@
 // tarjetas tipo boleto. Textos, imágenes y diseño propios.
 // - Descubrir: los sorteos que publica VANTS y la tabla de créditos (GET /api/arena/recompensas), con
 //   el canje de códigos (canje.js).
-// - En juego (con sesión): saldo, racha y bono diario (lectura de cuenta «creditos»; el bono se
-//   reclama en /int/creditos/bono) y los torneos en los que juegas (lectura «inscripciones»).
+// - En juego muestra saldo, coste de edición y torneos en curso.
 // - Historial: lo que VANTS te ha abonado (lectura «recompensas») y los sorteos finalizados.
 // #recompensas?enjuego y ?historial abren esa pestaña; ?codigo[=CÓDIGO], el diálogo de canjear.
 // Nada de logros ni insignias antiguos. Comparte con Torneos va-tn-tabs, va-tn-filas y va-tn-mia, y con
@@ -39,13 +38,15 @@ const PESTANAS = [
 
 // Cómo se gana cada premio de la tabla de créditos (los números llegan de la API).
 const GANAR = {
-  inscripcion: ['Torneos', 'Inscribe a tu equipo', 'Equipo confirmado', 'Para quien lo inscribe', 'team'],
-  partido: ['Torneos', 'Gana un partido', 'Partido ganado', 'En cualquier ronda', 'vs'],
-  finalista: ['Torneos', 'Llega a la final', 'Al jugar la final', 'Aunque no la ganes', 'masters'],
-  campeon: ['Torneos', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo', 'crown'],
-  clip: ['Clips', 'Publica un clip desde VANTS PC', 'Clip público', '', 'live'],
+  partida: ['Partidas', 'Completa una partida', 'Empate o derrota', '', 'team'],
+  victoria: ['Partidas', 'Gana una partida', 'Victoria confirmada', '', 'vs'],
+  partido: ['Torneos oficiales', 'Gana un partido', 'Partido ganado', 'En cualquier ronda', 'vs'],
+  finalista: ['Torneos oficiales', 'Llega a la final', 'Al quedar segundo', 'Una vez por torneo', 'masters'],
+  campeon: ['Torneos oficiales', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo', 'crown'],
 };
 const COBRADA = {
+  partida: ['Partida confirmada', 'Partidas'],
+  victoria: ['Victoria confirmada', 'Partidas'],
   inscripcion: ['Inscripción en torneo', 'Torneos'],
   partido: ['Partido de torneo ganado', 'Torneos'],
   finalista: ['Finalista de torneo', 'Torneos'],
@@ -150,7 +151,7 @@ export function recompensas(page, usuario, signal) {
   const mios = new Map();
   const tarjeta = s => tarjetaSorteo(s, usuario, mios);
   const fallidas = new Set();
-  let creditos = null; // resumen de créditos ya leído (se actualiza al reclamar el bono)
+  let creditos = null; // resumen de créditos ya leído
 
   page.innerHTML = `<section class="va-rc">
     <div class="va-tn-cabeza va-rc-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.boleto)}</span>
@@ -228,7 +229,7 @@ export function recompensas(page, usuario, signal) {
       return vacio('aviso', 'No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
-    const { sorteos, premios, clipsDia, carrera, bono } = datos;
+    const { sorteos, premios, partidasDia, carrera, editarClip } = datos;
     let listaSorteos;
     if (!sorteos) {
       listaSorteos = `<div class="va-rc-nota" role="alert">${trazo(ICONOS.aviso)}<p>No se pudieron cargar los sorteos.</p>
@@ -243,11 +244,11 @@ export function recompensas(page, usuario, signal) {
       .map((p) => {
         const [tipo, nombre, cuando, detalle, arte] = GANAR[p.motivo];
         const accion =
-          p.motivo === 'clip' ? enlace('/descargas', 'Ver VANTS PC') : enlace('#torneos', 'Ver torneos');
+          tipo === 'Partidas' ? enlace('#cs2/play?modo=duelo', 'Jugar') : enlace('#torneos', 'Ver torneos');
         return boleto({
           arte, cinta: `+${entero(p.creditos)} créditos`, tipo, nombre, linea: 'Se abona solo',
           cifra: `+${entero(p.creditos)}`, unidad: 'créditos', etiqueta: 'Cuándo', valor: cuando,
-          nota: p.motivo === 'clip' ? `Hasta ${entero(clipsDia)} al día` : detalle, accion,
+          nota: tipo === 'Partidas' ? `Primeras ${entero(partidasDia)} al día` : detalle, accion,
         });
       });
     const [primero, ...otros] = carrera.creditos;
@@ -257,31 +258,30 @@ export function recompensas(page, usuario, signal) {
       nota: `Con ${carrera.rivales} rivales distintos`, accion: enlace('#ranking?semana', 'Ver la carrera'),
     }));
     ganar.push(boleto({
-      arte: 'player', cinta: 'Cada día', tono: 'ambar', tipo: 'Cada día', nombre: 'Bono diario', linea: 'Al reclamarlo cada día',
-      cifra: `+${entero(bono.minimo)}`, unidad: `a ${entero(bono.maximo)} créditos`, etiqueta: 'Según tu plan',
-      valor: `+${entero(bono.racha)} por día de racha`, nota: `hasta +${entero(bono.rachaMaxima)}`,
-      accion: conSesion ? boton('data-ir="enjuego"', 'Reclamar bono') : enlace('/entrar', 'Entra para reclamar'),
+      arte: 'player', cinta: 'VANTS PC', tono: 'ambar', tipo: 'Edición', nombre: 'Edita tus clips', linea: 'Por exportación',
+      cifra: entero(editarClip), unidad: 'créditos', etiqueta: 'Desde PRO', valor: 'Edición incluida', nota: 'Vista previa gratis',
+      accion: enlace('/descargas', 'Ver VANTS PC'),
     }));
     const canjes = [
       boleto({
-        arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Créditos de regalo',
+        arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Insignia de evento',
         cifra: 'VANTS', unidad: 'XXXX-XXXX', etiqueta: 'Uso', valor: 'Una vez por cuenta',
         accion: conSesion ? boton('data-canje="codigo"', 'Canjear código') : enlace(entrarYVolver('recompensas?codigo'), 'Entra para canjear'),
       }),
     ];
     return `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
-      <div class="va-rc-seccion">${titulo('moneda', 'Gana créditos', 'VANTS los abona solo en tu cuenta unos minutos después de cada partido, torneo o clip.')}
+      <div class="va-rc-seccion">${titulo('moneda', 'Gana créditos', 'En Duels, otros modos y copas de la comunidad cuentan las primeras cinco partidas de al menos 5 minutos con resultado confirmado por ambos lados. Los torneos oficiales tienen premios propios.')}
         <ul class="va-rc-lista">${ganar.join('')}</ul></div>
-      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS se dan en sorteos, eventos y avisos, y suman créditos a tu cuenta.')}
+      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS se dan en sorteos, eventos y avisos, y desbloquean insignias.')}
         <ul class="va-rc-lista">${canjes.join('')}</ul>
         <p class="va-rc-aviso" data-aviso="canje" role="status" aria-live="polite"></p></div>`;
   }
 
   function enJuego() {
     if (!usuario.conSesion) {
-      return vacio('enjuego', 'Entra para ver tus créditos', 'Tu saldo, tu racha, el bono diario y los torneos en los que juegas aparecen aquí.', entrar);
+      return vacio('enjuego', 'Entra para ver tus créditos', 'Tu saldo y los torneos en los que juegas aparecen aquí.', entrar);
     }
-    return `<div class="va-rc-seccion">${titulo('moneda', 'Tus créditos', 'Tu saldo y tu racha cambian solos cuando ganas o gastas créditos.')}
+    return `<div class="va-rc-seccion">${titulo('moneda', 'Tus créditos', 'Tu saldo cambia cuando ganas o gastas créditos.')}
         <div class="va-rc-resumen" aria-busy="true"><p class="va-tn-nota">Cargando…</p></div>
         <p class="va-rc-aviso" role="status" aria-live="polite"></p></div>
       <div class="va-rc-seccion">${titulo('trofeo', 'Torneos en juego', 'Mientras sigas en el torneo sumas créditos por cada partido ganado, por llegar a la final y por ganarla.')}
@@ -295,9 +295,9 @@ export function recompensas(page, usuario, signal) {
           <ul class="va-rc-lista">${finalizados.map(tarjeta).join('')}</ul></div>`
       : '';
     if (!usuario.conSesion) {
-      return vacio('historial', 'Entra para ver tu historial', 'Las recompensas que cobres por torneos y clips quedan aquí.', entrar) + pasados;
+      return vacio('historial', 'Entra para ver tu historial', 'Las recompensas que cobres por torneos y partidas quedan aquí.', entrar) + pasados;
     }
-    return `<div class="va-rc-seccion">${titulo('historial', 'Tus recompensas', 'Los créditos que VANTS te ha abonado por torneos y clips.')}
+    return `<div class="va-rc-seccion">${titulo('historial', 'Tus recompensas', 'Los créditos que VANTS te ha abonado por torneos y partidas.')}
         <ul class="va-rc-cobradas" data-lista="cobradas" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>${pasados}`;
   }
 
@@ -312,48 +312,11 @@ export function recompensas(page, usuario, signal) {
   function pintarResumen() {
     const caja = panel.querySelector('.va-rc-resumen');
     if (!caja || !creditos) return;
-    const racha = Number.isFinite(creditos.racha) ? creditos.racha : 0;
-    const reclamado = creditos.bono_hoy === true;
     caja.innerHTML = `<div class="va-rc-caja"><small>Saldo</small><strong>${entero(creditos.saldo)}</strong>
         <span>${Number.isFinite(creditos.tope) ? `de ${entero(creditos.tope)} créditos` : 'créditos'}</span></div>
-      <div class="va-rc-caja"><small>Racha</small><strong>${entero(racha)}</strong><span>${racha === 1 ? 'día seguido' : 'días seguidos'}</span></div>
-      <div class="va-rc-caja va-rc-bono" data-reclamado="${reclamado}"><small>Bono de hoy</small><strong>${reclamado ? 'Reclamado' : 'Disponible'}</strong>
-        <span>${Number.isFinite(creditos.bono_base) ? `Base +${entero(creditos.bono_base)} · más por tu racha` : 'Más por tu racha'}</span>
-        ${reclamado ? '' : '<button type="button" class="va-rk-secundario" data-bono>Reclamar bono</button>'}</div>`;
+      <div class="va-rc-caja"><small>Edición en VANTS PC</small><strong>10 créditos</strong><span>Por exportación en Gratis</span></div>
+      <div class="va-rc-caja"><small>Desde PRO</small><strong>Incluida</strong><a href="#planes">Ver planes</a></div>`;
     caja.setAttribute('aria-busy', 'false');
-    caja.querySelector('[data-bono]')?.addEventListener('click', (e) => reclamar(e.currentTarget));
-  }
-
-  async function reclamar(b) {
-    const aviso = panel.querySelector('.va-rc-aviso');
-    b.disabled = true;
-    aviso.textContent = 'Reclamando el bono…';
-    try {
-      const token = window.VantsSesion?.token();
-      if (!token) throw new Error('sin_sesion');
-      const r = await fetch('/int/creditos/bono', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
-        signal: AbortSignal.timeout(12000),
-        cache: 'no-store',
-      });
-      const d = r.ok ? await r.json() : null;
-      if (!d?.ok) throw new Error('bono');
-      if (Number.isFinite(d.saldo)) creditos.saldo = d.saldo;
-      if (Number.isFinite(d.racha)) creditos.racha = d.racha;
-      creditos.bono_hoy = true;
-      mostrarSaldo();
-      creditosCambiados();
-      if (signal.aborted || !aviso.isConnected) return;
-      pintarResumen();
-      aviso.textContent = !d.concedido ? 'Ya habías reclamado el bono de hoy.'
-        : d.abonado > 0 ? `Bono reclamado: +${entero(d.abonado)} créditos.`
-        : 'Bono reclamado. Tu saldo ya está en el tope de tu plan.';
-    } catch {
-      if (signal.aborted || !aviso.isConnected) return;
-      b.disabled = false;
-      aviso.textContent = 'No se pudo reclamar el bono. Inténtalo de nuevo.';
-    }
   }
 
   function rellenarEnJuego() {
@@ -392,7 +355,7 @@ export function recompensas(page, usuario, signal) {
               return `<li>${dia}<span class="va-rc-que"><strong>${esc(i.texto || porDefecto)}</strong><small>${tipo}</small></span>
                 <span class="va-rc-mas">${Number.isFinite(i.creditos) ? `+${entero(i.creditos)}` : ''}</span></li>`;
             }).join('')
-          : '<li class="va-tn-nota">Aún no has cobrado recompensas. Inscribe a tu equipo en un torneo o publica un clip desde VANTS PC para empezar.</li>');
+          : '<li class="va-tn-nota">Aún no has cobrado recompensas. Juega una partida o compite en un torneo para empezar.</li>');
       },
       () => lista('cobradas', fallo('No se pudo cargar tu historial.')),
     );
@@ -443,7 +406,7 @@ export function recompensas(page, usuario, signal) {
     try {
       const r = await fetch('/api/arena/recompensas', { headers: { Accept: 'application/json' }, signal });
       const j = r.ok ? await r.json() : null;
-      if (!j?.ok || !Array.isArray(j.premios) || !j.bono) throw new Error('recompensas');
+      if (!j?.ok || !Array.isArray(j.premios)) throw new Error('recompensas');
       if (usuario.conSesion && j.sorteos && [...j.sorteos.proximos, ...j.sorteos.finalizados].some(s => s.tickets)) {
         const r = await pedirArena('tickets', {signal});
         for (const t of r.tickets) mios.set(t.id, t.numero);

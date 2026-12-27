@@ -46,6 +46,12 @@ const cabeza = (icono, titulo, texto) =>
   `<div class="va-in-cabeza"><span class="va-in-ico">${trazo(ICONOS[icono])}</span>
     <div><h2>${titulo}</h2><p>${texto}</p></div></div>`;
 
+function miembro(j) {
+  const nombre = `<b>${esc(j.nombre)}</b>`;
+  const foto = j.avatar ? `<img src="${esc(j.avatar)}" width="18" height="18" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+  return j.pid ? `<a href="#u/${j.pid}" data-jugador="${j.pid}">${foto}${nombre}</a>` : nombre;
+}
+
 function tarjeta(e) {
   const meta = [e.juego ? esc(nombreJuego(e.juego)) : '', e.region ? esc(e.region) : ''].filter(Boolean).join(' · ');
   const roster = e.plantilla.slice(0, ROSTER);
@@ -65,7 +71,7 @@ function tarjeta(e) {
       ${
         roster.length
           ? `<ul class="va-eq-roster" aria-label="Plantilla">${roster
-              .map((j) => `<li><b>${esc(j.nombre)}</b>${j.rol ? ` · ${esc(j.rol)}` : ''}</li>`)
+              .map((j) => `<li>${miembro(j)}${j.rol ? ` · ${esc(j.rol)}` : ''}</li>`)
               .join('')}${resto > 0 ? `<li class="va-eq-mas">+${resto}</li>` : ''}</ul>`
           : '<p class="va-eq-sin">Todavía no ha publicado su plantilla.</p>'
       }
@@ -84,13 +90,14 @@ function jugador(j) {
   const nivel = j.nivel
     ? `<span class="va-rk-nivel" data-nivel="${j.nivel}" title="Nivel ${j.nivel} de FACEIT"><span class="va-rk-oculto">Nivel </span>${j.nivel}</span>`
     : '';
+  const etiqueta = j.pid ? 'a' : 'span';
   const quien = `<b${j.pid ? ` data-jugador="${j.pid}"` : ''}>${esc(j.nombre)}</b>`;
   return `<li class="va-eq-jugador">
-    <span class="va-eq-avatar">${
+    <${etiqueta} class="va-eq-avatar"${j.pid ? ` href="#u/${j.pid}" data-jugador="${j.pid}" aria-label="Ver perfil de ${esc(j.nombre)}"` : ''}>${
       j.avatar
         ? `<img src="${esc(j.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
         : `<span aria-hidden="true">${iniciales(j.nombre)}</span>`
-    }</span>
+    }</${etiqueta}>
     <span class="va-eq-quien">${nivel}${j.pid ? `<a href="#u/${j.pid}">${quien}</a>` : quien}</span>
     <span class="va-eq-tag">${esc(j.equipo)}</span>
     ${j.rol ? `<small>${esc(j.rol)}</small>` : ''}

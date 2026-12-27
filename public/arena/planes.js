@@ -10,13 +10,12 @@ import { pedirArena } from './api.js';
 import { entrarYVolver, icono, mensajes } from './base.js';
 
 export const NOMBRE_PLAN = { gratis: 'Gratis', pro: 'VANTS PRO', creator: 'VANTS CREATOR', socio: 'SOCIO VANTS' };
-const RACHA = 12; // lo que suman al bono siete días seguidos
 const CATALOGO = [
-  { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', bono: 10, tope: 100,
+  { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', tope: 100,
     da: ['Jugar, torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
-  { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], bono: 20, tope: 500, clips: 3,
+  { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], tope: 500, clips: 3,
     da: ['Todo lo de Gratis', 'Distintivo PRO en tu perfil'] },
-  { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], bono: 35, tope: 1000, clips: 6,
+  { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], tope: 1000, clips: 6,
     da: ['Todo lo de Gratis', 'Distintivo CREATOR en tu perfil'] },
 ];
 const PAGO = {
@@ -65,7 +64,9 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
     <p class="va-pl-precio"><b>${p.precio}</b> <span>${p.cada}</span></p>
     <p class="va-pl-anual">${p.anual ? `o ${p.anual} al año: ahorras un 33 %` : ''}</p>
     <ul>${p.da.map((t) => ventaja(t)).join('')}
-      ${ventaja(`Bono diario de ${p.bono} créditos`, `<small>Hasta ${p.bono + RACHA} si entras siete días seguidos</small>`)}
+      ${ventaja(p.id === 'gratis' ? '1 torneo al mes · hasta 4 jugadores' : '8 torneos al mes · hasta 32 jugadores')}
+      ${ventaja(p.id === 'gratis' ? '10 créditos por exportación en VANTS PC' : 'Edición en VANTS PC incluida')}
+      ${ventaja(p.id === 'gratis' ? '3 clips destacados en tu perfil' : '8 clips destacados en tu perfil')}
       ${ventaja(`Guarda hasta ${p.tope} créditos`)}
       ${p.clips ? ventaja(`${p.clips} clips a la semana de tus partidas de CS2`, '<small>El vídeo de tu mejor jugada, creado con Allstar</small>') : ''}</ul>
     ${botones(p, conSesion)}

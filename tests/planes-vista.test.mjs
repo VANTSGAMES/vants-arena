@@ -30,19 +30,20 @@ test('sin sesión: los tres planes con su precio y solo lo que dan hoy', async (
   const { page, vista, plan, errores } = await preparar(t);
   await page.getByRole('heading', { name: 'Planes', level: 1 }).waitFor();
   assert.deepEqual(await vista.locator('.va-pl-plan h2').allTextContents(), ['Gratis', 'VANTS PRO', 'VANTS CREATOR']);
-  for (const [nombre, precio, bono, tope] of [
+  for (const [nombre, precio, , tope] of [
     ['Gratis', '0 €', '10', '100'],
     ['VANTS PRO', '4,99 €', '20', '500'],
     ['VANTS CREATOR', '9,99 €', '35', '1000'],
   ]) {
     const texto = (await plan(nombre).innerText()).replace(/\s+/g, ' ');
     assert.ok(texto.includes(precio), `${nombre}: ${texto}`);
-    assert.match(texto, new RegExp(`Bono diario de ${bono} créditos`), nombre);
+    assert.doesNotMatch(texto, /bono diario/i);
+    assert.match(texto, nombre === 'Gratis' ? /1 torneo al mes/ : /8 torneos al mes/);
     assert.match(texto, new RegExp(`Guarda hasta ${tope} créditos`), nombre);
   }
   assert.match(await plan('VANTS PRO').innerText(), /39,99 € al año/);
   assert.match(await plan('VANTS CREATOR').innerText(), /79,99 € al año/);
-  // Nada de la web anterior que aquí no existe, ni de la demo. Los torneos los publica VANTS: ningún plan deja proponerlos.
+  // Nada de la web anterior que aquí no existe, ni de la demo.
   const todo = await vista.innerText();
   assert.doesNotMatch(todo, /cola prioritaria|sin fee|overlays|marcos|premium|plus\b|simulaci|de prueba|torneos gratis|prop[oó]n|\bpase\b/i);
   assert.match(todo, /por invitación/i, 'el programa de socios no se vende');
@@ -54,7 +55,7 @@ test('los clips de tus partidas no son gratis: solo con un plan de pago, y se di
   for (const [nombre, clips] of [['VANTS PRO', 3], ['VANTS CREATOR', 6]]) {
     assert.match(await plan(nombre).innerText(), new RegExp(`${clips} clips a la semana de tus partidas de CS2`), nombre);
   }
-  assert.doesNotMatch(await plan('Gratis').innerText(), /clips/i);
+  assert.match(await plan('Gratis').innerText(), /3 clips destacados/i);
   assert.ok(vista);
 });
 

@@ -6,6 +6,8 @@
 // - Se devuelve solo lo que se pinta, y el `pid` público de cada jugador para abrir su perfil: sin identificadores
 //   internos, slugs de jugador, biografías ni países escritos a mano. El logo se sirve desde vants.cc/int (int.vants.cc ya no es público).
 // No se pasan cookies, cabeceras ni parámetros del cliente.
+import { esDelDueno, pidDueno } from "./nombres.js";
+import { asegurarTablas } from "./fichas.js";
 import { json } from "./http.js";
 
 const MAXIMO = 12;
@@ -64,12 +66,39 @@ export const plantillaDe = async (env, slug) => plantilla(await leer(env.VANTS_I
 // La bandera de un equipo: el país del primero de su plantilla que lo tenga puesto.
 export const paisDeEquipo = async (env, slug) => (await plantillaDe(env, slug))?.paises[0] ?? null;
 
+// Las plantillas manuales carecen del identificador de miembro. Solo la plaza reservada
+// del equipo oficial identifica por sí sola una cuenta. Un nick copiado no da ese vínculo.
+async function completar(env, slug, jugadores) {
+  if (slug === "vants") {
+    const jefe = jugadores.find(j => j.rol?.toUpperCase() === "CEO" && esDelDueno(j.nombre));
+    if (jefe && /^[a-f0-9]{16}$/.test(pidDueno(env))) jefe.pid = pidDueno(env);
+  }
+  const ids = [...new Set(jugadores.map(j => j.pid).filter(Boolean))].slice(0, 80);
+  if (!ids.length) return;
+  const { results } = await env.DB.prepare(
+    `SELECT pid, nick, foto, oculta FROM arena_fichas WHERE pid IN (${ids.map(() => "?").join(",")})`
+  ).bind(...ids).all();
+  const cuentas = new Map(results.map(f => [f.pid, f]));
+  for (const j of jugadores) {
+    const f = cuentas.get(j.pid);
+    if (!f) continue;
+    if (f.oculta) {
+      delete j.avatar;
+      delete j.pid;
+      continue;
+    }
+    j.nombre = f.nick;
+    if (f.foto?.startsWith("https://")) j.avatar = f.foto;
+  }
+}
+
 async function detallar(env, e) {
   const [detalle, miembros] = await Promise.all([
     leer(env.VANTS_INT, "https://vants.cc/api/teams/" + e.slug),
     leer(env.VANTS_INT, "https://int.vants.cc/equipos/" + e.slug),
   ]);
   const p = plantilla(detalle, miembros);
+  if (p) await completar(env, e.slug, p.jugadores);
   const tag = typeof e.tag === "string" && /^[A-Za-z0-9]{1,6}$/.test(e.tag) ? e.tag.toUpperCase() : null;
   const equipo = limpio({
     slug: e.slug,
@@ -93,6 +122,7 @@ export async function leerEquipos(env) {
   const validos = lista.data
     .filter((e) => e && typeof e === "object" && e.is_demo === false && typeof e.slug === "string" && SLUG.test(e.slug) && texto(e.nombre, 40))
     .slice(0, MAXIMO);
+  await asegurarTablas(env);
   const detallados = await Promise.all(validos.map((e) => detallar(env, e)));
   // Primero los equipos con más jugadores; a igualdad, el orden de la lista.
   const equipos = detallados

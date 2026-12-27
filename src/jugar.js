@@ -7,6 +7,7 @@
 // la partida se juega en CS2 y aquí se forma y se apunta.
 //
 // Nunca se devuelve el identificador de cuenta (sub) de nadie: solo nick, foto y si eres tú.
+import { TABLA_PREMIOS, pagarPendientes } from "./premios-partidas.js";
 import { formarEquipos } from "./emparejar.js";
 import { Fallo, fallo, leerCuerpo } from "./acciones.js";
 import { json } from "./http.js";
@@ -20,6 +21,7 @@ const PARTIDA_MAX_MS = 4 * 60 * 60 * 1000;
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const TABLAS = [
+  TABLA_PREMIOS,
   `CREATE TABLE IF NOT EXISTS arena_salas (
     id TEXT PRIMARY KEY, codigo TEXT NOT NULL UNIQUE, lider TEXT NOT NULL,
     modo TEXT NOT NULL, region TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'formando',
@@ -181,14 +183,21 @@ async function emparejar(env, modo, region, ahora) {
 // Una propuesta no puntúa. Solo un rival puede aceptar o impugnar ese marcador exacto.
 async function responder(env, sub, yo, cuerpo, ahora, estado) {
   if (!yo.partida || yo.partida !== cuerpo.partida) fallo(409, "sin_partida");
-  const r = await env.DB.prepare(
+  const cambio = env.DB.prepare(
     `UPDATE arena_partidas SET estado=?1, terminada=?2
      WHERE id=?3 AND estado='pendiente' AND puntos_a=?4 AND puntos_b=?5
        AND EXISTS (SELECT 1 FROM arena_partida_jugadores j JOIN arena_partida_jugadores rival
          ON j.partida=rival.partida AND j.equipo<>rival.equipo
          WHERE j.partida=?3 AND j.sub=?6 AND rival.sub=arena_partidas.reportada_por)`
-  ).bind(estado, ahora, yo.partida, puntos(cuerpo.a), puntos(cuerpo.b), sub).run();
+  ).bind(estado, ahora, yo.partida, puntos(cuerpo.a), puntos(cuerpo.b), sub);
+  const [r] = await env.DB.batch([
+    cambio,
+    env.DB.prepare(`INSERT OR IGNORE INTO arena_premios_partida(id)
+      SELECT id FROM arena_partidas WHERE id=? AND estado='terminada' AND changes()=1
+      AND unixepoch(terminada)-unixepoch(creada)>=300`).bind(yo.partida),
+  ]);
   if (!r.meta.changes) fallo(409, "propuesta_invalida");
+  if (estado === "terminada") await pagarPendientes(env);
 }
 
 async function estado(env, sub) {
@@ -371,6 +380,7 @@ export async function atenderJugar(request, env, accion) {
       await crearSala(env, user.sub, perfil, ahora);
       yo = await miembroDe(env, user.sub);
     }
+    if (accion === "lobby") await pagarPendientes(env);
     if (accion) {
       const cuerpo = await leerCuerpo(request);
       await ACCIONES[accion](env, user.sub, yo, cuerpo, ahora, perfil);

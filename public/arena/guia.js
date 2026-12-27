@@ -25,6 +25,7 @@ const CLIPS = [
       'Guarda una jugada con la tecla que elijas o diciendo «saca clip».',
       'En VALORANT y CS2 puede guardar solas tus jugadas: de una baja hasta el ACE, tú eliges cuáles.',
       'Al salir de la partida monta el vídeo. Si lo activas en sus ajustes, lo sube solo a la web.',
+      'Exporta tu edición por 10 créditos o con PRO incluido. Sube el clip y elige si lo enseñas en tu perfil.',
       'Con YouTube conectado también publica en tu canal los clips que guardes tú. Usa créditos VANTS.',
     ],
     enlace: ['/descargas', 'Descargar VANTS PC'],
@@ -46,7 +47,7 @@ const CLIPS = [
 const FUNCIONES = [
   ['Competir', 'diana', [
     ['Jugar', 'Busca partida de CS2 en 1 contra 1, 2 contra 2 o 5 contra 5, solo o con amigos. La cola busca rivales de nivel similar. Un equipo propone el marcador y el otro lo confirma o lo impugna.', '#cs2/play'],
-    ['Torneos', 'Mira los próximos, inscribe a tu equipo y sigue el cuadro y los partidos.', '#torneos'],
+    ['Torneos', 'Crea una copa 1v1 de CS2 o VALORANT, únete a otra o sigue torneos oficiales. Gratis incluye una copa al mes para 4 jugadores y PRO ofrece 8 de hasta 32.', '#torneos'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
     ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS. En la carrera semanal, las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
     ['Perfil de VALORANT', 'Si tienes rango en el Discord de VANTS, tu ficha ya aparece en el ranking. Entra con ese Discord o vincúlalo en Conexiones si usas Steam o Google. La ficha abrirá tu perfil automáticamente.', '#ranking?valorant'],
@@ -67,7 +68,7 @@ const FUNCIONES = [
   ['Comunidad y premios', 'grupo', [
     ['Chat', 'Habla con todos, con tu equipo o en privado con tus amigos.', 'panel:global'],
     ['Discord', 'Avisos de torneos, directos y clips, y el equipo de VANTS.', DISCORD],
-    ['Recompensas', 'Reclama tu bono diario, gana créditos y canjea códigos. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
+    ['Recompensas', 'Gana créditos jugando partidas confirmadas y torneos. Canjea códigos de insignias. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
     ['Planes', 'Qué da cada uno: Gratis, PRO y CREATOR.', '#planes'],
   ]],
 ];

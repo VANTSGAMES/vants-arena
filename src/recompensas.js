@@ -2,10 +2,10 @@
 // - Los sorteos que publica VANTS: eventos de tipo «sorteo» de vants-integraciones (/eventos?todos=1,
 //   binding VANTS_INT), en próximos y finalizados, con solo lo que se pinta (sin quién los creó).
 // - La tabla de créditos de VANTS. Integraciones solo la da con sesión (/recompensas y /creditos),
-//   así que aquí va una copia de sus reglas: PREMIOS, CLIPS_DIA de
-//   integraciones/src/recompensas.js, y el bono diario por plan y racha de integraciones/src/creditos.js
+//   así que aquí va una copia de sus reglas: PREMIOS de integraciones/src/recompensas.js
+//   y la tarifa de edición de integraciones/src/creditos.js
 //   (repo VANTSGAMES/VANTS-web). Si cambian allí, se cambian aquí.
-// Lo de cada cuenta (créditos, racha, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
+// Lo de cada cuenta (créditos, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
 // No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
 import { MARCA, publicarNumeros, tickets } from "./tickets.js";
 import { PREMIOS, RIVALES } from "./carrera.js";
@@ -14,16 +14,15 @@ const MAXIMO = 12;
 
 const REGLAS = {
   premios: [
-    { motivo: "inscripcion", creditos: 20 }, // equipo confirmado en un torneo (a quien lo inscribe)
-    { motivo: "partido", creditos: 10 }, // cada partido de torneo ganado
-    { motivo: "finalista", creditos: 100 }, // perder la final
-    { motivo: "campeon", creditos: 250 }, // ganar la final
-    { motivo: "clip", creditos: 5 }, // clip publicado
+    { motivo: "partida", creditos: 1 },
+    { motivo: "victoria", creditos: 2 },
+    { motivo: "partido", creditos: 5 },
+    { motivo: "finalista", creditos: 10 },
+    { motivo: "campeon", creditos: 20 },
   ],
-  clipsDia: 3,
+  partidasDia: 5,
+  editarClip: 10,
   carrera: { creditos: PREMIOS, rivales: RIVALES }, // la única que no es una copia: es de src/carrera.js
-  // Bono diario: de 10 (Gratis) a 50 (Socio) según el plan, +2 por cada día de racha hasta +12.
-  bono: { minimo: 10, maximo: 50, racha: 2, rachaMaxima: 12 },
 };
 
 const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);

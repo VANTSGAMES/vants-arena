@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-copas-comunidad",
+    fecha: "2026-12-27T19:30:00Z",
+    titulo: "Crea tu torneo y gana créditos jugando",
+    resumen: "Organiza una copa 1v1 de CS2 o VALORANT. Las partidas confirmadas y los torneos dan créditos. El bono diario se ha retirado y conservas tu saldo.",
+    enlace: "#torneos",
+    arte: "masters",
+  },
+  {
     id: "mejora-fichas-comunidad",
     fecha: "2026-12-27T18:50:00Z",
     titulo: "Tu perfil de VALORANT antes de registrarte",
