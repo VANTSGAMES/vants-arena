@@ -21,7 +21,7 @@ export function montarLogros(int, inicial = {}) {
       '/yo': { faceit: { jugador: { id: 'x', nivel: 8, elo: 1690 }, partidas: [enVivoFaceit('1-aaa'), enVivoFaceit('1-bbb', { mapa: 'de_nuke', marcador: '13 / 0', fecha: '2026-12-21T07:10:00.000Z' })] }, faceit_vinculado: true, canales: { twitch: null, kick: 'feisreal' }, directos: [] },
       '/epic/yo': { vinculada: false }, '/riot/estado': { disponible: false, conectado: false },
       '/creditos': { saldo: 120, racha: 4, movimientos: [{ delta: 15, motivo: 'bono', creado: '2026-12-20 10:00:00' }] },
-      '/recompensas': { ganadas: [{ motivo: 'clip', creditos: 5 }, { motivo: 'inscripcion', creditos: 20 }] },
+      '/recompensas': { ganadas: [{ motivo: 'victoria', creditos: 2 }, { motivo: 'clip', creditos: 5 }, { motivo: 'inscripcion', creditos: 20 }] },
       '/clips/mios': { subidos: [{ titulo: 'Ace' }, { titulo: 'Clutch' }] },
       '/mis-equipos': { equipos: [{ slug: 'los-v', nombre: 'Los V', capitan: true, miembros: Array.from({ length: 5 }, (_, i) => ({ nick: 'J' + i })) }] },
       '/perfil/foto': { pid: PID, avatar: 'https://img.test/a.png', propia: true },
