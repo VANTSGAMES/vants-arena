@@ -294,9 +294,14 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     const { page, errores } = await preparar(t, { movil: true, datos });
     const vista = await verPerfil(page);
     await bloque(vista, 'jugadas').locator('.va-fi-clips li').first().waitFor();
-    const y = async (nombre) => (await bloque(vista, nombre).boundingBox()).y;
     const orden = ['cuenta', 'creditos', 'rango', 'jugadas', 'logros', 'actividad', 'sello', 'partidas', 'equipos', 'amigos'];
-    const alturas = await Promise.all(orden.map(y));
+    // La ficha se repinta cuando llegan las conexiones. Medimos los bloques visibles en el mismo fotograma.
+    await page.waitForFunction(nombres => nombres.every(nombre =>
+      document.querySelector(`#va-page .va-pf-bloque[data-bloque="${nombre}"]`)?.getClientRects().length
+    ), orden);
+    const alturas = await vista.evaluate((el, nombres) => nombres.map(nombre =>
+      el.querySelector(`.va-pf-bloque[data-bloque="${nombre}"]`).getClientRects()[0].y
+    ), orden);
     assert.deepEqual([...alturas].sort((a, b) => a - b), alturas, orden.join(' → '));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar en horizontal');
     // Ningún bloque se sale de la pantalla (aunque la página oculte lo que sobra).
