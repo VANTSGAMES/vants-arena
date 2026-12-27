@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-tarjetas-valorant",
+    fecha: "2026-12-27T18:29:00Z",
+    titulo: "Tarjetas de jugador en el ranking de VALORANT",
+    resumen: "Pasa el cursor sobre la fila de un jugador para ver su tarjeta de VANTS. También puedes abrir su perfil con un clic o un toque.",
+    enlace: "#ranking?valorant",
+    arte: "player",
+  },
+  {
     id: "mejora-partidas-acuerdo",
     fecha: "2026-12-27T05:17:00Z",
     titulo: "Tu modo de CS2 y un resultado entre dos equipos",
