@@ -6,6 +6,7 @@
 // cuenta: su propio sub y los google-oauth2|<id> de sus vínculos de Google. Nunca se devuelven emails, vínculos ni
 // identificadores. Logros e insignias no se leen (dataset 'ach' nunca se consulta).
 import { fallo, pedirServicio } from "./acciones.js";
+import { discordDe, sincronizarDiscord } from "./valorant.js";
 import { resumenDeFicha } from "./fichas.js";
 import { json } from "./http.js";
 import { sha16 } from "./huella.js";
@@ -134,11 +135,13 @@ export async function manejarYo(request, env) {
       .all()
   ).results;
 
-  const [{ nick, foto, ficha }, creditos, equipos] = await Promise.all([
+  const [{ nick, foto, ficha }, creditos, equipos, discord] = await Promise.all([
     identidadVisible(env, request, user, subjectsDeCuenta(user.sub, links)).then(async (i) => ({ ...i, ficha: await resumenDeFicha(env, user, i).catch(sinFicha) })),
     creditosDeCuenta(env, request).catch(() => null),
     equiposDeCuenta(env, request).catch(() => null),
+    discordDe(env, request, user).catch(() => undefined),
   ]);
 
+  if (ficha) await sincronizarDiscord(env, user, discord).catch(() => console.error("arena yo: no se pudo actualizar el vínculo de VALORANT"));
   return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, ficha, creditos, equipos });
 }

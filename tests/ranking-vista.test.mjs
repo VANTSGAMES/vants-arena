@@ -115,9 +115,9 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
   assert.match(await deValorant.first().innerText(), /Lumen[\s\S]*Ascendente[\s\S]*LATAM/);
   assert.doesNotMatch(await deValorant.first().innerText(), /Discord/);
   assert.equal(await deValorant.first().locator('a').getAttribute('href'), '#u/a501bcf3d4e67890');
-  // Quien no tiene cuenta VANTS sale con su nombre de Discord, sin perfil que abrir.
+  // Quien solo está en Discord tiene una ficha de comunidad.
   assert.match(await deValorant.nth(1).innerText(), /2[\s\S]*<i>Sombra<\/i>[\s\S]*Miembro del Discord[\s\S]*Plata/);
-  assert.equal(await deValorant.nth(1).locator('a').count(), 0);
+  assert.equal(await deValorant.nth(1).locator('a').getAttribute('href'), '#u/valorant-5924bf0c30a8d688');
   // Para salir ya no hace falta vincular nada.
   assert.match(await panel.locator('aside').innerText(), /No hace falta tener cuenta VANTS/);
 
@@ -233,4 +233,26 @@ test('las ocho pestañas caben sin desplazamiento horizontal en portátil, table
     await page.setViewportSize({width, height:900});
     assert.ok(await tabs.evaluate(el => el.scrollWidth <= el.clientWidth), 'pestañas visibles a ' + width);
   }
+});
+
+test('la ficha de comunidad de VALORANT se abre al pasar el ratón y en móvil sin crear una cuenta', async t => {
+  const { page, vista, errores } = await preparar(t);
+  await vista.getByRole('tab', { name: 'VALORANT' }).click();
+  const fila = vista.locator('.va-rk-fila', { hasText: 'Sombra' });
+  await fila.hover();
+  const tarjeta = page.locator('#va-tarjeta');
+  await tarjeta.waitFor();
+  assert.match(await tarjeta.innerText(), /Plata/);
+  assert.equal(await tarjeta.getByRole('button').count(), 0);
+  await tarjeta.getByRole('link', { name: 'Ver perfil' }).click();
+  await page.locator('.va-fi-nombre h1').waitFor();
+  assert.equal(await page.locator('.va-fi-nombre h1').textContent(), '<i>Sombra</i>');
+  assert.match(await page.locator('#va-page').innerText(), /Plata/);
+  assert.equal(await page.locator('#va-page .va-fi-nombre i').count(), 0);
+  assert.ok(await page.locator('#va-page a[href^="/entrar"]').count());
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  await page.locator('.va-fi-nombre h1').waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errores, []);
 });

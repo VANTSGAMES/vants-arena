@@ -8,6 +8,8 @@
 // /perfil/cuentas, que abren Conexiones con el resultado (src/antiguas.js). YouTube vuelve a /youtube, que comparte con
 // VANTS PC (public/arena/youtube.js).
 import { fallo, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
+import { fichaDeSesion } from "./fichas.js";
+import { quitarDiscord } from "./valorant.js";
 import { conexionDe } from "./clips.js";
 import { olvidarGuardado } from "./ficha-servicio.js";
 
@@ -109,6 +111,7 @@ const acciones = {
     const red = elegida((await leerCuerpo(request)).red);
     if (PROPIOS[red]) await pedirServicio(env.VANTS_INT, INT + PROPIOS[red].desconectar, request, { cuerpo: {} });
     else await pedirServicio(env.VANTS_FN, LINKER + "api/link/unlink", request, { cuerpo: { platform: red } });
+    if (red === "discord") await quitarDiscord(env, (await fichaDeSesion(request, env)).pid);
     await olvidarGuardado(request, env, "redes", "faceit", "fortnite", "creador", "nivel", "clips");
     return { red };
   },

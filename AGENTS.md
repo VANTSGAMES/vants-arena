@@ -108,6 +108,10 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    comparte un vínculo con ella. Por lo mismo cada cuenta tiene su ficha (`pid` = huella de su `sub`) y nunca la de otra.
    **Un nombre es de quien lo tiene** (`arena_profiles`): no se repite, ni con otras mayúsculas, y los parecidos a FE1SS son del dueño.
    Los amigos salen en el perfil salvo que se quite en Configuración (`arena_sin_amigos`).
+   En VALORANT, `#u/valorant-<huella>` abre una ficha de comunidad con datos del ranking, sin cuenta ni acciones sociales.
+   `src/valorant.js` enlaza esa dirección con la ficha de VANTS al verificar Discord, también para quienes acceden por Steam o
+   Google y lo vinculan. `arena_perfiles_valorant` relaciona dos identificadores públicos, nunca nombres ni correos. El vínculo
+   se retira al desconectar Discord. La dirección solo funciona mientras se publique el rango y respeta el perfil oculto.
    Chat (`src/chat.js`): `GET /api/arena/chat` (tus equipos y lo que tienes sin leer; con `?canal=`, sus mensajes) y `POST
    /enviar`, `/borrar`, `/denunciar`, `/bloquear`, `/leido`, `/moderar` y `/entrada`, con sesión. Canales: `es` y `en`, de todos,
    y `equipo-<slug>`, solo de sus jugadores (lo dice `/mis-equipos` en cada petición), y `privado-<pid>-<pid>`, entre dos amigos. Los mensajes se guardan en D1

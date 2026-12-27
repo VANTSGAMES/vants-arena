@@ -27,18 +27,20 @@ async function pedirPublica(quien, { ahora = false, cache } = {}) {
 
 // La ficha que ve cualquiera. Llama a `pintar` con lo que ya se sabe y, si no está al día, otra vez con lo nuevo.
 export async function seguirFicha(quien, pintar, signal) {
-  const antes = guardada(quien);
+  // La dirección de comunidad puede pasar a apuntar a la cuenta al iniciar sesión.
+  const comunidad = quien.startsWith('valorant-');
+  const antes = !comunidad && guardada(quien);
   if (antes) return pintar(antes);
   const suya = vuelta;
   const d = await pedirPublica(quien);
   if (signal.aborted) return;
-  if (d.alDia && suya === vuelta) guardar(quien, d);
+  if (!comunidad && d.alDia && suya === vuelta) guardar(quien, d);
   pintar(d);
   if (d.alDia) return;
   // Si ahora no contesta, se queda lo que ya se ve; al volver a abrirlo se intenta otra vez.
   const nueva = await pedirPublica(quien, { ahora: true }).catch(() => null);
   if (!nueva || signal.aborted) return;
-  if (suya === vuelta) guardar(quien, nueva);
+  if (!comunidad && suya === vuelta) guardar(quien, nueva);
   pintar(nueva);
 }
 

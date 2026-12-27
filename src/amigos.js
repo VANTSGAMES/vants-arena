@@ -112,8 +112,10 @@ export async function leerTarjeta(request, env, quienEs) {
   const jugador = await tarjetaDe(env, quienEs);
   if (!jugador) return json({ ok: false, error: "no_encontrado" }, 404);
   // Con una sesión que no vale se ve como sin ella.
+  if (jugador.soloDiscord) return json({ ok: true, jugador });
   const yo = request.headers.has("Authorization") ? await fichaDeSesion(request, env).catch(() => null) : null;
-  return yo ? json({ ok: true, jugador, relacion: await relacionCon(env, yo.pid, jugador.pid) }) : publico({ jugador });
+  if (yo) return json({ ok: true, jugador, relacion: await relacionCon(env, yo.pid, jugador.pid) });
+  return quienEs.startsWith("valorant-") ? json({ ok: true, jugador }) : publico({ jugador });
 }
 
 export async function buscar(env, q) {

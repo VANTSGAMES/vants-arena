@@ -3,6 +3,8 @@
 // La XP antigua y los identificadores internos no salen nunca.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { sha16 } from '../src/huella.js';
+import { crearIntFalso } from './helpers/int-falso.mjs';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 
@@ -121,7 +123,7 @@ test('los datos dudosos se descartan y las posiciones se vuelven a contar', asyn
   const conPerfil = await (await fetch(e.url + '/api/arena/ranking')).json();
   assert.equal(conPerfil.cs2.jugadores[0].pid, '4924bf0c30a8d687');
   assert.deepEqual(conPerfil.valorant.jugadores.map(j => j.pid), ['a501bcf3d4e67890', undefined, undefined]);
-  // En VALORANT también, salvo quien sale solo por el Discord de VANTS: no tiene perfil que abrir.
+  // Los perfiles de comunidad tienen su propia dirección, separada de los identificadores de cuenta.
   s.valo.jugadores = [
     valorant({ pid: '4924bf0c30a8d687', cuenta: true }),
     valorant({ pid: '5924bf0c30a8d688', nick: 'Sombra', cuenta: false, avatar: 'https://vants.cc/int/valorant/foto/5924bf0c30a8d688?v=1' }),
@@ -130,7 +132,7 @@ test('los datos dudosos se descartan y las posiciones se vuelven a contar', asyn
     (await (await fetch(e.url + '/api/arena/ranking')).json()).valorant.jugadores.map((j) => [j.nombre, j.pid, j.soloDiscord, j.avatar]),
     [
       ['Runa', '4924bf0c30a8d687', undefined, 'https://vants.cc/ui/avatar.png'],
-      ['Sombra', undefined, true, 'https://vants.cc/int/valorant/foto/5924bf0c30a8d688?v=1'],
+      ['Sombra', 'valorant-5924bf0c30a8d688', true, 'https://vants.cc/int/valorant/foto/5924bf0c30a8d688?v=1'],
     ],
   );
   // Como mucho 100 por juego.
@@ -178,4 +180,113 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
     assert.equal(r.status, 200, host);
     assert.equal((await r.json()).cs2.jugadores[0].nombre, 'Feis');
   }
+});
+
+test('la ficha de comunidad de VALORANT se asocia solo al Discord verificado y respeta la privacidad', async t => {
+  const int = crearIntFalso();
+  const original = int.fetch;
+  const discord = '123450000000000001';
+  const origen = await sha16('valotracker:' + discord);
+  const direccion = 'valorant-' + origen;
+  const sub = 'google-oauth2|111';
+  const pid = await sha16(sub);
+  let jugadores = [valorant({ pid: origen, cuenta: false, nick: 'Jhoan', extra: 'privado' })];
+  let vinculos = [];
+  int.fetch = request => new URL(request.url).pathname === '/valorant/ranking'
+    ? Response.json({ ok: true, jugadores }) : original(request);
+  const e = await crearEntorno({ int, bindings: { VANTS_FN: () => Response.json({ ok: true, vinculos }) } });
+  t.after(() => e.dispose());
+  const ver = async (ruta, headers) => (await fetch(e.url + '/api/arena/' + ruta, { headers })).json();
+  const entrar = async quien => {
+    const cookie = 'vants_rt=' + int.crearSesion({ sub: quien, name: 'Jhoan' });
+    const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie } });
+    const headers = { authorization: 'Bearer ' + (await r.json()).access_token };
+    assert.ok((await ver('yo', headers)).ok);
+    return headers;
+  };
+  const perfil = 'jugador/' + direccion;
+  const tarjeta = 'tarjeta/' + direccion;
+  const inicial = await ver(perfil);
+  assert.equal(inicial.jugador.soloDiscord, true);
+  assert.equal(inicial.jugador.valorant.rango, 'Ascendente');
+  assert.equal((await ver(tarjeta)).jugador.nick, 'Jhoan');
+  assert.doesNotMatch(JSON.stringify(inicial), /privado|123450000000000001|google-oauth2/);
+  assert.equal((await ver('jugador/valorant-0000000000000000')).error, 'no_encontrado');
+  await entrar(sub);
+  assert.ok((await ver(perfil)).jugador.soloDiscord, 'el mismo nombre no basta');
+  vinculos = [{ platform: 'discord', platform_user_id: discord, verified: 0 }];
+  await entrar(sub);
+  assert.ok((await ver(perfil)).jugador.soloDiscord);
+  vinculos[0].verified = 1;
+  const headers = await entrar(sub);
+  const asociado = await ver(perfil);
+  assert.equal(asociado.jugador.pid, pid);
+  assert.equal(asociado.jugador.valorant.rango, 'Ascendente');
+  assert.equal((await ver(tarjeta, headers)).relacion.propia, true);
+  assert.equal((await ver('ranking')).valorant.jugadores[0].pid, pid);
+  assert.equal((await ver('ficha', headers)).jugador.valorant.rango, 'Ascendente');
+  await entrar('vants|otra');
+  assert.equal((await ver(perfil)).jugador.pid, pid, 'otra cuenta no se puede apropiar de la ficha');
+  jugadores = [valorant({ pid, cuenta: true, nick: 'Jhoan' })];
+  assert.equal((await ver(perfil)).jugador.pid, pid, 'la dirección original sigue funcionando');
+  await e.db.prepare('UPDATE arena_fichas SET oculta=1 WHERE pid=?').bind(pid).run();
+  assert.equal((await ver(perfil)).error, 'perfil_oculto');
+  assert.equal((await ver(tarjeta)).jugador.oculta, true);
+  vinculos = [];
+  await entrar(sub);
+  assert.equal((await ver(perfil)).error, 'no_encontrado', 'sin vínculo no conserva la dirección');
+  jugadores = [valorant({ pid: origen, cuenta: false })];
+  const steam = 'vants|acceso-steam';
+  await entrar(steam);
+  assert.ok((await ver(perfil)).jugador.soloDiscord);
+  vinculos = [{ platform: 'discord', platform_user_id: discord, verified: true }];
+  await entrar(steam);
+  assert.equal((await ver(perfil)).jugador.pid, await sha16(steam));
+  jugadores = [];
+  assert.equal((await ver(tarjeta)).error, 'no_encontrado', 'al salir del ranking deja de exponerse la dirección de comunidad');
+});
+
+test('Discord directo y conexión desde Google recuperan únicamente su dirección de comunidad', async t => {
+  const int = crearIntFalso();
+  const original = int.fetch;
+  const discord = '123450000000000002';
+  const nativo = 'oauth2|discord|' + discord;
+  const google = 'google-oauth2|222';
+  const pid = await sha16(google);
+  const origen = await sha16('valotracker:' + discord);
+  const otro = await sha16('valotracker:123450000000000003');
+  const ruta = 'jugador/valorant-';
+  let vinculos = [];
+  int.fetch = request => {
+    const path = new URL(request.url).pathname;
+    if (path === '/valorant/ranking') return Response.json({ ok: true, jugadores: [
+      valorant({ pid: origen, cuenta: false }), valorant({ pid: otro, cuenta: false }),
+    ] });
+    if (path === '/u/' + pid) return Response.json({ ok: true, perfil: {
+      pid, nick: 'OtroJugador', cuentas: [{ plataforma: 'discord', id: '123450000000000003' }],
+    } });
+    return original(request);
+  };
+  const e = await crearEntorno({ int, bindings: { VANTS_FN: () => Response.json({ ok: true, vinculos }) } });
+  t.after(() => e.dispose());
+  const ver = async (url, headers) => (await fetch(e.url + '/api/arena/' + url, { headers })).json();
+  const entrar = async sub => {
+    const cookie = 'vants_rt=' + int.crearSesion({ sub, name: 'Runa' });
+    const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie } });
+    const headers = { authorization: 'Bearer ' + (await r.json()).access_token };
+    assert.ok((await ver('yo', headers)).ok);
+    return headers;
+  };
+  await entrar(nativo);
+  assert.equal((await ver(ruta + origen)).jugador.pid, await sha16(nativo));
+  assert.ok((await ver(ruta + otro)).jugador.soloDiscord);
+  vinculos = [{ platform: 'discord', handle: 'Runa' }];
+  const headers = await entrar(google);
+  assert.equal((await ver(ruta + otro)).jugador.pid, pid);
+  assert.equal((await ver(ruta + origen)).jugador.pid, await sha16(nativo));
+  const r = await fetch(e.url + '/api/arena/conexiones/desconectar', {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ red: 'discord' }),
+  });
+  assert.equal(r.status, 200);
+  assert.ok((await ver(ruta + otro)).jugador.soloDiscord);
 });
