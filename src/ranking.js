@@ -11,7 +11,6 @@ const FUENTES = {
   valorant: ["https://int.vants.cc/valorant/ranking", "jugadores", jugadorValorant],
 };
 
-const PID = /^[0-9a-f]{16}$/; // identificador público de un jugador, para abrir su perfil
 const texto = (v, max = 40) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const enRango = (v, min, max) => (typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : null);
 const entero = (v, min, max) => (Number.isInteger(v) ? enRango(v, min, max) : null);
@@ -28,7 +27,6 @@ function jugadorCs2(j) {
   if (!nombre) return null;
   return {
     nombre,
-    pid: typeof j.pid === "string" && PID.test(j.pid) ? j.pid : null,
     faceit,
     avatar: enlace(j.avatar, "https://"),
     pais: typeof j.pais === "string" && /^[a-z]{2}$/.test(j.pais) ? j.pais : null,
@@ -44,11 +42,9 @@ function jugadorCs2(j) {
 function jugadorValorant(j) {
   const nombre = texto(j.nick);
   if (!nombre) return null;
-  const soloDiscord = j.cuenta === false; // miembro del Discord de VANTS sin cuenta en la web: no tiene perfil
   return {
     nombre,
-    pid: !soloDiscord && typeof j.pid === "string" && PID.test(j.pid) ? j.pid : null,
-    soloDiscord: soloDiscord || null,
+    soloDiscord: j.cuenta === false || null, // miembro del Discord de VANTS sin cuenta en la web
     avatar: enlace(j.avatar, "https://"),
     rango: texto(j.tier, 30),
     icono: enlace(j.icono, "https://media.valorant-api.com/"),
@@ -78,6 +74,8 @@ async function leerFuente(env, [url, clave, elegir]) {
       if (jugadores.length >= MAXIMO) break;
       const jugador = fila && typeof fila === "object" ? elegir(fila) : null;
       if (!jugador) continue;
+      // Ambas tablas usan el identificador público de VANTS para abrir la tarjeta y el perfil; sin cuenta no hay ninguno.
+      if (fila.cuenta !== false && typeof fila.pid === "string" && /^[0-9a-f]{16}$/.test(fila.pid)) jugador.pid = fila.pid;
       jugadores.push({ pos: jugadores.length + 1, ...sinVacios(jugador) });
       const ms = fecha(fila.actualizado);
       if (ms !== null && (ultima === null || ms > ultima)) ultima = ms;
