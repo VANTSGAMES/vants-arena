@@ -121,3 +121,53 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
     assert.equal((await r.json()).proximos[0].slug, 'copa-cs2-enero');
   }
 });
+test('copas de la comunidad con cupo real, privacidad y resultados bilaterales', async t => {
+  const e = await crearEntorno();
+  t.after(() => e.dispose());
+  const llamadas = [];
+  const original = e.int.fetch;
+  e.int.fetch = async req => {
+    const ruta = new URL(req.url).pathname;
+    if (ruta === '/membresia') return Response.json({ ok: true, activo: false });
+    if (ruta === '/premios/partida') {
+      llamadas.push(await req.json());
+      return Response.json({ ok: true });
+    }
+    return original(req);
+  };
+  async function cliente(n) {
+    const rt = e.int.crearSesion({ sub: 'vants|privado' + n, name: 'Jugador ' + n });
+    const res = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + rt } });
+    const token = (await res.json()).access_token;
+    return async (accion, cuerpo = {}) => {
+      const r = await fetch(e.url + '/api/arena/copas/' + accion, {
+        method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo)
+      });
+      return { status: r.status, ...await r.json() };
+    };
+  }
+  const a = await cliente(1), b = await cliente(2), c = await cliente(3);
+  const datos = { nombre: 'Copa semanal', juego: 'valorant', plazas: 2, plan: 'pro' };
+  assert.equal((await a('crear', { ...datos, plazas: 8 })).status, 403);
+  const r = await a('crear', datos);
+  assert.equal(r.status, 200, JSON.stringify(r));
+  const id = r.id;
+  assert.equal((await a('crear', datos)).status, 409);
+  assert.equal((await a('unirse', { id })).status, 200);
+  assert.equal((await a('unirse', { id })).status, 409);
+  assert.equal((await b('unirse', { id })).status, 200);
+  assert.equal((await c('unirse', { id })).status, 409);
+  assert.equal((await b('iniciar', { id })).status, 403);
+  assert.equal((await a('iniciar', { id })).status, 200);
+  const lista = async () => (await (await fetch(e.url + '/api/arena/copas')).json()).copas;
+  const [copa] = await lista();
+  assert.doesNotMatch(JSON.stringify(copa), /privado|sub"/);
+  const partido = { id, cruce: 0, ganador: copa.jugadores[0].pid };
+  assert.equal((await c('resultado', partido)).status, 403);
+  assert.equal((await a('resultado', partido)).status, 200);
+  assert.equal((await a('confirmar', partido)).status, 403);
+  assert.equal((await b('confirmar', partido)).status, 200);
+  assert.equal((await b('confirmar', partido)).status, 409);
+  assert.equal((await lista())[0].campeon, partido.ganador);
+  assert.equal(llamadas.length, 0, 'en menos de cinco minutos no se cobra');
+});

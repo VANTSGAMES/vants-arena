@@ -1,6 +1,6 @@
 // La sección Torneos de Arena muestra los torneos publicados de verdad (GET /api/arena/torneos)
 // con la forma de la web de referencia: cabecera, pestañas Descubrir / Mis torneos / Finalizados,
-// filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Los publica VANTS: aquí no se crean ni se proponen.
+// filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Las copas de la comunidad tienen su propio formulario.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -89,7 +89,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
   assert.match(await copa.innerText(), /16 equipos/);
   assert.equal(await copa.locator('a').getAttribute('href'), '#torneos?copa-cs2-enero');
   assert.doesNotMatch(await vista.innerText(), /VANTS Valorant Open|CS2 Masters|Fortnite|30 duelos|USDC|overskill/i);
-  assert.doesNotMatch(await vista.innerText(), /prop[oó]n|organiza|crear torneo/i, 'los torneos los publica VANTS');
+  assert.ok(await vista.getByRole('link', { name: 'Crear torneo' }).isVisible());
 
   // Filtro por juego.
   await vista.getByRole('button', { name: 'VALORANT', exact: true }).click();
