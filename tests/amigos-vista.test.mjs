@@ -198,6 +198,7 @@ test('invitar a un amigo a tu sala le llega por el chat, y con un clic entra', a
   const b = await navegador(OTRO);
   await boton(b.locator('#va-rail'), 'Abrir mensajes').click();
   const conversacion = b.locator('#va-social .va-contact', { hasText: 'Jhoan' });
+  await conversacion.getByLabel('1 sin leer').waitFor();
   assert.equal(await conversacion.getByLabel('1 sin leer').count(), 1);
   await conversacion.click();
   await conversacion.getByLabel('1 sin leer').waitFor({ state: 'detached' }); // ya está leída

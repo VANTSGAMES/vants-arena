@@ -8,6 +8,7 @@
 // #recompensas?enjuego y ?historial abren esa pestaña; ?codigo[=CÓDIGO], el diálogo de canjear.
 // Nada de logros ni insignias antiguos. Comparte con Torneos va-tn-tabs, va-tn-filas y va-tn-mia, y con
 // Ranking va-rk-vacio, va-rk-cta y va-rk-esqueleto (interfaz.css).
+import { activarTickets, boletoGratis } from './tickets.js';
 import { pedirArena } from './api.js';
 import { entrarYVolver, esc } from './base.js';
 import { canje } from './canje.js';
@@ -115,7 +116,7 @@ function boleto({ arte, cinta, tono = 'lima', tipo, nombre, linea, cifra, unidad
   </article></li>`;
 }
 
-function tarjetaSorteo(s) {
+function tarjetaSorteo(s, usuario, mios) {
   const inicio = Date.parse(s.empieza);
   const fin = s.termina ? Date.parse(s.termina) : inicio;
   const ahora = Date.now();
@@ -129,11 +130,11 @@ function tarjetaSorteo(s) {
     linea: s.lugar ? esc(s.lugar) : 'Online',
     cifra: DIA.format(inicio),
     unidad: mes(inicio),
-    etiqueta: 'Se sortea',
+    etiqueta: s.tickets ? 'Apertura' : 'Se sortea',
     valor: HORA.format(inicio),
     nota: cuanto(inicio),
     texto: s.descripcion ? esc(s.descripcion) : '',
-    accion: s.enlace ? enlace(s.enlace, 'Cómo participar', true) : '',
+    accion: boletoGratis(s, usuario.conSesion, mios) + (s.enlace ? enlace(s.enlace, 'Cómo participar', true) : ''),
   });
 }
 
@@ -146,6 +147,8 @@ export function recompensas(page, usuario, signal) {
   let datos = null;
   // Lecturas de cuenta: una vez por visita; si fallan, otra al volver a la pestaña.
   const cuenta = {};
+  const mios = new Map();
+  const tarjeta = s => tarjetaSorteo(s, usuario, mios);
   const fallidas = new Set();
   let creditos = null; // resumen de créditos ya leído (se actualiza al reclamar el bono)
 
@@ -232,7 +235,7 @@ export function recompensas(page, usuario, signal) {
         <button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button></div>`;
     } else if (!sorteos.proximos.length) {
       listaSorteos = `<p class="va-rc-nota">${trazo(ICONOS.reloj)}<span>No hay sorteos abiertos ahora. Cuando VANTS publique uno lo verás aquí, con su fecha y cómo participar.</span></p>`;
-    } else listaSorteos = `<ul class="va-rc-lista">${sorteos.proximos.map(tarjetaSorteo).join('')}</ul>`;
+    } else listaSorteos = `<ul class="va-rc-lista">${sorteos.proximos.map(tarjeta).join('')}</ul>`;
 
     const conSesion = usuario.conSesion;
     const ganar = premios
@@ -289,7 +292,7 @@ export function recompensas(page, usuario, signal) {
     const finalizados = datos?.sorteos?.finalizados ?? [];
     const pasados = finalizados.length
       ? `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos finalizados', 'Los últimos sorteos que ha hecho VANTS.')}
-          <ul class="va-rc-lista">${finalizados.map(tarjetaSorteo).join('')}</ul></div>`
+          <ul class="va-rc-lista">${finalizados.map(tarjeta).join('')}</ul></div>`
       : '';
     if (!usuario.conSesion) {
       return vacio('historial', 'Entra para ver tu historial', 'Las recompensas que cobres por torneos y clips quedan aquí.', entrar) + pasados;
@@ -401,6 +404,13 @@ export function recompensas(page, usuario, signal) {
     panel.querySelector('[data-ir]')?.addEventListener('click', (e) => elegir(e.currentTarget.dataset.ir, true));
     for (const b of panel.querySelectorAll('[data-canje]')) b.addEventListener('click', () => canjear[b.dataset.canje]());
     if (!usuario.conSesion) return;
+    activarTickets(panel, mios, signal, (id,numero) => {
+      const s = datos.sorteos.proximos.find(x => x.id === id);
+      if (s && !s.ocupados.includes(numero)) s.ocupados.push(numero);
+      pintar();
+      const ticket = panel.querySelector(`[data-sorteo="${id}"] b`);
+      if (ticket) { ticket.tabIndex = -1; ticket.focus(); }
+    });
     if (actual === 'enjuego') rellenarEnJuego();
     if (actual === 'historial') rellenarHistorial();
   }
@@ -434,6 +444,10 @@ export function recompensas(page, usuario, signal) {
       const r = await fetch('/api/arena/recompensas', { headers: { Accept: 'application/json' }, signal });
       const j = r.ok ? await r.json() : null;
       if (!j?.ok || !Array.isArray(j.premios) || !j.bono) throw new Error('recompensas');
+      if (usuario.conSesion && j.sorteos && [...j.sorteos.proximos, ...j.sorteos.finalizados].some(s => s.tickets)) {
+        const r = await pedirArena('tickets', {signal});
+        for (const t of r.tickets) mios.set(t.id, t.numero);
+      }
       datos = j;
       estado = 'listo';
     } catch {

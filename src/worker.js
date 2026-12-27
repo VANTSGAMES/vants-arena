@@ -28,7 +28,7 @@ import { leerTorneos } from "./torneos.js";
 import { leerInicio } from "./inicio.js";
 import { leerEquipos } from "./equipos.js";
 import { leerHighlights } from "./highlights.js";
-import { leerRecompensas } from "./recompensas.js";
+import { atenderTickets, leerRecompensas } from "./recompensas.js";
 import { leerAnuncio, leerNovedades } from "./novedades.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
@@ -52,6 +52,7 @@ const enlaces = new Map([
 const CON_ACCIONES = [
   ["/api/arena/ficha", atenderFicha],
   ["/api/arena/jugar", atenderJugar],
+  ["/api/arena/tickets", atenderTickets],
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
   ["/api/arena/amigos", atenderAmigos],

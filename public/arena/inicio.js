@@ -5,6 +5,7 @@
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar».
 // La carrera de la semana sale de las partidas de Jugar. VANTS no tiene sorteos: ese bloque de la referencia no se inventa.
 import { esc } from './base.js';
+import { actividad, clasificacion } from './competicion.js';
 import { carrera } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { tarjeta } from './torneos.js';
@@ -30,10 +31,10 @@ const ICONOS = {
 };
 
 const MODOS = [
-  ['Duels', '1v1', 'Un rival, un arma y toda tu puntería. Gana ronda a ronda.', 'Preparar partida'],
-  ['Wingman', '2v2', 'Coordina las compras y defiende el punto con tu compañero.', 'Preparar partida'],
-  ['Competitivo', '5v5', 'Dos equipos de cinco. Entra con tu plantilla o completa tu grupo.', 'Preparar partida'],
-  ['Retake', '5v5', 'Recupera el punto en equipo. Este modo no afecta a tu rango.', 'Jugar retake'],
+  ['Duels', '1v1', 'Un rival, un arma y toda tu puntería. Gana ronda a ronda.', 'Preparar partida', 'duelo'],
+  ['Wingman', '2v2', 'Coordina las compras y defiende el punto con tu compañero.', 'Preparar partida', 'pareja'],
+  ['Competitivo', '5v5', 'Dos equipos de cinco. Entra con tu plantilla o completa tu grupo.', 'Preparar partida', 'equipo'],
+  ['Retake', '5v5', 'Recupera el punto en equipo. Aún no hay servidor disponible.', 'Próximamente'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
 const FUENTES = { inicio: '/api/arena/inicio', torneos: '/api/arena/torneos', ranking: '/api/arena/ranking' };
@@ -85,14 +86,14 @@ function heroe(usuario) {
 
 function modos() {
   return `<div class="va-in-modos" data-bloque="modos">${MODOS.map(
-    ([nombre, formato, texto, accion], i) => `<a class="va-in-modo" href="#cs2/play" data-arte="${i}">
+    ([nombre, formato, texto, accion, modo], i) => `<${modo ? 'a href="#cs2/play?modo=' + modo + '"' : 'div aria-disabled="true"'} class="va-in-modo" data-arte="${i}">
       <span class="va-in-modo-arte" aria-hidden="true">${i < 3 ? '<b>VS</b>' : ''}</span>
       <span class="va-in-modo-texto">
         <span class="va-in-modo-nombre"><h3>${nombre}</h3><span>${formato}</span></span>
         <span class="va-in-modo-detalle">${texto}</span>
-        <span class="va-in-modo-accion">${accion}${trazo(ICONOS.flecha)}</span>
+        <span class="va-in-modo-accion">${accion}${modo ? trazo(ICONOS.flecha) : ''}</span>
       </span>
-    </a>`,
+    </${modo ? 'a' : 'div'}>`,
   ).join('')}</div>`;
 }
 
@@ -113,6 +114,16 @@ function plantilla(usuario) {
     <div class="va-in-fila" data-bloque="carrera">
       ${cabecera('meta', 'Carrera de la semana', 'De lunes a domingo, con las partidas que juegas en VANTS. Cada lunes se empieza de cero.')}
       <div data-cuerpo>${cargando(1, 300)}</div>
+    </div>
+    <div class="va-in-dos">
+      <div data-bloque="actividad">
+        ${cabecera('modos', 'Partidas en curso y recientes', 'CS2 · Resultados de los últimos siete días · Hora de Venezuela', ver('#cs2/play', 'Jugar'))}
+        <div data-cuerpo>${cargando(2, 54)}</div>
+      </div>
+      <div data-bloque="rachas">
+        ${cabecera('corona', 'Mejores rachas', 'Victorias consecutivas de esta semana', ver('#ranking?rachas', 'Ver rachas'))}
+        <div data-cuerpo>${cargando(2, 54)}</div>
+      </div>
     </div>
     <div class="va-in-fila" data-bloque="torneos">
       ${cabecera('trofeo', 'Torneos con premio', 'Torneos de CS2 y VALORANT publicados en VANTS; primero los que se están jugando.', ver('#torneos', 'Ver torneos'))}
@@ -272,7 +283,12 @@ function deLaSemana({ ranking: datos }) {
   return datos?.carrera ? carrera(datos.carrera.semana, datos.carrera.premios) : fallo('No se pudo cargar la carrera', 'ranking');
 }
 
+const deCompeticion = pintar => ({ranking}) => ranking === undefined ? cargando(2,54)
+  : ranking?.carrera ? pintar(ranking.carrera) : fallo('No se pudo cargar la actividad', 'ranking');
+
 const BLOQUES = {
+  actividad: deCompeticion(c => actividad(c.actividad)),
+  rachas: deCompeticion(c => clasificacion('rachas', c.rachas?.slice(0,5))),
   carrera: deLaSemana,
   cifras: cifras,
   directos: directos,
@@ -284,7 +300,7 @@ const BLOQUES = {
 const DEPENDE = {
   inicio: ['cifras', 'directos', 'jugadas'],
   torneos: ['cifras', 'torneos'],
-  ranking: ['carrera', 'ranking-cs2', 'ranking-valorant'],
+  ranking: ['actividad', 'rachas', 'carrera', 'ranking-cs2', 'ranking-valorant'],
 };
 
 async function leer(url, signal) {

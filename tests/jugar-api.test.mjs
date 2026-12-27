@@ -203,12 +203,21 @@ test('/api/arena/jugar', async (t) => {
     for (const malo of [{ a: 0, b: 0 }, { a: -1, b: 5 }, { a: 100, b: 2 }, { a: 1.5, b: 3 }, { a: '13', b: 2 }]) {
       assert.equal((await a.accion('resultado', malo)).status, 400, JSON.stringify(malo));
     }
-    const rep = await a.accion('resultado', { a: 13, b: 9 });
+    const rep = await a.accion('resultado', { a: 13, b: 9, partida: p.id });
     assert.equal(rep.status, 200);
-    assert.equal(rep.d.partida.estado, 'terminada');
+    assert.equal(rep.d.partida.estado, 'pendiente');
+    assert.equal(rep.d.partida.puedeConfirmar, false);
+    const marcador = { a: 13, b: 9, partida: p.id };
+    assert.ok(p.id);
+    assert.equal((await a.accion('confirmar', marcador)).status, 409);
+    assert.equal((await b.estado()).d.partida.puedeConfirmar, true);
+    assert.equal((await b.accion('confirmar', { ...marcador, b: 6 })).status, 409);
+    assert.equal((await b.accion('confirmar', { ...marcador, partida: 'otra' })).status, 409);
+    assert.equal((await b.accion('confirmar', marcador)).d.partida.estado, 'terminada');
+    assert.equal((await b.accion('confirmar', marcador)).status, 409);
     assert.deepEqual(rep.d.partida.resultado, { a: 13, b: 9 });
     assert.deepEqual((await b.estado()).d.partida.resultado, { a: 13, b: 9 });
-    assert.equal((await b.accion('resultado', { a: 9, b: 13 })).d.error, 'ya_reportada');
+    assert.equal((await b.accion('resultado', { a: 9, b: 13, partida: p.id })).d.error, 'ya_reportada');
 
     // Volver al lobby deja la sala lista para otra búsqueda.
     const lobby = await b.accion('lobby');
@@ -244,6 +253,12 @@ test('/api/arena/jugar', async (t) => {
     const vistaInvitado = (await trio[2].estado()).d.partida;
     assert.equal(vistaInvitado.tuEquipo, 1);
     assert.equal(vistaInvitado.equipos[0].filter((j) => j.tu).length, 1);
+    const marcador = { partida: p.id, a: 8, b: 5 };
+    await trio[0].accion('resultado', marcador);
+    assert.equal((await duo[1].accion('confirmar', marcador)).status, 409);
+    assert.equal((await solos[0].accion('disputar', marcador)).d.partida.estado, 'disputa');
+    assert.equal((await solos[1].accion('confirmar', marcador)).status, 409);
+    assert.equal((await trio[1].estado()).d.partida.resultado, null);
   });
 
   await t.test('cancelar la búsqueda: cualquiera de la sala puede', async () => {
@@ -286,4 +301,16 @@ test('la entrada de producción deja pasar Jugar en vants.cc y arena.vants.cc, y
   }
   const prueba = await e.mf.dispatchFetch('https://vants-web.vants.workers.dev/api/arena/jugar');
   assert.equal(prueba.status, 404);
+});
+
+test('el emparejamiento prioriza nivel, amplía el margen y mantiene las salas enteras', async () => {
+  const { formarEquipos } = await import('../src/emparejar.js');
+  const sala = (id, nivel, n = 1, espera = 0) => ({ id, nivel, n, espera });
+  const cola = [sala('a', 75), sala('b', 15), sala('c', 78)];
+  assert.deepEqual(formarEquipos(cola, 1), [['a'], ['c']]);
+  assert.equal(formarEquipos(cola.slice(0,2), 1), null);
+  assert.deepEqual(formarEquipos([sala('a',75,1,180),cola[1]],1), [['a'],['b']]);
+  const grupos = [3,1,2,4].map((n,i) => sala(String(i), 50, n));
+  const equipos = formarEquipos(grupos,5);
+  for (const eq of equipos) assert.equal(eq.reduce((s,i) => s+grupos[i].n,0),5);
 });

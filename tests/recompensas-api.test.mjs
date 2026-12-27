@@ -150,3 +150,41 @@ test('en producción el bono diario llega a integraciones con la sesión y solo 
   assert.equal(r.status, 404); // el falso solo conoce /eventos: lo que importa es que la petición le llegó
   assert.deepEqual(s.llamadas, ['POST https://int.vants.cc/creditos/bono  Bearer prueba']);
 });
+
+test('tickets gratuitos: un número por cuenta, sin duplicados ni cambios al cerrar', async t => {
+  const { crearIntFalso } = await import('./helpers/int-falso.mjs');
+  const { entrar, JHOAN, OTRO } = await import('./helpers/chat-falso.mjs');
+  const int = crearIntFalso();
+  const original = int.fetch;
+  const ev = evento({ descripcion:'[tickets:40] Elige tu número', empieza:'2026-01-01T00:00:00Z', termina:'2035-01-01T00:00:00Z' });
+  int.fetch = req => new URL(req.url).pathname === '/eventos' ? Response.json({ok:true,eventos:[ev]}) : original(req);
+  const e = await crearEntorno({int});
+  t.after(() => e.dispose());
+  const a = await entrar(e,JHOAN), b = await entrar(e,OTRO);
+  const ruta = 'tickets/elegir';
+  const elegir = (c,numero) => c.pedir(ruta,{ id:ev.id, numero });
+  assert.equal((await fetch(e.url+'/api/arena/tickets')).status,401);
+  assert.equal((await elegir(a,41)).status,400);
+  assert.equal((await elegir(a,0)).status,400);
+  assert.equal((await elegir(a,1.1)).status,400);
+  assert.equal((await a.pedir(ruta,{id:'falso',numero:2})).status,404);
+  const r = await Promise.all([elegir(a,7),elegir(b,7)]);
+  assert.deepEqual(r.map(x=>x.status).sort(),[200,409]);
+  const [ganador,otro] = r[0].status===200 ? [a,b] : [b,a];
+  assert.equal((await elegir(ganador,8)).status,409);
+  assert.equal((await elegir(ganador,7)).status,200);
+  const consulta = await ganador.pedir('tickets');
+  assert.deepEqual(consulta.d.tickets,[{id:ev.id,numero:7}]);
+  assert.doesNotMatch(consulta.texto,/google-oauth|privado|pid/);
+  const premios = async () => (await (await fetch(e.url+'/api/arena/recompensas')).json()).sorteos;
+  const s = (await premios()).proximos[0];
+  assert.equal(s.descripcion,'Elige tu número');
+  assert.deepEqual(s.ocupados,[7]);
+  ev.termina = '2026-01-02T00:00:00Z';
+  assert.equal((await elegir(otro,9)).status,409);
+  assert.equal((await premios()).finalizados[0].ganador,7);
+  ev.termina = '2035-01-01T00:00:00Z';
+  assert.equal((await elegir(otro,9)).status,409);
+  ev.descripcion = 'Sin tickets';
+  assert.equal((await elegir(otro,10)).status,404);
+});

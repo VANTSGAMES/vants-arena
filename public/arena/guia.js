@@ -45,10 +45,11 @@ const CLIPS = [
 // [título, qué se hace, enlace]. Los que empiezan por «panel:» abren la columna de comunidad y piden sesión.
 const FUNCIONES = [
   ['Competir', 'diana', [
-    ['Jugar', 'Busca partida de CS2 en 1 contra 1, 2 contra 2 o 5 contra 5, solo o con amigos en tu sala.', '#cs2/play'],
+    ['Jugar', 'Busca partida de CS2 en 1 contra 1, 2 contra 2 o 5 contra 5, solo o con amigos. La cola busca rivales de nivel similar. Un equipo propone el marcador y el otro lo confirma o lo impugna.', '#cs2/play'],
     ['Torneos', 'Mira los próximos, inscribe a tu equipo y sigue el cuadro y los partidos.', '#torneos'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
-    ['Ranking', 'FACEIT, VALORANT y la carrera de la semana, que reparte créditos a los tres primeros.', '#ranking'],
+    ['Ranking', 'FACEIT, VALORANT y la carrera semanal. Las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
+    ['Rivales y rachas', 'Consulta tus enfrentamientos, las mejores rachas, los campeones diarios y el salón de la fama.', '#ranking?rivales'],
   ]],
   ['Tu perfil', 'usuario', [
     ['Resumen y análisis', 'Tu cuenta tiene un solo rango VANTS para todos los juegos. La primera victoria registrada desbloquea Acero I. Cada partida terminada suma un nivel. En Logros, la primera insignia de un grupo desbloquea su icono.', '#perfil'],
@@ -65,7 +66,7 @@ const FUNCIONES = [
   ['Comunidad y premios', 'grupo', [
     ['Chat', 'Habla con todos, con tu equipo o en privado con tus amigos.', 'panel:global'],
     ['Discord', 'Avisos de torneos, directos y clips, y el equipo de VANTS.', DISCORD],
-    ['Recompensas', 'Reclama tu bono diario, gana créditos y canjea códigos.', '#recompensas'],
+    ['Recompensas', 'Reclama tu bono diario, gana créditos y canjea códigos. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
     ['Planes', 'Qué da cada uno: Gratis, PRO y CREATOR.', '#planes'],
   ]],
 ];

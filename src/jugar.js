@@ -3,10 +3,11 @@
 // Cada jugador está siempre en una sala (la suya o la de quien le invitó con el código). El líder
 // elige modo y región y busca; la cola junta salas del mismo modo y región hasta llenar dos equipos
 // (las salas van enteras en un equipo y los huecos se completan con otros jugadores). La partida
-// guarda mapa, equipos y el resultado que reporta uno de sus jugadores. No hay servidores de juego:
+// guarda mapa, equipos y el resultado que acuerdan los dos equipos. No hay servidores de juego:
 // la partida se juega en CS2 y aquí se forma y se apunta.
 //
 // Nunca se devuelve el identificador de cuenta (sub) de nadie: solo nick, foto y si eres tú.
+import { formarEquipos } from "./emparejar.js";
 import { Fallo, fallo, leerCuerpo } from "./acciones.js";
 import { json } from "./http.js";
 import { identidadVisible, usuarioDeSesion } from "./yo.js";
@@ -31,6 +32,7 @@ const TABLAS = [
     id TEXT PRIMARY KEY, modo TEXT NOT NULL, region TEXT NOT NULL, mapa TEXT NOT NULL,
     estado TEXT NOT NULL DEFAULT 'en_juego', puntos_a INTEGER, puntos_b INTEGER,
     reportada_por TEXT, creada TEXT NOT NULL, terminada TEXT)`,
+  `CREATE INDEX IF NOT EXISTS arena_partidas_abiertas ON arena_partidas (estado,creada)`,
   `CREATE INDEX IF NOT EXISTS arena_partidas_terminadas ON arena_partidas (terminada) WHERE estado = 'terminada'`,
   `CREATE TABLE IF NOT EXISTS arena_partida_jugadores (
     partida TEXT NOT NULL, sub TEXT NOT NULL, equipo INTEGER NOT NULL, nick TEXT NOT NULL, foto TEXT,
@@ -115,34 +117,37 @@ async function limpiar(env, ahora) {
       "UPDATE arena_salas SET estado = 'formando', buscando_desde = NULL, aviso = 'caducada', actualizada = ? WHERE estado = 'buscando' AND buscando_desde < ?"
     ).bind(ahora, limiteBusqueda),
     env.DB.prepare(
-      "UPDATE arena_partidas SET estado = 'sin_resultado', terminada = ? WHERE estado = 'en_juego' AND creada < ?"
+      "UPDATE arena_partidas SET estado = 'sin_resultado', terminada = ? WHERE estado IN ('en_juego','pendiente') AND creada < ?"
     ).bind(ahora, limitePartida),
   ]);
 }
 
-// Junta salas que buscan el mismo modo y región, por orden de llegada, hasta llenar dos equipos.
+// Media de la sala con las últimas 20 partidas válidas de cada jugador.
+// Cuatro resultados neutros evitan clasificar a un recién llegado por una sola victoria.
 async function emparejar(env, modo, region, ahora) {
   const plazas = PLAZAS[modo];
   const { results } = await env.DB.prepare(
-    `SELECT s.id, COUNT(m.sub) AS n FROM arena_salas s JOIN arena_sala_miembros m ON m.sala = s.id
-      WHERE s.estado = 'buscando' AND s.modo = ? AND s.region = ?
-      GROUP BY s.id ORDER BY s.buscando_desde, s.id LIMIT 40`
-  ).bind(modo, region).all();
-  const a = [];
-  const b = [];
-  let na = 0;
-  let nb = 0;
-  for (const s of results) {
-    if (na + s.n <= plazas) {
-      a.push(s.id);
-      na += s.n;
-    } else if (nb + s.n <= plazas) {
-      b.push(s.id);
-      nb += s.n;
-    }
-    if (na === plazas && nb === plazas) break;
-  }
-  if (na !== plazas || nb !== plazas) return;
+    `WITH cola AS (
+       SELECT id, buscando_desde FROM arena_salas WHERE estado='buscando' AND modo=?1 AND region=?2
+       ORDER BY buscando_desde, id LIMIT 40
+     ), miembros AS (
+       SELECT m.sala, m.sub, c.buscando_desde FROM cola c JOIN arena_sala_miembros m ON m.sala=c.id
+     ), ultimas AS (
+       SELECT j.sub, ROW_NUMBER() OVER (PARTITION BY j.sub ORDER BY p.terminada DESC,p.id) AS orden,
+         CASE WHEN p.puntos_a=p.puntos_b THEN 0.5 WHEN (p.puntos_a>p.puntos_b)=(j.equipo=1) THEN 1 ELSE 0 END AS valor
+       FROM miembros m JOIN arena_partida_jugadores j ON j.sub=m.sub JOIN arena_partidas p ON p.id=j.partida
+       WHERE (SELECT COUNT(*) FROM miembros)>=?4 AND p.estado='terminada' AND unixepoch(p.terminada)-unixepoch(p.creada)>=300
+     ), niveles AS (
+       SELECT sub, 100.0*(SUM(valor)+2)/(COUNT(*)+4) AS nivel FROM ultimas WHERE orden<=20 GROUP BY sub
+     )
+     SELECT m.sala AS id, COUNT(*) AS n, AVG(COALESCE(n.nivel,50)) AS nivel,
+       unixepoch(?3)-unixepoch(m.buscando_desde) AS espera
+     FROM miembros m LEFT JOIN niveles n ON n.sub=m.sub
+     GROUP BY m.sala ORDER BY m.buscando_desde,m.sala`
+  ).bind(modo, region, ahora, plazas * 2).all();
+  const equipos = formarEquipos(results, plazas);
+  if (!equipos) return;
+  const [a,b] = equipos;
 
   const id = crypto.randomUUID();
   const todas = [...a, ...b];
@@ -173,6 +178,19 @@ async function emparejar(env, modo, region, ahora) {
   ]);
 }
 
+// Una propuesta no puntúa. Solo un rival puede aceptar o impugnar ese marcador exacto.
+async function responder(env, sub, yo, cuerpo, ahora, estado) {
+  if (!yo.partida || yo.partida !== cuerpo.partida) fallo(409, "sin_partida");
+  const r = await env.DB.prepare(
+    `UPDATE arena_partidas SET estado=?1, terminada=?2
+     WHERE id=?3 AND estado='pendiente' AND puntos_a=?4 AND puntos_b=?5
+       AND EXISTS (SELECT 1 FROM arena_partida_jugadores j JOIN arena_partida_jugadores rival
+         ON j.partida=rival.partida AND j.equipo<>rival.equipo
+         WHERE j.partida=?3 AND j.sub=?6 AND rival.sub=arena_partidas.reportada_por)`
+  ).bind(estado, ahora, yo.partida, puntos(cuerpo.a), puntos(cuerpo.b), sub).run();
+  if (!r.meta.changes) fallo(409, "propuesta_invalida");
+}
+
 async function estado(env, sub) {
   const yo = await miembroDe(env, sub);
   const [miembros, cola] = await env.DB.batch([
@@ -185,7 +203,7 @@ async function estado(env, sub) {
   let partida = null;
   if (yo.estado === "emparejada" && yo.partida) {
     const [p, jugadores] = await env.DB.batch([
-      env.DB.prepare("SELECT modo, region, mapa, estado, puntos_a, puntos_b, creada FROM arena_partidas WHERE id = ?").bind(yo.partida),
+      env.DB.prepare("SELECT modo, region, mapa, estado, puntos_a, puntos_b, reportada_por, creada FROM arena_partidas WHERE id = ?").bind(yo.partida),
       env.DB.prepare("SELECT sub, equipo, nick, foto FROM arena_partida_jugadores WHERE partida = ? ORDER BY equipo, rowid").bind(yo.partida),
     ]);
     const fila = p.results[0];
@@ -197,6 +215,8 @@ async function estado(env, sub) {
         equipos[j.equipo === 1 ? 0 : 1].push({ nick: j.nick, foto: j.foto, tu: j.sub === sub });
       }
       partida = {
+        id: yo.partida,
+        puedeConfirmar: fila.estado === 'pendiente' && jugadores.results.some(j => j.sub === fila.reportada_por && j.equipo !== tuEquipo),
         modo: fila.modo,
         region: fila.region,
         mapa: fila.mapa,
@@ -204,7 +224,7 @@ async function estado(env, sub) {
         creada: fila.creada,
         equipos,
         tuEquipo,
-        resultado: fila.puntos_a == null ? null : { a: fila.puntos_a, b: fila.puntos_b },
+        resultado: !['pendiente','terminada'].includes(fila.estado) || fila.puntos_a == null ? null : { a: fila.puntos_a, b: fila.puntos_b },
       };
     }
   }
@@ -290,16 +310,19 @@ const ACCIONES = {
     ).bind(ahora, yo.sala).run();
   },
 
-  async resultado(env, sub, yo, cuerpo, ahora) {
+  confirmar: (env, sub, yo, cuerpo, ahora) => responder(env, sub, yo, cuerpo, ahora, 'terminada'),
+  disputar: (env, sub, yo, cuerpo, ahora) => responder(env, sub, yo, cuerpo, ahora, 'disputa'),
+
+  async resultado(env, sub, yo, cuerpo) {
     const a = puntos(cuerpo.a);
     const b = puntos(cuerpo.b);
     if (a + b === 0) fallo(400, "resultado_invalido");
-    if (yo.estado !== "emparejada" || !yo.partida) fallo(409, "sin_partida");
+    if (yo.estado !== "emparejada" || !yo.partida || cuerpo.partida !== yo.partida) fallo(409, "sin_partida");
     const juega = await primera(env, "SELECT 1 AS si FROM arena_partida_jugadores WHERE partida = ? AND sub = ?", yo.partida, sub);
     if (!juega) fallo(409, "sin_partida");
     const r = await env.DB.prepare(
-      "UPDATE arena_partidas SET estado = 'terminada', puntos_a = ?, puntos_b = ?, reportada_por = ?, terminada = ? WHERE id = ? AND estado = 'en_juego'"
-    ).bind(a, b, sub, ahora, yo.partida).run();
+      "UPDATE arena_partidas SET estado = 'pendiente', puntos_a = ?, puntos_b = ?, reportada_por = ? WHERE id = ? AND estado = 'en_juego'"
+    ).bind(a, b, sub, yo.partida).run();
     if (!r.meta.changes) fallo(409, "ya_reportada");
   },
 
