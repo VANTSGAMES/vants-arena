@@ -39,7 +39,7 @@ test('cada página se sirve en los dos dominios y con su título', async (t) => 
       assert.equal(html.match(/<header[\s\S]*?<\/header>/)[0], cabecera, 'todas tienen la misma cabecera: ' + ruta);
       if (!secciones) continue;
       assert.equal([...html.matchAll(/<h2 id="s\d+">/g)].length, secciones, ruta);
-      assert.match(html, /Última actualización: 25 de diciembre de 2026/, ruta);
+      assert.match(html, ruta === '/privacidad' ? /Última actualización: 27 de diciembre de 2026/ : /Última actualización: 25 de diciembre de 2026/, ruta);
       assert.doesNotMatch(html, /VANTS Shield/, 'VANTS Shield ya no existe: ' + ruta);
       assert.match(html, /VANTS Group Limited/, ruta);
     }

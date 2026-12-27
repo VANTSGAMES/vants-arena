@@ -31,7 +31,7 @@ const PESTANAS = [
   },
   {
     id: 'valorant', texto: 'VALORANT', etiqueta: 'Temporada · VALORANT', titulo: 'Ranking VALORANT de VANTS',
-    detalle: 'Miembros de VANTS ordenados por su rango competitivo actual, de Radiante a Hierro.',
+    detalle: 'Miembros del Discord de VANTS ordenados por su rango competitivo actual, de Radiante a Hierro.',
   },
   {
     id: 'dia', texto: 'Día', etiqueta: 'Buscador de VANTS', titulo: 'Ranking del día',
@@ -59,7 +59,8 @@ const REGLAS = {
   valorant: [
     'Primero el rango; a igual rango, por orden alfabético.',
     'Si tienes varias cuentas de Discord vinculadas, cuenta la de mejor rango.',
-    'Solo aparecen los miembros que siguen en el Discord de VANTS.',
+    'Solo aparecen los miembros que siguen en el Discord de VANTS. Sin cuenta VANTS sales con tu nombre y tu foto de Discord.',
+    '¿Prefieres no salir? Pide en el Discord que te quiten el rol de rango.',
   ],
   dia: ['El día empieza a las 00:00, hora de Venezuela.', ...PUNTOS],
   semana: ['La semana va de lunes a domingo, hora de Venezuela.', ...PUNTOS],
@@ -117,7 +118,7 @@ function filaValorant(j) {
   return `<li data-pos="${j.pos}">${contenedor(
     j,
     `<span class="va-rk-pos">${j.pos}</span>${avatar(j)}
-    <span class="va-rk-quien"><span class="va-rk-nombre">${esc(j.nombre)}</span></span>
+    <span class="va-rk-quien"><span class="va-rk-nombre">${esc(j.nombre)}</span>${j.soloDiscord ? '<span class="va-rk-sub">Miembro del Discord</span>' : ''}</span>
     <span class="va-rk-rango">${j.icono ? `<img src="${esc(j.icono)}" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">` : ''}${esc(j.rango ?? 'Sin rango')}</span>
     <span class="va-rk-region">${j.region ? esc(j.region.toUpperCase()) : ''}</span>`,
   )}</li>`;
@@ -223,9 +224,9 @@ function lateral(id, conSesion, premios) {
       <a class="va-rk-cta" href="#cs2/play">Jugar</a>`;
   } else if (id === 'valorant') {
     tarjeta = `<h2>¿No sales en la tabla?</h2>
-      <p>El rango se lee con el bot de VANTS en Discord: entra al servidor y vincula Discord a tu cuenta VANTS.</p>
+      <p>Entra al Discord de VANTS y consigue tu rol de rango: el bot lo lee y apareces aquí en unos minutos. No hace falta tener cuenta VANTS.</p>
       <a class="va-rk-cta" href="${DISCORD}" target="_blank" rel="noopener noreferrer">${trazo(ICONOS.discord)}<span>Entrar al Discord</span></a>
-      ${conSesion ? '' : '<p class="va-rk-otros">¿Todavía sin cuenta VANTS? <a href="/entrar">Entra aquí</a>.</p>'}`;
+      ${conSesion ? '' : '<p class="va-rk-otros">Con cuenta VANTS y Discord vinculado sales con tu perfil. <a href="/entrar">Entra aquí</a>.</p>'}`;
   } else if (conSesion) {
     tarjeta = `<h2>¿No sales en la tabla?</h2>
       <p>Vincula tu cuenta de FACEIT y aparecerás con tu ELO en la próxima actualización.</p>

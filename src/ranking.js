@@ -44,6 +44,7 @@ function jugadorValorant(j) {
   if (!nombre) return null;
   return {
     nombre,
+    soloDiscord: j.cuenta === false || null, // miembro del Discord de VANTS sin cuenta en la web
     avatar: enlace(j.avatar, "https://"),
     rango: texto(j.tier, 30),
     icono: enlace(j.icono, "https://media.valorant-api.com/"),
@@ -73,8 +74,8 @@ async function leerFuente(env, [url, clave, elegir]) {
       if (jugadores.length >= MAXIMO) break;
       const jugador = fila && typeof fila === "object" ? elegir(fila) : null;
       if (!jugador) continue;
-      // Ambas tablas usan el identificador público de VANTS para abrir la tarjeta y el perfil.
-      if (typeof fila.pid === "string" && /^[0-9a-f]{16}$/.test(fila.pid)) jugador.pid = fila.pid;
+      // Ambas tablas usan el identificador público de VANTS para abrir la tarjeta y el perfil; sin cuenta no hay ninguno.
+      if (fila.cuenta !== false && typeof fila.pid === "string" && /^[0-9a-f]{16}$/.test(fila.pid)) jugador.pid = fila.pid;
       jugadores.push({ pos: jugadores.length + 1, ...sinVacios(jugador) });
       const ms = fecha(fila.actualizado);
       if (ms !== null && (ultima === null || ms > ultima)) ultima = ms;
