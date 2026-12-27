@@ -109,7 +109,9 @@ test('las novedades juntan mejoras, anuncios, torneos y eventos, de más recient
     assert.match(m.enlace, /^(#[a-z0-9/]*(\?[a-z]+)?|\/[a-z]+)$/, m.id);
     assert.match(m.arte, /^(arena|core|crown|duo|formats|live|player|store|team|venue|vs)$/, m.id);
   }
-  assert.ok(mejoras.some((m) => m.id === 'mejora-rango-vants' && m.enlace === '#perfil/logros'));
+  assert.ok(mejoras.some((m) => m.id === 'mejora-rango-vants' && m.enlace === '#perfil'));
+  assert.ok(mejoras.some((m) => m.id === 'mejora-logros-perfil' && m.enlace === '#perfil/logros'));
+  assert.doesNotMatch(JSON.stringify(mejoras), /simula una victoria/i);
   assert.ok(mejoras.some((m) => m.enlace === '#recompensas'));
 
   // Orden: de más reciente a más antigua, sin repetir.

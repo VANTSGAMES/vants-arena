@@ -14,11 +14,19 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-logros-perfil",
+    fecha: "2026-12-27T04:37:00Z",
+    titulo: "Tus logros a primera vista",
+    resumen: "La pestaña Logros abre directamente tus insignias y las metas que tienes más cerca. Tu rango y tu nivel siguen en el resumen del perfil.",
+    enlace: "#perfil/logros",
+    arte: "crown",
+  },
+  {
     id: "mejora-rango-vants",
     fecha: "2026-12-26T16:18:00Z",
-    titulo: "Tu rango VANTS en Logros",
-    resumen: "Consulta tu rango, nivel e iconos en el perfil. Elige «Desde cero» y simula una victoria para probar las animaciones sin cambiar el progreso de tu cuenta.",
-    enlace: "#perfil/logros",
+    titulo: "Tu rango VANTS en el perfil",
+    resumen: "Cada victoria cuenta para tu rango VANTS y cada partida terminada suma un nivel. Consulta ambos en el resumen de tu perfil.",
+    enlace: "#perfil",
     arte: "crown",
   },
   {
