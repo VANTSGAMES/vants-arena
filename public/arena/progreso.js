@@ -110,7 +110,7 @@ function siguiente() {
   const evento = pendientes.shift();
   if (!evento) return;
   const { tipo, antes, valor } = evento;
-  const real = antes !== undefined && !evento.simulacion;
+  const real = antes !== undefined;
   const titulo = evento.titulo ?? (antes !== undefined ? (antes ? `¡Subiste de ${tipo}!` : tipo === 'rango' ? '¡Primer rango!' : '¡Primer nivel!') : 'Desbloqueado');
   const detalle = evento.detalle ?? (antes ? `${nombre(tipo, antes)} → ${nombre(tipo, valor)}`
     : tipo === 'rango' ? cuenta(RANGOS[valor - 1][1]) : valor === 1 ? 'Primera partida' : `${valor} partidas`);
@@ -121,7 +121,7 @@ function siguiente() {
   aviso.style.setProperty('--luz', evento.dibujo ? '#ff2447' : luz(tipo, valor));
   aviso.innerHTML = `<div class="vp-escena">${evento.dibujo ?? medalla(tipo, valor, 'salto')}
     ${Array.from({ length: 16 }, (_, i) => `<i style="--g:${i * 22.5}deg;--r:${52 + (i % 4) * 10}px"></i>`).join('')}</div>
-    <div class="vp-mensaje" role="status"><small>VANTS · ${evento.simulacion ? 'Simulación' : 'Cuenta'}</small>
+    <div class="vp-mensaje" role="status"><small>VANTS · Cuenta</small>
       <strong></strong><b></b><span></span></div>
     <button type="button" aria-label="${pendientes.length ? 'Siguiente ascenso' : 'Cerrar aviso'}">${pendientes.length ? '›' : '×'}</button>`;
   aviso.querySelector('strong').textContent = titulo;
@@ -133,8 +133,7 @@ function siguiente() {
   temporizador = setTimeout(siguiente, 3850);
 }
 
-// El simulador no llama a registrar ni interrumpe desbloqueos de la cuenta.
-export function salirDePrueba() {
+function cerrarMuestra() {
   if (aviso?.dataset.muestra !== 'si') return;
   pendientes.length = 0;
   cerrar();
@@ -143,8 +142,8 @@ export function salirDePrueba() {
 export function mostrar(eventos) {
   if (!eventos.length) return;
   // Una muestra del catálogo se puede cambiar sin esperar. Nunca sustituye un ascenso real.
-  salirDePrueba();
-  if (aviso && (eventos[0].antes === undefined || eventos[0].simulacion)) return;
+  cerrarMuestra();
+  if (aviso && eventos[0].antes === undefined) return;
   pendientes.push(...eventos);
   if (!aviso) siguiente();
 }

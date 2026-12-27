@@ -53,7 +53,7 @@ const FUNCIONES = [
   ['Tu perfil', 'usuario', [
     ['Resumen y análisis', 'Tu cuenta tiene un solo rango VANTS para todos los juegos. La primera victoria registrada desbloquea Acero I. Cada partida terminada suma un nivel. En Logros, la primera insignia de un grupo desbloquea su icono.', '#perfil'],
     ['Historial', 'Tus partidas, una a una.', '#perfil/historial'],
-    ['Logros', 'Se consiguen jugando y usando VANTS. Los que ganas no se pierden.', '#perfil/logros'],
+    ['Logros', 'Consulta tus insignias y filtra los logros por conseguir. Los que ganas no se pierden.', '#perfil/logros'],
     ['Personalizarlo', 'Cambia tu nombre, tu foto, tu portada, tu país y tus redes, o escóndelo.', '#configuracion'],
   ]],
   ['Clips y directos', 'emitir', [

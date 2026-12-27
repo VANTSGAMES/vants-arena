@@ -5,7 +5,6 @@ import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, mensajes } from './base.js';
 import { GRUPOS, LOGROS, NOMBRES_RAREZA, SECRETOS } from './logros-catalogo.js';
 import { simbolo, candado } from './medallas.js';
-import { actualizarColeccion } from './coleccion.js';
 import { mostrar } from './progreso.js';
 import { icono, insignia } from './logros-dibujos.js';
 
@@ -167,9 +166,7 @@ export function revelarLogros(datos) {
   pedirArena('logros/visto', { cuerpo: {} }).catch(() => {});
 }
 
-const cargaLogros = '<div class="va-lg" aria-live="polite"><p class="va-pf-cargando">Contando lo que has jugado…</p><div class="va-lg-hueco"></div></div>';
-
-export const vistaLogros = '<section class="vp-coleccion" aria-label="Progreso VANTS" hidden></section>' + cargaLogros;
+export const vistaLogros = '<div class="va-lg" aria-live="polite"><p class="va-pf-cargando">Contando lo que has jugado…</p><div class="va-lg-hueco"></div></div>';
 
 export async function activarLogros(el, signal) {
   const caja = el.querySelector('.va-lg');
@@ -182,7 +179,7 @@ export async function activarLogros(el, signal) {
     if (signal.aborted) return;
     caja.innerHTML = `<div class="va-pf-aviso" role="alert"><p>No se pudieron cargar tus logros. ${esc(mensaje(error?.codigo))}</p><button class="va-btn" type="button">Reintentar</button></div>`;
     caja.querySelector('button').onclick = () => {
-      el.querySelector('.va-lg').outerHTML = cargaLogros;
+      el.querySelector('.va-lg').outerHTML = vistaLogros;
       activarLogros(el, signal);
     };
     return;
@@ -190,7 +187,6 @@ export async function activarLogros(el, signal) {
   if (signal.aborted) return;
   const { html, porId, nuevos } = pintar(datos);
   caja.innerHTML = html;
-  actualizarColeccion(el, { logros: datos.logros }, signal);
   if (nuevos) revelarLogros(datos);
   caja.addEventListener('click', (e) => {
     const filtro = e.target.closest('[data-filtro]');
