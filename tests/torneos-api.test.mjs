@@ -124,6 +124,12 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
 test('copas de la comunidad con cupo real, privacidad y resultados bilaterales', async t => {
   const e = await crearEntorno();
   t.after(() => e.dispose());
+  // La base de producción conserva los campeones históricos en otra tabla.
+  await e.db.prepare('CREATE TABLE IF NOT EXISTS arena_copas (slug TEXT PRIMARY KEY, campeon TEXT NOT NULL, equipos TEXT NOT NULL)').run();
+  await e.db.prepare("INSERT INTO arena_copas VALUES ('anterior', 'Alfa', '[]')").run();
+  const anon = await fetch(e.url + '/api/arena/copas');
+  assert.equal(anon.status, 200);
+  assert.deepEqual((await anon.json()).copas, []);
   const llamadas = [];
   let pro = false;
   const original = e.int.fetch;
@@ -177,4 +183,5 @@ test('copas de la comunidad con cupo real, privacidad y resultados bilaterales',
   pro = false;
   const dobles = await Promise.all([c('crear', datos), c('crear', datos)]);
   assert.deepEqual(dobles.map(d => d.status).sort(), [200,409]);
+  assert.equal((await e.db.prepare("SELECT campeon FROM arena_copas WHERE slug='anterior'").first()).campeon, 'Alfa');
 });
