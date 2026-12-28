@@ -9,11 +9,11 @@ import { TABLA_PREMIOS, pagarPendientes } from "./premios-partidas.js";
 let listas;
 function preparar(env) {
   listas ||= env.DB.batch([
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS arena_copas (
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS arena_torneos_comunidad (
       id TEXT PRIMARY KEY, autor TEXT NOT NULL, mes TEXT NOT NULL, creada TEXT NOT NULL,
       version INTEGER NOT NULL DEFAULT 0, datos TEXT NOT NULL)`),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS arena_copas_autor ON arena_copas(autor,mes)"),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS arena_copas_fecha ON arena_copas(creada)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS arena_torneos_comunidad_autor ON arena_torneos_comunidad(autor,mes)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS arena_torneos_comunidad_fecha ON arena_torneos_comunidad(creada)"),
     env.DB.prepare(TABLA_PREMIOS),
   ]).catch(e => { listas = null; throw e; });
   return listas;
@@ -25,7 +25,7 @@ const plan = async (request, env) => limites((await leerPlan(request, env)).plan
 
 async function listar(env, yo = null) {
   const { results } = await env.DB.prepare(
-    `SELECT id, autor, datos FROM arena_copas WHERE creada >= strftime('%Y-%m-%d','now','-90 days')
+    `SELECT id, autor, datos FROM arena_torneos_comunidad WHERE creada >= strftime('%Y-%m-%d','now','-90 days')
      ORDER BY (autor=?1 OR EXISTS (SELECT 1 FROM json_each(datos, '$.jugadores')
         WHERE json_extract(value,'$.pid')=?1)) DESC, creada DESC LIMIT 100`
   ).bind(yo).all();
@@ -42,7 +42,7 @@ async function leer(request, env) {
   await preparar(env);
   const [limite, copas, uso] = await Promise.all([
     plan(request, env).catch(() => limites(false)), listar(env, yo),
-    env.DB.prepare("SELECT count(*) AS total FROM arena_copas WHERE autor=? AND mes=?").bind(yo, mes()).first(),
+    env.DB.prepare("SELECT count(*) AS total FROM arena_torneos_comunidad WHERE autor=? AND mes=?").bind(yo, mes()).first(),
   ]);
   return { yo, copas, limite, usados: uso.total };
 }
@@ -58,8 +58,8 @@ async function crear(request, env) {
   const id = crypto.randomUUID();
   const datos = { nombre, juego, plazas, estado: "abierta", jugadores: [], cruces: [], campeon: null };
   const r = await env.DB.prepare(
-    `INSERT INTO arena_copas(id,autor,mes,creada,datos)
-      SELECT ?1,?2,?3,?4,?5 WHERE (SELECT COUNT(*) FROM arena_copas WHERE autor=?2 AND mes=?3) < ?6`
+    `INSERT INTO arena_torneos_comunidad(id,autor,mes,creada,datos)
+      SELECT ?1,?2,?3,?4,?5 WHERE (SELECT COUNT(*) FROM arena_torneos_comunidad WHERE autor=?2 AND mes=?3) < ?6`
   ).bind(id, autor, mes(), new Date().toISOString(), JSON.stringify(datos), limite.maximo).run();
   if (!r.meta.changes) fallo(409, "limite_mensual");
   return { id };
@@ -102,7 +102,7 @@ const cambiar = accion => async (request, env) => {
   const b = await leerCuerpo(request);
   await preparar(env);
   const id = campo(b.id, 40);
-  const fila = await env.DB.prepare("SELECT autor,version,datos FROM arena_copas WHERE id=?").bind(id).first();
+  const fila = await env.DB.prepare("SELECT autor,version,datos FROM arena_torneos_comunidad WHERE id=?").bind(id).first();
   if (!fila) fallo(404, "copa_inexistente");
   const c = JSON.parse(fila.datos);
   let pago;
@@ -128,7 +128,7 @@ const cambiar = accion => async (request, env) => {
       }
     }
   }
-  const lote = [env.DB.prepare("UPDATE arena_copas SET datos=?, version=version+1 WHERE id=? AND version=?")
+  const lote = [env.DB.prepare("UPDATE arena_torneos_comunidad SET datos=?, version=version+1 WHERE id=? AND version=?")
     .bind(JSON.stringify(c), id, fila.version)];
   if (pago) lote.push(env.DB.prepare("INSERT INTO arena_premios_partida(id,jugadores) SELECT ?,? WHERE changes()=1")
     .bind("copa_" + id + "_" + b.cruce, JSON.stringify(pago)));
