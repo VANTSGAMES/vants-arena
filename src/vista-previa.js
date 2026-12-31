@@ -20,7 +20,8 @@ const galleta = (valor, segundos) => ({ "set-cookie": `${COOKIE}=${valor}; Path=
 const ir = (url, destino, cabeceras = {}) => new Response(null, { status: 302, headers: { location: new URL(destino, url).href, "cache-control": "no-store", ...cabeceras } });
 const pagina = (html) => new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
-const etiqueta = (muestra) => `<div style="position:fixed;left:10px;bottom:74px;z-index:90;display:flex;gap:12px;padding:9px 12px;background:#fff;color:#0a0a0a;font:600 13px/1.2 Archivo,Arial,sans-serif">Vista previa · solo lectura <a style="color:#c00722;text-decoration:underline" href="/previa/${muestra ? "sin" : "con"}-sesion">${muestra ? "Ver sin sesión" : "Ver con un jugador de ejemplo"}</a></div>`;
+// Se queda al pie de la primera pantalla y se va al bajar: fija tapaba los cruces del cuadro en el móvil.
+const etiqueta = (muestra) => `<div data-previa style="position:absolute;left:10px;top:calc(100svh - 112px);z-index:90;display:flex;gap:12px;padding:9px 12px;background:#fff;color:#0a0a0a;font:600 13px/1.2 Archivo,Arial,sans-serif">Vista previa · solo lectura <a style="color:#c00722;text-decoration:underline" href="/previa/${muestra ? "sin" : "con"}-sesion">${muestra ? "Ver sin sesión" : "Ver con un jugador de ejemplo"}</a></div>`;
 
 const ENTRAR = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vista previa · VANTS</title>
 <link rel="stylesheet" href="/arena/base.css"></head><body style="display:grid;place-content:center;min-height:100vh;padding:24px;background:#0a0a0a;color:#fff">

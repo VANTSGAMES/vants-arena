@@ -32,16 +32,25 @@ export function siguiente(huecos) {
   return null;
 }
 // Dónde va cada hueco, de 0 a 1: la mitad del cuadro avanza desde un lado, la otra desde el otro, y se juntan en el centro.
-export function sitio(n, r, i) {
+// De pie (móvil) y con 32, la primera ronda va en dos filas alternas: en una sola, cada casilla mide 18 px y no caben dos cifras.
+export function sitio(n, r, i, dePie = false) {
   const rondas = Math.log2(n);
   if (r === rondas) return { largo: 0.5, ancho: 0.5 };
   const porLado = n / 2 ** r / 2;
   const derecha = i >= porLado;
-  const largo = (r + 0.5) / (rondas * 2 + 1.7);
+  const filas = dePie && n === 32 ? 1 : 0;
+  const fila = r ? r + filas : (i % 2) * filas;
+  const largo = (fila + 0.5) / ((rondas + filas) * 2 + 1.7);
   return { largo: derecha ? 1 - largo : largo, ancho: ((i % porLado) + 0.5) / porLado };
 }
 
 /* ---- vista ---- */
+// La V de la copa (masters.webp, 1980 × 792): por ella pasa el reflejo que presenta al campeón.
+const COPA = `<div class="va-cu-copa"><div><img src="/ui/masters.webp" alt="" loading="lazy" decoding="async">
+      <svg viewBox="0 0 1980 792" aria-hidden="true" focusable="false"><defs>
+        <clipPath id="va-cu-v"><path d="M1315 162h69l62 153-12 37zM1485 162h70l-71 114h-48zM1465 296h12l-42 54 6-30z"/></clipPath>
+        <linearGradient id="va-cu-luz"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs><g clip-path="url(#va-cu-v)"><rect class="va-cu-brillo" x="1300" y="150" width="270" height="220" fill="#fff" opacity="0"/><rect class="va-cu-reflejo" x="1100" y="120" width="190" height="270" fill="url(#va-cu-luz)" transform="skewX(-14)"/></g></svg></div></div>`;
 const opciones = (nombre, titulo, lista, elegido) => `<fieldset><legend>${titulo}</legend><div>${lista.map(([valor, texto]) =>
   `<label><input type="radio" name="${nombre}" value="${valor}"${valor === elegido ? ' checked' : ''}><span>${texto}</span></label>`).join('')}</div></fieldset>`;
 
@@ -67,6 +76,58 @@ export function montarCuadro(page, usuario, signal) {
   let n = 16;
   let huecos = nuevo(n);
   let reloj = 0;
+  let efectos = [];
+
+  // Todo lo que se mueve pasa por aquí: se corta de golpe al corregir, repetir o salir, y con «reducir movimiento», bajo consumo o
+  // ahorro de datos no empieza. El resultado ya está pintado debajo: ningún efecto lo retrasa.
+  function mover(el, marcos, opciones) {
+    if (!el || quieto()) return null;
+    const a = el.animate(marcos, opciones);
+    efectos.push(a);
+    a.onfinish = () => (efectos = efectos.filter((x) => x !== a));
+    return a;
+  }
+  function cortar() {
+    for (const a of efectos) a.cancel();
+    efectos = [];
+    for (const p of mesa.querySelectorAll('.va-cu-pulso')) p.remove();
+  }
+  // El hueco [r, i] acaba de ganar: la luz roja recorre su línea, enciende la casilla siguiente y, en la final, pasa por la V de la
+  // copa y descubre al campeón.
+  function celebrar(r, i, ms) {
+    if (quieto()) return;
+    const linea = [...mesa.querySelectorAll(`[data-linea="${r}-${i}"]`)].find((l) => l.ownerSVGElement.getBoundingClientRect().width);
+    if (linea) {
+      const { width, height } = linea.ownerSVGElement.getBoundingClientRect();
+      const puntos = [...linea.points].map((p) => [(p.x * width) / 1000, (p.y * height) / 1000]);
+      const largo = Math.ceil(puntos.slice(1).reduce((t, p, k) => t + Math.hypot(p[0] - puntos[k][0], p[1] - puntos[k][1]), 0)) + 1;
+      const pulso = linea.cloneNode();
+      for (const x of ['data-linea', 'pathLength', 'data-gana', 'data-oro']) pulso.removeAttribute(x);
+      pulso.setAttribute('class', 'va-cu-pulso');
+      linea.ownerSVGElement.append(pulso);
+      mover(pulso, [
+        { strokeDasharray: `${largo} ${largo}`, strokeDashoffset: largo, opacity: 1, easing: 'cubic-bezier(.4,0,.2,1)' },
+        { strokeDasharray: `${largo} ${largo}`, strokeDashoffset: 0, opacity: 1, offset: 0.55 },
+        { strokeDasharray: `${largo} ${largo}`, strokeDashoffset: 0, opacity: 0 },
+      ], { duration: ms / 0.55 }).addEventListener('finish', () => pulso.remove());
+    }
+    const siguiente = mesa.querySelector(`[data-hueco="${r + 1}-${i >> 1}"]`);
+    if (siguiente) {
+      mover(siguiente, [{ backgroundColor: '#ff4a5f', color: '#fff' }, { backgroundColor: '#e5092b', color: '#fff', offset: 0.35 }, {}], { duration: 520, delay: ms * 0.8 });
+      return;
+    }
+    mover(mesa.querySelector('.va-cu-reflejo'), [{ transform: 'translateX(0) skewX(-14deg)' }, { transform: 'translateX(560px) skewX(-14deg)' }], { duration: 820, delay: ms, easing: 'cubic-bezier(.4,0,.4,1)' });
+    mover(mesa.querySelector('.va-cu-brillo'), [{ opacity: 0 }, { opacity: 0.45, offset: 0.45 }, { opacity: 0 }], { duration: 900, delay: ms });
+    mover(mesa.querySelector('.va-cu-campeon'), [{ clipPath: 'polygon(-14% 0, -14% 0, -28% 100%, -28% 100%)' }, { clipPath: 'polygon(-14% 0, 128% 0, 114% 100%, -28% 100%)' }],
+      { duration: 520, delay: ms + 260, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' });
+  }
+  // Otro juego: una banda de luz cruza por detrás del cuadro y cambia el nombre. Las casillas no se mueven.
+  function presentar(juego) {
+    const cartel = mesa.querySelector('.va-cu-juego');
+    cartel.textContent = JUEGOS.find(([id]) => id === juego)[1];
+    mover(mesa.querySelector('.va-cu-barrido'), [{ transform: 'translateX(-60%) skewX(-14deg)', opacity: 1 }, { transform: 'translateX(360%) skewX(-14deg)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.5,0,.3,1)' });
+    mover(cartel, [{ clipPath: 'polygon(-14% 0, -14% 0, -28% 100%, -28% 100%)' }, { clipPath: 'polygon(-14% 0, 128% 0, 114% 100%, -28% 100%)' }], { duration: 320, delay: 180, fill: 'backwards' });
+  }
 
   const fase = (r) => FASES[Math.log2(n) - 1 - r];
   function parar() {
@@ -76,21 +137,22 @@ export function montarCuadro(page, usuario, signal) {
   }
   function trazar() {
     // Cada línea va de un hueco a su cruce y de ahí a la ronda siguiente. En vertical (móvil), los ejes se cambian en CSS.
-    const lineas = huecos.slice(0, -1).flatMap((ronda, r) => ronda.map((_, i) => {
-      const a = sitio(n, r, i);
-      const b = sitio(n, r + 1, i >> 1);
-      const medio = (a.largo + b.largo) / 2;
+    const lineas = (dePie) => huecos.slice(0, -1).flatMap((ronda, r) => ronda.map((_, i) => {
+      const a = sitio(n, r, i, dePie);
+      const b = sitio(n, r + 1, i >> 1, dePie);
+      // Los dos del cruce doblan a la misma altura: entre la ronda siguiente y el que esté más cerca de ella.
+      const medio = (sitio(n, r, i | 1, dePie).largo + b.largo) / 2;
       return { r, i, puntos: [a, { largo: medio, ancho: a.ancho }, { largo: medio, ancho: b.ancho }, b] };
     }));
-    const dibujo = (clase, ejeX, ejeY) => `<svg class="${clase}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lineas.map(({ r, i, puntos }) =>
+    const dibujo = (clase, ejeX, ejeY) => `<svg class="${clase}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lineas(clase === 'va-cu-alto').map(({ r, i, puntos }) =>
       `<polyline data-linea="${r}-${i}" pathLength="1" points="${puntos.map((p) => `${Math.round(p[ejeX] * 1000)},${Math.round(p[ejeY] * 1000)}`).join(' ')}"/>`).join('')}</svg>`;
     mesa.style.setProperty('--filas', n / 2);
     mesa.dataset.n = n;
-    mesa.innerHTML = `<img src="/ui/masters.webp" alt="" loading="lazy" decoding="async">
+    mesa.innerHTML = `${COPA}<div class="va-cu-paso"><i class="va-cu-barrido"></i></div><p class="va-cu-juego" aria-hidden="true">${JUEGOS.find(([id]) => id === form.elements.juego.value)[1]}</p>
       ${dibujo('va-cu-ancho', 'largo', 'ancho')}${dibujo('va-cu-alto', 'ancho', 'largo')}
       ${huecos.slice(0, -1).map((ronda, r) => ronda.map((_, i) => {
         const s = sitio(n, r, i);
-        return `<button type="button" data-hueco="${r}-${i}" style="--l:${s.largo};--a:${s.ancho};--r:${r}"></button>`;
+        return `<button type="button" data-hueco="${r}-${i}" style="--l:${s.largo};--p:${sitio(n, r, i, true).largo};--a:${s.ancho};--r:${r}"></button>`;
       }).join('')).join('')}
       <strong class="va-cu-campeon"><small>Campeón</small><span></span></strong>`;
     pintar();
@@ -116,6 +178,7 @@ export function montarCuadro(page, usuario, signal) {
     }
     mesa.toggleAttribute('data-campeon', campeon != null);
     mesa.querySelector('.va-cu-campeon span').textContent = campeon == null ? '' : nombres(campeon);
+    if (campeon == null) caja.querySelector('[data-anuncio]').textContent = '';
   }
   function anunciar() {
     const campeon = huecos.at(-1)[0];
@@ -133,28 +196,41 @@ export function montarCuadro(page, usuario, signal) {
   function paso() {
     const cruce = siguiente(huecos);
     if (!cruce || signal.aborted) {
+      pintar();
       parar();
       return anunciar();
     }
-    huecos = avanza(huecos, cruce[0], cruce[1] + (Math.random() < 0.5 ? 0 : 1));
+    const [r, i] = [cruce[0], cruce[1] + (Math.random() < 0.5 ? 0 : 1)];
+    huecos = avanza(huecos, r, i);
+    // Sin movimiento no hay nada que mirar por el camino: sale el cuadro ya jugado.
+    if (quieto()) return paso();
     pintar();
-    reloj = setTimeout(paso, quieto() ? 0 : Math.max(70, 900 / huecos[cruce[0]].length));
+    const ritmo = Math.max(70, 900 / huecos[r].length);
+    celebrar(r, i, Math.min(360, Math.max(230, ritmo * 1.2)));
+    reloj = setTimeout(paso, ritmo);
   }
 
   mesa.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    huecos = avanza(huecos, ...b.dataset.hueco.split('-').map(Number));
+    const [r, i] = b.dataset.hueco.split('-').map(Number);
+    const antes = huecos;
+    huecos = avanza(huecos, r, i);
+    cortar();
     pintar();
     parar();
+    if (huecos === antes) return;
+    celebrar(r, i, 360);
     anunciar();
   });
   jugar.addEventListener('click', () => {
     if (reloj) return parar();
     if (huecos.at(-1)[0] != null) huecos = nuevo(n);
+    cortar();
     pintar();
+    if (quieto()) return paso();
     jugar.textContent = 'Parar';
-    reloj = setTimeout(paso, quieto() ? 0 : 250);
+    reloj = setTimeout(paso, 250);
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -164,12 +240,17 @@ export function montarCuadro(page, usuario, signal) {
     if (e.target.name === 'plazas') {
       n = Number(e.target.value);
       huecos = nuevo(n);
+      cortar();
       trazar();
       parar();
     }
+    if (e.target.name === 'juego') presentar(e.target.value);
     detalles();
   });
-  signal.addEventListener('abort', () => clearTimeout(reloj));
+  signal.addEventListener('abort', () => {
+    clearTimeout(reloj);
+    cortar();
+  });
   trazar();
   detalles();
   // El cuadro se dibuja la primera vez que se ve.

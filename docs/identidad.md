@@ -74,6 +74,10 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
   de la ciudad y focos que apuntan adonde mira el puntero. Es lo único que se mueve solo; sin tarjeta gráfica queda la imagen.
 - De una sección a otra cruza una banda roja con la inclinación de la V (0,46 s).
 - «Arma tu torneo» (`cuadro.js`): el cuadro se juega de prueba con jugadores numerados, nunca con nombres reales; el camino del campeón va en rojo.
+  - Al ganar un cruce, la luz roja recorre su línea (0,36 s) y enciende la casilla siguiente. En la final, un reflejo pasa por la V de la
+    copa y descubre el nombre del campeón. Al cambiar de juego, una banda cruza por detrás: líneas y casillas no se mueven.
+  - En el móvil, con 32, la primera ronda va en dos filas alternas: caben las dos cifras y cada casilla se toca bien desde 360 px.
+  - El resultado se pinta antes que el efecto: corregir, repetir o salir lo corta en el acto (`mover` y `cortar`).
 - El cartel que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
 - Con «reducir movimiento» o ahorro de datos, todo se queda quieto y se ve igual.
 
