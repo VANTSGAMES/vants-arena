@@ -48,7 +48,7 @@ function paginas(actual, total) {
 export function historial(d, { propia = false, estado = {} } = {}) {
   if (!d) return bloque('historial', cabeza('historia', 'Historial', 'Cargando las partidas…') + hueco(91).repeat(6), 'va-fi-historial');
   if (!d.partidas.length) {
-    return `<div>${vacio('historia', 'Sin partidas', propia ? 'Aquí saldrán las que juegues en el buscador de VANTS y en FACEIT.' : 'Aún no hay partidas suyas en VANTS ni en FACEIT.')}</div>`;
+    return `<div>${vacio('historia', 'Sin partidas', propia ? 'Vincula FACEIT y aquí saldrán tus partidas de CS2, una a una.' : 'Aún no hay partidas suyas en VANTS ni en FACEIT.')}</div>`;
   }
   const elegidas = d.partidas.filter((p) => (!estado.modo || modoDe(p) === estado.modo) && (!estado.como || resultadoDe(p) === estado.como) && (!estado.mapa || p.mapa === estado.mapa));
   const total = Math.ceil(elegidas.length / POR_PAGINA);

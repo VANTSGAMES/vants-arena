@@ -1,0 +1,176 @@
+// Lo que se mueve en la portada: el cuadro que se arma y se prueba (cuadro.js), el estadio vivo (estadio.js), el corte entre secciones
+// (principal.js) y las acciones del buscador (buscador.js).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { abrir } from './helpers/navegador.mjs';
+
+const jugador = { sub: 'google-oauth2|444', name: '<b>Runa</b>' };
+
+async function preparar(t, { sesion = false, ancho = 1440 } = {}) {
+  const e = await crearEntorno();
+  t.after(() => e.dispose());
+  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  t.after(() => browser.close());
+  page.setDefaultTimeout(6500);
+  const errores = [];
+  page.on('pageerror', (err) => errores.push(err.message));
+  await page.setViewportSize({ width: ancho, height: 900 });
+  const arma = page.locator('[data-bloque="arma"]');
+  await arma.waitFor();
+  await arma.scrollIntoViewIfNeeded();
+  return { page, arma, errores };
+}
+const elegir = (arma, n) => arma.getByRole('radio', { name: String(n), exact: true }).check({ force: true });
+
+test('el cuadro: quien gana pasa, y cambiar un resultado borra lo que ese jugador ganó después', async (t) => {
+  const { page } = await preparar(t);
+  const r = await page.evaluate(async () => {
+    const { nuevo, avanza, siguiente, sitio, TAMANOS } = await import('/arena/cuadro.js');
+    let c = nuevo(4);
+    const vacio = JSON.stringify(c);
+    const sinRival = avanza(avanza(c, 0, 1), 1, 0)[2][0];
+    c = avanza(avanza(avanza(c, 0, 1), 0, 2), 1, 0);
+    const campeon = c[2][0];
+    const cambiado = avanza(c, 0, 0);
+    const otro = avanza(c, 0, 3); // cambia el rival del campeón: el campeón se vuelve a jugar
+    const jugadas = TAMANOS.map((n) => {
+      let q = nuevo(n), k = 0;
+      for (let s; (s = siguiente(q)); k++) q = avanza(q, ...s);
+      return [k, q.at(-1)[0]];
+    });
+    const dentro = TAMANOS.every((n) => nuevo(n).every((ronda, i) => ronda.every((_, j) => {
+      const { largo, ancho } = sitio(n, i, j);
+      return largo > 0 && largo < 1 && ancho > 0 && ancho < 1;
+    })));
+    return { vacio, sinRival, campeon, cambiado, otro, jugadas, dentro };
+  });
+  assert.equal(r.vacio, '[[0,1,2,3],[null,null],[null]]');
+  assert.equal(r.sinRival, null, 'no se gana una final sin rival');
+  assert.equal(r.campeon, 1);
+  assert.deepEqual(r.cambiado, [[0, 1, 2, 3], [0, 2], [null]]);
+  assert.deepEqual(r.otro[1], [1, 3]);
+  assert.deepEqual(r.jugadas, [[1, 0], [3, 0], [7, 0], [15, 0], [31, 0]], 'n - 1 partidas');
+  assert.ok(r.dentro);
+});
+
+test('arma tu torneo: el cuadro cambia con los jugadores, se juega de prueba y lleva lo elegido al diálogo de crear', async (t) => {
+  const { page, arma, errores } = await preparar(t, { sesion: true });
+  const pedidas = [];
+  page.on('request', (r) => r.method() !== 'GET' && pedidas.push(r.url()));
+  const huecos = arma.locator('.va-cu-mesa button');
+  assert.equal(await huecos.count(), 30);
+  assert.equal(await huecos.first().textContent(), '<b>Runa</b>', 'tu nombre, como texto');
+  await elegir(arma, 4);
+  assert.equal(await huecos.count(), 6);
+  assert.equal(await arma.locator('.va-cu-pie').textContent(), '4 jugadores, 2 rondas y 3 partidas.Gratis: un torneo al mes.');
+
+  await arma.getByRole('button', { name: 'Semifinal: gana Jugador 2' }).click();
+  await arma.getByRole('button', { name: 'Semifinal: gana Jugador 3' }).click();
+  await arma.getByRole('button', { name: 'Final: gana Jugador 2', exact: true }).click();
+  await arma.getByRole('status').filter({ hasText: 'Campeón de la prueba: Jugador 2' }).waitFor({ state: 'attached' });
+  assert.equal(await arma.locator('button[data-oro]').count(), 2);
+
+  await arma.getByRole('button', { name: 'Jugar otra vez' }).click();
+  await arma.getByRole('button', { name: 'Parar' }).waitFor();
+  await arma.locator('.va-cu-mesa[data-campeon]').waitFor();
+  await arma.getByRole('button', { name: 'Jugar otra vez' }).waitFor();
+  assert.deepEqual(pedidas.filter((u) => /copas|torneos/.test(u)), [], 'la prueba no se guarda');
+
+  await elegir(arma, 8);
+  await arma.getByText('Más de 4 jugadores, con PRO.').waitFor();
+  await arma.getByRole('radio', { name: 'VALORANT' }).check({ force: true });
+  await arma.getByLabel('Nombre').fill('Copa "ñ" & más');
+  await arma.getByRole('link', { name: 'Crear este torneo' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Crear torneo' });
+  await dialogo.waitFor();
+  assert.equal(await dialogo.getByLabel('Nombre del torneo').inputValue(), 'Copa "ñ" & más');
+  assert.equal(await dialogo.getByLabel('Juego').inputValue(), 'valorant');
+  assert.equal(await dialogo.getByLabel('Jugadores').inputValue(), '4', 'lo que permite el plan');
+  await dialogo.getByText('Para 8 jugadores hace falta PRO. Con tu plan, hasta 4.').waitFor();
+  await dialogo.getByRole('button', { name: 'Volver' }).click();
+  await page.waitForFunction(() => location.hash === '#torneos');
+  assert.deepEqual(errores, []);
+});
+
+test('sin sesión, crear lleva a entrar y vuelve con lo elegido; en el móvil el cuadro cabe entero', async (t) => {
+  const { page, arma, errores } = await preparar(t, { ancho: 390 });
+  await elegir(arma, 32);
+  await arma.getByLabel('Nombre').fill('Copa del viernes');
+  const href = await arma.getByRole('link', { name: 'Crear este torneo' }).getAttribute('href');
+  const volver = new URL(href, 'https://vants.cc').searchParams.get('volver');
+  assert.equal(volver, '/#torneos?crear&juego=cs2&plazas=32');
+  assert.match(volver, /^\/#[a-z][a-z0-9\/?=&_-]{0,150}$/i, 'lo que admite entrar.html');
+  assert.equal(await arma.locator('.va-cu-mesa button').first().getAttribute('aria-label'), 'Primera ronda: gana Tú');
+  assert.ok(await page.evaluate(() => {
+    const caja = document.querySelector('.va-cu-mesa').getBoundingClientRect();
+    return document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.va-cu-mesa button')].every((b) => {
+      const r = b.getBoundingClientRect();
+      return r.left >= caja.left - 1 && r.right <= caja.right + 1 && r.top >= caja.top && r.bottom <= caja.bottom;
+    });
+  }));
+  assert.deepEqual(errores, []);
+});
+
+test('el estadio se mueve con tarjeta gráfica, y para al salir; sin ella o con «reducir movimiento» queda la imagen', async (t) => {
+  const { page, errores } = await preparar(t);
+  assert.equal(await page.locator('.va-in-vivo').count(), 0, 'aquí lo pintaría el procesador');
+  await page.addInitScript(() => {
+    const leer = WebGLRenderingContext.prototype.getParameter;
+    WebGLRenderingContext.prototype.getParameter = function (k) { return k === 37446 ? 'Tarjeta' : leer.call(this, k); };
+  });
+  await page.setViewportSize({ width: 480, height: 420 });
+  await page.reload();
+  const vivo = page.locator('.va-in-vivo');
+  await vivo.waitFor();
+  assert.equal(await vivo.getAttribute('aria-hidden'), 'true');
+  assert.ok(await page.locator('.va-in-cielo').isVisible(), 'debajo sigue la imagen');
+  await page.evaluate(() => { location.hash = '#guia'; });
+  await page.locator('#va-page[data-route="guia"]').waitFor();
+  assert.equal(await vivo.count(), 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { location.hash = '#inicio'; });
+  await page.locator('.va-in-cielo').waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(await vivo.count(), 0);
+  const cuadro = await page.evaluate(async () => {
+    const { encuadre } = await import('/arena/estadio.js');
+    return [encuadre({ ancho: 1200, alto: 800 }, { ancho: 2172, alto: 724 }, [1, 0.5]), encuadre({ ancho: 1200, alto: 200 }, { ancho: 2172, alto: 724 }, [1, 0.5])];
+  });
+  assert.deepEqual(cuadro.map((c) => c.map((n) => Math.round(n * 100) / 100)), [[0.5, 0, 0.5, 1], [0, 0.25, 1, 0.5]]);
+  assert.deepEqual(errores, []);
+});
+
+test('de una sección a otra pasa el corte de la V; con «reducir movimiento» no, y cambiar deprisa no da errores', async (t) => {
+  const { page, errores } = await preparar(t);
+  await page.evaluate(() => {
+    window.cortes = 0;
+    const original = document.startViewTransition.bind(document);
+    document.startViewTransition = (f) => (window.cortes++, original(f));
+  });
+  const ir = (h) => page.evaluate((x) => { location.hash = x; }, h);
+  await ir('#ranking');
+  await ir('#equipos');
+  await ir('#guia');
+  await page.locator('#va-page[data-route="guia"] h1').waitFor();
+  const con = await page.evaluate(() => window.cortes);
+  assert.ok(con > 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ir('#ranking');
+  await page.locator('#va-page[data-route="ranking"] h1').waitFor();
+  assert.equal(await page.evaluate(() => window.cortes), con);
+  assert.deepEqual(errores, []);
+});
+
+test('Ctrl K: además de buscar, crea un torneo o un equipo desde cualquier página', async (t) => {
+  const { page, errores } = await preparar(t, { sesion: true });
+  await page.keyboard.press('Control+k');
+  const buscador = page.getByRole('dialog', { name: 'Buscar en VANTS' });
+  assert.deepEqual(await buscador.getByRole('group', { name: 'Acciones' }).getByRole('option').allTextContents(),
+    ['Crear un torneo', 'Crear un equipo', 'Descargar VANTS PC']);
+  await buscador.getByRole('combobox').fill('crear un tor');
+  await buscador.getByRole('option', { name: 'Crear un torneo' }).waitFor();
+  await page.keyboard.press('Enter');
+  await page.getByRole('dialog', { name: 'Crear torneo' }).waitFor();
+  assert.deepEqual(errores, []);
+});

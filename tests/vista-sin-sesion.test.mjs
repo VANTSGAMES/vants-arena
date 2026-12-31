@@ -1,13 +1,12 @@
-// La vista sin sesión y el pie siguen a la web de referencia (app.overskill.gg/es/cs2/play):
-// sin cuenta, Jugar pide conectar Steam, la barra lateral solo ofrece entrar y no hay columna
-// de comunidad; el pie (para todos) lleva marca, redes, enlaces y textos legales de VANTS.
+// La vista sin sesión y el pie: sin cuenta se entra con Steam desde Inicio, la cabecera solo ofrece buscar y entrar y no hay
+// botones de comunidad; el pie (para todos) lleva marca, redes, enlaces y textos legales de VANTS.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|111', name: 'Nombre de acceso' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const STEAM = '/auth/steam/start?returnTo=%2Fes';
 const REDES = [
   ['Discord de VANTS', 'https://discord.gg/7HdrQffZUj'],
   ['VANTS en X', 'https://x.com/vantsgg'],
@@ -17,9 +16,12 @@ const REDES = [
   ['VANTS en Twitch', 'https://www.twitch.tv/vantsgg'],
 ];
 const ENLACES = [
-  ['Jugar', '/es/cs2/play'],
-  ['Ranking', '/es/cs2/rankings'],
+  ['Torneos', '/#torneos'],
+  ['Ranking', '/#ranking'],
+  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
+  ['Ecosistema', '/#ecosistema'],
+  ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],
   ['Términos', '/terminos'],
@@ -46,26 +48,24 @@ async function preparar(t, { sesion = false, ruta = '/', movil = false } = {}) {
 
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 
-test('sin sesión, Jugar pide conectar Steam y la barra lateral solo ofrece entrar', async (t) => {
-  const { e, page, errores } = await preparar(t, { ruta: '/#cs2/play' });
-  const panel = page.locator('#va-page[data-route="cs2/play"]');
-  await panel.waitFor();
-  assert.equal((await panel.locator('h1').innerText()).trim(), 'Conecta Steam para jugar');
-  const steam = panel.getByRole('link', { name: 'Conecta con Steam', exact: true });
+test('sin sesión se entra con Steam desde Inicio, y la cabecera solo ofrece buscar y entrar', async (t) => {
+  const { e, page, errores } = await preparar(t);
+  const steam = page.locator('#va-page section.va-in').getByRole('link', { name: 'Entrar con Steam', exact: true });
   assert.equal(await steam.getAttribute('href'), STEAM);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la sala de la demo no se ve sin sesión');
 
-  for (const sel of ['.railmore', '.identity .passes', '.identity .purse', '#va-rail', 'button.feiss .avatar']) {
+  for (const sel of ['#va-rail', '.va-cab-creditos', 'header button.profile img']) {
     assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
   }
-  const entrar = page.locator('aside.rail button.feiss');
+  const entrar = page.locator('header button.profile');
   assert.ok(await entrar.isVisible());
   assert.match(await entrar.innerText(), /^\s*Entrar\s*$/);
 
-  // La portada es propia (datos reales): la de ejemplo de la demo tampoco se ve.
-  await page.goto(baseNavegador(e) + '/#inicio');
-  await page.locator('#va-page section.va-in').waitFor();
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')));
+  // Las direcciones de la cola que se repartieron, también las invitaciones a una sala, abren Dónde jugar.
+  for (const ruta of ['cs2/play', 'cs2/play?sala=ABC234', 'cs2/play?modo=duelo']) {
+    await page.goto('about:blank');
+    await page.goto(baseNavegador(e) + '/#' + ruta);
+    await page.locator('#va-page[data-route="plataformas"]').waitFor();
+  }
   assert.deepEqual(errores, []);
 });
 
@@ -73,7 +73,6 @@ test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en 
   const { e, page, errores } = await preparar(t);
   const pie = page.locator('footer#va-pie');
   await pie.waitFor();
-  assert.ok(await oculto(page.locator('#root > footer:not(#va-pie)')), 'el pie de la demo no se ve');
   for (const [nombre, href] of ENLACES) {
     assert.equal(await pie.getByRole('link', { name: nombre, exact: true }).getAttribute('href'), href, nombre);
   }
@@ -86,7 +85,7 @@ test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en 
   const texto = await pie.innerText();
   assert.match(texto, new RegExp('© ' + new Date().getFullYear() + ' VANTS\\. Todos los derechos reservados\\.'));
   assert.doesNotMatch(texto, /overskill|USDC|de ejemplo|vista previa/i);
-  for (const ruta of ['cs2/play', 'configuracion', 'torneos', 'inicio']) {
+  for (const ruta of ['plataformas', 'configuracion', 'torneos', 'inicio']) {
     await page.goto(baseNavegador(e) + '/#' + ruta);
     await page.waitForTimeout(150);
     assert.equal(await page.locator('footer#va-pie').count(), 1, ruta);
@@ -95,38 +94,30 @@ test('el pie tiene marca, enlaces, redes y textos legales de VANTS, uno solo en 
   assert.deepEqual(errores, []);
 });
 
-test('con sesión Jugar es la cola de VANTS y siguen la columna de comunidad y la billetera', async (t) => {
-  const { page, errores } = await preparar(t, { sesion: true, ruta: '/#cs2/play' });
-  await page.locator('#va-page[data-route="cs2/play"] .va-jg').waitFor();
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')));
-  assert.ok(await page.locator('#va-rail').isVisible());
-  assert.ok(await page.locator('.identity .purse').isVisible());
-  assert.ok(await page.locator('footer#va-pie').isVisible());
-  assert.deepEqual(errores, []);
-});
-
 test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapado', async (t) => {
   const { page, errores } = await preparar(t, { movil: true });
-  for (const sel of ['#va-mobile', 'header .bag', 'header button.mobile', 'nav.bottom', 'header button.profile img']) {
+  for (const sel of ['#va-mobile', 'header button.profile img']) {
     assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
   }
   const entrar = page.locator('header button.profile');
   assert.ok(await entrar.isVisible());
   assert.equal(await entrar.getAttribute('aria-label'), 'Entrar');
-  assert.equal(await entrar.evaluate((b) => getComputedStyle(b, '::after').content), '"Entrar"');
+  assert.equal((await entrar.innerText()).trim(), 'Entrar');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(200);
   const ultimo = await page.locator('footer#va-pie a').last().boundingBox();
   const barra = page.locator('#va-barra');
   assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
-  // La barra y su menú, como en la referencia: cuatro secciones y, en «Menú», el resto y el buscador.
+  // La barra lleva cuatro secciones con Torneos en el centro; «Menú», todas las zonas y el buscador.
   assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
-    ['Inicio', '#inicio', 'page'], ['Torneos', '#torneos', null], ['Highlights', '#cs2/clips', null], ['Ranking', '#ranking', null],
+    ['Inicio', '#inicio', 'page'], ['Ranking', '#ranking', null], ['Torneos', '#torneos', null], ['Dónde jugar', '#plataformas', null],
   ]);
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
-  assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), ['Jugar', 'Equipos', 'Recompensas', 'Novedades', 'Planes']);
+  assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), [
+    'Torneos', 'Ranking', 'Dónde jugar', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes', 'Herramientas', 'Guía',
+  ]);
   await menu.getByRole('button', { name: 'Buscar…' }).click();
   await page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();
   assert.equal(await menu.count(), 0);
@@ -139,13 +130,3 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   assert.deepEqual(errores, []);
 });
 
-test('sin sesión, una invitación a una sala de Jugar conserva su código al entrar', async (t) => {
-  const { page, errores } = await preparar(t, { ruta: '/#cs2/play?sala=ABC234' });
-  const panel = page.locator('#va-page[data-route="cs2/play"]');
-  await panel.waitFor();
-  assert.equal((await panel.locator('h1').innerText()).trim(), 'Te han invitado a una sala');
-  const vuelta = encodeURIComponent('/#cs2/play?sala=ABC234');
-  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam', exact: true }).getAttribute('href'), '/auth/steam/start?returnTo=' + vuelta);
-  assert.equal(await panel.getByRole('link', { name: 'Entra aquí' }).getAttribute('href'), '/entrar?volver=' + vuelta);
-  assert.deepEqual(errores, []);
-});

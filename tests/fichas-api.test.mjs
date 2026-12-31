@@ -154,7 +154,7 @@ test('sus amigos salen si los dos los enseñan', async (t) => {
 });
 
 test('sus logros: los niveles de cada uno; de los secretos, solo cuántos', async (t) => {
-  const { jugador, ver } = await preparar(t);
+  const { jugador, ver, sql } = await preparar(t);
   const yo = await jugador();
   await yo.mia();
   await yo.pedir('logros');
@@ -164,6 +164,10 @@ test('sus logros: los niveles de cada uno; de los secretos, solo cuántos', asyn
   assert.equal(d.logros.conseguidos, Object.keys(d.logros.niveles).length + 1);
   assert.doesNotMatch(texto, /lechuza|Lechuza/);
   assert.equal((await yo.mia()).d.revisar, false);
+  // Uno retirado sigue saliendo a quien lo tiene, pero no suma: el total no lo cuenta.
+  await sql("INSERT INTO arena_logros (sub, logro, nivel, conseguido) VALUES ('google-oauth2|111','firma-acta',1,'2026-12-20T00:00:00.000Z')");
+  const con = (await ver('jhoan')).d.logros;
+  assert.deepEqual([con.niveles['firma-acta'], con.conseguidos], [1, d.logros.conseguidos]);
 });
 
 test('dos jugadores con el mismo nombre no comparten dirección, y las de VANTS están reservadas', async (t) => {

@@ -7,9 +7,9 @@ import { barra, bloque, cabeza, escena, hueco, media, MODOS, modoDe, nada, nombr
 const RECIENTES = 10;
 const DETALLE = {
   faceit: ['mundo', 'Partidas de 5 contra 5 en FACEIT.'],
-  duelo: ['usuario', 'Uno contra uno en el buscador de VANTS.'],
-  pareja: ['grupo', 'Dos contra dos en el buscador de VANTS.'],
-  equipo: ['escudo', 'Escuadras completas en el buscador de VANTS.'],
+  duelo: ['usuario', 'Uno contra uno en VANTS.'],
+  pareja: ['grupo', 'Dos contra dos en VANTS.'],
+  equipo: ['escudo', 'Escuadras completas en VANTS.'],
 };
 const ORDEN = Object.keys(DETALLE);
 const tono = (valor, malo, bueno) => (valor < malo ? 'mal' : valor >= bueno ? 'bien' : 'medio');
@@ -125,7 +125,7 @@ export function analisis(d, { propia = false, estado = {} } = {}) {
   const t = d.totales;
   const c = carreraDe(d);
   if (!f && !c.jugadas) {
-    return `<div class="va-fi-analisis">${vacio('datos', 'Sin partidas que analizar', d.sinRespuesta ? 'No se ha podido leer ahora mismo. Vuelve a abrir el perfil en un momento.' : propia ? 'Vincula FACEIT o juega en el buscador de VANTS.' : 'Aún no hay partidas suyas en VANTS ni en FACEIT.')}
+    return `<div class="va-fi-analisis">${vacio('datos', 'Sin partidas que analizar', d.sinRespuesta ? 'No se ha podido leer ahora mismo. Vuelve a abrir el perfil en un momento.' : propia ? 'Vincula FACEIT y aquí verás cómo juegas.' : 'Aún no hay partidas suyas en VANTS ni en FACEIT.')}
       ${propia ? '<p class="va-pf-entrar"><a class="va-btn va-accent" href="#configuracion/conexiones?faceit">Vincular FACEIT</a></p>' : ''}</div>`;
   }
   const kd = f?.kd ?? t.kd ?? null;

@@ -4,7 +4,7 @@ import { cerrar, dialogo, esc, icono } from './base.js';
 
 const SECCIONES = [
   ['Inicio', 'inicio', 'mundo'],
-  ['Jugar', 'cs2/play', 'play'],
+  ['Dónde jugar CS2', 'plataformas', 'play'],
   ['Ranking', 'ranking', 'datos'],
   ['Torneos', 'torneos', 'medalla'],
   ['Equipos', 'equipos', 'seguridad'],
@@ -13,6 +13,7 @@ const SECCIONES = [
   ['Recompensas', 'recompensas', 'regalo'],
   ['Canjear un código', 'recompensas?codigo', 'regalo'],
   ['Planes', 'planes', 'medalla'],
+  ['Ecosistema: VANTS PC, Clipper y Difusión', 'ecosistema', 'mapa'],
   ['Novedades', 'novedades', 'campana'],
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],
@@ -20,6 +21,12 @@ const SECCIONES = [
   ['Conexiones: FACEIT, Steam, Discord, YouTube, Allstar, Twitch y Kick', 'configuracion/conexiones', 'link'],
   ['Guía: qué puedes hacer en VANTS', 'guia', 'mapa'],
   ['Soporte', 'soporte', 'ayuda'],
+];
+// Lo que se puede hacer desde cualquier sitio, sin buscar la página.
+const ACCIONES = [
+  ['Crear un torneo', '#torneos?crear', 'medalla'],
+  ['Crear un equipo', '#equipos?crear', 'seguridad'],
+  ['Descargar VANTS PC', '/descargas', 'clips'],
 ];
 const EMBLEMA = '/ui/vants-emblema-v.png';
 const POR_GRUPO = 5;
@@ -59,15 +66,17 @@ export function abrirBuscador() {
   function pintar() {
     const q = llano(campo.value.trim());
     const secciones = SECCIONES.map(([texto, ruta, icon]) => ({ texto, href: '#' + ruta, icon }));
+    const acciones = ACCIONES.map(([texto, href, icon]) => ({ texto, href, icon }));
     const conocidos = new Set(jugadores.map((j) => j.pid));
     const grupos = q
       ? [
           ['Jugadores', [...jugadores, ...deTexto(indice?.jugadores ?? [], q).filter((j) => !conocidos.has(j.pid))].slice(0, 8)],
           ['Equipos', deTexto(indice?.equipos ?? [], q)],
           ['Torneos', deTexto(indice?.torneos ?? [], q)],
+          ['Acciones', deTexto(acciones, q)],
           ['Secciones', deTexto(secciones, q)],
         ].filter(([, lista]) => lista.length)
-      : [['Secciones', secciones.slice(0, 9)]];
+      : [['Acciones', acciones], ['Secciones', secciones.slice(0, 9)]];
     const total = grupos.reduce((n, [, lista]) => n + lista.length, 0);
     elegido = Math.min(elegido, Math.max(0, total - 1));
     let n = 0;
@@ -135,7 +144,7 @@ export function abrirBuscador() {
   });
 }
 
-// El botón «Buscar» de la barra y Ctrl K, que la demo usa para el suyo.
+// El botón «Buscar» de la barra y Ctrl K.
 export function buscador() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-buscar], button.lookup')) return;

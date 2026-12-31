@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-identidad-propia",
+    fecha: "2026-12-31T07:55:00Z",
+    titulo: "VANTS estrena su propia imagen",
+    resumen: "Portada con el estadio en movimiento y «Arma tu torneo»: dibuja el cuadro, pruébalo y créalo. La búsqueda de partidas sueltas se retira; «Dónde jugar» te dice qué puedes hacer ahora.",
+    enlace: "#inicio",
+    arte: "arena",
+  },
+  {
     id: "mejora-copas-comunidad",
     fecha: "2026-12-27T19:30:00Z",
     titulo: "Crea tu torneo y gana créditos jugando",

@@ -7,7 +7,6 @@
 // servicio valida la sesión; aquí se filtra lo que entra y lo que sale.
 import { campo, fallo, leerConImagen, leerCuerpo, pedirServicio, repartir } from "./acciones.js";
 import { olvidarGuardado } from "./ficha-servicio.js";
-import { actualizarEnSala } from "./jugar.js";
 import { nombreCogido, quedarseNombre } from "./nombres.js";
 import { fotoVisible, identidadVisible, jugadorConSesion, leerFoto } from "./yo.js";
 
@@ -63,17 +62,12 @@ async function crearPerfil(env, request, user) {
   await pedirServicio(env.VANTS_INT, PUBLICO, request, { cuerpo: { banner: banner ?? null, redes: redes ?? {} } });
 }
 
-// El cambio ya está guardado: si la sala no se puede actualizar, no es un error del jugador.
-const enSala = (env, sub, cambios) =>
-  actualizarEnSala(env, sub, cambios).catch((e) => console.error("arena ajustes: sala sin actualizar", (e && e.message) || e));
-
 const acciones = {
   async nombre(request, env) {
     const nombre = campo((await leerCuerpo(request)).nombre, 40);
     if (!NOMBRE.test(nombre)) fallo(400, "nick_invalido");
     const user = await jugadorConSesion(request, env);
     await guardarNombre(env, request, user.sub, nombre);
-    await enSala(env, user.sub, { nick: nombre });
     return { nombre };
   },
 
@@ -89,7 +83,6 @@ const acciones = {
       return guardar();
     });
     const foto = fotoVisible({ avatar, propia: !!imagen }, user);
-    await enSala(env, user.sub, { foto });
     return { foto, fotoPropia: !!imagen };
   },
 

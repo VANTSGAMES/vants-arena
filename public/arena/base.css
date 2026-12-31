@@ -1,0 +1,107 @@
+/* Los cimientos de todas las páginas de VANTS: la letra y los elementos sin adornos. Lo de cada sección está en
+   interfaz.css; la cabecera, el pie, la portada y el carácter de los componentes, en identidad.css. */
+@font-face {
+  font-family: Archivo;
+  src: url(/ui/archivo-latin-variable.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  scroll-padding-top: 130px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font: 450 15px/1.5 Archivo, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a,
+select,
+input {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+}
+button,
+a,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    border-color 0.16s;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+em {
+  font-style: normal;
+}
+small {
+  display: block;
+  font-size: 12px;
+}
+nav {
+  display: flex;
+  align-items: center;
+}
+dialog {
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+.wrap {
+  width: min(1320px, 100% - 64px);
+  margin-inline: auto;
+}
+@media (max-width: 1023px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -74,8 +74,8 @@ const lado = (nombre, puntos, gana) =>
   `<div ${gana ? 'data-gana' : ''}><span>${nombre ? esc(nombre) : 'Por decidir'}${gana ? '<span class="va-rk-oculto"> (gana)</span>' : ''}</span> <b>${puntos ?? '–'}</b></div>`;
 
 function cuadro({ cuadro: llaves }) {
-  if (!llaves) return vacio('aviso', 'No se pudo cargar el cuadro', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
-  if (!llaves.length) return vacio('trofeo', 'El cuadro todavía no está hecho', 'Sale cuando se cierran las inscripciones y la organización confirma los equipos.');
+  if (!llaves) return vacio('No se pudo cargar el cuadro', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
+  if (!llaves.length) return vacio('El cuadro todavía no está hecho', 'Sale cuando se cierran las inscripciones y la organización confirma los equipos.');
   const presentes = Object.keys(RONDAS).filter((r) => llaves.some((l) => l.ronda === r));
   return `<div class="va-td-cuadro" tabindex="0" role="group" aria-label="Cuadro del torneo">${presentes
     .map(
@@ -88,8 +88,8 @@ function cuadro({ cuadro: llaves }) {
 }
 
 function partidos({ partidos: lista }) {
-  if (!lista) return vacio('aviso', 'No se pudieron cargar los partidos', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
-  if (!lista.length) return vacio('calendario', 'Todavía no hay partidos', 'Aquí saldrán con su hora y su resultado.');
+  if (!lista) return vacio('No se pudieron cargar los partidos', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
+  if (!lista.length) return vacio('Todavía no hay partidos', 'Aquí saldrán con su hora y su resultado.');
   return `<ul class="va-td-partidos">${lista
     .map(
       (p) => `<li><span class="va-tn-chip" data-estado="${p.estado === 'live' ? 'ongoing' : p.estado}">${EN_PARTIDO[p.estado] ?? ''}</span>
@@ -253,7 +253,7 @@ export function torneo(page, usuario, signal, slug) {
     try {
       const r = await fetch('/api/arena/torneos/' + slug, { headers: { Accept: 'application/json' }, signal });
       if (r.status === 404) {
-        ficha.innerHTML = vacio('trofeo', 'Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.', '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
+        ficha.innerHTML = vacio('Este torneo no existe', 'Puede que se haya retirado o que el enlace esté mal.', '<a class="va-rk-secundario" href="#torneos">Ver torneos</a>', '', 'h1');
         return;
       }
       const j = await r.json();
@@ -261,7 +261,7 @@ export function torneo(page, usuario, signal, slug) {
       d = j;
     } catch {
       if (signal.aborted) return;
-      ficha.innerHTML = vacio('aviso', 'No se pudo cargar el torneo', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert', 'h1');
+      ficha.innerHTML = vacio('No se pudo cargar el torneo', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert', 'h1');
       ficha.querySelector('button').onclick = () => (cargar(), pedirCompetir());
       return;
     }

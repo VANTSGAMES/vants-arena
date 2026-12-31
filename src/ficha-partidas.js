@@ -13,6 +13,7 @@ const TOTALES = [
   "cuatros", "aces", "unoContraUno", "unoContraDos", "entradas", "maxBajas", "maxAdr",
 ];
 const DE_CATALOGO = new Set(LOGROS.map((l) => l.id));
+const RETIRADOS = new Set(LOGROS.filter((l) => l.retirado).map((l) => l.id)); // se enseñan a quien los tiene, pero no suman
 const SECRETOS = new Set(secretos.map((l) => l.id));
 
 // Todas las partidas terminadas de la persona (de cualquiera de sus accesos), de VANTS y de FACEIT.
@@ -86,7 +87,7 @@ export async function deArena(env, pid) {
     dias: Object.fromEntries(dias.map((d) => [d.dia, d.n])),
     mapas: mapasDe(mapas, carrera),
     totales,
-    logros: { conseguidos: deCatalogo.length + descubiertos, secretos: descubiertos, niveles: Object.fromEntries(deCatalogo.map((n) => [n.logro, n.nivel])) },
+    logros: { conseguidos: deCatalogo.filter((n) => !RETIRADOS.has(n.logro)).length + descubiertos, secretos: descubiertos, niveles: Object.fromEntries(deCatalogo.map((n) => [n.logro, n.nivel])) },
     amigos: sinAmigos.length ? null : { total: amigos[0]?.total ?? 0, lista: amigos.map(({ total, ...f }) => f) },
   };
 }

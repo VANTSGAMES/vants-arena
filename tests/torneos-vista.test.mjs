@@ -1,5 +1,5 @@
 // La sección Torneos de Arena muestra los torneos publicados de verdad (GET /api/arena/torneos)
-// con la forma de la web de referencia: cabecera, pestañas Descubrir / Mis torneos / Finalizados,
+// con cabecera, pestañas Descubrir / Mis torneos / Finalizados,
 // filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Las copas de la comunidad tienen su propio formulario.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|333', name: 'Nombre de acceso' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const STEAM = '/auth/steam/start?returnTo=%2Fes';
 
 const torneo = (extra) => ({
   slug: 'copa-cs2-enero', nombre: 'Copa CS2 de enero', game: { slug: 'cs2', nombre: 'Counter-Strike 2' },
@@ -68,9 +68,8 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const tarjetas = (panel) => panel.locator('ul.va-tn-lista > li');
 
-test('Torneos muestra los torneos publicados con la forma de la referencia', async (t) => {
+test('Torneos muestra los torneos publicados con sus datos reales', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los torneos de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Torneos de VANTS');
   assert.equal(await page.title(), 'VANTS · Torneos de VANTS');
 
@@ -108,7 +107,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
 
   // Sin sesión, «Mis torneos» invita a entrar.
   await pestanas.nth(1).click();
-  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await panel.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
   assert.equal(pedidas.length, 1, 'las pestañas no vuelven a pedir los torneos');
   assert.deepEqual(errores, []);
@@ -192,4 +191,22 @@ test('desde el móvil se crea una copa, se ve en Mis torneos y se indica el cupo
   await dialogo.getByText('Alcanzaste el límite mensual.').waitFor();
   assert.ok(await dialogo.getByRole('button', { name:'Publicar torneo' }).isDisabled());
   assert.deepEqual(errores, []);
+});
+
+test('#torneos?crear abre el diálogo de crear; sin sesión, lleva a entrar y vuelve ahí', async t => {
+  const { page, vista, errores } = await preparar(t, { sesion:true });
+  await page.evaluate(() => { location.hash = '#torneos?crear'; });
+  const dialogo = vista.getByRole('dialog', { name:'Crear torneo' });
+  await dialogo.waitFor();
+  await dialogo.getByRole('button', { name:'Volver' }).click();
+  await page.waitForFunction(() => location.hash === '#torneos'); // al cerrarlo, el mismo enlace vuelve a abrirlo
+  await page.evaluate(() => { location.hash = '#torneos?crear'; });
+  await dialogo.waitFor();
+  assert.deepEqual(errores, []);
+
+  const sin = await preparar(t);
+  await sin.page.evaluate(() => { location.hash = '#torneos?crear'; });
+  const aviso = sin.vista.getByRole('status').filter({ hasText:'Entra para crear tu torneo' });
+  assert.match(await aviso.getByRole('link').getAttribute('href'), /^\/entrar\?volver=.*torneos.*crear/);
+  assert.equal(await sin.vista.getByRole('dialog').count(), 0);
 });

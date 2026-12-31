@@ -12,7 +12,7 @@ import { entrarYVolver, icono, mensajes } from './base.js';
 export const NOMBRE_PLAN = { gratis: 'Gratis', pro: 'VANTS PRO', creator: 'VANTS CREATOR', socio: 'SOCIO VANTS' };
 const CATALOGO = [
   { id: 'gratis', lema: 'Todo lo necesario para competir.', precio: '0 €', cada: 'para siempre', tope: 100,
-    da: ['Jugar, torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
+    da: ['Torneos, ranking y equipos', 'Chat, amigos y Difusión con tu overlay'] },
   { id: 'pro', lema: 'Para competir cada semana.', precio: '4,99 €', cada: 'al mes', anual: '39,99 €', compra: [['mensual', '4,99 € al mes'], ['anual', '39,99 € al año']], tope: 500, clips: 3,
     da: ['Todo lo de Gratis', 'Distintivo PRO en tu perfil'] },
   { id: 'creator', lema: 'Para enseñar lo que juegas.', precio: '9,99 €', cada: 'al mes', anual: '79,99 €', compra: [['mensual', '9,99 € al mes'], ['anual', '79,99 € al año']], tope: 1000, clips: 6,
@@ -74,7 +74,7 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
 
 export function planes(page, usuario, signal) {
   page.innerHTML = `<section class="va-pl">
-    <div class="va-tn-cabeza"><span class="va-tn-insignia">${icono('medalla')}</span><div><p>VANTS Arena</p><h1>Planes</h1></div></div>
+    <div class="va-title"><h1>Planes</h1></div>
     <p class="va-pl-entrada">Competir en VANTS es gratis. Un plan te da más créditos cada día y clips de tus partidas de CS2.</p>
     <p class="va-pl-pago" role="status"></p>
     <div class="va-pl-tuyo" data-tuyo role="status" hidden></div>
@@ -126,7 +126,7 @@ async function esperarPlan(page, signal, antes) {
   }
 }
 
-// Marca la tarjeta de tu plan. Con Gratis elegido, su botón pasa a llevar a jugar.
+// Marca la tarjeta de tu plan. Con Gratis elegido, su botón pasa a llevar a los torneos.
 function marcar(page, id) {
   page.querySelector('[data-mio] .va-pl-marca')?.remove();
   page.querySelector('[data-mio]')?.removeAttribute('data-mio');
@@ -135,7 +135,7 @@ function marcar(page, id) {
   suya.dataset.mio = '';
   suya.querySelector('.va-pl-titulo').insertAdjacentHTML('beforeend', '<span class="va-pl-marca">Tu plan</span>');
   const elegir = suya.querySelector('[data-gratis]');
-  if (elegir) elegir.outerHTML = '<a class="va-btn va-accent" href="#cs2/play">Jugar ahora</a>';
+  if (elegir) elegir.outerHTML = '<a class="va-btn va-accent" href="#torneos">Ver torneos</a>';
 }
 
 // Pinta tu plan y lo devuelve como texto, para saber si ha cambiado.

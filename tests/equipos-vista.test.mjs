@@ -1,5 +1,5 @@
-// La sección Equipos de Arena muestra los equipos reales (GET /api/arena/equipos) con la forma de la
-// web de referencia: cabecera, pestañas («Mis equipos» solo con sesión), «Crear equipo», tarjetas de
+// La sección Equipos de Arena muestra los equipos reales (GET /api/arena/equipos) con cabecera,
+// pestañas («Mis equipos» solo con sesión), «Crear equipo», tarjetas de
 // equipo y los jugadores de las plantillas. Llevar un equipo se prueba en mis-equipos-vista.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -71,9 +71,8 @@ async function preparar(t, { movil = false, cambiar } = {}) {
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Equipos muestra los equipos reales con la forma de la referencia', async (t) => {
+test('Equipos muestra los equipos reales', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los equipos de ejemplo de la demo no se ven');
   assert.equal(await texto(vista.locator('h1')), 'Equipos de VANTS');
   assert.equal(await page.title(), 'VANTS · Equipos de VANTS');
   assert.deepEqual((await vista.getByRole('tab').allTextContents()).map((s) => s.trim()), ['Descubrir equipos'], 'sin sesión no hay «Mis equipos»');

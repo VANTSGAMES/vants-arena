@@ -163,7 +163,7 @@ const TABLA = [
     ['pisando-fuerte', 'Pisando fuerte', 'Gana todas tus partidas de clasificación.', null, '1E', 'lista'],
     ['puesto-defendido', 'Puesto defendido', 'Gana a quien te persigue en la clasificación.', null, '1E 10L', 'escudo'],
   ]],
-  ['rivalidad', 'Cuentas pendientes', 'Rivales a los que ya has ganado en Jugar.', 'espejo', [
+  ['rivalidad', 'Cuentas pendientes', 'Rivales con los que tienes algo pendiente.', 'espejo', [
     ['lista-nombres', 'Lista de nombres', 'Gana a rivales distintos.', 'rivalesVencidos', '10C 50R 200E', 'lista'],
     ['siempre-el-mismo', 'Siempre el mismo', 'Gana cinco veces al mismo rival.', 'mismoRival', '5R', 'espejo'],
     ['cuenta-saldada', 'Cuenta saldada', 'Gana a quien te había ganado.', 'revanchas', '1C 10R 25E', 'balanza'],
@@ -261,13 +261,17 @@ const EDICION = [
   ['temporada-1', 'Primera temporada', 'Juega diez partidas en la primera temporada.', null, '10R', 'txt:T1'],
 ];
 
+// Los que dependían de la cola de partidas, que se retiró: ya no se pueden conseguir. Quien los tiene los conserva.
+const RETIRADOS = new Set(['modos', 'lista-nombres', 'siempre-el-mismo', 'cuenta-saldada', 'buen-ping', 'duo-estable', 'cinco-de-cinco', 'muchos-companeros',
+  'mejor-en-grupo', 'en-mi-casa', 'pasate', 'me-apunto', 'otra-mas', 'hasta-el-final', 'firma-acta']);
+
 export const niveles = (metas) => metas.split(' ').map((m) => ({ meta: Number(m.slice(0, -1)), rareza: RAREZAS[m.at(-1)] }));
-const logro = (grupo) => ([id, nombre, texto, metrica, metas, dibujo]) => ({ id, grupo, nombre, texto, metrica, niveles: niveles(metas), dibujo });
+const logro = (grupo) => ([id, nombre, texto, metrica, metas, dibujo]) => ({ id, grupo, nombre, texto, metrica, niveles: niveles(metas), dibujo, ...(RETIRADOS.has(id) && { retirado: true }) });
 
 const base = TABLA.map(([id, nombre, texto, dibujo, filas]) => ({ id, nombre, texto, dibujo, logros: filas.map(logro(id)) }));
-// Un grupo solo se puede completar cuando todos sus logros se pueden conseguir ya.
+// Un grupo solo se puede completar cuando todos los que quedan se pueden conseguir ya.
 const completos = base.map((g) => [
-  'todo-' + g.id, g.nombre, `Consigue todos los logros de «${g.nombre}».`, g.logros.every((l) => l.metrica) ? 'grupo:' + g.id : null, '1E', g.dibujo,
+  'todo-' + g.id, g.nombre, `Consigue todos los logros de «${g.nombre}».`, g.logros.every((l) => l.metrica || l.retirado) ? 'grupo:' + g.id : null, '1E', g.dibujo,
 ]);
 
 export const GRUPOS = [

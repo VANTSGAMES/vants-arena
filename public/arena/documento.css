@@ -1,29 +1,5 @@
 /* Páginas públicas fuera de Arena: textos legales, VANTS PC, Riot y Marcas. Van con interfaz.css, de donde salen los
    colores, los botones, los campos y el pie. */
-@font-face {
-  font-family: Chakra;
-  src: url(/ui/chakra-petch-latin-500-normal.woff2);
-  font-weight: 100 500;
-}
-@font-face {
-  font-family: Chakra;
-  src: url(/ui/chakra-petch-latin-600-normal.woff2);
-  font-weight: 600;
-}
-@font-face {
-  font-family: Chakra;
-  src: url(/ui/chakra-petch-latin-700-normal.woff2);
-  font-weight: 700 900;
-}
-@font-face {
-  font-family: Inter;
-  src: url(/ui/inter-latin-400-normal.woff2);
-}
-@font-face {
-  font-family: Inter;
-  font-weight: 700;
-  src: url(/ui/inter-latin-700-normal.woff2);
-}
 html {
   color-scheme: dark;
   scroll-padding-top: 88px;
@@ -43,47 +19,19 @@ html {
 .va-doc *::after {
   box-sizing: border-box;
 }
-.va-doc :is(.va-doc-cabecera > div, main, footer#va-pie.wrap) {
-  width: min(1120px, 100% - 40px);
+.va-doc main {
+  margin-inline: auto;
+}
+.va-doc footer#va-pie.wrap {
   margin-inline: auto;
 }
 
-.va-doc-cabecera {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  border-bottom: 1px solid var(--edge);
-  background: #000000e6;
-  backdrop-filter: blur(10px);
-}
-.va-doc-cabecera > div {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  min-height: 64px;
-}
-.va-doc-cabecera .va-doc-marca {
-  gap: 10px;
-  font: 700 20px/1 Chakra, Inter, sans-serif;
-  letter-spacing: 2px;
-}
-.va-doc-cabecera nav {
-  display: flex;
-  gap: 22px;
-  margin-right: auto;
-}
-.va-doc-cabecera nav a {
-  color: var(--soft);
-}
-.va-doc-cabecera nav a:hover {
-  color: #fff;
-}
 .va-doc a {
   text-decoration: none;
 }
 .va-doc a:focus-visible,
 .va-doc button:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--vivo);
   outline-offset: 3px;
 }
 
@@ -104,13 +52,12 @@ html {
 .va-doc main :is(p, li, small) a:not(.va-btn) {
   display: inline;
   font: inherit;
-  color: var(--lime);
+  color: var(--vivo);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .va-doc code {
   padding: 1px 5px;
-  border-radius: 5px;
   background: #1b1b1f;
   font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace;
 }
@@ -128,12 +75,11 @@ html {
   min-height: 360px;
   padding: 48px;
   border: 1px solid var(--edge);
-  border-radius: 16px;
-  background: linear-gradient(90deg, #000 30%, #0000 85%), var(--arte, linear-gradient(120deg, #0e0e10, #2a0b12)) right center / cover #000;
+  background: linear-gradient(90deg, #000 30%, #0000 85%), var(--arte, linear-gradient(120deg, #0e0e10, #3a0a12)) right center / cover #000;
 }
 .va-doc-hero .va-doc-ceja {
   margin-bottom: 14px;
-  color: var(--lime);
+  color: var(--vivo);
   font-weight: 600;
   font-size: 13px;
 }
@@ -161,13 +107,12 @@ html {
 .va-doc-bloque {
   padding: 24px;
   border: 1px solid var(--edge);
-  border-radius: 14px;
   background: var(--card);
 }
 .va-doc-tarjetas svg {
   width: 24px;
   height: 24px;
-  color: var(--lime);
+  color: var(--vivo);
 }
 .va-doc-tarjetas h2 {
   margin: 14px 0 6px;
@@ -198,8 +143,8 @@ html {
   margin-top: 14px;
 }
 .va-doc-aviso {
-  border-color: #ff193b59;
-  background: #ff193b12;
+  border-color: #e5092b59;
+  background: #e5092b12;
 }
 .va-doc-bloque > .va-doc-pasos {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -218,9 +163,8 @@ html {
   width: 34px;
   height: 34px;
   margin-bottom: 12px;
-  border-radius: 9px;
   background: #1c1c20;
-  color: var(--lime);
+  color: var(--vivo);
   font-weight: 700;
 }
 .va-doc-pasos p {
@@ -281,10 +225,9 @@ html {
 .va-doc-form textarea {
   padding: 11px 12px;
   border: 1px solid #ffffff1f;
-  border-radius: 6px;
   background: #0f0f12;
   color: var(--ink);
-  font: 500 14px/1.5 Inter, sans-serif;
+  font: 500 14px/1.5 Archivo, sans-serif;
   resize: vertical;
 }
 .va-doc-enviar {
@@ -299,14 +242,14 @@ html {
   font-size: 13px;
 }
 .va-doc .va-doc-form .va-jg-error {
-  color: #ff8a8a;
+  color: #ff5a6e;
 }
 .va-doc :is(.va-doc-hecho, .va-jg-error):empty {
   display: none;
 }
 .va-doc .va-doc-hecho {
   margin-top: 16px;
-  color: var(--lime);
+  color: var(--vivo);
 }
 .va-doc-hecho:focus {
   outline: none;
@@ -339,7 +282,6 @@ html {
   overflow: auto;
   padding: 16px 18px;
   border: 1px solid var(--edge);
-  border-radius: 14px;
   background: var(--card);
 }
 .va-doc-legal nav ol {
@@ -360,7 +302,7 @@ html {
   text-decoration: none;
 }
 .va-doc main.va-doc-legal nav a:hover {
-  color: var(--lime);
+  color: var(--vivo);
 }
 .va-doc-legal article {
   grid-column: 1;
@@ -373,7 +315,7 @@ html {
 }
 .va-doc-legal h2 .num {
   margin-right: 6px;
-  color: var(--lime);
+  color: var(--vivo);
 }
 .va-doc-legal article :is(p, ul) {
   margin: 0 0 14px;
@@ -387,7 +329,6 @@ html {
   overflow-x: auto;
   margin: 0 0 16px;
   border: 1px solid var(--edge);
-  border-radius: 12px;
 }
 .va-doc-legal table {
   width: 100%;
@@ -414,12 +355,6 @@ html {
 }
 
 @media (max-width: 900px) {
-  .va-doc-cabecera nav {
-    display: none;
-  }
-  .va-doc-cabecera > div {
-    justify-content: space-between;
-  }
   .va-doc-legal {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -437,13 +372,10 @@ html {
   .va-doc main {
     padding-top: 20px;
   }
-  .va-doc :is(.va-doc-cabecera > div, main, footer#va-pie.wrap) {
-    width: calc(100% - 28px);
-  }
   .va-doc-hero {
     min-height: 0;
     padding: 30px 22px;
-    background: linear-gradient(180deg, #000000a6, #000000e0), var(--arte, linear-gradient(120deg, #0e0e10, #2a0b12)) right center / cover #000;
+    background: linear-gradient(180deg, #000000a6, #000000e0), var(--arte, linear-gradient(120deg, #0e0e10, #3a0a12)) right center / cover #000;
   }
   .va-doc-bloque,
   .va-doc-tarjetas > li,

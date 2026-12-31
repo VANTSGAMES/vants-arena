@@ -59,7 +59,7 @@ export function soporte(el, usuario, signal) {
   const llegada = new URLSearchParams(location.hash.split('?')[1] ?? '');
   const elegido = Object.keys(TEMAS).find((t) => llegada.has(t));
   const conSesion = usuario.conSesion;
-  el.innerHTML = `${cabecera('ayuda', 'Soporte')}
+  el.innerHTML = `${cabecera('Soporte')}
     <div class="va-so">
       <div>
         <h2>Enviar una consulta</h2>
