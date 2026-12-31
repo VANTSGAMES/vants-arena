@@ -2384,7 +2384,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   min-width: 0;
 }
 #va-page .va-pf-datos h1 {
-  font: 900 clamp(42px, 8cqi, 124px) / 0.86 Archivo, Arial, sans-serif;
+  font: 900 clamp(42px, 6.7cqi, 124px) / 0.86 Archivo, Arial, sans-serif;
   font-stretch: 125%;
   letter-spacing: -0.06em;
   overflow-wrap: anywhere;
