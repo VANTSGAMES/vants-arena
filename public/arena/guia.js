@@ -63,9 +63,11 @@ const FUNCIONES = [
     ['Tus clips', 'Todos los tuyos: búscalos, ocúltalos o pide el de una partida.', '#cs2/clips/manage'],
     ['Canales de directo', 'Pon tu Twitch o tu Kick: cuando emitas, sales en la portada y en Discord.', '#configuracion/conexiones'],
     ['Difusión', 'Un overlay para OBS con tu ELO, tu racha o tu torneo.', 'panel:difusion'],
+    ['Ecosistema', 'VANTS PC, Clipper, Difusión y las cuentas que se conectan, en una sola página.', '#ecosistema'],
   ]],
   ['Comunidad y premios', 'grupo', [
     ['Chat', 'Habla con todos, con tu equipo o en privado con tus amigos.', 'panel:global'],
+    ['Novedades', 'Lo último de la web, los torneos y los anuncios de VANTS.', '#novedades'],
     ['Discord', 'Avisos de torneos, directos y clips, y el equipo de VANTS.', DISCORD],
     ['Recompensas', 'Gana créditos en copas y torneos con el resultado confirmado. Canjea códigos de insignias. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
     ['Planes', 'Qué da cada uno: Gratis, PRO y CREATOR.', '#planes'],
