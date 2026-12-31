@@ -98,7 +98,7 @@ export function resumirCopa(llaves, equipo) {
 
 // Todas las métricas menos las de la vitrina. Lo que no se sabe cuenta como cero.
 // · faceit: los totales de su cuenta. recientes: sus partidas guardadas, con bajas y muertes.
-// · jugar: las terminadas en Jugar. rivales, companeros, invitados y salas: con quién las jugó.
+// · jugar: las que se terminaron en la cola de VANTS, ya retirada. rivales, companeros, invitados y salas: con quién las jugó.
 export function medir({
   faceit = {}, recientes = [], jugar = [], rivales = [], companeros = 0, invitados = 0, salas = [], copas = [],
   perfil = {}, cuentas = {}, equipos = {}, creditos = {}, recompensas = {}, clips = 0, difusiones = {}, desde = null, memoria = {}, ahora = Date.now(),
@@ -208,7 +208,7 @@ export function vitrina(niveles) {
     logros: demas.length,
     legendarios: contar(demas, (l) => l.niveles.slice(0, niveles.get(l.id)).some((x) => x.rareza === "legendario")),
     secretos: contar(secretos, tiene),
-    ...Object.fromEntries(GRUPOS.map((g) => ["grupo:" + g.id, si(g.logros.every(tiene))])),
+    ...Object.fromEntries(GRUPOS.map((g) => ["grupo:" + g.id, si(g.logros.every((l) => l.retirado || tiene(l)))])),
   };
 }
 

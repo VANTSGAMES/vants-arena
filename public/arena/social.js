@@ -3,7 +3,7 @@
 import { panelAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
-import { SALA, ventanaChat } from './chat.js';
+import { ventanaChat } from './chat.js';
 import { difusion } from './difusion.js';
 
 import { avisos } from './lecturas.js';
@@ -138,7 +138,7 @@ export function comunidad(u, prefs) {
       caja.innerHTML = canales.length
         ? canales
             .map((c) => {
-              const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto.replace(SALA, '') || 'imagen'}` : 'Nadie ha escrito todavía';
+              const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto || 'imagen'}` : 'Nadie ha escrito todavía';
               return `<button class="va-contact" data-canal="${esc(c.id)}"><img${c.con ? ' class="va-ch-foto"' : ''} src="${esc((c.con ? c.con.foto : c.logo) || '/ui/vants-emblema-v.png')}" alt="" referrerpolicy="no-referrer"><span>${esc(c.con ? c.con.nick : c.nombre)}<small>${esc(ultimo)}</small></span>${c.sin_leer ? `<em aria-label="${c.sin_leer} sin leer">${c.sin_leer > 98 ? '99+' : c.sin_leer}</em>` : ''}</button>`;
             })
             .join('')

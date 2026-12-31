@@ -4,7 +4,7 @@ import { cerrar, dialogo, esc, icono } from './base.js';
 
 const SECCIONES = [
   ['Inicio', 'inicio', 'mundo'],
-  ['Jugar', 'cs2/play', 'play'],
+  ['Dónde jugar CS2', 'plataformas', 'play'],
   ['Ranking', 'ranking', 'datos'],
   ['Torneos', 'torneos', 'medalla'],
   ['Equipos', 'equipos', 'seguridad'],
@@ -14,7 +14,6 @@ const SECCIONES = [
   ['Canjear un código', 'recompensas?codigo', 'regalo'],
   ['Planes', 'planes', 'medalla'],
   ['Ecosistema: VANTS PC, Clipper y Difusión', 'ecosistema', 'mapa'],
-  ['Plataformas: otras webs donde competir', 'plataformas', 'link'],
   ['Novedades', 'novedades', 'campana'],
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],

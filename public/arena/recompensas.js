@@ -37,8 +37,8 @@ const PESTANAS = [
 
 // Cómo se gana cada premio de la tabla de créditos (los números llegan de la API).
 const GANAR = {
-  partida: ['Partidas', 'Completa una partida', 'Empate o derrota', ''],
-  victoria: ['Partidas', 'Gana una partida', 'Victoria confirmada', ''],
+  partida: ['Copas de la comunidad', 'Completa una partida', 'Empate o derrota', ''],
+  victoria: ['Copas de la comunidad', 'Gana una partida', 'Victoria confirmada', ''],
   partido: ['Torneos oficiales', 'Gana un partido', 'Partido ganado', 'En cualquier ronda'],
   finalista: ['Torneos oficiales', 'Llega a la final', 'Al quedar segundo', 'Una vez por torneo'],
   campeon: ['Torneos oficiales', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo'],
@@ -51,7 +51,7 @@ const COBRADA = {
   finalista: ['Finalista de torneo', 'Torneos'],
   campeon: ['Campeón de torneo', 'Torneos'],
   clip: ['Clip publicado', 'Clips'],
-  carrera: ['Carrera de la semana', 'Jugar'],
+  carrera: ['Carrera semanal', 'Partidas'],
 };
 const JUEGO = { cs2: 'CS2', valorant: 'VALORANT', lol: 'League of Legends', freefire: 'Free Fire', fortnite: 'Fortnite' };
 const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'Confirmada' };
@@ -219,7 +219,7 @@ export function recompensas(page, usuario, signal) {
       return vacio('No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
-    const { sorteos, premios, partidasDia, carrera, editarClip } = datos;
+    const { sorteos, premios, partidasDia, editarClip } = datos;
     let listaSorteos;
     if (!sorteos) {
       listaSorteos = `<div class="va-rc-nota" role="alert">${trazo(ICONOS.aviso)}<p>No se pudieron cargar los sorteos.</p>
@@ -233,20 +233,12 @@ export function recompensas(page, usuario, signal) {
       .filter((p) => GANAR[p.motivo] && Number.isFinite(p.creditos))
       .map((p) => {
         const [tipo, nombre, cuando, detalle] = GANAR[p.motivo];
-        const accion =
-          tipo === 'Partidas' ? enlace('#cs2/play?modo=duelo', 'Jugar') : enlace('#torneos', 'Ver torneos');
         return linea({
           tipo, nombre, detalle: 'Se abona solo',
           cifra: `+${entero(p.creditos)}`, unidad: p.creditos === 1 ? 'crédito' : 'créditos', etiqueta: 'Cuándo', valor: cuando,
-          nota: tipo === 'Partidas' ? `Primeras ${entero(partidasDia)} al día` : detalle, accion,
+          nota: detalle || `Primeras ${entero(partidasDia)} al día`, accion: enlace('#torneos', 'Ver torneos'),
         });
       });
-    const [primero, ...otros] = carrera.creditos;
-    ganar.push(linea({
-      tipo: 'Cada semana', nombre: 'Carrera de la semana', detalle: 'Se abona solo cada lunes',
-      cifra: `+${entero(primero)}`, unidad: 'al primero', etiqueta: 'Segundo y tercero', valor: otros.map((n) => `+${entero(n)}`).join(' y '),
-      nota: `Con ${carrera.rivales} rivales distintos`, accion: enlace('#ranking?semana', 'Ver la carrera'),
-    }));
     ganar.push(linea({
       tipo: 'VANTS PC', nombre: 'Edita tus clips', detalle: 'Por exportación',
       cifra: entero(editarClip), unidad: 'créditos', etiqueta: 'Desde PRO', valor: 'Edición incluida', nota: 'Vista previa gratis',
@@ -260,7 +252,7 @@ export function recompensas(page, usuario, signal) {
       }),
     ];
     return `<div class="va-rc-seccion">${titulo('Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
-      <div class="va-rc-seccion">${titulo('Gana créditos', 'En duelos, otros modos y copas de la comunidad cuentan las primeras cinco partidas de al menos 5 minutos con resultado confirmado por ambos lados. Los torneos oficiales tienen premios propios.')}
+      <div class="va-rc-seccion">${titulo('Gana créditos', 'En las copas de la comunidad cuentan las primeras cinco partidas al día de al menos 5 minutos, con el resultado confirmado por los dos lados. Los torneos oficiales tienen premios propios.')}
         <ul class="va-rc-lista">${ganar.join('')}</ul></div>
       <div class="va-rc-seccion" data-seccion="canje">${titulo('Canjea un código', 'Los códigos VANTS de sorteos y eventos desbloquean premios de la comunidad.')}
         <ul class="va-rc-lista">${canjes.join('')}</ul>

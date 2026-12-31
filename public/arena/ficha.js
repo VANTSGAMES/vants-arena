@@ -193,7 +193,7 @@ export function canal(d, { propia = false, base = '#perfil' }) {
 // ── Resumen ──
 function sello(d, propia) {
   const total = suma(d.mapas, 'jugadas');
-  if (!total) return vacia(d, propia ? nada('Juega en el buscador de VANTS o vincula FACEIT para descubrir tu sello.', '#cs2/play', 'Jugar') : nada('Aún no ha jugado lo bastante para tener sello.'));
+  if (!total) return vacia(d, propia ? nada('Vincula FACEIT para descubrir tu sello con las partidas que ya juegas.', '#configuracion/conexiones?faceit', 'Vincular FACEIT') : nada('Aún no ha jugado lo bastante para tener sello.'));
   // Lo más jugado de cada cosa, con lo que gana: { nombre → [jugadas, ganadas] }.
   const mas = (pares) => {
     const cuenta = new Map();
@@ -345,7 +345,7 @@ export function resumen(d, { propia = false, base = '#perfil', estado = {}, u, c
       ${bloque('rango', cabeza('seguridad', 'Rango', 'Rango competitivo · FACEIT') + de(170, () => rango(d, propia)))}
       ${d && (d.fortnite || propia) ? bloque('fortnite', cabeza('corona', 'Fortnite', d.fortnite?.nick ? esc(d.fortnite.nick) : 'Rango de la temporada y estadísticas') + fortnite(d.fortnite, propia)) : ''}
       ${bloque('partidas', `<div class="va-fi-titulo va-fi-fino"><h2>Últimas partidas</h2>${d?.partidas.length ? `<a href="${base}/historial">Ver historial${icono('ir')}</a>` : ''}</div>`
-        + de(300, () => (d.partidas.length ? lineaDePartidas(d.partidas, 5) : vacia(d, su(nada('Aún no ha jugado partidas en VANTS.'), nada('Aún no has jugado partidas en VANTS.', '#cs2/play', 'Jugar'))))))}
+        + de(300, () => (d.partidas.length ? lineaDePartidas(d.partidas, 5) : vacia(d, su(nada('Todavía no hay partidas suyas.'), nada('Vincula FACEIT y tus partidas de CS2 saldrán aquí.', '#configuracion/conexiones?faceit', 'Vincular FACEIT'))))))}
       ${bloque('equipos', cabeza('escudo', 'Equipos', su('Los equipos de los que es parte.', 'Los equipos de los que eres parte.'), propia ? accion('#equipos?mios', 'Gestionar') : d?.equipos.length ? `<span class="va-pf-cuantos">${d.equipos.length}</span>` : '')
         + de(84, () => (d.equipos.length ? equipos(d.equipos) : vacia(d, su(nada('No está en ningún equipo de VANTS.'), nada('Aún no estás en ningún equipo.', '#equipos?mios', 'Crear o unirme a un equipo'))))))}
       ${d && !d.amigos ? '' : bloque('amigos', cabeza('grupo', 'Amigos', su('Amigos visibles en este perfil.', 'Los amigos que se ven en tu perfil.'), d?.amigos?.total ? `<span class="va-pf-cuantos">${numero(d.amigos.total)}</span>` : '')

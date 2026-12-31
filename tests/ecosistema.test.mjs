@@ -1,4 +1,4 @@
-// Ecosistema (las herramientas de VANTS y las cuentas que se conectan) y Plataformas (otras webs donde competir). Overskill
+// Ecosistema (las herramientas de VANTS y las cuentas que se conectan) y Dónde jugar: la partida se juega en Overskill, que
 // sale como plataforma independiente: sin acuerdo, sin su logo, sin mandar datos de nadie y solo si el jugador lo decide.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,20 +33,26 @@ test('Ecosistema reúne VANTS PC, Clipper, Difusión y las cuentas que se conect
   }
   assert.match(await cuentas.locator('li').filter({ hasText: 'Riot Games' }).innerText(), /pendiente/i);
   assert.equal(await cuentas.getByText('Overskill').count(), 0, 'Overskill no es una cuenta que se conecte');
-  assert.equal(await vista.getByRole('link', { name: 'Ver plataformas' }).getAttribute('href'), '#plataformas');
+  assert.equal(await vista.getByRole('link', { name: 'Dónde jugar' }).getAttribute('href'), '#plataformas');
   assert.equal(await page.title(), 'VANTS · Ecosistema VANTS');
   assert.deepEqual(errores, []);
 });
 
-test('Plataformas presenta Overskill como independiente y no da ninguna alianza por hecha', async (t) => {
-  const { vista, errores } = await preparar(t, 'plataformas', { sesion: true });
+test('Dónde jugar presenta Overskill como independiente, cuenta qué pone cada una y no da ninguna alianza por hecha', async (t) => {
+  const { page, vista, errores } = await preparar(t, 'plataformas', { sesion: true });
   const texto = (await vista.innerText()).replace(/\s+/g, ' ');
   assert.match(texto, /plataforma independiente/i);
   assert.match(texto, /no hay (ningún )?acuerdo/i);
   assert.match(texto, /mayores de 18/i);
   assert.match(texto, /algunos torneos cobran entrada/i);
   assert.match(texto, /no enviamos (ningún dato|nada) /i);
-  assert.match(texto, /en estudio/i);
+  assert.match(texto, /en estudio: no está acordada/i);
+  assert.match(texto, /VANTS no busca partidas/);
+  assert.deepEqual(await vista.locator('.va-ps-camino h3').allTextContents(), ['Arma tu equipo', 'Juega en Overskill', 'Guarda la jugada', 'Que se vea']);
+  assert.deepEqual(await vista.locator('.va-ps-lados h3').allTextContents(), ['VANTS', 'Overskill']);
+  // Lo que hay hoy y lo que solo es una propuesta van en columnas distintas.
+  assert.deepEqual((await vista.locator('.va-ps-colaborar thead th').allTextContents()).slice(1), ['Hoy', 'Con un acuerdo']);
+  assert.equal(await page.title(), 'VANTS · Dónde jugar');
   assert.doesNotMatch(texto, /socio oficial|alianza oficial|partner|en colaboración con|aliado oficial/i);
   // Ni su logo ni nada cargado de su web.
   const cargas = await vista.locator('img, iframe, script, link').evaluateAll((els) => els.map((el) => el.src || el.href));
@@ -61,7 +67,7 @@ test('salir hacia Overskill se avisa antes, no lleva datos y cancelar no abre na
     fuera.push({ url: r.request().url(), referer: r.request().headers().referer ?? null });
     return r.fulfill({ status: 200, contentType: 'text/html', body: '<title>otra web</title>' });
   });
-  const destinos = { 'Ver sus torneos': 'https://app.overskill.gg/es/cs2/tournaments', 'Crear cuenta en Overskill': 'https://app.overskill.gg/es' };
+  const destinos = { 'Buscar partida en Overskill': 'https://app.overskill.gg/es/cs2/play', 'Ver sus torneos': 'https://app.overskill.gg/es/cs2/tournaments', 'Crear cuenta en Overskill': 'https://app.overskill.gg/es' };
   for (const [boton, url] of Object.entries(destinos)) {
     await vista.getByRole('button', { name: boton }).click();
     const aviso = page.getByRole('dialog', { name: 'Vas a salir de VANTS' });

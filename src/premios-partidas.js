@@ -26,7 +26,7 @@ export async function pagarPendientes(env) {
       else if (r.status >= 500) break;
     }
   } catch {
-    // El siguiente acceso a la sala o a torneos volverá a intentarlo.
+    // El siguiente resultado de una copa volverá a intentarlo.
     console.warn("Pago de partida pendiente");
   }
 }

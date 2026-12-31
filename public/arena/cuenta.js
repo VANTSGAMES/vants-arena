@@ -108,8 +108,7 @@ function preferencias(prefs) {
     ${control(prefs, 'ahorro', 'Modo bajo consumo', 'Reduce transiciones y animaciones en este dispositivo.')}</section>
     <h2>Sonidos</h2><p>Prueba las alertas en este navegador. Cada evento requiere su servicio conectado.</p>
     <section>${sonidos.map((nombre, i) => control(prefs, 'sonido' + i, nombre, '')).join('')}</section>
-    <h2>Notificaciones del navegador</h2><section>${control(prefs, 'checkin', 'Check-in de mis copas', 'Preferencia local. Los avisos automáticos aún no están activos.')}
-    ${control(prefs, 'busqueda', 'Alguien busca partida', 'Preferencia local.')}</section>`;
+    <h2>Notificaciones del navegador</h2><section>${control(prefs, 'checkin', 'Check-in de mis copas', 'Preferencia local. Los avisos automáticos aún no están activos.')}</section>`;
 }
 function miPerfil(u, prefs) {
   return `<h2>Perfil</h2><section class="va-profile">

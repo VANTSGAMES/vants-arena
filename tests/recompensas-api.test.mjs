@@ -26,7 +26,6 @@ const REGLAS = {
   ],
   partidasDia: 5,
   editarClip: 10,
-  carrera: { creditos: [15, 10, 5], rivales: 3 },
 };
 
 function servicio() {

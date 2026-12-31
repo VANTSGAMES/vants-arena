@@ -1,13 +1,11 @@
-// La portada de VANTS: el estadio sobre el valle de Caracas; las tres formas de jugar; la hora doble y la carrera de la semana; torneos,
-// rankings, jugadas y directos; y, al final, el ecosistema y las otras plataformas. Lee tres rutas en paralelo:
+// La portada de VANTS: el estadio sobre el valle de Caracas; dónde se juega la partida (Overskill, plataformas.js); torneos,
+// rankings, jugadas y directos; y, al final, el ecosistema y la puerta para otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
 // un cero no se anuncia.
 import { esc } from './base.js';
-import { actividad, clasificacion } from './competicion.js';
-import { carrera, quedan } from './carrera.js';
-import { enTuHora, horaDoble } from './hora-doble.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
+import { alSalir, salida } from './plataformas.js';
 import { tarjeta } from './torneos.js';
 
 const trazo = (d) =>
@@ -20,11 +18,11 @@ const ICONOS = {
   play: 'M8 5v14l11-7z',
 };
 
-// [formato, nombre, qué es, dibujo, modo]
+// [formato, qué es, dibujo]
 const MODOS = [
-  ['1v1', 'Duelo', 'Tú contra otra persona. Nadie a quien culpar.', 'vs', 'duelo'],
-  ['2v2', 'Pareja', 'Con quien te cubre siempre. O con quien toque.', 'duo', 'pareja'],
-  ['5v5', 'Escuadra', 'Tu equipo entero, o los huecos que falten.', 'team', 'equipo'],
+  ['1v1', 'Tú contra otra persona. Nadie a quien culpar.', 'vs'],
+  ['2v2', 'Con quien te cubre siempre.', 'duo'],
+  ['5v5', 'Tu equipo entero.', 'team'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
 const FUENTES = { inicio: '/api/arena/inicio', torneos: '/api/arena/torneos', ranking: '/api/arena/ranking' };
@@ -54,30 +52,25 @@ const fallo = (titulo, fuente) =>
 
 function heroe(usuario) {
   const acciones = usuario.conSesion
-    ? '<a class="va-btn va-accent" href="#cs2/play">Jugar ahora</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
+    ? '<a class="va-btn va-accent" href="#plataformas">Dónde jugar</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
     : `<a class="va-btn va-accent" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a><a class="va-btn va-hueco" href="#ranking">Mirar sin cuenta</a>`;
   return `<div class="va-in-heroe">
     <img class="va-in-cielo" src="/ui/venue.webp" alt="" width="2172" height="724" fetchpriority="high">
     <div class="va-ancho">
       <h1 data-titulo="Compite en CS2 y VALORANT">Hecho en Venezuela</h1>
-      <p>${usuario.conSesion ? `Hola, ${esc(usuario.nick)}. ` : ''}Compite en CS2 y VALORANT desde aquí, contra quien sea.</p>
+      <p>${usuario.conSesion ? `Hola, ${esc(usuario.nick)}. ` : ''}Tu equipo, tus torneos y tus jugadas de CS2 y VALORANT, en un solo sitio.</p>
       <div class="va-in-acciones">${acciones}</div>
       <p class="va-in-cifras" data-bloque="cifras"></p>
     </div>
   </div>`;
 }
 
-const modos = () => `<section class="va-in-modos" data-bloque="modos" aria-label="Elige cómo jugar"><div class="va-ancho">
-    ${MODOS.map(([formato, nombre, texto, arte, modo]) => `<a class="va-in-modo" href="#cs2/play?modo=${modo}">
-      <img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><b>${formato}</b><span><h3>${nombre}</h3><span>${texto}</span><i>Jugar</i></span></a>`).join('')}
+// La partida no se juega en VANTS: cada formato lleva a Overskill, con su aviso antes de salir.
+const modos = () => `<section class="va-in-modos" data-bloque="modos" aria-labelledby="va-in-modos-titulo"><div class="va-ancho">
+    <header class="va-in-cabeza"><div><h2 id="va-in-modos-titulo">La partida, en Overskill</h2>
+      <p>Una plataforma independiente de CS2. Hoy no hay ningún acuerdo con VANTS: entras con la cuenta que te haces allí.</p></div>${ver('#plataformas', 'Cómo va')}</header>
+    <div class="va-in-carteles">${MODOS.map(([formato, texto, arte]) => salida('partida', `<img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><span><b>${formato}</b><span>${texto}</span><i>Jugar en Overskill</i></span>`, 'va-in-modo')).join('')}</div>
   </div></section>`;
-
-function doble() {
-  const { abierta, cambia } = horaDoble();
-  const tuya = enTuHora();
-  return `<div class="va-ancho"><p><strong>Hora doble</strong> <span>${abierta ? 'Abierta ahora' : 'Cada día'}, de 18:00 a 20:00 de Venezuela${tuya ? ` (${tuya} en tu hora)` : ''}: ganar suma 6 puntos en vez de 3.</span></p>
-    <p class="va-in-reloj">${abierta ? 'Cierra' : 'Empieza'} en <b>${quedan(new Date(cambia).toISOString())}</b></p></div>`;
-}
 
 const ecosistema = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
     <h2>La jugada no se pierde</h2>
@@ -92,13 +85,7 @@ function plantilla(usuario) {
   return `<section class="va-in va-lleno" aria-label="Inicio">
     ${heroe(usuario)}
     ${modos()}
-    <div class="va-in-doble" data-doble>${doble()}</div>
     <div class="va-ancho va-in-cuerpo">
-      ${bloque('carrera', cabecera('La carrera de la semana', 'De lunes a domingo. El lunes se empieza de cero.'), cargando(1, 300))}
-      <div class="va-in-dos" data-partidas>
-        ${bloque('actividad', cabecera('Últimos marcadores', 'Los confirman los dos equipos.', ver('#cs2/play', 'Jugar')), cargando(2, 54))}
-        ${bloque('rachas', cabecera('En racha', 'Victorias seguidas esta semana.', ver('#ranking?rachas', 'Ver rachas')), cargando(2, 54))}
-      </div>
       ${bloque('torneos', cabecera('Torneos', '', ver('#torneos', 'Ver torneos')), cargando(1, 260))}
       <div class="va-in-dos va-in-rankings">
         ${bloque('ranking-cs2', cabecera('CS2', 'Por ELO de FACEIT.', ver('#ranking', 'Ver ranking completo')), cargando(4, 54))}
@@ -108,7 +95,7 @@ function plantilla(usuario) {
       ${bloque('directos', cabecera('Directos', 'Quien emite desde VANTS sale aquí.'), cargando(2, 74))}
     </div>
     ${ecosistema()}
-    <div class="va-in-otras"><div class="va-ancho"><p><strong>¿Quieres competir en más sitios?</strong> Mira otras plataformas independientes.</p>${ver('#plataformas', 'Ver plataformas')}</div></div>
+    <div class="va-in-otras"><div class="va-ancho"><p><strong>¿Llevas una plataforma o una liga?</strong> Sumemos jugadores en los dos lados.</p>${ver('/marcas#contacto', 'Escribir a VANTS')}</div></div>
   </section>`;
 }
 
@@ -219,18 +206,7 @@ function ranking(id, { ranking: datos }) {
 
 /* ------------------------------------------------------------------ vista */
 
-function deLaSemana({ ranking: datos }) {
-  if (datos === undefined) return cargando(1, 300);
-  return datos?.carrera ? carrera(datos.carrera.semana, datos.carrera.premios) : fallo('No se pudo cargar la carrera', 'ranking');
-}
-
-const deCompeticion = pintar => ({ranking}) => ranking === undefined ? cargando(2,54)
-  : ranking?.carrera ? pintar(ranking.carrera) : fallo('No se pudo cargar la actividad', 'ranking');
-
 const BLOQUES = {
-  actividad: deCompeticion(c => actividad(c.actividad)),
-  rachas: deCompeticion(c => clasificacion('rachas', c.rachas?.slice(0,5))),
-  carrera: deLaSemana,
   cifras: cifras,
   directos: directos,
   torneos: torneos,
@@ -241,7 +217,7 @@ const BLOQUES = {
 const DEPENDE = {
   inicio: ['cifras', 'directos', 'jugadas'],
   torneos: ['cifras', 'torneos'],
-  ranking: ['actividad', 'rachas', 'carrera', 'ranking-cs2', 'ranking-valorant'],
+  ranking: ['ranking-cs2', 'ranking-valorant'],
 };
 
 async function leer(url, signal) {
@@ -253,8 +229,6 @@ async function leer(url, signal) {
 
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
-  const reloj = setInterval(() => (page.querySelector('[data-doble]').innerHTML = doble()), 30000);
-  signal.addEventListener('abort', () => clearInterval(reloj));
   // undefined: cargando · null: falló · objeto: datos
   const estado = { inicio: undefined, torneos: undefined, ranking: undefined };
   const pintar = (bloque) => {
@@ -268,16 +242,13 @@ export function inicio(page, usuario, signal) {
     leer(FUENTES[fuente], signal)
       .then((d) => (estado[fuente] = d), () => (estado[fuente] = null))
       .then(() => {
-        if (signal.aborted) return;
-        DEPENDE[fuente].forEach(pintar);
-        // Sin partidas no hay marcadores ni rachas que enseñar: de eso ya avisa la carrera.
-        const { actividad: ultimas, rachas } = estado.ranking?.carrera ?? {};
-        page.querySelector('[data-partidas]').hidden = !!estado.ranking?.carrera && !ultimas?.length && !rachas?.length;
+        if (!signal.aborted) DEPENDE[fuente].forEach(pintar);
       });
   };
   page.addEventListener(
     'click',
     (ev) => {
+      alSalir(ev);
       const reintentar = ev.target.closest('[data-reintentar]');
       if (reintentar) cargar(reintentar.dataset.reintentar);
       const mover = ev.target.closest('[data-mover]');

@@ -43,13 +43,13 @@ test('los datos públicos se leen de vants.cc, sin sesión ni cookies', async (t
 test('no se puede escribir, entrar ni leer una cuenta: nada de eso sale de aquí', async (t) => {
   const { pedir, salidas } = preparar(t);
   for (const metodo of ['POST', 'PUT', 'PATCH', 'DELETE']) {
-    for (const ruta of ['/api/arena/jugar/buscar', '/api/arena/ranking', '/api/arena/planes/comprar', '/int/clips/archivo/x', '/auth/email/start', '/']) {
+    for (const ruta of ['/api/arena/copas/crear', '/api/arena/ranking', '/api/arena/planes/comprar', '/int/clips/archivo/x', '/auth/email/start', '/']) {
       const r = await pedir(ruta, { method: metodo });
       assert.equal(r.status, 503, metodo + ' ' + ruta);
       assert.equal((await r.json()).error, 'solo_lectura');
     }
   }
-  for (const ruta of ['yo', 'ficha', 'jugar', 'cuenta/creditos', 'chat']) assert.equal((await pedir('/api/arena/' + ruta)).status, 401, ruta);
+  for (const ruta of ['yo', 'ficha', 'cuenta/creditos', 'chat']) assert.equal((await pedir('/api/arena/' + ruta)).status, 401, ruta);
   assert.equal((await pedir('/auth/refresh', { method: 'POST' })).status, 401);
   const steam = await pedir('/auth/steam/start?returnTo=%2F');
   assert.equal(steam.status, 200);
@@ -65,12 +65,12 @@ test('un jugador inventado enseña las pantallas con sesión, y se puede quitar'
   const cookie = 'otra=1; va_previa=1';
   const sesion = await (await pedir('/auth/refresh', { method: 'POST', headers: { cookie } })).json();
   assert.equal(sesion.ok && sesion.user.sub, 'muestra');
-  for (const ruta of ['yo', 'ficha', 'logros', 'jugar', 'amigos', 'chat', 'conexiones', 'ajustes', 'mis-equipos', 'planes', 'clips', 'competir', 'soporte', 'cuenta/creditos', 'cuenta/recompensas', 'cuenta/inscripciones', 'jugador/ejemplo']) {
+  for (const ruta of ['yo', 'ficha', 'logros', 'amigos', 'chat', 'conexiones', 'ajustes', 'mis-equipos', 'planes', 'clips', 'competir', 'soporte', 'cuenta/creditos', 'cuenta/recompensas', 'cuenta/inscripciones', 'jugador/ejemplo']) {
     const r = await pedir('/api/arena/' + ruta, { headers: { cookie } });
     assert.equal(r.status, 200, ruta);
     assert.equal((await r.json()).ok, true, ruta);
   }
-  assert.equal((await pedir('/api/arena/jugar/buscar', { method: 'POST', headers: { cookie } })).status, 503);
+  assert.equal((await pedir('/api/arena/copas/crear', { method: 'POST', headers: { cookie } })).status, 503);
   assert.deepEqual(salidas, [], 'los datos de muestra no salen de ningún servicio');
   assert.match((await pedir('/previa/sin-sesion')).headers.get('set-cookie'), /^va_previa=; .*Max-Age=0/);
   assert.match((await pedir('/auth/logout', { method: 'POST', headers: { cookie } })).headers.get('set-cookie'), /^va_previa=; .*Max-Age=0/, 'salir también lo quita');
@@ -90,7 +90,7 @@ test('la portada avisa de que es una vista previa y lo demás son los archivos d
   assert.equal(r.headers.get('content-length'), null);
   assert.match(await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text(), /href="\/previa\/sin-sesion"/);
   assert.match(await (await pedir('/descargas')).text(), /VANTS PC/);
-  assert.equal((await pedir('/jugar')).headers.get('location'), BASE + '/#cs2/play');
+  assert.equal((await pedir('/jugar')).headers.get('location'), BASE + '/#plataformas');
   assert.equal(await (await pedir('/robots.txt')).text(), 'User-agent: *\nDisallow: /\n');
   assert.equal((await pedir('/no-existe')).status, 404);
   // El vídeo y la foto de un clip público se ven en vants.cc.

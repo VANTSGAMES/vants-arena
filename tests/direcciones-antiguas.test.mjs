@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const CON_SECCION = {
-  '/#cs2/play': ['/play', '/jugar'],
   '/#torneos': ['/torneos', '/torneos/competir', '/torneos/crear', '/torneos/crear?juego=cs2', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
     '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments', '/torneos/No%20vale'],
   '/#torneos?copa-cs2-enero': ['/torneos/copa-cs2-enero'],

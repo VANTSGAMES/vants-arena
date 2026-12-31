@@ -21,10 +21,10 @@ No la recuperes.
 
 | Sección | Imagen |
 | --- | --- |
-| Inicio, Plataformas y Entrar | `venue.webp`, el estadio |
-| Jugar y Planes | `arena.webp`, dos rivales y la copa |
+| Inicio y Entrar | `venue.webp`, el estadio |
+| Dónde jugar y Planes | `arena.webp`, dos rivales y la copa |
 | Torneos | `masters.webp`, la copa |
-| Ranking y la carrera de la semana | `crown.webp`, la corona |
+| Ranking | `crown.webp`, la corona |
 | Equipos / Novedades | `team.webp` / `duo.webp` |
 | Highlights y Difusión | `live.webp` |
 | Recompensas | `store.webp`, la mascota |
@@ -32,8 +32,8 @@ No la recuperes.
 
 ## El corte de la V
 
-El emblema tiene un lado inclinado. Con ese corte se separan las piezas que van una junto a otra: los tres modos de la portada y los
-puestos de la sala en Jugar (`--corte`). Se usa solo ahí: si está en todas partes, deja de decir algo.
+El emblema tiene un lado inclinado. Con ese corte se separan los tres carteles de la portada (`--corte`). Se usa
+solo ahí: si está en todas partes, deja de decir algo.
 
 ## Color: tres reglas
 
@@ -71,18 +71,27 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 ## Movimiento
 
 - Al entrar en la portada se encienden las luces del estadio, una vez. Es lo único que se mueve solo.
-- El modo que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
+- El cartel que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
 - Con «reducir movimiento» o ahorro de datos, todo se queda quieto y se ve igual.
 
 ## Navegación
 
 Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad**, **Gana** y **Ecosistema**, siempre arriba. Debajo,
-las páginas de la zona abierta. En el móvil, una barra con Jugar en el centro y un menú con las mismas zonas.
+las páginas de la zona abierta. En el móvil, una barra con Dónde jugar en el centro y un menú con las mismas zonas.
+
+## VANTS y Overskill
+
+VANTS no busca partidas: la partida se juega en Overskill y lo que la rodea (equipo, clips, perfil, copas, directos) está en VANTS.
+
+- Lo que pasa en VANTS va lleno; lo que pasa fuera, en contorno. Así se distingue de un vistazo de quién es cada cosa.
+- Overskill sale con su nombre en texto, con nuestra letra y nuestras imágenes: ni su logotipo, ni sus colores, ni sus capturas.
+- Siempre se dice que es independiente y que no hay acuerdo. Lo que se propone va en su propia columna, «Con un acuerdo».
+- Todo botón que sale avisa antes (`alSalir`, en `plataformas.js`) y dice que su web es para mayores de 18 años.
 
 ## Cómo se escribe
 
 - Español de América: «ustedes», nunca «vosotros».
-- Frases cortas y verbos: «Buscar partida», «Entra y juega», «Mirar sin cuenta».
+- Frases cortas y verbos: «Arma tu equipo», «Guarda la jugada», «Mirar sin cuenta».
 - Las horas, en la de Venezuela y, al lado, en la de quien mira.
 - No se promete lo que no existe ni se da por hecha una alianza.
 

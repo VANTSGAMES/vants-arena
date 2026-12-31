@@ -69,7 +69,7 @@ async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', d
     // La primera visita crea la ficha y las tablas; después, sus partidas.
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(sesion ?? JHOAN) } });
     const cabeceras = { authorization: 'Bearer ' + (await r.json()).access_token };
-    for (const ruta of ['jugar', 'ficha']) await fetch(e.url + '/api/arena/' + ruta, { headers: cabeceras });
+    await fetch(e.url + '/api/arena/ficha', { headers: cabeceras });
     for (const [i, [modo, mapa, a, b, fecha]] of datos.partidas.entries()) {
       await e.db.prepare("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES (?1,?2,'latam-norte',?3,'terminada',?4,?5,?6,?6)").bind('p' + i, modo, mapa, a, b, fecha).run();
       await e.db.prepare("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES (?1,?2,1,'Jhoan')").bind('p' + i, (sesion ?? JHOAN).sub).run();
@@ -229,10 +229,10 @@ test('Mi perfil dentro de Arena', async (t) => {
     await bloque(vista, 'jugadas').getByText('Todavía no tienes clips.').waitFor();
     assert.equal(await enlace(bloque(vista, 'jugadas'), 'Ver highlights').getAttribute('href'), '#cs2/clips');
     await bloque(vista, 'rango').getByText('Vincula FACEIT y aquí saldrá tu nivel.').waitFor();
-    await bloque(vista, 'sello').getByText(/^Juega en el buscador de VANTS o vincula FACEIT/).waitFor();
-    assert.equal(await enlace(bloque(vista, 'sello'), 'Jugar').getAttribute('href'), '#cs2/play');
+    await bloque(vista, 'sello').getByText(/^Vincula FACEIT para descubrir tu sello/).waitFor();
+    assert.equal(await enlace(bloque(vista, 'sello'), 'Vincular FACEIT').getAttribute('href'), '#configuracion/conexiones?faceit');
     await bloque(vista, 'actividad').getByText('0 partidas en los últimos 12 meses').waitFor();
-    await bloque(vista, 'partidas').getByText('Aún no has jugado partidas en VANTS.').waitFor();
+    await bloque(vista, 'partidas').getByText('Vincula FACEIT y tus partidas de CS2 saldrán aquí.').waitFor();
     await bloque(vista, 'cuenta').getByText('Ninguna todavía').waitFor();
     assert.deepEqual(errores, []);
   });

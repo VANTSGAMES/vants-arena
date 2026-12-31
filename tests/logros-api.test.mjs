@@ -176,19 +176,6 @@ test('las partidas de Jugar: victorias, rivales, revanchas y salas', async (t) =
   assert.equal(d.logros['muchos-companeros'].valor, 1);
 });
 
-test('una partida formada por la cola guarda de qué sala venía cada uno', async (t) => {
-  const { jugador, e } = await preparar(t);
-  const uno = await jugador();
-  const dos = await jugador({ sub: 'vants|dos', name: 'Dos' });
-  for (const j of [uno, dos]) {
-    await j.pedir('jugar/sala', 'POST', { modo: 'duelo' });
-    await j.pedir('jugar/buscar', 'POST', {});
-  }
-  const { results } = await e.db.prepare('SELECT sub, lider, sala FROM arena_partida_grupos ORDER BY sub').all();
-  assert.deepEqual(results.map((r) => [r.sub, r.lider]), [[JHOAN.sub, 1], ['vants|dos', 1]]);
-  assert.notEqual(results[0].sala, results[1].sala);
-});
-
 test('los torneos salen de su cuadro; uno terminado no se vuelve a pedir', async (t) => {
   const { jugador, estado, otroDia } = await preparar(t);
   const llave = (ronda, a, b, x, y, ganador) => ({ ronda, slot: 0, team_a: a, team_b: b, score_a: x, score_b: y, estado: 'final', ganador });

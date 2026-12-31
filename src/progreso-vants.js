@@ -1,6 +1,6 @@
 // Únicamente para resultados finales de torneos VANTS con participantes identificados.
 // El servidor que conoce la alineación aporta el acceso del jugador y el ID estable del encuentro.
-// No hay ruta de escritura para el navegador. Las partidas de Jugar ya cuentan desde arena_partidas.
+// No hay ruta de escritura para el navegador. Las que se jugaron en la cola de VANTS cuentan desde arena_partidas.
 import { JUEGOS } from "../public/arena/juegos.js";
 
 export const TABLA_TORNEOS = `CREATE TABLE IF NOT EXISTS arena_resultados_torneo (

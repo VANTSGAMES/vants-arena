@@ -3,7 +3,7 @@ import { buscador } from './buscador.js';
 import { comunidad } from './social.js';
 import { tarjetas } from './tarjeta.js';
 import { biblioteca } from './clips.js';
-import { jugarSinSesion, pie } from './invitado.js';
+import { pie } from './invitado.js';
 import { ranking } from './ranking.js';
 import { torneos } from './torneos.js';
 import { inicio } from './inicio.js';
@@ -13,7 +13,6 @@ import { planes } from './planes.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
 import { jugador, rutaJugador } from './jugador.js';
-import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
 import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
@@ -24,6 +23,7 @@ import { plataformas } from './plataformas.js';
 
 // Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
+  'cs2/play': 'plataformas', // la cola de partidas se retiró: se juega en otra plataforma
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
   'equipos/crear': 'equipos?crear',
@@ -70,8 +70,6 @@ export function iniciar(datos) {
     const ruta = location.hash.slice(1).split('?')[0];
     if (Object.hasOwn(MUDADAS, ruta)) return location.replace('#' + MUDADAS[ruta]);
     const clips = ruta === 'cs2/clips/manage';
-    const conectar = ruta === 'cs2/play' && !usuario.conSesion;
-    const cola = ruta === 'cs2/play' && usuario.conSesion;
     const tabla = ruta === 'ranking';
     const copas = ruta === 'torneos';
     const portada = ruta === '' || ruta === 'inicio';
@@ -86,7 +84,7 @@ export function iniciar(datos) {
     const otras = ruta === 'plataformas';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
+      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
@@ -95,8 +93,6 @@ export function iniciar(datos) {
     marcarBarra(ruta);
     arriba.marcar(ruta);
     if (clips) biblioteca(page, id, usuario, anterior.signal);
-    else if (conectar) jugarSinSesion(page);
-    else if (cola) jugar(page, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);
     else if (copas) torneos(page, usuario, anterior.signal);
     else if (portada) inicio(page, usuario, anterior.signal);

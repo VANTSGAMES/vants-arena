@@ -30,12 +30,12 @@ const enlaces = (nav) => nav.getByRole('link').evaluateAll((as) => as.map((a) =>
 test('cuatro zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
   const { page, ir, errores } = await preparar(t);
   const zonas = page.getByRole('navigation', { name: 'Zonas' });
-  assert.deepEqual(await enlaces(zonas), [['Compite', '#cs2/play'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
+  assert.deepEqual(await enlaces(zonas), [['Compite', '#plataformas'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
   const casos = {
-    ranking: ['Compite', [['Jugar', '#cs2/play'], ['Torneos', '#torneos'], ['Ranking', '#ranking']]],
+    ranking: ['Compite', [['Dónde jugar', '#plataformas'], ['Torneos', '#torneos'], ['Ranking', '#ranking']]],
     novedades: ['Comunidad', [['Equipos', '#equipos'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
     planes: ['Gana', [['Recompensas', '#recompensas'], ['Planes', '#planes']]],
-    guia: ['Ecosistema', [['Herramientas', '#ecosistema'], ['Plataformas', '#plataformas'], ['Guía', '#guia']]],
+    guia: ['Ecosistema', [['Herramientas', '#ecosistema'], ['Guía', '#guia']]],
   };
   for (const [ruta, [zona, paginas]] of Object.entries(casos)) {
     await ir(ruta);
@@ -92,9 +92,9 @@ test('la cabecera cabe en una línea en cualquier ordenador, también con todos 
   }
 });
 
-test('en el móvil Jugar va en el centro de la barra y nada se sale de la pantalla', async (t) => {
+test('en el móvil Dónde jugar va en el centro de la barra y nada se sale de la pantalla', async (t) => {
   const { page, ir, errores } = await preparar(t, { movil: true });
-  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Torneos', '#torneos'], ['Jugar', '#cs2/play'], ['Ranking', '#ranking']]);
+  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Torneos', '#torneos'], ['Dónde jugar', '#plataformas'], ['Ranking', '#ranking']]);
   for (const ruta of ['inicio', 'ranking', 'ecosistema', 'plataformas', 'equipos', 'recompensas', 'planes']) {
     await ir(ruta);
     await page.waitForTimeout(150);

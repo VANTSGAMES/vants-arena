@@ -46,13 +46,11 @@ const CLIPS = [
 // [título, qué se hace, enlace]. Los que empiezan por «panel:» abren la columna de comunidad y piden sesión.
 const FUNCIONES = [
   ['Competir', 'diana', [
-    ['Jugar', 'Busca partida de CS2 en 1 contra 1, 2 contra 2 o 5 contra 5, solo o con amigos. La cola busca rivales de nivel similar. Un equipo propone el marcador y el otro lo confirma o lo impugna.', '#cs2/play'],
+    ['Dónde jugar', 'VANTS no busca partidas: para jugar CS2 te llevamos a Overskill, una plataforma independiente con su cuenta y sus condiciones. Tu equipo, tus clips y tu perfil siguen en VANTS.', '#plataformas'],
     ['Torneos', 'Crea una copa 1v1 de CS2 o VALORANT, únete a otra o sigue torneos oficiales. Gratis incluye una copa al mes para 4 jugadores y PRO ofrece 8 de hasta 32.', '#torneos'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
-    ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS. En la carrera semanal, las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
+    ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS.', '#ranking'],
     ['Perfil de VALORANT', 'Si tienes rango en el Discord de VANTS, tu ficha ya aparece en el ranking. Entra con ese Discord o vincúlalo en Conexiones si usas Steam o Google. La ficha abrirá tu perfil automáticamente.', '#ranking?valorant'],
-    ['Otras plataformas', 'Webs independientes de VANTS donde también puedes competir, con sus condiciones y tu decisión de entrar.', '#plataformas'],
-    ['Rivales y rachas', 'Consulta tus enfrentamientos, las mejores rachas, los campeones diarios y el salón de la fama.', '#ranking?rivales'],
   ]],
   ['Tu perfil', 'usuario', [
     ['Resumen y análisis', 'Tu cuenta tiene un solo rango VANTS para todos los juegos. La primera victoria registrada desbloquea Acero I. Cada partida terminada suma un nivel. En Logros, la primera insignia de un grupo desbloquea su icono.', '#perfil'],
@@ -69,7 +67,7 @@ const FUNCIONES = [
   ['Comunidad y premios', 'grupo', [
     ['Chat', 'Habla con todos, con tu equipo o en privado con tus amigos.', 'panel:global'],
     ['Discord', 'Avisos de torneos, directos y clips, y el equipo de VANTS.', DISCORD],
-    ['Recompensas', 'Gana créditos jugando partidas confirmadas y torneos. Canjea códigos de insignias. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
+    ['Recompensas', 'Gana créditos en copas y torneos con el resultado confirmado. Canjea códigos de insignias. En sorteos con tickets elige gratis un número por cuenta y consulta el ganador en Historial.', '#recompensas'],
     ['Planes', 'Qué da cada uno: Gratis, PRO y CREATOR.', '#planes'],
   ]],
 ];

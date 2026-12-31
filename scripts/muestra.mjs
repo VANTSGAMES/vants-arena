@@ -8,7 +8,7 @@ import { crearIntFalso } from '../tests/helpers/int-falso.mjs';
 import { montarSoporte } from '../tests/helpers/soporte-falso.mjs';
 
 const RECURSOS = [
-  'yo', 'ficha', 'logros', 'jugar', 'amigos', 'chat', 'conexiones', 'ajustes', 'mis-equipos', 'planes', 'clips', 'competir', 'soporte', 'difusion', 'copas', 'tickets',
+  'yo', 'ficha', 'logros', 'amigos', 'chat', 'conexiones', 'ajustes', 'mis-equipos', 'planes', 'clips', 'competir', 'soporte', 'difusion', 'copas', 'tickets',
   'cuenta/creditos', 'cuenta/recompensas', 'cuenta/inscripciones', 'cuenta/conexiones', 'cuenta/clips', 'jugador/jhoan',
 ];
 const int = crearIntFalso();

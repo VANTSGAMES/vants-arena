@@ -1,5 +1,4 @@
-// Jugar sin sesión y el pie de todas las secciones.
-import { entrarYVolver } from './base.js';
+// El acceso con Steam y el pie de todas las secciones.
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -8,25 +7,8 @@ export const STEAM_ICONO = trazo(
   'M12 2a10 10 0 1 1-9.6 12.8l5.1 2.1a3 3 0 0 0 5.9-.8l3.6-2.6a4 4 0 1 0-4-4l-2.5 3.6a3 3 0 0 0-2.2.4L3 11.4A10 10 0 0 1 12 2 M16.6 10a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0',
 );
 
-// Al volver de Steam, /es/cs2/play abre otra vez Jugar (src/worker.js).
-const conSteam = (vuelta) => '/auth/steam/start?returnTo=' + encodeURIComponent(vuelta);
-export const ENTRAR_CON_STEAM = conSteam('/es/cs2/play');
-
-// Con un enlace de invitación (#cs2/play?sala=CODIGO) se entra y se vuelve al mismo enlace, que mete en la sala.
-export function jugarSinSesion(page) {
-  const conModo = /^modo=(duelo|pareja|equipo)$/.test(location.hash.split("?")[1] ?? "");
-  const invitado = /^sala=[A-Za-z0-9]{6}$/.test(location.hash.split('?')[1] ?? '');
-  page.innerHTML = `<section class="va-conecta" aria-labelledby="va-conecta-titulo">
-  <h1 id="va-conecta-titulo">${invitado ? 'Te han invitado a una sala' : 'Entra y juega'}</h1>
-  <p>${
-    invitado
-      ? 'Entra con tu cuenta de Steam y te llevamos directo a la sala de tu amigo.'
-      : 'Con tu cuenta de Steam buscas partida de CS2 en 1v1, 2v2 o 5v5. Lo demás lo puedes mirar sin cuenta.'
-  }</p>
-  <a class="va-steam" href="${invitado || conModo ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a>
-  <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="${entrarYVolver()}">Entra aquí</a>.</p>
-</section>`;
-}
+// Al volver de Steam, /es abre Inicio (src/worker.js).
+export const ENTRAR_CON_STEAM = '/auth/steam/start?returnTo=' + encodeURIComponent('/es');
 
 const REDES = [
   ['Discord de VANTS', 'https://discord.gg/7HdrQffZUj',
@@ -41,11 +23,10 @@ const REDES = [
 ];
 
 const ENLACES = [
-  ['Jugar', '/#cs2/play'],
+  ['Dónde jugar', '/#plataformas'],
   ['Ranking', '/#ranking'],
   ['VANTS PC', '/descargas'],
   ['Ecosistema', '/#ecosistema'],
-  ['Plataformas', '/#plataformas'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],

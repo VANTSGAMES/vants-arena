@@ -711,31 +711,6 @@
    ],
    "reparto": null
   },
-  "jugar": {
-   "ok": true,
-   "sala": {
-    "codigo": "MNCSN3",
-    "modo": "equipo",
-    "region": "latam-norte",
-    "estado": "formando",
-    "plazas": 5,
-    "lider": true,
-    "buscandoDesde": null,
-    "aviso": null,
-    "miembros": [
-     {
-      "nick": "Ejemplo",
-      "foto": "/ui/vants-emblema-v.png",
-      "lider": true,
-      "tu": true
-     }
-    ]
-   },
-   "cola": {
-    "buscando": 0
-   },
-   "partida": null
-  },
   "amigos": {
    "ok": true,
    "amigos": [],

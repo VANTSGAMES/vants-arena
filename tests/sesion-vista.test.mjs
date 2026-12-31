@@ -92,7 +92,7 @@ test('tu sesión en la cabecera', async (t) => {
       await page.goto(baseNavegador(e) + '/');
       await perfil(page).filter({ hasText: 'Entrar' }).waitFor();
       await page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Compite' }).click();
-      await page.waitForFunction(() => location.hash === '#cs2/play');
+      await page.waitForFunction(() => location.hash === '#plataformas');
       assert.deepEqual(errores, []);
     } finally {
       e.int.fallarRefresh = false;

@@ -4,10 +4,10 @@ import { esc, icono } from './base.js';
 
 // [clave, nombre, páginas]. La zona abre su primera página. Una página con `true` al final solo sale con sesión.
 export const ZONAS = [
-  ['compite', 'Compite', [['cs2/play', 'Jugar'], ['torneos', 'Torneos'], ['ranking', 'Ranking']]],
+  ['compite', 'Compite', [['plataformas', 'Dónde jugar'], ['torneos', 'Torneos'], ['ranking', 'Ranking']]],
   ['comunidad', 'Comunidad', [['equipos', 'Equipos'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
   ['gana', 'Gana', [['recompensas', 'Recompensas'], ['perfil/logros', 'Logros', true], ['planes', 'Planes']]],
-  ['ecosistema', 'Ecosistema', [['ecosistema', 'Herramientas'], ['plataformas', 'Plataformas'], ['configuracion/conexiones', 'Conexiones', true], ['guia', 'Guía']]],
+  ['ecosistema', 'Ecosistema', [['ecosistema', 'Herramientas'], ['configuracion/conexiones', 'Conexiones', true], ['guia', 'Guía']]],
 ];
 // Páginas que cuelgan de otra.
 const DENTRO = { 'cs2/clips/manage': 'cs2/clips' };

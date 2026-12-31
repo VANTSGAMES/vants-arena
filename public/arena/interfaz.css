@@ -1208,74 +1208,6 @@ dialog.va [data-close]:not(.va-btn) {
   font-size: 13px;
 }
 
-#va-page section.va-conecta {
-  border: 0;
-  overflow: visible;
-  min-height: calc(100dvh - 124px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 48px 20px;
-  text-align: center;
-  background:
-    radial-gradient(60% 55% at 50% 50%, transparent, #000 92%),
-    linear-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 72px 72px,
-    linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0 / 72px 72px;
-}
-#va-page .va-conecta-icono {
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  background: #18181b;
-  border: 1px solid var(--edge);
-  color: #d6d6da;
-}
-#va-page .va-conecta-icono svg {
-  width: 30px;
-  height: 30px;
-}
-#va-page .va-conecta h1 {
-  margin: 8px 0 0;
-  font: 700 21px/1.25 Archivo, sans-serif;
-  letter-spacing: 0;
-  text-transform: none;
-}
-#va-page .va-conecta p {
-  margin: 0;
-  max-width: 400px;
-  color: var(--soft);
-  line-height: 1.6;
-}
-#va-page .va-conecta .va-steam {
-  margin-top: 12px;
-  gap: 9px;
-  height: 44px;
-  padding: 0 18px;
-  background: var(--rojo);
-  color: #fff;
-  font-weight: 700;
-}
-#va-page .va-conecta .va-steam:hover {
-  filter: brightness(1.08);
-}
-#va-page .va-conecta .va-steam svg {
-  width: 19px;
-  height: 19px;
-}
-#va-page .va-conecta .va-conecta-otros {
-  margin-top: 6px;
-  font-size: 13px;
-}
-#va-page .va-conecta-otros a {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-size: 13px;
-}
-
 /* El menú que abre la barra: una hoja que sube desde abajo, clara como la de tu cuenta. */
 #va-menu {
   width: min(560px, 100vw);
@@ -5706,72 +5638,12 @@ small.endtime {
   }
 }
 
-/* ── Jugar (public/arena/jugar.js): tu sala, la cola y la partida ── */
-#va-page section.va-jg {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-#va-page .va-jg h1 {
-  margin: 0;
-  font: 800 clamp(40px, 6vw, 66px)/1 Archivo, sans-serif;
-}
-.va-jg-estado {
-  min-height: 1em;
-  max-width: 520px;
-  color: var(--soft);
-  font-size: 13px;
-}
-.va-jg-estado p {
-  margin: 4px 0;
-}
-.va-jg-buscando {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--ink);
-  font: 600 15px/1.2 Archivo, sans-serif;
-}
-.va-jg-buscando [data-reloj] {
-  color: var(--vivo);
-  font-variant-numeric: tabular-nums;
-}
-.va-jg-giro {
-  width: 14px;
-  height: 14px;
-  border: 2px solid #ffffff2e;
-  border-top-color: var(--rojo);
-  animation: va-jg-giro 0.9s linear infinite;
-}
-@keyframes va-jg-giro {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .va-jg-giro {
-    animation: none;
-  }
-}
-.va-jg-nota,
-.va-jg-cargando {
-  margin: 0;
-  color: var(--soft);
-  font-size: 13px;
-}
+/* ── Los diálogos con formulario (dialogoForm, public/arena/base.js) ── */
 .va-jg-error,
 .va-jg-dialogo .va-jg-error {
   margin: 0;
   color: #ff5a6e;
   font-size: 13px;
-}
-.va-jg-pie {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 18px;
-  margin: 0;
 }
 #va-page .va-jg-enlace,
 dialog.va .va-jg-enlace {
@@ -5786,134 +5658,6 @@ dialog.va .va-jg-enlace {
 }
 #va-page .va-jg-enlace:hover {
   color: var(--ink);
-}
-.va-jg-fallo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 40px;
-}
-#va-page section.va-jg-partida {
-  width: min(880px, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-top: 18px;
-  padding: 28px;
-}
-.va-jg-partida h2 {
-  margin: 0;
-  font: 800 26px/1.1 Archivo, sans-serif;
-  color: var(--vivo);
-}
-.va-jg-ficha {
-  margin: 0;
-  font: 600 15px/1 Archivo, sans-serif;
-}
-.va-jg-equipos {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-}
-.va-jg-equipo {
-  border: 1px solid #ffffff14;
-  padding: 14px;
-  text-align: left;
-  background: #141418;
-}
-.va-jg-equipo[data-tuyo] {
-  border-color: #e5092b66;
-}
-.va-jg-equipo h3 {
-  margin: 0 0 10px;
-  font: 700 13px/1 Archivo, sans-serif;
-  color: var(--soft);
-}
-.va-jg-equipo ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.va-jg-equipo li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.va-jg-equipo b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.va-jg-equipo small {
-  margin-left: auto;
-  padding: 3px 7px;
-  background: var(--rojo);
-  color: #fff;
-  font: 700 11px/1 Archivo, sans-serif;
-}
-.va-jg-mini img {
-  width: 34px;
-  height: 34px;
-  object-fit: cover;
-  background: #0b0b0d;
-  display: block;
-}
-.va-jg-vs {
-  align-self: center;
-  font: 800 22px/1 Archivo, sans-serif;
-  color: var(--soft);
-}
-.va-jg-pasos {
-  margin: 4px 0 0;
-  padding-left: 22px;
-  max-width: 620px;
-  text-align: left;
-  color: var(--soft);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.va-jg-pasos a {
-  display: inline;
-  color: var(--vivo);
-  font: inherit;
-}
-.va-jg-resultado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: center;
-  gap: 10px;
-}
-.va-jg-resultado label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--soft);
-  font-size: 12px;
-}
-.va-jg-resultado input {
-  width: 92px;
-  height: 44px;
-  border: 1px solid #ffffff1f;
-  background: #0f0f12;
-  color: var(--ink);
-  text-align: center;
-  font: 700 20px/1 Archivo, sans-serif;
-}
-.va-jg-guion {
-  padding-bottom: 10px;
-  font-size: 20px;
-}
-.va-jg-final {
-  margin: 0;
-  font: 700 20px/1.2 Archivo, sans-serif;
 }
 dialog.va.va-jg-dialogo {
   width: min(440px, calc(100vw - 32px));
@@ -5961,15 +5705,6 @@ dialog.va.va-jg-dialogo {
 .va-jg-campo select {
   margin: 0;
 }
-.va-jg-codigo-titulo {
-  margin: 18px 0 4px;
-}
-.va-jg-codigo-grande {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--vivo);
-  font: 800 34px/1 Archivo, sans-serif;
-}
 .va-jg-form fieldset {
   display: grid;
   gap: 8px;
@@ -5995,18 +5730,6 @@ dialog.va.va-jg-dialogo {
 }
 .va-jg-opcion input {
   accent-color: var(--vivo);
-}
-@media (max-width: 650px) {
-  #va-page section.va-jg {
-    padding: 24px 12px 40px;
-    gap: 12px;
-  }
-  #va-page section.va-jg-partida {
-    padding: 20px 14px;
-  }
-  .va-jg-equipos {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* Difusión (difusion.js): el panel, su diálogo y la vista previa del overlay. */
@@ -7161,232 +6884,6 @@ dialog.va .va-bu-campo [data-close] {
 }
 
 /* ── La carrera de la semana (carrera.js), en Inicio y en las tablas del día y de la semana ── */
-#va-page .va-rk-lista li:has(.va-rk-puntos) .va-rk-fila {
-  grid-template-columns: 30px 36px minmax(0, 1fr) auto;
-}
-#va-page .va-ca {
-  overflow: hidden;
-  border: 1px solid #242424;
-  background: #0b0b0c;
-}
-#va-page .va-ca-cabeza {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 4px 20px;
-  padding: 20px 20px 16px;
-}
-#va-page .va-ca-cabeza > * {
-  position: relative;
-  margin: 0;
-}
-#va-page .va-ca-cabeza small {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--vivo);
-  font: 700 12px/1.3 Archivo, sans-serif;
-}
-#va-page .va-ca-cabeza small::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background: currentColor;
-}
-#va-page .va-ca-total {
-  color: #f4f4f5;
-  font: 600 15px/1.3 Archivo, sans-serif;
-}
-#va-page .va-ca-total strong {
-  margin-right: 4px;
-  color: var(--vivo);
-  font-size: 36px;
-}
-#va-page .va-ca-cierre {
-  color: var(--soft);
-  font-size: 14px;
-  white-space: nowrap;
-}
-#va-page .va-ca-cierre strong {
-  color: #f4f4f5;
-}
-#va-page .va-ca-dias {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 12px;
-  padding: 0;
-  list-style: none;
-}
-#va-page .va-ca-dias li {
-  padding-top: 11px;
-  background: linear-gradient(#8a8a8f 0 0) 0 0 / var(--va) 4px no-repeat, linear-gradient(#232326 0 0) 0 0 / 100% 4px no-repeat;
-  color: var(--soft);
-  font: 600 11px/1.3 Archivo, sans-serif;
-  white-space: nowrap;
-}
-#va-page .va-ca-dias [aria-current] {
-  background-image: linear-gradient(#f4f4f5 0 0), linear-gradient(#232326 0 0);
-  color: #f4f4f5;
-}
-#va-page .va-ca-tablas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid #242424;
-}
-#va-page .va-ca section {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 18px 20px 14px;
-  border: 0;
-  background: none;
-}
-#va-page .va-ca section + section {
-  border-left: 1px solid #242424;
-}
-#va-page .va-ca h3 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  font: 700 14px/1.3 Archivo, sans-serif;
-}
-#va-page .va-ca h3 svg {
-  width: 17px;
-  height: 17px;
-}
-#va-page .va-ca section > p {
-  margin: 6px 0 8px;
-  color: var(--soft);
-  font-size: 13px;
-}
-#va-page .va-ca section > ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-#va-page .va-ca section li {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-height: 44px;
-  border-bottom: 1px solid #1a1a1c;
-  font-size: 14px;
-}
-#va-page .va-ca section li:last-child {
-  border-bottom: 0;
-}
-#va-page .va-ca li > b {
-  width: 14px;
-  color: #d4d8de;
-  text-align: center;
-}
-#va-page .va-ca [data-puesto='1'] > b {
-  color: #ffffff;
-}
-#va-page .va-ca [data-puesto='3'] > b {
-  color: #a3a3a3;
-}
-#va-page .va-ca-foto {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  background: #1c1c1f;
-  font: 700 12px/1 Archivo, sans-serif;
-  object-fit: cover;
-}
-#va-page .va-ca [data-libre] .va-ca-foto {
-  border: 1px dashed #3a3a3e;
-  background: none;
-}
-#va-page .va-ca section li > :is(a, span) {
-  display: block;
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#va-page .va-ca li > a:hover {
-  color: var(--vivo);
-}
-#va-page .va-ca [data-libre] > span {
-  color: var(--soft);
-  font-weight: 500;
-}
-#va-page .va-ca-premio {
-  flex: none;
-  padding: 2px 7px;
-  background: rgb(190 255 77 / 0.12);
-  color: var(--vivo);
-  font: 700 11px/1.4 Archivo, sans-serif;
-}
-#va-page .va-rk-premio {
-  color: var(--vivo);
-  font-weight: 600;
-}
-#va-page .va-ca li > em {
-  flex: none;
-  margin-left: auto;
-  color: var(--soft);
-  font-size: 12px;
-  font-style: normal;
-}
-#va-page .va-ca li > em strong {
-  color: #f4f4f5;
-  font-size: 15px;
-}
-#va-page .va-ca section > footer {
-  position: static;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding: 8px 0 0;
-  border: 0;
-  background: none;
-  color: var(--soft);
-  font-size: 13px;
-}
-#va-page .va-ca-ir {
-  gap: 9px;
-  height: 38px;
-  margin-left: auto;
-  color: #f4f4f5;
-  font-weight: 700;
-  white-space: nowrap;
-}
-#va-page .va-ca-ir:hover {
-  color: var(--vivo);
-}
-#va-page .va-ca-ir svg {
-  width: 17px;
-  height: 17px;
-}
-@container (max-width: 640px) {
-  #va-page .va-rk-lista li:has(.va-rk-puntos) .va-rk-fila {
-    grid-template-columns: 22px 32px minmax(0, 1fr) auto;
-  }
-  #va-page .va-ca-dias span {
-    display: none;
-  }
-  #va-page .va-ca-cabeza,
-  #va-page .va-ca-tablas {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #va-page .va-ca section + section {
-    border-top: 1px solid #242424;
-    border-left: 0;
-  }
-}
 
 /* ── Invitar a un amigo a tu sala (amigos.js y chat.js) ── */
 .va-jg-dialogo .va-am-lista {
@@ -7403,19 +6900,6 @@ dialog.va .va-bu-campo [data-close] {
   flex: none;
   height: 34px;
   padding: 0 14px;
-}
-.va .va-ch-sala {
-  display: flex;
-  height: 38px;
-  margin-top: 8px;
-  padding: 0 16px;
-  background: var(--rojo);
-  color: #fff;
-  font: 700 14px/1 Archivo, sans-serif;
-}
-.va .va-ch-sala:hover {
-  background: #ff2342;
-  color: #fff;
 }
 
 /* Planes (public/arena/planes.js). La cabecera es la de Torneos (va-tn-cabeza). */
@@ -7488,31 +6972,8 @@ dialog.va .va-bu-campo [data-close] {
 }
 
 #va-page .va-in-modo[aria-disabled] { cursor:default; filter:grayscale(.65); }
-#va-page .va-jg-acuerdo { text-align:center; line-height:1.55; overflow-wrap:anywhere; }
-#va-page .va-jg-acuerdo :is(button,a,code) { margin:8px 4px; }
-#va-page .va-jg-acuerdo code { display:block; user-select:all; }
 
 /* Actividad y clasificaciones de Jugar */
-@container (min-width:690px) and (max-width:1100px) {
-}
-#va-page .va-rk-tabla:has(> :is(.va-competicion,.va-competicion-vacia)) {
-  min-height:0; padding:0; border:0; background:none;
-}
-#va-page .va-competicion, #va-page .va-competicion-vacia {
-  margin:0; padding:0; overflow:hidden; list-style:none; border:1px solid var(--edge); background:#101014; color:#f6f6f8; font:500 14px/1.5 Archivo, sans-serif;
-}
-#va-page .va-competicion-vacia { padding:24px; color:#bbbcc5; }
-#va-page .va-competicion li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; padding:15px; }
-#va-page .va-competicion li+li { border-top:1px solid var(--edge); }
-#va-page .va-competicion span { color:#acadb6; min-width:24px; font-variant-numeric:tabular-nums; }
-#va-page .va-competicion b { overflow-wrap:anywhere; }
-#va-page .va-competicion small { color:#aaaab5; font-size:12px; font-weight:500; }
-#va-page .va-competicion strong { font-variant-numeric:tabular-nums; text-align:right; }
-#va-page .va-competicion .va-en-curso, #va-page ol.va-competicion li:first-child strong { color:#e5092b; }
-@media(max-width:760px) {
-  #va-page .va-competicion li { padding:12px; gap:8px; font-size:13px; }
-  #va-page .va-competicion small { display:block; }
-}
 
 #va-page .va-tk { padding:14px 18px; display:grid; gap:8px; font:500 14px/1.5 Archivo, sans-serif; }
 #va-page .va-tk :is(a,b,strong,summary) { color:#e5092b; font-weight:700; }

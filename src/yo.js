@@ -79,7 +79,7 @@ export function fotoVisible(foto, user) {
   return (foto && foto.propia === true && avatar) || https(user.picture) || avatar;
 }
 
-// Nick y foto que ve el jugador (y los demás, p. ej. en la cola de Jugar). El nombre es solo suyo (src/nombres.js).
+// Nick y foto que ve el jugador (y los demás). El nombre es solo suyo (src/nombres.js).
 export async function identidadVisible(env, request, user, subjects = [user.sub]) {
   const huecos = subjects.map(() => "?").join(",");
   const [[perfilArena, perfilPublico], suFoto, pid] = await Promise.all([

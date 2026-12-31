@@ -1,18 +1,18 @@
 # Competición en VANTS
 
-## Salas y resultados
+## VANTS no busca partidas
 
-Las tarjetas de Inicio abren `#cs2/play?modo=duelo`, `pareja` o `equipo`. Retake queda inactivo hasta contar con servidor. Las partidas se juegan en una sala privada de CS2. La hora de inicio es la de formación de la partida en VANTS.
+El 31/12/2026 el propietario pidió quitar la búsqueda de partidas y orientar la web a colaborar con Overskill. Se retiraron la cola
+(`/api/arena/jugar`), las salas, la carrera semanal, la hora doble y las tablas de rivales, rachas y campeones. No deben volver a la
+web salvo que el propietario lo pida.
 
-Para estimar el nivel, cada victoria vale uno, el empate medio y una derrota cero. La cola usa las últimas 20 partidas terminadas de al menos cinco minutos y cuatro resultados neutros iniciales. Calcula la media del grupo sobre 100 y busca primero entre las salas más antiguas de la misma región y modalidad. El margen de 10 puntos crece medio punto por segundo hasta admitir todos los niveles a los tres minutos. La sala viaja entera. La cola reparte a los grupos seleccionados para minimizar la diferencia de nivel entre equipos.
-
-Un participante envía el resultado. Un jugador del otro equipo confirma el mismo marcador o abre una disputa. Una disputa queda fuera de la clasificación y muestra una referencia que se puede enviar a Soporte. Si no hay acuerdo en cuatro horas, la partida pendiente vence. No se verifican resultados contra servidores de CS2 ni se modifican resultados históricos.
-
-## Ranking
-
-Solo las partidas terminadas de al menos cinco minutos puntúan en la carrera. Jugar suma un punto en total y ganar suma tres en total. Una victoria en una partida iniciada desde las 18:00 inclusive hasta las 20:00 exclusive de Venezuela suma seis desde el 27 de diciembre de 2026. El día de clasificación lo marca la confirmación. La carrera conserva sus premios semanales de 150, 100 y 50 créditos con al menos tres rivales distintos. No hay premios monetarios nuevos.
-
-Rivales agrupa los enfrentamientos de cada pareja de adversarios en la semana. Una derrota o un empate corta la racha de victorias. Campeones muestra los primeros de cada día cerrado en los últimos 90 días y el salón de la fama cuenta sus títulos. Inicio muestra hasta ocho partidas en curso o recientes y las cinco mejores rachas, con los datos de la misma lectura del ranking.
+- Las direcciones que se repartieron (`/jugar`, `/play`, `/es/cs2/play`, `#cs2/play?sala=…`) abren Dónde jugar (`#plataformas`).
+- Las partidas ya jugadas no se borran: siguen contando en el perfil, los logros y las difusiones (`src/partidas-tablas.js`). Las
+  tablas `arena_salas` y `arena_sala_miembros` quedan en D1 sin uso.
+- La última semana jugada se paga al cerrarse (`src/carrera.js`): 15, 10 y 5 créditos a los tres primeros con tres rivales distintos.
+- Los logros que dependían de la cola están en `RETIRADOS` (`public/arena/logros-catalogo.js`): solo los ve quien ya los tiene, no
+  cuentan en el total y no impiden completar su grupo.
+- Los créditos por partida siguen en las copas 1v1 de la comunidad (`src/copas.js`), que tienen sus propias tablas.
 
 ## Publicar un sorteo gratuito con tickets
 

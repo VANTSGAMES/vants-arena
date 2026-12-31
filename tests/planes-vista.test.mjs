@@ -71,16 +71,16 @@ test('antes de pagar se sabe qué se renueva y cómo se cancela; sin sesión se 
   }
 });
 
-test('el plan Gratis se elige: queda marcado y se pasa a jugar, sin pagar nada', async (t) => {
+test('el plan Gratis se elige: queda marcado y se pasa a los torneos, sin pagar nada', async (t) => {
   await t.test('con sesión', async (t2) => {
     const { page, plan, estado, errores } = await preparar(t2, { sesion: true });
     await page.locator('[data-tuyo]').getByText('Gratis', { exact: true }).waitFor();
     assert.equal(await plan('Gratis').getByText('Tu plan', { exact: true }).count(), 0, 'todavía no lo ha elegido');
     await plan('Gratis').getByRole('button', { name: 'Elegir Gratis' }).click();
     await plan('Gratis').getByText('Tu plan', { exact: true }).waitFor();
-    const jugar = plan('Gratis').getByRole('link', { name: 'Jugar ahora' });
-    assert.equal(await jugar.getAttribute('href'), '#cs2/play');
-    assert.equal(await jugar.evaluate((a) => a === document.activeElement), true, 'el foco sigue en el mismo sitio');
+    const torneos = plan('Gratis').getByRole('link', { name: 'Ver torneos' });
+    assert.equal(await torneos.getAttribute('href'), '#torneos');
+    assert.equal(await torneos.evaluate((a) => a === document.activeElement), true, 'el foco sigue en el mismo sitio');
     assert.equal(await plan('VANTS PRO').getByRole('button').count(), 2, 'los de pago se siguen pudiendo comprar');
     await page.reload();
     await plan('Gratis').getByText('Tu plan', { exact: true }).waitFor();
