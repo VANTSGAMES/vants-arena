@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-cuadro-en-movimiento",
+    fecha: "2026-12-31T09:20:00Z",
+    titulo: "«Arma tu torneo» cobra vida",
+    resumen: "Una luz roja recorre cada cruce ganado y la V presenta al campeón. En el móvil, el cuadro de 32 jugadores se lee y se toca mejor.",
+    enlace: "#inicio",
+    arte: "arena",
+  },
+  {
     id: "mejora-identidad-propia",
     fecha: "2026-12-31T07:55:00Z",
     titulo: "VANTS estrena su propia imagen",
