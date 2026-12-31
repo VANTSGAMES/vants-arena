@@ -112,10 +112,17 @@ export function iniciar(datos) {
     document.title = 'VANTS · ' + (titulo.dataset.titulo ?? titulo.textContent);
   }
   // De una sección a otra, la pantalla se corta con la inclinación de la V (identidad.css). El trabajo es el mismo, con o sin corte.
+  let enCorte = false;
   window.addEventListener('hashchange', () => {
+    // El corte que está empezando lee la dirección al pintar: pintará esta. Hacerlo dos veces perdería los avisos de un solo uso.
+    if (enCorte) return;
     const misma = page.dataset.route === location.hash.slice(1).split('?')[0];
     if (misma || quieto() || document.hidden || !document.startViewTransition || document.querySelector('dialog[open]')) return rutaActual();
-    const corte = document.startViewTransition(rutaActual);
+    enCorte = true;
+    const corte = document.startViewTransition(() => {
+      enCorte = false;
+      rutaActual();
+    });
     // Otra sección pedida a mitad de camino lo interrumpe: no es un error.
     corte.ready.catch(() => {});
     corte.finished.catch(() => {});

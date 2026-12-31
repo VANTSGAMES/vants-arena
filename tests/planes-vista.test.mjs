@@ -159,8 +159,13 @@ test('la vuelta de un pago dice qué ha pasado y no se repite al recargar', asyn
   const { page, vista, estado } = await preparar(t, { sesion: true, ruta: 'planes?pago=cancelado' });
   await vista.getByText('No se ha cobrado nada').waitFor();
   assert.equal(new URL(page.url()).hash, '#planes');
-  await page.evaluate(() => (location.hash = 'inicio'));
-  await page.evaluate(() => (location.hash = 'planes?pago=hecho'));
+  // La segunda dirección llega con el corte entre secciones a medias: se pinta una sola vez, la última.
+  await page.evaluate(async () => {
+    const cambio = new Promise((r) => addEventListener('hashchange', r, { once: true }));
+    location.hash = 'inicio';
+    await cambio;
+    location.hash = 'planes?pago=hecho';
+  });
   await page.locator('#va-page[data-route="planes"]').getByText('Pago recibido').waitFor();
   // Stripe avisa a VANTS unos segundos después: el plan aparece sin recargar.
   await page.locator('[data-tuyo]').getByText('Gratis', { exact: true }).waitFor();
