@@ -224,7 +224,7 @@ test('Mi perfil dentro de Arena', async (t) => {
     assert.match(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /^0\s+créditos$/i);
     assert.equal(await vista.locator('.va-pf-movimientos li').count(), 0);
     assert.match(await bloque(vista, 'creditos').innerText(), /Todavía no hay movimientos/);
-    assert.match(await bloque(vista, 'equipos').innerText(), /Aún no estás en ningún equipo/);
+    await bloque(vista, 'equipos').getByText(/Aún no estás en ningún equipo/).waitFor();
     assert.equal(await enlace(bloque(vista, 'equipos'), 'Crear o unirme a un equipo').getAttribute('href'), '#equipos?mios');
     await bloque(vista, 'jugadas').getByText('Todavía no tienes clips.').waitFor();
     assert.equal(await enlace(bloque(vista, 'jugadas'), 'Ver highlights').getAttribute('href'), '#cs2/clips');
