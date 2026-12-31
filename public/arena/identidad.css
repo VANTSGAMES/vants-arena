@@ -1672,7 +1672,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     padding: 28px 22px;
   }
   #va-page .va-ec-clipper li {
-    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
   }
   .va-pie-fila {
     flex-direction: column;
