@@ -12,7 +12,7 @@ html {
 }
 .va-doc {
   margin: 0;
-  background: #0a0a0a;
+  background: #000;
 }
 .va-doc *,
 .va-doc *::before,

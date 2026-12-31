@@ -1,4 +1,4 @@
-// La portada de VANTS: la V en rojo, negro y blanco; las tres formas de jugar; la hora doble y la carrera de la semana; torneos,
+// La portada de VANTS: el estadio sobre el valle de Caracas; las tres formas de jugar; la hora doble y la carrera de la semana; torneos,
 // rankings, jugadas y directos; y, al final, el ecosistema y las otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
@@ -6,7 +6,6 @@
 import { esc } from './base.js';
 import { actividad, clasificacion } from './competicion.js';
 import { carrera, quedan } from './carrera.js';
-import { animar, campo } from './cinetica.js';
 import { enTuHora, horaDoble } from './hora-doble.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { tarjeta } from './torneos.js';
@@ -55,12 +54,12 @@ const fallo = (titulo, fuente) =>
 
 function heroe(usuario) {
   const acciones = usuario.conSesion
-    ? '<a class="va-btn va-negro" href="#cs2/play">Jugar ahora</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
-    : `<a class="va-btn va-negro" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a><a class="va-btn va-hueco" href="#ranking">Mirar sin cuenta</a>`;
+    ? '<a class="va-btn va-accent" href="#cs2/play">Jugar ahora</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
+    : `<a class="va-btn va-accent" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a><a class="va-btn va-hueco" href="#ranking">Mirar sin cuenta</a>`;
   return `<div class="va-in-heroe">
-    ${campo({ ancho: 1440, alto: 620, paso: 13, v: { x: 720, y: -30, alto: 680 }, apertura: [320, 1500] })}
+    <img class="va-in-cielo" src="/ui/venue.webp" alt="" width="2172" height="724" fetchpriority="high">
     <div class="va-ancho">
-      <h1 data-titulo="Compite en CS2 y VALORANT">Hecho en Venezuela.</h1>
+      <h1 data-titulo="Compite en CS2 y VALORANT">Hecho en Venezuela</h1>
       <p>${usuario.conSesion ? `Hola, ${esc(usuario.nick)}. ` : ''}Compite en CS2 y VALORANT desde aquí, contra quien sea.</p>
       <div class="va-in-acciones">${acciones}</div>
       <p class="va-in-cifras" data-bloque="cifras"></p>
@@ -68,11 +67,9 @@ function heroe(usuario) {
   </div>`;
 }
 
-const modos = () => `<section class="va-in-modos" data-bloque="modos"><div class="va-ancho">
-    <h2>¿Cuántos son?</h2>
+const modos = () => `<section class="va-in-modos" data-bloque="modos" aria-label="Elige cómo jugar"><div class="va-ancho">
     ${MODOS.map(([formato, nombre, texto, arte, modo]) => `<a class="va-in-modo" href="#cs2/play?modo=${modo}">
-      <b>${formato}</b><span><h3>${nombre}</h3><span>${texto}</span></span>
-      <img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><i>Jugar${trazo(ICONOS.flecha)}</i></a>`).join('')}
+      <img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><b>${formato}</b><span><h3>${nombre}</h3><span>${texto}</span><i>Jugar</i></span></a>`).join('')}
   </div></section>`;
 
 function doble() {
@@ -82,11 +79,13 @@ function doble() {
     <p class="va-in-reloj">${abierta ? 'Cierra' : 'Empieza'} en <b>${quedan(new Date(cambia).toISOString())}</b></p></div>`;
 }
 
-const ecosistema = () => `<section class="va-in-eco"><div class="va-ancho">
+const ecosistema = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
     <h2>La jugada no se pierde</h2>
     <p>VANTS PC guarda tus mejores momentos mientras juegas. Con una tecla, diciendo «saca clip» o solo, en CS2 y VALORANT.</p>
-    <div class="va-in-acciones"><a class="va-btn va-negro" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#ecosistema">Ver el ecosistema</a></div>
+    <div class="va-in-acciones"><a class="va-btn va-accent" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#ecosistema">Ver el ecosistema</a></div>
   </div></section>`;
+// Sin nada que enseñar todavía, la copa espera: qué es y qué se puede hacer.
+const vitrina = (titulo, texto, boton) => `<div class="va-in-vitrina" aria-busy="false"><img src="/ui/masters.webp" alt="" loading="lazy" decoding="async"><div><h3>${titulo}</h3><p>${texto}</p>${boton}</div></div>`;
 
 function plantilla(usuario) {
   const bloque = (nombre, cabeza, cuerpo) => `<section data-bloque="${nombre}">${cabeza}<div data-cuerpo>${cuerpo}</div></section>`;
@@ -156,9 +155,10 @@ function torneos({ torneos: datos }) {
   }
   const lista = [...datos.enCurso, ...datos.proximos].slice(0, MAX_TORNEOS);
   if (!lista.length) {
-    return vacio(
+    return vitrina(
       'No hay torneos abiertos ahora',
       'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí.',
+      '<a class="va-btn" href="#torneos">Crear un torneo</a>',
     );
   }
   return `<div aria-busy="false"><ul class="va-tn-lista va-in-torneos">${lista.map(tarjeta).join('')}</ul></div>`;
@@ -253,7 +253,6 @@ async function leer(url, signal) {
 
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
-  animar(page.querySelector('.va-in-heroe'));
   const reloj = setInterval(() => (page.querySelector('[data-doble]').innerHTML = doble()), 30000);
   signal.addEventListener('abort', () => clearInterval(reloj));
   // undefined: cargando · null: falló · objeto: datos

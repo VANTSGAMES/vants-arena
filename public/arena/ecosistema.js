@@ -1,7 +1,6 @@
 // Ecosistema (#ecosistema): lo que VANTS tiene además de la web (VANTS PC, Clipper, Difusión, Highlights y el Discord) y las cuentas
 // que se conectan. Solo se cuenta lo que ya funciona: si una herramienta cambia, cambia aquí y en la Guía (guia.js).
 import { entrarYVolver, icono } from './base.js';
-import { campo, animar } from './cinetica.js';
 
 const DISCORD = 'https://discord.gg/7HdrQffZUj';
 const conexion = (red) => '#configuracion/conexiones?' + red;
@@ -21,8 +20,7 @@ const CUENTAS = [
 export function ecosistema(page, { conSesion }) {
   const conectar = conSesion ? '#configuracion/conexiones' : entrarYVolver('configuracion/conexiones');
   page.innerHTML = `<div class="va-ec">
-    <section class="va-portadilla">${campo({ ancho: 1440, alto: 360, paso: 12, v: { x: 940, y: -40, alto: 440 }, apertura: [500, 1440] })}
-      <div class="va-ancho"><h1>Ecosistema VANTS</h1>
+    <section class="va-portadilla"><div class="va-ancho"><h1>Ecosistema VANTS</h1>
         <p>La partida empieza antes de entrar al servidor y sigue después. Esto es lo que VANTS pone alrededor.</p></div></section>
     <div class="va-ancho">
       <section class="va-ec-pc">
@@ -44,5 +42,4 @@ export function ecosistema(page, { conSesion }) {
         <a class="va-btn va-accent" href="${conectar}">${conSesion ? 'Ir a Conexiones' : 'Entrar y conectar'}</a></section>
       <section class="va-ps-cierre"><div><h2>Otras plataformas</h2><p>Webs independientes donde también puedes competir.</p></div><a class="va-btn" href="#plataformas">Ver plataformas</a></section>
     </div></div>`;
-  animar(page.querySelector('.va-portadilla'));
 }

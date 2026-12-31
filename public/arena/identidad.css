@@ -1,47 +1,51 @@
-/* El carácter de VANTS: rojo, negro y blanco, la letra Archivo de estrecha a ancha y ninguna esquina redonda.
-   Va después de interfaz.css, que da la distribución de cada sección. El porqué de cada regla, en docs/identidad.md.
+/* El carácter de VANTS: la noche de Caracas. Imagen propia a todo lo ancho, fundida en negro; letra alta y apretada; y el corte
+   inclinado de la V para separar las piezas. Va después de interfaz.css, que da la distribución de cada sección. El porqué de
+   cada regla, en docs/identidad.md.
 
    Las tres reglas de color:
-   - Rojo lleno: lo que se puede hacer y el primer puesto. Nada más.
-   - Blanco lleno: lo que está elegido, y lo que se ha ganado.
+   - Rojo: lo que se puede hacer y el primer puesto.
+   - Blanco: lo que está elegido, y lo que se ha ganado.
    - Negro: todo lo demás. Una derrota no es roja: es solo un contorno. */
 .va,
 #va-page {
   --rojo: #e5092b;
   --vivo: #ff4a5f;
-  --negro: #0a0a0a;
-  --carbon: #141414;
+  --negro: #000;
+  --carbon: #111113;
+  --alta: #1b1b1e;
+  --grana: #5a0413;
+  --acero: #c6cad2;
   --ink: #fff;
-  --soft: #a6a6a6;
-  --edge: #2b2b2b;
-  --card: #0a0a0a;
+  --soft: #a3a5ab;
+  --edge: #2a2a2e;
+  --card: #111113;
   font: 450 15px/1.5 Archivo, Arial, sans-serif;
 }
-/* Las tres anchuras: ancha para lo que se anuncia, normal para leer y estrecha para datos. */
+/* La letra: estrecha y alta para lo que se anuncia, normal para leer. */
 .va :is(h1, h2),
 #va-page :is(h1, h2) {
   font-family: Archivo, Arial, sans-serif;
   font-weight: 850;
-  font-stretch: 125%;
-  letter-spacing: -0.035em;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
   line-height: 1;
   text-wrap: balance;
 }
 #va-page h3 {
   font-family: Archivo, Arial, sans-serif;
   font-weight: 750;
-  font-stretch: 110%;
+  font-stretch: 84%;
   letter-spacing: -0.015em;
 }
 #va-page :is(small, dt, .va-tn-meta, .va-rk-sub, .va-rk-cifras, .va-chip) {
-  font-stretch: 85%;
+  font-stretch: 92%;
 }
 .va .va-btn,
 #va-page :is(.va-btn, .va-rk-cta, .va-rk-secundario, .va-steam) {
   min-height: 46px;
   padding: 0 22px;
-  border: 2px solid #fff;
-  background: none;
+  border: 1px solid #ffffff5c;
+  background: #ffffff12;
   color: #fff;
   box-shadow: none;
   font: 700 15px/1.1 Archivo, Arial, sans-serif;
@@ -58,7 +62,7 @@
   background: #fff;
   border-color: #fff;
   color: var(--negro);
-  font-stretch: 112%;
+  font-stretch: 84%;
 }
 .va .va-accent,
 #va-page :is(.va-accent, .va-rk-cta, .va-steam) {
@@ -71,7 +75,7 @@
   border-color: #fff;
   color: var(--negro);
   filter: none;
-  font-stretch: 112%;
+  font-stretch: 84%;
 }
 .va .va-negro,
 #va-page .va-negro {
@@ -87,8 +91,8 @@
   filter: grayscale(1);
 }
 .va :is(input, select, textarea) {
-  border: 2px solid #4a4a4a;
-  background: var(--negro);
+  border: 1px solid #4b4b52;
+  background: #000;
   font-family: Archivo, Arial, sans-serif;
 }
 .va :is(input, select, textarea):focus {
@@ -103,7 +107,7 @@
   padding: 5px 9px;
   border: 2px solid currentColor;
   font: 700 12px/1 Archivo, Arial, sans-serif;
-  font-stretch: 85%;
+  font-stretch: 92%;
   letter-spacing: 0;
   vertical-align: middle;
 }
@@ -136,8 +140,8 @@
 #va-espera h1 {
   max-width: 11ch;
   font: 900 clamp(46px, 6.6vw, 96px) / 0.88 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.045em;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
 }
 #va-espera p {
   max-width: 44ch;
@@ -147,29 +151,6 @@
 #va-espera a {
   display: inline;
   text-decoration: underline;
-}
-
-/* ── El dibujo cinético ── */
-.va-ci {
-  --fase: 0;
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  fill: #0a0a0a;
-}
-.va-ci g > path {
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.va-ci-fondo path {
-  transform: translateX(calc(var(--fase) * 9px));
-}
-.va-ci-izquierda {
-  fill: #fff;
-  transform: translateX(calc(var(--fase) * -9px));
-}
-.va-ci-hueco {
-  fill: #e5092b;
 }
 
 /* ── Cabecera ── */
@@ -184,7 +165,7 @@
   align-items: stretch;
   height: 68px;
   padding-inline: max(32px, 50vw - 660px);
-  border-bottom: 2px solid #fff;
+  border-bottom: 1px solid var(--edge);
 }
 .va .va-marca {
   gap: 10px;
@@ -199,8 +180,8 @@
 .va-marca b {
   font-size: 23px;
   font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.05em;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
 }
 .va .va-cab-zonas a {
   height: 100%;
@@ -221,11 +202,11 @@
 }
 .va .va-cab-zonas a:hover {
   color: #fff;
-  font-stretch: 118%;
+  font-stretch: 84%;
 }
 .va .va-cab-zonas a[data-activa] {
-  background: #fff;
-  color: var(--negro);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 #fff;
 }
 .va-cab-util {
   display: flex;
@@ -247,7 +228,7 @@
   padding: 0 14px;
   gap: 6px;
   font-size: 14px;
-  font-stretch: 85%;
+  font-stretch: 92%;
   white-space: nowrap;
 }
 .va .va-cab-creditos[hidden] {
@@ -314,7 +295,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va .va-cab-paginas [aria-current] {
   color: #fff;
   font-weight: 800;
-  font-stretch: 112%;
+  font-stretch: 84%;
 }
 /* La comunidad, en la cabecera. */
 #va-rail {
@@ -343,14 +324,13 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-social {
   inset: 70px 0 0 auto;
-  border-left: 2px solid #fff;
+  border-left: 1px solid var(--edge);
   background: var(--negro);
   box-shadow: none;
 }
 #va-chat {
   right: 24px;
-  border: 2px solid var(--negro);
-  box-shadow: 0 0 0 2px #fff;
+  border: 1px solid #4b4b52;
 }
 .va-side #va-chat {
   right: 384px;
@@ -369,10 +349,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 /* ── Pie ── */
 #va-pie.wrap {
   display: block;
-  width: min(1320px, 100% - 64px);
-  padding: 64px 0 34px;
-  border-top: 2px solid #fff;
-  background: none;
+  position: relative;
+  width: 100%;
+  padding: 150px max(32px, 50vw - 660px) 34px;
+  background: linear-gradient(180deg, #000, #0000 34%, #000 78%), url('/ui/venue.webp') 31% 74% / max(2700px, 180vw) auto no-repeat #000;
 }
 .va-pie-fila {
   display: flex;
@@ -408,14 +388,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-weight: 700;
 }
 #va-pie .va-pie-origen {
-  margin: 44px 0 30px;
-  overflow: hidden;
+  margin: 26px 0 24px;
   color: #fff;
-  font: 900 22.3cqi / 0.76 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.065em;
-  white-space: nowrap;
-  user-select: none;
+  font: 820 34px/1 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
 }
 #va-pie .va-pie-legal {
   display: flex;
@@ -424,6 +400,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex-wrap: wrap;
 }
 #va-pie .va-pie-legal nav {
+  grid-template-columns: none;
   gap: 24px;
 }
 #va-pie .va-pie-legal :is(a, p) {
@@ -432,42 +409,76 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-weight: 500;
 }
 
-/* ── Portada ── */
+/* ── Portada: la noche de Caracas ── */
+/* El estadio de VANTS sobre el valle, a todo lo ancho. Al entrar se encienden las luces: es el único movimiento que va solo. */
 .va-in-heroe {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  min-height: min(660px, 84vh);
+  align-items: center;
+  height: clamp(560px, 82vh, 780px);
   overflow: hidden;
-  background: var(--rojo);
+  background: var(--negro);
+}
+.va-in-cielo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+  animation: va-luces 1.5s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes va-luces {
+  0% {
+    filter: brightness(0.25) saturate(0.5);
+  }
+  45% {
+    filter: brightness(0.4) saturate(0.7);
+  }
+  60% {
+    filter: brightness(1.25);
+  }
+  100% {
+    filter: brightness(1.08);
+  }
+}
+.va-in-heroe::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 58%, #000 97%),
+    linear-gradient(90deg, #000 4%, #000000b8 34%, transparent 62%);
+  content: '';
+  pointer-events: none;
 }
 .va-in-heroe > .va-ancho {
   position: relative;
-  padding: 90px 0 58px;
+  z-index: 1;
+  padding-bottom: 96px;
 }
 #va-page .va-in-heroe h1 {
-  max-width: 10ch;
-  font-size: clamp(46px, 7vw, 104px);
-  font-weight: 900;
-  line-height: 0.88;
-  letter-spacing: -0.05em;
+  max-width: 8ch;
+  font-size: clamp(64px, 10vw, 152px);
+  font-weight: 820;
+  line-height: 0.84;
+  letter-spacing: -0.02em;
 }
 #va-page .va-in-heroe p {
-  max-width: 30ch;
+  max-width: 34ch;
   margin-top: 24px;
   color: #fff;
   font-size: 20px;
-  font-weight: 550;
-  line-height: 1.35;
+  font-weight: 450;
+  line-height: 1.4;
 }
 .va-in-acciones {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 30px;
+  margin-top: 28px;
 }
 .va .va-in-acciones .va-btn {
-  min-height: 54px;
+  min-height: 56px;
   padding-inline: 28px;
   font-size: 17px;
 }
@@ -477,126 +488,151 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   gap: 6px 26px;
   max-width: none;
   min-height: 27px;
-  margin-top: 30px;
-  font-size: 16px;
-  font-stretch: 88%;
+  margin-top: 22px;
+  color: var(--acero);
+  font-size: 15px;
 }
 .va-in-cifras b {
-  font-weight: 850;
-  font-stretch: 115%;
+  color: #fff;
+  font-weight: 800;
 }
+/* Los tres modos: tres carteles separados por el corte inclinado de la V. El que se mira se abre. */
 #va-page .va-in-modos {
-  padding: 74px 0 0;
-  background: #fff;
-  color: var(--negro);
+  position: relative;
+  z-index: 2;
+  margin-top: -104px;
 }
-#va-page .va-in-modos h2 {
-  margin-bottom: 30px;
-  font-size: clamp(30px, 3.6vw, 50px);
+.va-in-modos > .va-ancho {
+  --corte: 74px;
+  display: flex;
 }
 #va-page .va-in-modo {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) 220px 110px;
-  align-items: center;
-  gap: 30px;
-  width: 100%;
-  min-height: 176px;
-  border-top: 2px solid var(--negro);
-  color: var(--negro);
-  text-align: left;
-}
-#va-page .va-in-modo::before {
-  position: absolute;
-  inset: 0 -100vw;
-  z-index: 0;
+  flex: 1 1 0;
+  display: block;
+  height: 500px;
+  overflow: hidden;
   background: var(--rojo);
+  color: #fff;
+  text-align: left;
+  clip-path: polygon(var(--corte) 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+  transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#va-page .va-in-modo + .va-in-modo {
+  margin-left: calc(10px - var(--corte));
+}
+#va-page .va-in-modo:first-child {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+}
+#va-page .va-in-modo:last-child {
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%);
+}
+#va-page .va-in-modo:is(:hover, :focus-visible) {
+  flex-grow: 1.32;
+}
+#va-page .va-in-modo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+#va-page .va-in-modo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, #000000d9 78%, #000);
   content: '';
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-#va-page .va-in-modo > * {
-  position: relative;
+#va-page .va-in-modo > :is(b, span) {
+  position: absolute;
+  z-index: 1;
 }
-#va-page .va-in-modo b {
-  font-size: clamp(64px, 9.4vw, 138px);
-  font-weight: 900;
-  font-stretch: 100%;
-  letter-spacing: -0.06em;
-  line-height: 0.8;
-  transition: font-stretch 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+#va-page .va-in-modo > b {
+  top: 20px;
+  right: 24px;
+  font-size: 30px;
+  font-weight: 820;
+  font-stretch: 80%;
+  line-height: 1;
+}
+#va-page .va-in-modo:not(:last-child) > b {
+  right: 40px;
+}
+#va-page .va-in-modo > span {
+  right: calc(var(--corte) + 4px);
+  bottom: 28px;
+  left: 34px;
 }
 #va-page .va-in-modo h3 {
-  font-size: 30px;
-  font-weight: 850;
-  font-stretch: 120%;
-  letter-spacing: -0.03em;
+  font-size: clamp(42px, 4.6vw, 68px);
+  font-weight: 820;
+  font-stretch: 74%;
+  letter-spacing: -0.015em;
+  line-height: 0.9;
 }
 #va-page .va-in-modo span span {
   display: block;
-  max-width: 30ch;
-  margin-top: 6px;
+  max-width: 26ch;
+  margin-top: 10px;
+  color: #e4e5e8;
   font-size: 16px;
-  font-weight: 450;
-}
-#va-page .va-in-modo img {
-  align-self: stretch;
-  width: 220px;
-  height: 176px;
-  object-fit: cover;
-  object-position: center 16%;
+  line-height: 1.35;
 }
 #va-page .va-in-modo i {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  display: inline-block;
+  margin-top: 16px;
+  padding: 11px 20px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-style: normal;
   font-weight: 750;
 }
-#va-page .va-in-modo:is(:hover, :focus-visible) {
+#va-page .va-in-modo:is(:hover, :focus-visible) i {
+  background: var(--rojo);
   color: #fff;
 }
-#va-page .va-in-modo:is(:hover, :focus-visible)::before {
-  transform: none;
-}
-#va-page .va-in-modo:is(:hover, :focus-visible) b {
-  font-stretch: 125%;
-}
-.va-in-doble {
-  background: var(--negro);
-  border-bottom: 1px solid var(--edge);
-}
+/* Hora doble: el marcador de la portada. */
 .va-in-doble > .va-ancho {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px 40px;
-  padding: 26px 0;
+  margin-top: 10px;
+  padding: 24px 34px;
+  background: linear-gradient(90deg, var(--grana), #1c0207 58%, var(--carbon));
 }
 #va-page .va-in-doble p {
-  color: #fff;
+  color: #f3dfe2;
   font-size: 16px;
 }
 #va-page .va-in-doble strong {
-  margin-right: 12px;
-  font-size: 22px;
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.035em;
+  display: block;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1.1;
 }
 #va-page .va-in-doble .va-in-reloj {
   flex: none;
-  font-stretch: 88%;
+  color: var(--acero);
+  text-align: right;
 }
 .va-in-reloj b {
-  font-size: 22px;
-  font-weight: 850;
-  font-stretch: 100%;
+  display: block;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .va-in-cuerpo {
   display: grid;
-  gap: 92px;
-  padding: 84px 0 104px;
+  gap: 96px;
+  padding: 88px 0 104px;
 }
 .va-in-cuerpo > *,
 .va-in-dos > * {
@@ -605,36 +641,44 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-in-dos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 64px;
+  gap: 32px;
 }
 .va-in-cabeza {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 #va-page .va-in-cabeza h2 {
-  font-size: clamp(27px, 3vw, 42px);
+  font-size: clamp(38px, 4.2vw, 62px);
+  line-height: 0.92;
 }
 #va-page .va-in-dos .va-in-cabeza h2 {
-  font-size: clamp(25px, 2.3vw, 32px);
+  font-size: clamp(32px, 3vw, 44px);
 }
 #va-page .va-in-cabeza p {
   margin-top: 8px;
   color: var(--soft);
-  font-size: 15px;
+  font-size: 16px;
 }
 #va-page .va-in-ver {
   flex: none;
   gap: 8px;
-  min-height: 32px;
+  min-height: 44px;
+  padding: 0 2px;
   color: #fff;
-  font-weight: 700;
-  border-bottom: 2px solid var(--rojo);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--rojo);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
 }
 #va-page .va-in-ver:hover {
-  border-color: #fff;
+  text-decoration-color: #fff;
+}
+#va-page .va-in-ver svg {
+  display: none;
 }
 .va-in-esqueleto span {
   height: var(--alto);
@@ -643,72 +687,158 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: 26px 0;
-  border-top: 2px solid #fff;
+  padding: 30px;
+  background: var(--carbon);
 }
 #va-page .va-in-vacio .va-btn {
   margin-top: 10px;
 }
-/* El ranking es un acta: papel blanco, y el primero en rojo. */
+/* Aún no hay torneo: la copa, y qué hacer. */
+.va-in-vitrina {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 430px;
+  overflow: hidden;
+  background: #000;
+}
+.va-in-vitrina img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 40%;
+}
+.va-in-vitrina::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #000 6%, #000000a8 38%, transparent 66%);
+  content: '';
+}
+.va-in-vitrina > div {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+  padding: 40px 36px;
+}
+#va-page .va-in-vitrina h3 {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 0.94;
+}
+#va-page .va-in-vitrina p {
+  margin: 14px 0 22px;
+  color: #e4e5e8;
+  font-size: 17px;
+}
+/* Los rankings: el primero manda. */
+#va-page .va-in-rankings > section {
+  display: flex;
+  flex-direction: column;
+}
+.va-in-rankings [data-cuerpo] {
+  flex: 1;
+  display: grid;
+}
 #va-page .va-in-tabla {
   margin: 0;
   padding: 0;
-  background: #fff;
-  color: var(--negro);
+  background: var(--carbon);
   list-style: none;
 }
 #va-page .va-in-tabla li {
   display: grid;
-  grid-template-columns: 38px 40px minmax(0, 1fr) auto;
+  grid-template-columns: 30px 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  min-height: 58px;
-  padding: 0 18px;
+  min-height: 62px;
+  padding: 0 20px;
 }
 #va-page .va-in-tabla li + li {
-  border-top: 1px solid #dedede;
+  border-top: 1px solid #000;
+}
+#va-page .va-in-tabla li:hover {
+  background: var(--alta);
 }
 #va-page .va-in-tabla li > b {
+  color: var(--acero);
   font-size: 22px;
-  font-weight: 850;
-  font-stretch: 85%;
+  font-weight: 780;
+  font-stretch: 80%;
 }
 #va-page .va-in-tabla strong {
   overflow: hidden;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Con la tabla a medias, el puesto que sigue es un cartel que ocupa lo que quede. */
+#va-page .va-in-tabla:has([data-libre]) {
+  display: flex;
+  flex-direction: column;
+}
 #va-page .va-in-tabla [data-libre] {
-  grid-template-columns: 38px minmax(0, 1fr);
-  color: #6a6a6a;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  min-height: 240px;
+  padding: 24px;
+  background:
+    linear-gradient(180deg, #0000 30%, #000000d9 82%),
+    url('/ui/arena.webp') 47% 20% / auto max(100%, 520px) no-repeat #000;
+}
+#va-page .va-in-tabla [data-libre] > b {
+  color: #fff;
+  font-size: 58px;
+  font-weight: 820;
+  font-stretch: 70%;
+  line-height: 0.9;
 }
 #va-page .va-in-tabla [data-libre] a {
-  justify-content: space-between;
-  color: var(--negro);
-  font-weight: 700;
+  font-size: 34px;
+  font-weight: 820;
+  font-stretch: 76%;
+  line-height: 1;
 }
-#va-page .va-in-tabla [data-libre] a:hover {
-  color: #c00722;
+#va-page .va-in-tabla [data-libre] a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
-#va-page .va-in-rankings {
-  align-items: start;
+#va-page .va-in-tabla [data-libre] svg {
+  display: none;
+}
+#va-page .va-in-tabla [data-libre]:hover a {
+  text-decoration: underline;
+  text-decoration-color: var(--rojo);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
 }
 #va-page .va-in-tabla li:first-child {
-  min-height: 92px;
-  background: var(--rojo);
+  grid-template-columns: 46px 76px minmax(0, 1fr) auto;
+  min-height: 124px;
+  background: linear-gradient(90deg, var(--rojo), #8f0a20 46%, #2a0309);
   color: #fff;
 }
 #va-page .va-in-tabla li:first-child > b {
-  font-size: 46px;
-  font-weight: 900;
+  color: #fff;
+  font-size: 76px;
+  font-weight: 820;
+  font-stretch: 70%;
+  line-height: 1;
+}
+#va-page .va-in-tabla li:first-child .va-in-avatar {
+  width: 76px;
+  height: 76px;
 }
 #va-page .va-in-tabla li:first-child strong {
-  font-size: 23px;
-  font-weight: 850;
-  font-stretch: 115%;
-  letter-spacing: -0.03em;
+  font-size: 32px;
+  font-weight: 820;
+  font-stretch: 76%;
 }
 .va-in-avatar {
   display: grid;
@@ -718,9 +848,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   object-fit: cover;
 }
 .va-in-inicial {
-  background: var(--negro);
+  background: #000;
   color: #fff;
-  font-weight: 850;
+  font-size: 18px;
+  font-weight: 800;
 }
 .va-in-rango {
   display: inline-flex;
@@ -728,16 +859,15 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  font-stretch: 85%;
 }
 .va-in-carrusel {
   position: relative;
 }
 .va-in-jugadas {
   display: grid;
-  grid-auto-columns: minmax(250px, 1fr);
+  grid-auto-columns: minmax(264px, 1fr);
   grid-auto-flow: column;
-  gap: 2px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   overflow-x: auto;
@@ -752,6 +882,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   position: relative;
   display: block;
   width: 100%;
+  overflow: hidden;
   background: var(--carbon);
   text-align: left;
 }
@@ -764,68 +895,89 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.1);
-  transition: filter 0.3s;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .va-in-jugada:is(:hover, :focus-visible) img {
-  filter: none;
+  transform: scale(1.05);
+}
+.va-in-jugada::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 46%, #000000e6 92%);
+  content: '';
 }
 .va-in-sello {
   position: absolute;
-  top: 0;
-  left: 0;
-  padding: 7px 11px;
-  background: #fff;
-  color: var(--negro);
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  padding: 6px 10px;
+  background: #000000b3;
+  color: #fff;
   font-size: 13px;
-  font-weight: 750;
-  font-stretch: 88%;
+  font-weight: 650;
 }
 .va-in-play {
   position: absolute;
-  right: 0;
-  bottom: 86px;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 60px;
+  height: 60px;
   background: var(--rojo);
   color: #fff;
+  transform: translate(-50%, -50%);
+}
+.va-in-play svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
 }
 .va-in-jugada-pie {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
   display: grid;
-  align-content: start;
   gap: 4px;
-  height: 86px;
-  padding: 14px 16px;
-  overflow: hidden;
+  padding: 16px 18px 18px;
 }
 .va-in-jugada-pie strong {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#va-page .va-in-jugada-pie small {
+  color: var(--acero);
 }
 #va-page .va-in-flecha {
   position: absolute;
-  top: -66px;
-  right: 190px;
-  width: 44px;
-  height: 44px;
-  border: 2px solid #fff;
+  top: calc(50% - 26px);
+  left: -26px;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  background: #000000c4;
 }
 #va-page .va-in-flecha + .va-in-flecha {
-  right: 142px;
-  border-left-width: 0;
+  right: -26px;
+  left: auto;
 }
 #va-page .va-in-flecha:hover {
   background: #fff;
-  color: var(--negro);
+  color: #000;
 }
 .va-in-canales {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 40px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -835,12 +987,16 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   justify-content: flex-start;
   gap: 16px;
   width: 100%;
-  min-height: 86px;
-  border-top: 1px solid var(--edge);
+  min-height: 88px;
+  padding: 0 18px;
+  background: var(--carbon);
   text-align: left;
 }
+#va-page .va-in-canal:hover {
+  background: var(--alta);
+}
 #va-page .va-in-canal[data-vivo] {
-  border-top: 2px solid var(--rojo);
+  background: linear-gradient(90deg, var(--grana), var(--carbon) 70%);
 }
 .va-in-canal-foto {
   flex: none;
@@ -850,46 +1006,73 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   height: 54px;
   object-fit: cover;
 }
-#va-page .va-in-canal .va-in-inicial {
-  background: #fff;
-  color: var(--negro);
-}
 .va-in-canal-texto {
   flex: 1;
   min-width: 0;
 }
+/* El ecosistema: la imagen a todo lo ancho, como la portada. */
 #va-page .va-in-eco {
-  background: var(--rojo);
+  position: relative;
+  overflow: hidden;
+  background: #000;
+}
+.va-in-eco > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+.va-in-eco::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #000, transparent 24%, transparent 76%, #000),
+    linear-gradient(90deg, #000 8%, transparent 62%);
+  content: '';
 }
 #va-page .va-in-eco > .va-ancho {
-  padding: 92px 0;
+  position: relative;
+  z-index: 1;
+  padding: 150px 0;
 }
 #va-page .va-in-eco h2 {
-  max-width: 12ch;
-  font-size: clamp(38px, 6vw, 84px);
-  font-weight: 900;
-  line-height: 0.9;
+  max-width: 9ch;
+  font-size: clamp(52px, 7.4vw, 112px);
+  font-weight: 820;
+  line-height: 0.86;
 }
 #va-page .va-in-eco p {
-  max-width: 46ch;
+  max-width: 42ch;
   margin-top: 22px;
-  color: #fff;
+  color: #e4e5e8;
   font-size: 19px;
-  font-weight: 500;
 }
 .va-in-otras > .va-ancho {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 34px 0;
+  padding: 30px 0 60px;
 }
 #va-page .va-in-otras p {
-  color: #fff;
+  color: var(--acero);
   font-size: 17px;
 }
+#va-page .va-in-otras strong {
+  color: #fff;
+}
 
-/* La carrera de la semana: el tiempo que queda, en blanco sobre la semana entera. */
+/* La carrera de la semana, con su corona. */
+#va-page [data-bloque='carrera'] {
+  position: relative;
+  padding: 44px 40px 40px;
+  background:
+    linear-gradient(90deg, var(--carbon) 30%, #111113e0 62%, #1111138c),
+    url('/ui/crown.webp') 100% 24% / 46% auto no-repeat,
+    var(--carbon);
+}
 #va-page .va-ca {
   border: 0;
   background: none;
@@ -909,46 +1092,130 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-ca-dias li {
   padding-top: 14px;
   font-size: 14px;
-  font-weight: 650;
-  font-stretch: 85%;
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
 #va-page .va-ca-tablas {
-  gap: 64px;
+  gap: 16px;
   border: 0;
 }
 #va-page .va-ca section {
-  padding: 24px 0 0;
+  padding: 24px 26px 20px;
   border: 0;
-  border-top: 2px solid #fff;
+  background: #000000a6;
 }
 #va-page .va-ca h3 {
-  font-size: 22px;
-  letter-spacing: -0.03em;
+  font-size: 26px;
+  font-weight: 800;
+  font-stretch: 78%;
   text-transform: none;
 }
 #va-page .va-ca h3 svg {
   display: none;
 }
 #va-page .va-ca li > b {
+  color: var(--acero);
+  font-size: 24px;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+#va-page .va-ca li:first-child > b {
   color: #fff;
-  font-size: 22px;
-  font-weight: 850;
-  font-stretch: 85%;
 }
 #va-page .va-ca-premio {
   border: 0;
   background: var(--rojo);
   color: #fff;
-  font-weight: 800;
+  font-weight: 750;
 }
 
-/* ── Títulos de sección: a la izquierda, grandes y sin icono ni raya ── */
+/* ── Títulos de sección, cada uno con su imagen ── */
+/* Cada sección empieza con su imagen, a todo lo ancho y fundida en el negro. */
+#va-page {
+  --arte: none;
+  position: relative;
+  isolation: isolate;
+}
+#va-page::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 460px;
+  background:
+    linear-gradient(180deg, transparent 52%, #000 97%),
+    var(--velo, linear-gradient(90deg, #000 14%, #000000a6 42%, transparent 72%)),
+    var(--arte) var(--donde, 100% 50% / cover) no-repeat;
+  content: '';
+  transform: translateX(-50%);
+}
+#va-page:not(
+  :has(.va-tn, .va-rk, .va-eq-panel, .va-hl, .va-rc-panel, .va-nv-panel, .va-pl-lista, .va-jg, .va-gu, .va-conecta, .va-portadilla)
+)::before {
+  content: none;
+}
+#va-page:is(:has(.va-rk), :has(.va-eq-panel), :has(.va-hl), :has(.va-nv-panel)) {
+  --velo: linear-gradient(
+    90deg,
+    #000 calc(50% + 50px),
+    transparent calc(50% + 300px),
+    transparent calc(50% + 520px),
+    #000 calc(50% + 712px)
+  );
+  --movil: 50% 16% / 100% auto;
+}
+#va-page:has(.va-tn) {
+  --arte: url('/ui/masters.webp');
+  --donde: 100% 34% / cover;
+  --movil: 87% 0 / auto 290px;
+}
+#va-page:has(.va-rk) {
+  --arte: url('/ui/crown.webp');
+  --donde: calc(50% + 380px) 22% / 660px auto;
+}
+#va-page:has(.va-eq-panel) {
+  --arte: url('/ui/team.webp');
+  --donde: calc(50% + 380px) 18% / 720px auto;
+}
+#va-page:has(.va-hl) {
+  --arte: url('/ui/live.webp');
+  --donde: calc(50% + 380px) 24% / 700px auto;
+}
+#va-page:has(.va-rc-panel) {
+  --arte: url('/ui/store.webp');
+  --donde: 100% 30% / cover;
+  --movil: 89% 0 / auto 290px;
+}
+#va-page:has(.va-nv-panel) {
+  --arte: url('/ui/duo.webp');
+  --donde: calc(50% + 380px) 16% / 700px auto;
+}
+#va-page:has(.va-gu) {
+  --arte: url('/ui/core.webp');
+}
+#va-page:has(.va-pl-lista) {
+  --arte: url('/ui/arena.webp');
+  --donde: 100% 30% / cover;
+}
+#va-page:is(:has(.va-jg), :has(.va-conecta)) {
+  --arte: url('/ui/arena.webp');
+  --donde: 100% 30% / cover;
+}
+#va-page:has(.va-ec) {
+  --arte: url('/ui/core.webp');
+}
+#va-page:has(.va-ps) {
+  --arte: url('/ui/venue.webp');
+}
 #va-page .va-title {
   display: block;
-  margin-bottom: 34px;
+  margin-bottom: 40px;
   text-align: left;
+}
+#va-page:has(.va-title) {
+  padding-top: 112px;
 }
 #va-page .va-in-ico {
   display: none;
@@ -956,32 +1223,35 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-title h1,
 #va-page .va-rk-cabecera h1,
 #va-page .va-conecta h1 {
-  font: 900 clamp(38px, 5.6vw, 78px) / 0.92 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.05em;
+  max-width: 12ch;
+  font: 820 clamp(54px, 7.4vw, 112px) / 0.86 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  letter-spacing: -0.018em;
   text-transform: none;
+}
+#va-page :is(.va-eq-panel, .va-rc-panel, .va-nv-panel) {
+  margin-top: 48px;
+}
+#va-page :is(.va-nv-mes, .va-rk-lado, .va-eq-panel, .va-rc-panel) h2 {
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
 }
 /* Pestañas: lo elegido va en blanco. */
 #va-page :is(.va-tn-tabs, .va-tn-juegos, .va-rk-paises) {
-  gap: 0;
+  gap: 2px;
 }
 #va-page :is(.va-tn-tabs, .va-tn-juegos, .va-rk-paises) button {
   height: 44px;
-  margin-left: -2px;
   padding: 0 18px;
-  border: 2px solid #4a4a4a;
-  background: none;
+  border: 0;
+  background: var(--alta);
   color: #fff;
   font: 650 14px/1 Archivo, Arial, sans-serif;
   letter-spacing: 0;
   text-transform: none;
 }
-#va-page :is(.va-tn-tabs, .va-tn-juegos, .va-rk-paises) button:first-child {
-  margin-left: 0;
-}
 #va-page :is(.va-tn-tabs, .va-tn-juegos, .va-rk-paises) button:hover {
-  position: relative;
-  border-color: #fff;
+  background: #303035;
 }
 #va-page :is(.va-tn-tabs, .va-tn-juegos, .va-rk-paises) button:is([aria-selected='true'], [aria-pressed='true']) {
   position: relative;
@@ -997,31 +1267,23 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 /* ── Torneos ── */
 #va-page .va-tn-lista {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  gap: 12px;
 }
 #va-page .va-tn-tarjeta {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
-  min-height: 168px;
+  background: var(--carbon);
+  min-height: 210px;
   transition: background-color 0.18s;
 }
 #va-page .va-tn-tarjeta:hover {
-  background: #fff;
-  color: var(--negro);
-}
-#va-page .va-tn-tarjeta:hover :is(small, .va-tn-meta, .va-tn-fecha) {
-  color: #4a4a4a;
+  background: var(--alta);
 }
 #va-page .va-tn-arte {
   aspect-ratio: auto;
-  min-height: 168px;
-  filter: grayscale(1) contrast(1.05);
-}
-#va-page .va-tn-tarjeta:hover .va-tn-arte {
-  filter: none;
+  min-height: 210px;
+  overflow: hidden;
 }
 #va-page .va-tn-cuerpo {
   align-content: center;
@@ -1030,8 +1292,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-tn-cuerpo h3 {
   font-size: clamp(21px, 2.3vw, 32px);
   font-weight: 850;
-  font-stretch: 118%;
-  letter-spacing: -0.035em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
   line-height: 1.05;
 }
 #va-page :is(.va-tn-estado, .va-tn-major) {
@@ -1074,7 +1336,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: var(--soft);
   font-size: 13px;
   font-weight: 600;
-  font-stretch: 85%;
+  font-stretch: 92%;
 }
 #va-page .va-rk-indice button {
   display: flex;
@@ -1090,13 +1352,12 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     padding 0.22s;
 }
 #va-page .va-rk-indice button:hover {
-  font-stretch: 115%;
+  font-stretch: 84%;
 }
 #va-page .va-rk-indice button[aria-selected='true'] {
-  padding-left: 12px;
-  background: #fff;
-  color: var(--negro);
-  font-weight: 850;
+  padding-left: 14px;
+  box-shadow: inset 4px 0 0 #fff;
+  font-weight: 800;
 }
 #va-page .va-rk-cabecera {
   display: block;
@@ -1104,7 +1365,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   text-align: left;
 }
 #va-page .va-rk-cabecera > p:last-child {
-  max-width: 62ch;
+  max-width: 44ch;
   margin-top: 18px;
   color: var(--soft);
 }
@@ -1131,84 +1392,85 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   margin: 0;
 }
 #va-page .va-rk-tabla {
+  min-height: 0;
   border: 0;
   background: none;
 }
 #va-page .va-rk-lista,
 #va-page .va-rk-tabla ol.va-competicion {
-  background: #fff;
-  color: var(--negro);
+  background: var(--carbon);
 }
 #va-page .va-rk-lista li {
-  border-color: #dedede;
+  border-color: #000;
 }
 #va-page .va-rk-lista .va-rk-fila {
-  min-height: 64px;
-  color: var(--negro);
+  min-height: 66px;
 }
 #va-page .va-rk-lista .va-rk-fila:hover {
-  background: #ededed;
-  color: var(--negro);
+  background: var(--alta);
 }
 #va-page .va-rk-lista :is(.va-rk-sub, .va-rk-cifras, .va-rk-region, small, .va-rk-rango) {
-  color: #4a4a4a;
+  color: var(--acero);
 }
 #va-page .va-rk-lista .va-rk-pos {
-  color: var(--negro);
+  color: var(--acero);
   font: 850 24px/1 Archivo, Arial, sans-serif;
-  font-stretch: 85%;
+  font-stretch: 92%;
 }
 #va-page .va-rk-lista li:first-child .va-rk-fila {
-  min-height: 104px;
-  background: var(--rojo);
+  min-height: 132px;
+  background: linear-gradient(90deg, var(--rojo), #8f0a20 46%, #2a0309);
   color: #fff;
 }
 #va-page .va-rk-lista li:first-child :is(.va-rk-pos, .va-rk-sub, .va-rk-cifras, .va-rk-region, small, .va-rk-rango) {
   color: #fff;
 }
 #va-page .va-rk-lista li:first-child .va-rk-pos {
-  font-size: 54px;
-  font-weight: 900;
+  font-size: 76px;
+  font-weight: 820;
+  font-stretch: 70%;
 }
 #va-page .va-rk-lista li:first-child .va-rk-nombre {
-  font-size: 27px;
-  font-weight: 850;
-  font-stretch: 118%;
-  letter-spacing: -0.035em;
+  font-size: 36px;
+  font-weight: 820;
+  font-stretch: 76%;
+  letter-spacing: -0.012em;
 }
 #va-page .va-rk-lado {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px;
+  gap: 12px;
   margin-top: 54px;
 }
 #va-page .va-rk-lado > * {
-  padding: 24px 0 0;
+  padding: 28px 30px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
 }
 #va-page .va-rk-lado h2 {
-  font-size: 22px;
+  color: #fff;
+  font-size: 28px;
 }
 #va-page .va-rk-vacio {
   display: grid;
   justify-items: start;
   gap: 12px;
   min-height: 0;
-  padding: 34px 0;
+  padding: 34px 32px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
   text-align: left;
 }
 
 /* ── Entrar para jugar ── */
 #va-page section.va-conecta {
   display: grid;
+  place-content: start;
   justify-items: start;
   min-height: 0;
-  padding: 90px 0 40px;
+  max-width: none;
+  margin: 0;
+  padding: 84px 0 40px;
   border: 0;
   background: none;
   text-align: left;
@@ -1225,27 +1487,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 
 /* ── Ecosistema y Plataformas ── */
-#va-page .va-portadilla {
-  position: relative;
-  overflow: hidden;
-  background: var(--negro);
-  border-bottom: 2px solid #fff;
-}
-.va-portadilla .va-ci {
-  fill: #e5092b;
-}
-.va-portadilla .va-ci-hueco {
-  fill: #0a0a0a;
-}
 .va-portadilla > .va-ancho {
-  position: relative;
-  padding: 92px 0 64px;
+  padding: 96px 0 84px;
 }
 #va-page .va-portadilla h1 {
-  max-width: 11ch;
-  font: 900 clamp(38px, 5.6vw, 78px) / 0.92 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.05em;
+  max-width: 10ch;
+  font: 820 clamp(54px, 7.4vw, 112px) / 0.86 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  letter-spacing: -0.018em;
 }
 #va-page .va-portadilla p {
   max-width: 40ch;
@@ -1282,8 +1531,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-ec-clipper li b {
   font-size: 20px;
   font-weight: 850;
-  font-stretch: 118%;
-  letter-spacing: -0.03em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
 }
 .va-ec-clipper li span {
   color: #d6d6d6;
@@ -1291,34 +1540,37 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-ec-tres {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: #fff;
-  color: var(--negro);
+  gap: 10px;
 }
 #va-page .va-ec-tres > section {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  padding: 34px 32px;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 460px;
+  padding: 30px;
+  background:
+    linear-gradient(180deg, transparent 22%, #000000d9 62%, #000),
+    var(--foto) 50% 14% / cover no-repeat;
 }
-#va-page .va-ec-tres > section + section {
-  border-left: 2px solid var(--negro);
+.va-ec-tres > section:nth-child(1) {
+  --foto: url('/ui/live.webp');
+}
+.va-ec-tres > section:nth-child(2) {
+  --foto: url('/ui/vs.webp');
+}
+.va-ec-tres > section:nth-child(3) {
+  --foto: url('/ui/duo.webp');
 }
 #va-page .va-ec-tres h2 {
-  font-size: 25px;
+  font-size: 40px;
 }
 #va-page .va-ec-tres p {
-  flex: 1;
-  color: #333;
+  color: #e4e5e8;
 }
 #va-page .va-ec-tres .va-btn {
-  margin-top: 10px;
-  border-color: var(--negro);
-  color: var(--negro);
-}
-#va-page .va-ec-tres .va-btn:hover {
-  background: var(--negro);
-  color: #fff;
+  margin-top: 8px;
 }
 #va-page .va-ec-cuentas {
   padding: 88px 0 72px;
@@ -1330,7 +1582,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-ec-cuentas ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 40px;
+  gap: 10px;
   margin: 36px 0 32px;
   padding: 0;
   list-style: none;
@@ -1338,20 +1590,20 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-ec-cuentas li {
   position: relative;
   min-height: 116px;
-  padding: 18px 40px 18px 0;
-  border-top: 2px solid #fff;
+  padding: 20px 56px 20px 22px;
+  background: var(--carbon);
 }
 .va-ec-cuentas li b {
   font-size: 18px;
   font-weight: 800;
 }
 .va-ec-cuentas li[data-pendiente] {
-  border-top-style: dashed;
+  opacity: 0.72;
 }
 #va-page .va-ec-cuentas li a {
   position: absolute;
-  top: 10px;
-  right: 0;
+  top: 12px;
+  right: 10px;
   width: 40px;
   height: 40px;
 }
@@ -1365,11 +1617,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   gap: 34px 72px;
   margin: 72px 0;
   padding: 44px 48px 40px;
-  background: #fff;
-  color: var(--negro);
+  background: linear-gradient(135deg, #26262b, var(--carbon) 62%);
 }
 #va-page .va-ps-ficha :is(p, small, dt) {
-  color: #4a4a4a;
+  color: var(--acero);
 }
 #va-page .va-ps-ficha h2 {
   margin: 16px 0 14px;
@@ -1378,11 +1629,11 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-ps-ficha .va-ps-estado {
   display: inline-block;
   padding: 7px 10px;
-  border: 2px solid var(--negro);
-  color: var(--negro);
+  background: #000;
+  color: #fff;
   font-size: 13px;
   font-weight: 700;
-  font-stretch: 88%;
+  font-stretch: 92%;
 }
 .va-ps-ficha dl {
   margin: 0;
@@ -1392,7 +1643,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   grid-template-columns: 96px minmax(0, 1fr);
   gap: 16px;
   padding: 12px 0;
-  border-top: 1px solid #cfcfcf;
+  border-top: 1px solid #3b3b41;
 }
 .va-ps-ficha dd {
   margin: 0;
@@ -1406,15 +1657,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex-wrap: wrap;
   gap: 12px;
 }
-#va-page .va-ps-ficha .va-btn:not(.va-accent) {
-  border-color: var(--negro);
-  color: var(--negro);
-}
-#va-page .va-ps-ficha .va-btn:hover {
-  border-color: var(--negro);
-  background: var(--negro);
-  color: #fff;
-}
 #va-page .va-ps-ficha footer small {
   margin-top: 16px;
 }
@@ -1427,14 +1669,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-ps-bloque ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0 40px;
+  gap: 10px;
   margin: 30px 0 0;
   padding: 0;
   list-style: none;
 }
 #va-page .va-ps-bloque li {
-  padding: 18px 0 26px;
-  border-top: 2px solid #fff;
+  padding: 22px 24px 26px;
+  background: var(--carbon);
 }
 #va-page .va-ps-bloque li h3 {
   margin-bottom: 8px;
@@ -1448,8 +1690,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   align-items: center;
   justify-content: space-between;
   gap: 30px;
-  padding: 44px 0 72px;
-  border-top: 2px solid #fff;
+  margin-bottom: 72px;
+  padding: 34px 36px;
+  background: linear-gradient(90deg, var(--grana), #1c0207 58%, var(--carbon));
 }
 #va-page .va-ps-cierre p {
   margin-top: 10px;
@@ -1457,8 +1700,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-ps-aviso {
   width: min(560px, 100% - 32px);
   padding: 32px;
-  background: #fff;
-  color: var(--negro);
+  background: linear-gradient(135deg, #26262b, var(--carbon) 62%);
 }
 #va-ps-aviso::backdrop {
   background: #000c;
@@ -1473,7 +1715,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-size: 29px;
 }
 #va-ps-aviso :is(p, li) {
-  color: #333;
+  color: var(--acero);
   font-size: 16px;
 }
 #va-ps-aviso p {
@@ -1482,15 +1724,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-ps-aviso ul {
   margin: 14px 0 24px;
   padding-left: 20px;
-}
-#va-ps-aviso .va-btn:not(.va-accent) {
-  border-color: var(--negro);
-  color: var(--negro);
-}
-#va-ps-aviso .va-btn:hover {
-  border-color: var(--negro);
-  background: var(--negro);
-  color: #fff;
 }
 
 /* ── Menos sitio ── */
@@ -1540,9 +1773,11 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   .va-cab-fila {
     height: 58px;
   }
-  .va-ancho,
-  #va-pie.wrap {
+  .va-ancho {
     width: calc(100% - 40px);
+  }
+  #va-pie.wrap {
+    padding-inline: 20px;
   }
   .va-cab-fila,
   .va-cab-paginas {
@@ -1553,34 +1788,35 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     align-items: center;
     justify-content: center;
   }
-  #va-page .va-in-modo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px;
-    gap: 18px;
+  #va-page::before {
+    height: 290px;
+    background:
+      linear-gradient(180deg, #0003, #0006 45%, #000 96%),
+      var(--arte) var(--movil, 86% 0 / auto 290px) no-repeat;
   }
-  #va-page .va-in-modo img {
-    width: 150px;
+  #va-page:has(.va-title) {
+    padding-top: 164px;
   }
-  #va-page .va-in-modo i {
-    display: none;
-  }
-  /* El dibujo arriba y el texto debajo, sobre un fondo liso: así nunca se pisan. */
-  .va-in-heroe,
-  #va-page .va-portadilla {
-    display: block;
-    min-height: 0;
-  }
-  .va-in-heroe .va-ci,
-  .va-portadilla .va-ci {
-    position: relative;
-    display: block;
-    height: clamp(190px, 38vw, 340px) !important;
-  }
-  .va-in-heroe > .va-ancho,
   .va-portadilla > .va-ancho {
-    padding: 34px 0 44px;
+    padding: 164px 0 40px;
   }
-  #va-page .va-portadilla > .va-ancho {
-    border: 0;
+  #va-page:has(.va-jg) {
+    padding-top: 120px;
+  }
+  #va-page section.va-conecta {
+    padding-top: 124px;
+  }
+  .va-in-heroe {
+    height: clamp(560px, 78svh, 760px);
+  }
+  .va-in-modos > .va-ancho {
+    --corte: 40px;
+  }
+  #va-page .va-in-modo {
+    height: 420px;
+  }
+  #va-page .va-in-modo > span {
+    left: 22px;
   }
   .va-in-dos,
   #va-page .va-ec-pc,
@@ -1594,10 +1830,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   .va-ec-tres {
     grid-template-columns: minmax(0, 1fr);
   }
-  #va-page .va-ec-tres > section + section {
-    border-top: 2px solid var(--negro);
-    border-left: 0;
-  }
   #va-page section.va-rk {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
@@ -1606,30 +1838,39 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     position: static;
     display: flex;
     flex-wrap: wrap;
-    gap: 18px 44px;
+    gap: 2px;
+    margin-bottom: 26px;
   }
   .va-rk-indice > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 16px;
+    display: contents;
   }
   .va-rk-indice b {
-    width: 100%;
+    display: none;
   }
-  #va-page .va-rk-indice button {
+  #va-page .va-rk-indice button,
+  #va-page .va-rk-indice button[aria-selected='true'] {
     width: auto;
-    padding: 0;
+    height: 42px;
+    padding: 0 14px;
+    background: #1b1b1ee6;
+    box-shadow: none;
+    font-size: 14px;
     white-space: nowrap;
   }
   #va-page .va-rk-indice button[aria-selected='true'] {
-    padding: 0 10px;
+    background: #fff;
+    color: #000;
+  }
+  #va-page:has(.va-rk) {
+    padding-top: 20px;
   }
 }
 @media (max-width: 640px) {
-  .va-ancho,
-  #va-pie.wrap {
+  .va-ancho {
     width: calc(100% - 32px);
+  }
+  #va-pie.wrap {
+    padding-inline: 16px;
   }
   .va-cab-fila,
   .va-cab-paginas {
@@ -1646,24 +1887,71 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     padding: 0 0 0 10px;
     border: 0;
   }
-  #va-page .va-in-modo {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    min-height: 0;
-    padding: 18px 0;
-    gap: 8px 16px;
+  /* En el móvil, el estadio arriba y el texto abajo; los modos, tres franjas con el mismo corte. */
+  .va-in-heroe {
+    align-items: flex-end;
+    height: min(680px, 86svh);
   }
-  #va-page .va-in-modo > span {
-    grid-column: 1;
-    grid-row: 2;
+  .va-in-cielo {
+    height: 62%;
+    object-position: 74% 50%;
+  }
+  .va-in-heroe::after {
+    background: linear-gradient(180deg, transparent 26%, #000000bf 48%, #000 62%);
+  }
+  .va-in-heroe > .va-ancho {
+    padding-bottom: 34px;
+  }
+  #va-page .va-in-heroe p {
+    margin-top: 16px;
+    font-size: 18px;
+  }
+  .va-in-acciones {
+    margin-top: 20px;
+  }
+  #va-page .va-in-modos {
+    margin-top: 0;
+  }
+  .va-in-modos > .va-ancho {
+    --corte: 34px;
+    flex-direction: column;
+    width: 100%;
+  }
+  #va-page .va-in-modos .va-in-modo {
+    flex: none;
+    height: 236px;
+    margin-left: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corte)), 0 100%);
+  }
+  #va-page .va-in-modos .va-in-modo + .va-in-modo {
+    height: 262px;
+    margin-top: calc(8px - var(--corte));
+    clip-path: polygon(0 var(--corte), 100% 0, 100% calc(100% - var(--corte)), 0 100%);
+  }
+  #va-page .va-in-modos .va-in-modo:last-child {
+    clip-path: polygon(0 var(--corte), 100% 0, 100% 100%, 0 100%);
+  }
+  #va-page .va-in-modo::after {
+    background: linear-gradient(90deg, #000000e6, #0000004d 74%);
   }
   #va-page .va-in-modo img {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    width: 104px;
-    height: 132px;
+    object-position: 50% 22%;
   }
-  #va-page .va-in-modo h3 {
-    font-size: 23px;
+  #va-page .va-in-modo > :is(b, span) {
+    left: 16px;
+  }
+  #va-page .va-in-modos .va-in-modo > b {
+    top: auto;
+    right: 16px;
+    bottom: 48px;
+    left: auto;
+  }
+  #va-page .va-in-modo > span {
+    right: 84px;
+    bottom: 48px;
+  }
+  #va-page .va-in-modo i {
+    display: none;
   }
   .va-in-doble > .va-ancho,
   .va-in-otras > .va-ancho,
@@ -1671,8 +1959,35 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     flex-direction: column;
     align-items: flex-start;
   }
-  #va-page .va-in-doble strong {
-    display: block;
+  .va-in-doble > .va-ancho {
+    width: 100%;
+    margin-top: 0;
+    padding: 24px 16px;
+  }
+  #va-page .va-in-doble .va-in-reloj {
+    text-align: left;
+  }
+  #va-page [data-bloque='carrera'] {
+    margin-inline: -16px;
+    padding: 34px 16px;
+  }
+  #va-page .va-in-tabla li:first-child {
+    grid-template-columns: 34px 60px minmax(0, 1fr) auto;
+    min-height: 104px;
+  }
+  #va-page .va-in-tabla li:first-child > b {
+    font-size: 58px;
+  }
+  #va-page .va-in-tabla li:first-child .va-in-avatar {
+    width: 60px;
+    height: 60px;
+  }
+  #va-page .va-in-tabla li:first-child strong {
+    font-size: 25px;
+  }
+  .va-in-canales,
+  .va-in-tabla {
+    font-size: 15px;
   }
   .va-in-cuerpo {
     gap: 64px;
@@ -1694,8 +2009,21 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   #va-page .va-tn-tarjeta {
     grid-template-columns: minmax(0, 1fr);
   }
+  #va-page .va-rk-lista li:first-child .va-rk-pos {
+    font-size: 50px;
+  }
+  .va-in-vitrina img {
+    height: 66%;
+    object-position: 78% 40%;
+  }
+  .va-in-vitrina::after {
+    background: linear-gradient(180deg, #0000 22%, #000 64%);
+  }
+  .va-in-vitrina > div {
+    padding: 24px 0;
+  }
   #va-page .va-tn-cuerpo {
-    padding: 18px 0 24px;
+    padding: 18px 20px 24px;
   }
   #va-page .va-ps-ficha {
     margin: 40px 0 56px;
@@ -1726,8 +2054,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     grid-template-columns: repeat(5, 1fr);
     height: calc(62px + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 2px solid #fff;
-    background: var(--negro);
+    border-top: 1px solid var(--edge);
+    background: #000;
   }
   #va-barra :is(a, button) {
     flex-direction: column;
@@ -1736,7 +2064,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     color: #fff;
     font-size: 11.5px;
     font-weight: 650;
-    font-stretch: 90%;
+    font-stretch: 92%;
   }
   #va-barra a[href='#cs2/play'] {
     background: var(--rojo);
@@ -1750,6 +2078,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-menu {
   width: 100%;
   max-width: none;
+  background: var(--carbon);
+  color: #fff;
   padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
 }
 #va-menu .va-me-zona {
@@ -1757,18 +2087,19 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex-wrap: wrap;
   gap: 0 20px;
   padding: 14px 0;
-  border-top: 2px solid #0a0a0a;
+  border-top: 1px solid #3b3b41;
 }
 #va-menu .va-me-zona h3 {
   width: 100%;
   margin: 0 0 4px;
-  color: #0a0a0a;
-  font: 900 21px/1.1 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.04em;
+  color: #fff;
+  font: 820 28px/1.1 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
   text-transform: none;
 }
 #va-menu .va-me-zona a {
+  color: var(--acero);
   min-height: 42px;
   font-size: 16px;
 }
@@ -1781,49 +2112,52 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-menu .va-me-fila {
   padding: 14px 0 0;
-  border-top: 2px solid #0a0a0a;
+  border-top: 1px solid #3b3b41;
+}
+#va-menu .va-me-fila small {
+  color: var(--soft);
+}
+#va-menu .va-me-buscar {
+  border-color: #4b4b52;
+  color: var(--acero);
 }
 
-/* ── Jugar: a qué se juega y con quién ── */
+/* ── Jugar: la alineación ── */
 .va-jg-sala {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-  align-items: start;
-  gap: 72px;
+  grid-template-columns: 372px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 44px;
+}
+.va-jg-plan {
+  align-self: center;
 }
 #va-page .va-jg h1 {
-  font: 900 clamp(42px, 6.2vw, 90px) / 0.9 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.055em;
+  font: 820 clamp(64px, 6.6vw, 100px) / 0.86 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  letter-spacing: -0.015em;
   text-transform: none;
 }
 .va-jg-modos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 30px 0 26px;
+  gap: 2px;
+  margin: 26px 0 12px;
 }
 #va-page .va-jg-modos button {
-  height: 78px;
-  border: 2px solid #4a4a4a;
+  height: 58px;
+  border: 0;
+  background: #26262bd9;
   color: #fff;
-  font: 850 28px/1 Archivo, Arial, sans-serif;
-  letter-spacing: -0.04em;
-  transition: font-stretch 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-#va-page .va-jg-modos button + button {
-  margin-left: -2px;
+  font: 780 24px/1 Archivo, Arial, sans-serif;
+  font-stretch: 80%;
 }
 #va-page .va-jg-modos button:hover:enabled {
-  position: relative;
-  border-color: #fff;
-  font-stretch: 118%;
+  background: #3b3b42;
 }
 #va-page .va-jg-modos button[aria-pressed='true'] {
-  position: relative;
-  border-color: #fff;
   background: #fff;
-  color: var(--negro);
-  font-stretch: 118%;
+  color: #000;
   opacity: 1;
 }
 .va-jg-accion {
@@ -1832,48 +2166,44 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-page .va-jg-buscar {
   flex: 1;
-  min-height: 82px;
+  min-height: 76px;
   background: var(--rojo);
   color: #fff;
-  font: 850 24px/1 Archivo, Arial, sans-serif;
-  font-stretch: 115%;
-  letter-spacing: -0.035em;
+  font: 800 25px/1 Archivo, Arial, sans-serif;
+  font-stretch: 80%;
   transition:
     background-color 0.16s,
-    color 0.16s,
-    font-stretch 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    color 0.16s;
 }
 #va-page .va-jg-buscar:hover:enabled {
   background: #fff;
-  color: var(--negro);
-  font-stretch: 125%;
+  color: #000;
 }
 #va-page .va-jg-cancelar {
-  border: 2px solid #fff;
-  background: none;
+  border: 1px solid #ffffff5c;
+  background: #000;
 }
 #va-page .va-jg-ajustes {
-  width: 82px;
+  width: 76px;
   background: var(--rojo);
   color: #fff;
 }
 #va-page .va-jg-ajustes:hover {
   background: #fff;
-  color: var(--negro);
+  color: #000;
 }
 #va-page .va-jg-linea {
   margin-top: 14px;
-  color: var(--soft);
+  color: var(--acero);
 }
 .va-jg-linea svg {
   display: none;
 }
 #va-page .va-jg-estado:not(:empty) {
-  margin: 26px 0 0;
-  padding: 20px 0 0;
+  margin: 20px 0 0;
+  padding: 20px 22px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: #111113e6;
   text-align: left;
 }
 #va-page .va-jg-pie {
@@ -1881,108 +2211,127 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 24px;
-  margin-top: 26px;
+  margin-top: 18px;
 }
+/* Un puesto por persona, de pie y separados por el corte de la V. Tu foto llena el primero. */
 .va-jg-huecos {
+  --corte: 42px;
+  display: flex;
+  min-height: 520px;
   margin: 0;
   padding: 0;
-  background: #fff;
-  color: var(--negro);
   list-style: none;
   counter-reset: puesto;
 }
 #va-page .va-jg-hueco {
   position: relative;
-  display: grid;
-  grid-template-columns: 42px 54px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  min-height: 86px;
-  padding: 0 22px;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 420px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2b2b30, #0c0c0e 78%);
+  clip-path: polygon(var(--corte) 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
   counter-increment: puesto;
 }
 #va-page .va-jg-hueco + .va-jg-hueco {
-  border-top: 2px solid var(--negro);
+  margin-left: calc(8px - var(--corte));
 }
 #va-page .va-jg-hueco::before {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 2;
   font-size: 34px;
-  font-weight: 900;
-  font-stretch: 85%;
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1;
   content: counter(puesto);
 }
-#va-page .va-jg-foto img {
-  display: block;
-  width: 54px;
-  height: 54px;
-  border: 0;
-  object-fit: cover;
-  background: var(--negro);
+#va-page .va-jg-ocupado::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 38%, #000000d9 74%, #000);
+  content: '';
 }
 #va-page .va-jg-tu {
-  min-height: 118px;
-  background: var(--rojo);
-  color: #fff;
+  flex-grow: 1.35;
+  background: linear-gradient(180deg, var(--rojo), #5a0413 70%, #000);
 }
-#va-page .va-jg-tu::before {
-  font-size: 58px;
+#va-page .va-jg-tu::after {
+  background: linear-gradient(180deg, transparent 34%, #5a0413d9 72%, #1c0207);
+}
+#va-page .va-jg-foto,
+#va-page .va-jg-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#va-page .va-jg-foto img {
+  object-fit: cover;
+  background: none;
 }
 #va-page .va-jg-nombre {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-column: 3 / -1;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 16px;
+  justify-items: start;
+  gap: 2px;
+  padding: 0 calc(var(--corte) + 4px) 26px 24px;
 }
 #va-page .va-jg-nombre b {
+  max-width: 100%;
   overflow: hidden;
-  font-size: 21px;
-  font-weight: 850;
-  font-stretch: 112%;
-  letter-spacing: -0.03em;
+  font-size: 26px;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 #va-page .va-jg-tu .va-jg-nombre b {
-  font-size: 30px;
+  font-size: 34px;
 }
 #va-page .va-jg-nombre small {
-  grid-row: 2;
   color: inherit;
 }
 .va-jg-pastilla {
-  grid-row: 1 / 3;
-  grid-column: 2;
+  color: var(--acero);
   font-size: 14px;
-  font-weight: 650;
-  font-stretch: 85%;
+  font-weight: 550;
 }
 .va-jg-corona {
-  position: absolute;
-  bottom: 14px;
-  left: 98px;
   display: none;
 }
 #va-page .va-jg-libre button {
-  grid-column: 2 / 4;
-  justify-content: flex-start;
-  gap: 16px;
-  height: 54px;
-  color: var(--negro);
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  color: #fff;
   font-size: 18px;
-  font-weight: 750;
+  font-weight: 700;
 }
-#va-page .va-jg-libre button:hover:enabled {
-  color: #c00722;
+#va-page .va-jg-libre:has(button:hover:enabled) {
+  background: linear-gradient(180deg, var(--rojo), #2a0309 82%);
 }
 .va-jg-mas {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 2px dashed var(--negro);
+  width: 58px;
+  height: 58px;
+  background: #ffffff1a;
 }
 #va-page .va-jg-libre small {
-  color: #4a4a4a;
+  position: relative;
+  z-index: 1;
+  padding: 0 calc(var(--corte) + 4px) 26px 24px;
+  color: var(--acero);
+  pointer-events: none;
 }
 /* La partida: los dos equipos, cara a cara. */
 #va-page .va-jg-partida {
@@ -2003,25 +2352,23 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   margin: 26px 0 32px;
 }
 #va-page .va-jg-equipo {
-  padding: 24px 26px;
+  padding: 26px 28px;
   border: 0;
-  background: #fff;
-  color: var(--negro);
+  background: var(--carbon);
 }
 #va-page .va-jg-equipo[data-tuyo] {
-  background: var(--rojo);
-  color: #fff;
+  background: linear-gradient(135deg, var(--rojo), #5a0413 70%);
 }
 #va-page .va-jg-equipo h3 {
   font-size: 26px;
   font-weight: 900;
-  font-stretch: 120%;
+  font-stretch: 84%;
 }
 #va-page .va-jg-vs {
   align-self: center;
   padding: 0 22px;
   font: 900 30px/1 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
+  font-stretch: 74%;
 }
 
 /* ── Highlights: una cartelera ── */
@@ -2035,7 +2382,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 .va-hl-item {
   scroll-margin-top: 130px;
-  border-top: 2px solid #fff;
+  margin-bottom: 10px;
+  background: var(--carbon);
 }
 .va-hl-marco {
   display: flex;
@@ -2049,7 +2397,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   display: block;
   aspect-ratio: 16 / 9;
   max-height: 72vh;
-  margin-bottom: 40px;
   overflow: hidden;
   background: #000;
 }
@@ -2081,7 +2428,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 30px;
-  padding: 20px 0 22px;
+  padding: 20px 26px 22px;
 }
 #va-page .va-hl-titulo {
   grid-row: 1;
@@ -2091,7 +2438,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-hl-titulo button {
   color: inherit;
   font: inherit;
-  font-stretch: 112%;
+  font-stretch: 84%;
   letter-spacing: inherit;
   text-align: left;
   transition: font-stretch 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -2099,10 +2446,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-hl-titulo button:hover,
 #va-page [data-actual='si'] .va-hl-titulo button {
   color: #fff;
-  font-stretch: 125%;
+  font-stretch: 74%;
 }
 #va-page [data-actual='si'] .va-hl-titulo {
-  font-size: clamp(26px, 4vw, 58px);
+  font-size: clamp(30px, 4.2vw, 62px);
 }
 .va-hl-fila {
   grid-row: 1 / 3;
@@ -2144,7 +2491,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-hl-boton {
   min-height: 42px;
   padding: 0 16px;
-  border: 2px solid #fff;
+  border: 1px solid #ffffff5c;
+  background: #ffffff12;
   color: #fff;
   font-weight: 700;
 }
@@ -2161,23 +2509,23 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-hl-juego {
   font-size: 14px;
   font-weight: 750;
-  font-stretch: 88%;
+  font-stretch: 92%;
 }
 .va-hl-destacado {
   padding: 4px 8px;
   background: var(--rojo);
   font-size: 13px;
   font-weight: 750;
-  font-stretch: 88%;
+  font-stretch: 92%;
 }
 .va-hl-mas {
-  padding-top: 30px;
-  border-top: 2px solid #fff;
+  padding-top: 26px;
 }
 .va-hl-linea-falsa {
   display: block;
   height: 62px;
-  border-top: 2px solid var(--edge);
+  margin-bottom: 10px;
+  background: var(--carbon);
 }
 
 /* ── Recompensas: una lista de precios ── */
@@ -2197,19 +2545,20 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-rc-lista {
   margin: 0;
   padding: 0;
-  border-bottom: 2px solid #fff;
+  display: grid;
+  gap: 6px;
   list-style: none;
 }
 .va-rc-lista > li {
-  border-top: 2px solid #fff;
+  background: var(--carbon);
 }
 #va-page .va-rc-fila {
   display: grid;
   grid-template-columns: 190px minmax(0, 5fr) minmax(0, 4fr) 170px;
   align-items: center;
   gap: 28px;
-  min-height: 112px;
-  padding: 16px 0;
+  min-height: 116px;
+  padding: 16px 30px;
 }
 #va-page .va-rc-cifra {
   display: grid;
@@ -2217,10 +2566,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: #fff;
 }
 .va-rc-cifra strong {
-  font-size: 54px;
-  font-weight: 900;
-  font-stretch: 112%;
-  letter-spacing: -0.06em;
+  font-size: 66px;
+  font-weight: 820;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
   line-height: 0.85;
 }
 #va-page [data-seccion='canje'] .va-rc-cifra strong {
@@ -2229,13 +2578,13 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-rc-cifra span {
   color: var(--soft);
   font-size: 14px;
-  font-stretch: 85%;
+  font-stretch: 92%;
 }
 #va-page .va-rc-cuerpo h3 {
   font-size: 23px;
   font-weight: 800;
-  font-stretch: 114%;
-  letter-spacing: -0.03em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
 }
 .va-rc-tipo b {
   margin-right: 10px;
@@ -2278,7 +2627,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-eq-lista {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 0 48px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2288,28 +2637,27 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   align-content: space-between;
   gap: 22px;
   height: 100%;
-  padding: 22px 0 34px;
+  padding: 28px 28px 24px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
 }
 .va-eq-cuerpo {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 4px 18px;
 }
 #va-page .va-eq-logo {
   grid-row: 1 / 3;
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   margin: 0;
   border: 0;
   object-fit: cover;
-  background: #fff;
-  color: var(--negro);
+  background: #000;
+  color: #fff;
   font-size: 26px;
   font-weight: 900;
-  font-stretch: 115%;
+  font-stretch: 84%;
 }
 #va-page .va-eq-cuerpo h3 {
   display: flex;
@@ -2318,17 +2666,17 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   gap: 6px 10px;
   font-size: 24px;
   font-weight: 850;
-  font-stretch: 116%;
-  letter-spacing: -0.035em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
   line-height: 1.05;
 }
 #va-page .va-eq-tag {
   padding: 3px 7px;
-  border: 2px solid currentColor;
-  background: none;
+  border: 0;
+  background: #000;
   color: #fff;
   font: 750 12px/1 Archivo, Arial, sans-serif;
-  font-stretch: 85%;
+  font-stretch: 92%;
   letter-spacing: 0;
   transform: none;
 }
@@ -2362,7 +2710,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   align-items: end;
   gap: 24px 34px;
   padding: 230px var(--lado) 34px;
-  background: linear-gradient(#0000 180px, #0a0a0a 0), var(--portada) center 38% / 100% 300px no-repeat #0a0a0a;
+  background: linear-gradient(#0000 180px, #000 0), var(--portada) center 38% / 100% 300px no-repeat #000;
 }
 #va-page .va-pf-foto {
   border: 6px solid var(--negro);
@@ -2385,8 +2733,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-page .va-pf-datos h1 {
   font: 900 clamp(42px, 6.7cqi, 124px) / 0.86 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.06em;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
   overflow-wrap: anywhere;
 }
 #va-page .va-pf-linea {
@@ -2415,7 +2763,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex-wrap: wrap;
   gap: 2px;
   padding-top: 22px;
-  border-top: 2px solid #fff;
+  border-top: 1px solid var(--edge);
 }
 #va-page :is(.va-pf-redes, .va-pf-relacion) {
   display: contents;
@@ -2460,7 +2808,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page nav:not(.va-gu-indice) {
   display: flex;
   height: auto;
-  gap: 0;
+  gap: 2px;
   margin: 0 0 40px;
   overflow-x: auto;
   border: 0;
@@ -2472,20 +2820,16 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page nav:not(.va-gu-indice) > a {
   flex: none;
   min-height: 46px;
-  margin-left: -2px;
   padding: 0 18px;
-  border: 2px solid #4a4a4a;
+  border: 0;
+  background: var(--alta);
   color: #fff;
   font: 650 15px/1 Archivo, Arial, sans-serif;
   letter-spacing: 0;
   text-transform: none;
 }
-#va-page nav:not(.va-gu-indice) > a:first-child {
-  margin-left: 0;
-}
 #va-page nav:not(.va-gu-indice) > a:hover {
-  position: relative;
-  border-color: #fff;
+  background: #303035;
 }
 #va-page nav:not(.va-gu-indice) > a[aria-current] {
   position: relative;
@@ -2498,10 +2842,34 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page nav:not(.va-gu-indice) > a > svg {
   display: none;
 }
+@media (max-width: 1280px) {
+  .va-jg-sala {
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 26px;
+  }
+  .va-jg-huecos {
+    --corte: 30px;
+  }
+  #va-page .va-jg-nombre {
+    padding-left: 16px;
+  }
+  #va-page .va-jg-tu .va-jg-nombre b {
+    font-size: 25px;
+  }
+  #va-page .va-jg-libre small {
+    padding-left: 14px;
+  }
+}
 @media (max-width: 1023px) {
   .va-jg-sala {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    gap: 28px;
+  }
+  .va-jg-plan {
+    align-self: auto;
+  }
+  .va-jg-huecos {
+    min-height: 380px;
   }
   #va-page .va-rc-fila {
     grid-template-columns: 130px minmax(0, 1fr) auto;
@@ -2512,16 +2880,43 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   }
 }
 @media (max-width: 640px) {
-  #va-page .va-jg-hueco {
-    grid-template-columns: 26px 48px minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 0 14px;
+  /* La alineación, en filas. */
+  .va-jg-huecos {
+    display: grid;
+    gap: 6px;
+    min-height: 0;
   }
-  #va-page .va-jg-tu::before {
-    font-size: 40px;
+  #va-page .va-jg-hueco,
+  #va-page .va-jg-hueco + .va-jg-hueco {
+    max-width: none;
+    min-height: 76px;
+    margin: 0;
+    clip-path: none;
+  }
+  #va-page .va-jg-tu {
+    min-height: 190px;
+  }
+  #va-page .va-jg-hueco::before {
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+  }
+  #va-page .va-jg-nombre {
+    padding: 0 60px 16px 18px;
+  }
+  #va-page .va-jg-libre button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding-left: 14px;
+  }
+  .va-jg-mas {
+    width: 48px;
+    height: 48px;
   }
   #va-page .va-jg-libre small {
-    max-width: 9ch;
+    align-self: flex-end;
+    margin-block: auto;
+    padding: 0 54px 0 0;
   }
   #va-page .va-jg-vs {
     padding: 0 8px;
@@ -2530,7 +2925,17 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   #va-page .va-jg-equipo {
     padding: 16px 14px;
   }
+  #va-page:has(.va-hl) {
+    padding-top: 92px;
+  }
+  #va-page:has(.va-hl) .va-title {
+    margin-bottom: 22px;
+  }
+  #va-page .va-hl-filtros {
+    margin-bottom: 14px;
+  }
   .va-hl-info {
+    padding: 16px 18px;
     grid-template-columns: minmax(0, 1fr);
   }
   .va-hl-fila {
@@ -2568,7 +2973,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding-top: 110px;
-    background: linear-gradient(#0000 150px, #0a0a0a 0), var(--portada) center 38% / auto 200px no-repeat #0a0a0a;
+    background: linear-gradient(#0000 150px, #000 0), var(--portada) center 38% / auto 200px no-repeat #000;
   }
   #va-page .va-pf-foto {
     justify-self: start;
@@ -2583,9 +2988,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-doc .va-doc-cabecera > div {
   width: auto;
   margin: 0;
-}
-.va-doc footer#va-pie.wrap {
-  width: min(1320px, 100% - 64px);
 }
 .va-doc-cabecera {
   position: sticky;
@@ -2611,8 +3013,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 .va-doc main h1 {
   font: 900 clamp(38px, 5.6vw, 78px) / 0.94 Archivo, Arial, sans-serif;
-  font-stretch: 125%;
-  letter-spacing: -0.05em;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
 }
 .va-doc main:not(:has(.va-doc-hero, .va-doc-bloque)) > :not(h1) {
   max-width: 78ch;
@@ -2621,23 +3023,22 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   min-height: 440px;
   padding: 0;
   border: 0;
-  background: linear-gradient(90deg, #0a0a0a 22%, #0a0a0a00 80%), var(--arte, none) right center / cover #0a0a0a;
+  background: linear-gradient(90deg, #000 22%, #0000 80%), var(--arte, none) right center / cover #000;
 }
 .va-doc-hero .va-doc-ceja {
   color: #fff;
   font-size: 16px;
 }
 .va-doc main .va-doc-tarjetas {
-  gap: 0 40px;
-  margin-top: 56px;
+  gap: 12px;
+  margin-top: 40px;
 }
 .va-doc-tarjetas > li,
 .va-doc-niveles > ul > li,
 .va-doc-bloque {
-  padding: 24px 0 40px;
+  padding: 28px 30px 34px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
 }
 .va-doc-tarjetas svg {
   display: none;
@@ -2652,7 +3053,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-size: clamp(25px, 2.8vw, 38px);
 }
 .va-doc-aviso {
-  border-top-color: var(--rojo);
+  background: linear-gradient(90deg, var(--grana), var(--carbon) 70%);
 }
 .va-doc-pasos li::before {
   width: auto;
@@ -2670,8 +3071,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   text-decoration-color: var(--rojo);
 }
 @media (max-width: 1023px) {
-  .va-doc main,
-  .va-doc footer#va-pie.wrap {
+  .va-doc main {
     width: calc(100% - 40px);
   }
 }
@@ -2703,7 +3103,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   gap: 16px;
   margin-bottom: 20px;
   padding: 0 0 14px;
-  border-bottom: 2px solid #fff;
+  border-bottom: 1px solid #3b3b41;
 }
 #va-page .va-pf-cabeza p {
   margin-top: 5px;
@@ -2712,15 +3112,15 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   display: none;
 }
 #va-page .va-pf-cabeza :is(h2, h3) {
-  font: 850 23px/1.05 Archivo, Arial, sans-serif;
-  font-stretch: 116%;
-  letter-spacing: -0.035em;
+  font: 800 28px/1.05 Archivo, Arial, sans-serif;
+  font-stretch: 76%;
+  letter-spacing: -0.012em;
 }
 #va-page .va-pf-emblema {
-  background: #fff;
+  background: var(--carbon);
 }
 #va-page .va-pf-emblema :is(b, span) {
-  color: var(--negro);
+  color: #fff;
 }
 #va-page .va-jg :is(.va-jg-nombre, .va-jg-nombre b, .va-jg-nombre small, .va-jg-linea) {
   justify-content: start;
@@ -2757,19 +3157,22 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 28px;
-  padding: 20px 0 26px;
-  border-top: 1px solid var(--edge);
+  padding: 22px 28px 26px;
+  background: var(--carbon);
 }
-.va-nv-lista > li:has(.va-nv-dia:not([aria-hidden])) > .va-nv-item {
-  border-top: 2px solid #fff;
+.va-nv-lista > li + li {
+  margin-top: 2px;
+}
+.va-nv-lista > li + li:has(.va-nv-dia:not([aria-hidden])) {
+  margin-top: 18px;
 }
 .va-nv-dia b {
   display: block;
   color: #fff;
   font-size: 54px;
   font-weight: 900;
-  font-stretch: 112%;
-  letter-spacing: -0.06em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
   line-height: 0.86;
 }
 .va-nv-dia small {
@@ -2784,8 +3187,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   grid-row: 1;
   font-size: 22px;
   font-weight: 800;
-  font-stretch: 114%;
-  letter-spacing: -0.03em;
+  font-stretch: 84%;
+  letter-spacing: -0.012em;
 }
 #va-page .va-nv-cuerpo h3 a {
   font: inherit;
@@ -2799,7 +3202,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: var(--soft);
   font-size: 14px;
   font-weight: 600;
-  font-stretch: 85%;
+  font-stretch: 92%;
 }
 .va-nv-chip svg {
   display: none;
@@ -2813,37 +3216,35 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 .va-pl-lista {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   margin: 40px 0 26px;
 }
 .va-pl-plan {
   display: flex;
   flex-direction: column;
   padding: 32px 30px 30px;
-  background: #fff;
-  color: var(--negro);
+  background: var(--carbon);
 }
 #va-page .va-pl-plan :is(p, small) {
   color: inherit;
 }
 .va-pl-plan[data-id='pro'] {
-  background: var(--rojo);
-  color: #fff;
+  background: linear-gradient(180deg, var(--rojo), #8f0a20 52%, #2a0309);
 }
 .va-pl-plan[data-id='creator'] {
-  background: var(--carbon);
-  color: #fff;
+  background: linear-gradient(180deg, #34353b, var(--carbon) 60%);
 }
 #va-page .va-pl-plan h2 {
-  font-size: 29px;
+  font-size: 40px;
 }
 #va-page .va-pl-precio {
   margin-top: 30px;
 }
 .va-pl-precio b {
-  font-size: 58px;
-  font-weight: 900;
-  font-stretch: 100%;
-  letter-spacing: -0.06em;
+  font-size: 72px;
+  font-weight: 820;
+  font-stretch: 74%;
+  letter-spacing: -0.012em;
   line-height: 0.9;
 }
 #va-page .va-pl-anual {
@@ -2858,7 +3259,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex: 1;
   margin: 26px 0 30px;
   padding: 22px 0 0;
-  border-top: 2px solid currentColor;
+  border-top: 1px solid #ffffff40;
   list-style: none;
 }
 .va-pl-plan li {
@@ -2871,26 +3272,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: inherit;
 }
 #va-page .va-pl-plan .va-btn {
-  border-color: var(--negro);
-  background: var(--negro);
+  border-color: #ffffff5c;
+  background: #00000059;
   color: #fff;
 }
 #va-page .va-pl-plan .va-btn:hover {
   border-color: #fff;
   background: #fff;
   color: var(--negro);
-}
-#va-page .va-pl-plan[data-id='gratis'] .va-btn:hover {
-  border-color: var(--rojo);
-  background: var(--rojo);
-  color: #fff;
-}
-#va-page .va-pl-plan[data-id='pro'] .va-btn:not(.va-accent) {
-  border-color: #fff;
-  background: none;
-}
-#va-page .va-pl-plan[data-id='creator'] .va-btn {
-  border-color: #fff;
 }
 #va-page .va-pl-nota {
   padding: 0;
@@ -2914,9 +3303,10 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   margin-top: 28px;
 }
 #va-page .va-gu-pasos li {
-  padding: 18px 0;
+  margin-bottom: 6px;
+  padding: 20px 26px;
   border: 0;
-  border-top: 2px solid #fff;
+  background: var(--carbon);
 }
 #va-page .va-gu-pasos li > b {
   width: auto;
@@ -2926,14 +3316,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: #fff;
   font-size: 34px;
   font-weight: 900;
-  font-stretch: 90%;
+  font-stretch: 92%;
 }
 #va-page .va-gu :is(.va-gu-clips, .va-gu-zonas) {
-  gap: 48px 64px;
+  gap: 12px;
 }
 #va-page .va-gu :is(.va-gu-clips, .va-gu-zonas) > section {
-  padding: 22px 0 0;
-  border-top: 2px solid #fff;
+  padding: 26px 28px;
+  background: var(--carbon);
 }
 #va-page .va-gu-zonas h3 svg,
 #va-page .va-gu-clips h3 svg {
@@ -2941,7 +3331,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-page :is(.va-gu-clips, .va-gu-zonas) h3 {
   font-size: 23px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
 }
 #va-page .va-gu-zonas li > :is(a, button) {
   padding-inline: 0;
@@ -2954,14 +3344,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   background: none;
 }
 #va-page .va-chip {
-  border: 2px solid currentColor;
-  background: none;
+  border: 0;
+  background: var(--alta);
   color: #fff;
 }
 /* Logros: filtros como las demás pestañas, avisos con su línea y las metas cercanas sin caja. */
 #va-page .va-lg-filtros button {
-  border: 2px solid #4a4a4a;
-  background: none;
+  border: 0;
+  background: var(--alta);
   color: #fff;
 }
 #va-page .va-lg-filtros button[aria-pressed='true'] {
@@ -2973,19 +3363,17 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: inherit;
 }
 #va-page .va-lg-aviso {
-  padding: 16px 0;
+  padding: 18px 22px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
 }
 #va-page .va-lg-cerca button {
-  padding: 16px 0;
+  padding: 18px 20px;
   border: 0;
-  border-top: 2px solid #4a4a4a;
-  background: none;
+  background: var(--carbon);
 }
 #va-page .va-lg-cerca button:hover {
-  border-color: #fff;
+  background: var(--alta);
 }
 #va-page .va-lg-detalle {
   background: var(--negro);
@@ -3026,7 +3414,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 @media (max-width: 1023px) {
   .va-doc-hero {
     align-content: end;
-    background: linear-gradient(0deg, #0a0a0a 46%, #0a0a0a00 88%), var(--arte, none) center 0 / auto 62% no-repeat #0a0a0a;
+    background: linear-gradient(0deg, #000 46%, #0000 88%), var(--arte, none) center 0 / auto 62% no-repeat #000;
   }
 }
 /* La carrera y las tablas se reparten según el sitio que tienen. */
@@ -3056,11 +3444,11 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-page .va-hi-lista > li {
   border: 0;
-  border-top: 2px solid #4a4a4a;
-  background-color: var(--negro);
+  border-left: 4px solid #4b4b52;
+  background-color: var(--carbon);
 }
 #va-page .va-hi-lista > li[data-resultado='gana'] {
-  border-top-color: #fff;
+  border-left-color: #fff;
 }
 #va-page .va-hi-lista > li[data-resultado='pierde'] {
   --tinte: #5c5c5c;
@@ -3089,14 +3477,13 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 
 /* ── Mis equipos y avisos vacíos: sin caja y a la izquierda ── */
 #va-page .va-me-equipo {
-  padding: 26px 0 40px;
+  padding: 30px;
   border: 0;
-  border-top: 2px solid #fff;
-  background: none;
+  background: var(--carbon);
 }
 #va-page .va-me-equipo :is(.va-me-invitar, .va-me-lista li) {
   border: 0;
-  background: var(--carbon);
+  background: #000;
 }
 #va-page .va-empty {
   width: auto;

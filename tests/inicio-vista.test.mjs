@@ -97,7 +97,7 @@ const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim
 
 test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejemplo', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.equal(await texto(vista.locator('h1')), 'Hecho en Venezuela.');
+  assert.equal(await texto(vista.locator('h1')), 'Hecho en Venezuela');
   assert.equal(await page.title(), 'VANTS · Compite en CS2 y VALORANT');
   assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
@@ -226,6 +226,7 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   const copas = bloque(vista, 'torneos');
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
+  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos', 'sin torneos, lo que se puede hacer');
   assert.doesNotMatch(await texto(copas), /prop[oó]n|organiza/i);
   assert.equal(await bloque(vista, 'cifras').locator('[data-cifra="torneos"]').count(), 0, 'un cero no se anuncia');
 

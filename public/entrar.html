@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000">
 <meta name="robots" content="noindex">
 <title>Entrar · VANTS</title>
 <link rel="icon" href="/ui/vants-emblema-v.png">
@@ -11,18 +11,17 @@
 <style>
 :root { --rojo: #e5092b; --gris: #a6a6a6; --linea: #4a4a4a; }
 body { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); }
-.lado { position: relative; overflow: hidden; background: var(--rojo); }
-.lado svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #0a0a0a; }
-.lado .va-ci-hueco { fill: var(--rojo); }
-.lado .va-ci-izquierda { fill: #fff; }
+.lado { position: relative; overflow: hidden; }
+.lado img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 84% 50%; }
+.lado::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0000 55%, #000), linear-gradient(180deg, #0000 60%, #000); }
 .tarjeta { align-self: center; width: 100%; max-width: 500px; margin: 0 auto; padding: 48px 32px; }
-.marca { justify-content: flex-start; margin-bottom: 44px; font-size: 23px; font-weight: 900; font-stretch: 125%; letter-spacing: -.05em; }
+.marca { justify-content: flex-start; margin-bottom: 44px; font-size: 23px; font-weight: 850; font-stretch: 84%; }
 .marca img { width: 36px; height: 36px; }
-h1 { font: 900 clamp(38px, 4.4vw, 60px)/.92 Archivo, Arial, sans-serif; font-stretch: 125%; letter-spacing: -.05em; }
+h1 { font: 820 clamp(52px, 6vw, 88px)/.86 Archivo, Arial, sans-serif; font-stretch: 74%; letter-spacing: -.015em; }
 .sub { margin: 18px 0 30px; color: var(--gris); font-size: 16px; }
 .proveedores { display: grid; gap: 8px; }
-.proveedor { height: 56px; border: 2px solid var(--linea); font-weight: 700; transition: background-color .16s, color .16s, border-color .16s; }
-.proveedor:hover { border-color: #fff; background: #fff; color: #0a0a0a; }
+.proveedor { height: 56px; background: #1b1b1e; font-weight: 700; transition: background-color .16s, color .16s; }
+.proveedor:hover { background: #fff; color: #000; }
 .proveedor[href*="steam"] { order: -1; }
 .proveedor svg { width: 20px; height: 20px; flex: none; }
 .separador { display: flex; align-items: center; gap: 14px; margin: 26px 0 18px; color: var(--gris); font-size: 14px; }
@@ -30,28 +29,28 @@ h1 { font: 900 clamp(38px, 4.4vw, 60px)/.92 Archivo, Arial, sans-serif; font-str
 form { display: grid; gap: 10px; }
 form[hidden] { display: none; }
 label { font-size: 14px; color: var(--gris); }
-input { height: 56px; border: 2px solid var(--linea); padding: 0 16px; outline: none; }
+input { height: 56px; border: 1px solid var(--linea); background: #000; padding: 0 16px; outline: none; }
 input:focus { border-color: #fff; }
 input[name="code"] { font-size: 26px; font-weight: 850; letter-spacing: .4em; text-align: center; }
 .principal { height: 56px; background: var(--rojo); color: #fff; font-weight: 750; }
-.principal:hover { background: #fff; color: #0a0a0a; }
+.principal:hover { background: #fff; color: #000; }
 .principal[disabled] { cursor: progress; }
 .enlace { justify-self: start; color: var(--gris); font-size: 14px; text-decoration: underline; }
 .enlace:hover { color: #fff; }
 .info { font-size: 15px; }
-.aviso { margin: 0 0 20px; padding: 14px 16px; background: #fff; color: #0a0a0a; font-size: 15px; font-weight: 600; }
+.aviso { margin: 0 0 20px; padding: 14px 16px; background: #fff; color: #000; font-size: 15px; font-weight: 600; }
 .aviso:empty { display: none; }
 .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 34px; font-size: 14px; color: var(--gris); }
 .pie a:hover { color: #fff; }
 @media (max-width: 960px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 150px 1fr; }
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 210px 1fr; }
   .tarjeta { align-self: start; padding: 34px 20px; }
   .marca { margin-bottom: 26px; }
 }
 </style>
 </head>
 <body>
-<div class="lado" aria-hidden="true"></div>
+<div class="lado"><img src="/ui/venue.webp" alt=""></div>
 <main class="tarjeta">
   <a class="marca" href="/"><img src="/ui/vants-emblema-v.png" alt=""><span>VANTS</span></a>
   <h1>Entra en VANTS</h1>
@@ -96,12 +95,6 @@ input[name="code"] { font-size: 26px; font-weight: 850; letter-spacing: .4em; te
   </div>
 </main>
 
-<script type="module">
-import { animar, campo } from '/arena/cinetica.js';
-const lado = document.querySelector('.lado');
-lado.innerHTML = campo({ ancho: 860, alto: 900, paso: 13, v: { x: 60, y: 60, alto: 700 }, apertura: [-200, 900] });
-animar(lado);
-</script>
 <script src="/vants-sesion.js"></script>
 <script>
 (function () {

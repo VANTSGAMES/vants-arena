@@ -4,7 +4,6 @@
 // `acuerdo: false` es que no hay ninguno: la página lo dice y no lo da por hecho. Si algún día lo hay, se cambia aquí con la
 // prueba escrita delante. Los datos de cada una salen de su web pública y llevan la fecha en que se miraron.
 import { cerrar, dialogo, esc, icono } from './base.js';
-import { campo, animar } from './cinetica.js';
 
 const PLATAFORMAS = [
   {
@@ -65,8 +64,7 @@ function avisar(p, url) {
 
 export function plataformas(page) {
   page.innerHTML = `<div class="va-ps">
-    <section class="va-portadilla">${campo({ ancho: 1440, alto: 360, paso: 12, v: { x: 940, y: -40, alto: 440 }, apertura: [500, 1440] })}
-      <div class="va-ancho"><h1>Compite también fuera de VANTS</h1>
+    <section class="va-portadilla"><div class="va-ancho"><h1>Compite también fuera de VANTS</h1>
         <p>Otras plataformas donde puedes jugar. Son independientes: aquí las descubres y tú decides si entras.</p></div></section>
     <div class="va-ancho">
       ${PLATAFORMAS.map(ficha).join('')}
@@ -77,7 +75,6 @@ export function plataformas(page) {
       <section class="va-ps-cierre"><div><h2>¿Llevas una plataforma o una liga?</h2><p>Cuéntanos qué haces y vemos cómo sumar jugadores en los dos lados.</p></div>
         <a class="va-btn va-accent" href="/marcas#contacto">Escribir a VANTS</a></section>
     </div></div>`;
-  animar(page.querySelector('.va-portadilla'));
   page.querySelector('.va-ps').addEventListener('click', (e) => {
     const b = e.target.closest('[data-salida]');
     if (!b) return;

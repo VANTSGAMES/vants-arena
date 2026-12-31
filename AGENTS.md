@@ -226,9 +226,9 @@ Pendiente:
 - Siguientes proyectos:
   - **Identidad propia** (decisión del propietario, 31/12/2026; sustituye a la «opción B», que pedía parecerse a otra
     plataforma): VANTS se reconoce por sí mismo, se hace desde Venezuela y mira al mundo. El sistema de diseño está en
-    `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: rojo, negro y blanco,
-    la letra Archivo de estrecha a ancha, el campo de líneas del que sale la V (`cinetica.js`), títulos grandes a la izquierda y
-    listas con su línea en vez de tarjetas. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
+    `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: la noche de
+    Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
+    piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
     La cáscara es `public/arena/cabecera.js`: arriba, cuatro zonas (Compite, Comunidad, Gana, Ecosistema) y debajo las páginas de
     la que está abierta; en el móvil, la barra de abajo con Jugar en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
