@@ -228,6 +228,10 @@ Pendiente:
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
     propias son `/donde-jugar`, `/ranking`, `/torneos`, `/ecosistema`… (`src/antiguas.js`).
+    Lo avanzado de la portada: `estadio.js` mueve la imagen con WebGL propio (sin tarjeta gráfica, con «reducir movimiento», bajo
+    consumo o ahorro de datos queda la imagen) y `cuadro.js` arma y juega de prueba un cuadro, sin guardar nada, y pasa lo elegido al
+    diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
+    `buscador.js`.
     Ecosistema (`ecosistema.js`): VANTS PC, Clipper, Difusión, Highlights, Discord y las cuentas que se conectan; solo lo que ya
     funciona. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
     (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende

@@ -22,6 +22,12 @@ const SECCIONES = [
   ['Guía: qué puedes hacer en VANTS', 'guia', 'mapa'],
   ['Soporte', 'soporte', 'ayuda'],
 ];
+// Lo que se puede hacer desde cualquier sitio, sin buscar la página.
+const ACCIONES = [
+  ['Crear un torneo', '#torneos?crear', 'medalla'],
+  ['Crear un equipo', '#equipos?crear', 'seguridad'],
+  ['Descargar VANTS PC', '/descargas', 'clips'],
+];
 const EMBLEMA = '/ui/vants-emblema-v.png';
 const POR_GRUPO = 5;
 const PAUSA_MS = 250;
@@ -60,15 +66,17 @@ export function abrirBuscador() {
   function pintar() {
     const q = llano(campo.value.trim());
     const secciones = SECCIONES.map(([texto, ruta, icon]) => ({ texto, href: '#' + ruta, icon }));
+    const acciones = ACCIONES.map(([texto, href, icon]) => ({ texto, href, icon }));
     const conocidos = new Set(jugadores.map((j) => j.pid));
     const grupos = q
       ? [
           ['Jugadores', [...jugadores, ...deTexto(indice?.jugadores ?? [], q).filter((j) => !conocidos.has(j.pid))].slice(0, 8)],
           ['Equipos', deTexto(indice?.equipos ?? [], q)],
           ['Torneos', deTexto(indice?.torneos ?? [], q)],
+          ['Acciones', deTexto(acciones, q)],
           ['Secciones', deTexto(secciones, q)],
         ].filter(([, lista]) => lista.length)
-      : [['Secciones', secciones.slice(0, 9)]];
+      : [['Acciones', acciones], ['Secciones', secciones.slice(0, 9)]];
     const total = grupos.reduce((n, [, lista]) => n + lista.length, 0);
     elegido = Math.min(elegido, Math.max(0, total - 1));
     let n = 0;

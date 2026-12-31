@@ -1,4 +1,5 @@
-// La portada de VANTS: el estadio sobre el valle de Caracas; lo que se hace aquí (torneos, los que creas tú y tu equipo); torneos,
+// La portada de VANTS: el estadio sobre el valle de Caracas (estadio.js lo mueve); lo que se hace aquí (torneos, los que creas tú y
+// tu equipo); el cuadro que se arma y se prueba (cuadro.js); torneos,
 // rankings, jugadas y directos; y, al final, el ecosistema y lo que queda fuera: la partida suelta, en Overskill (plataformas.js),
 // y la puerta para otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
@@ -8,6 +9,8 @@ import { esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { alSalir, salida } from './plataformas.js';
 import { tarjeta } from './torneos.js';
+import { estadio } from './estadio.js';
+import { montarCuadro, seccionCuadro } from './cuadro.js';
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -84,6 +87,7 @@ function plantilla(usuario) {
   return `<section class="va-in va-lleno" aria-label="Inicio">
     ${heroe(usuario)}
     ${competir()}
+    ${seccionCuadro()}
     <div class="va-ancho va-in-cuerpo">
       ${bloque('torneos', cabecera('Torneos', '', ver('#torneos', 'Ver torneos')), cargando(1, 260))}
       <div class="va-in-dos va-in-rankings">
@@ -231,6 +235,8 @@ async function leer(url, signal) {
 
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
+  estadio(page.querySelector('.va-in-heroe'), signal);
+  montarCuadro(page, usuario, signal);
   // undefined: cargando · null: falló · objeto: datos
   const estado = { inicio: undefined, torneos: undefined, ranking: undefined };
   const pintar = (bloque) => {

@@ -20,6 +20,7 @@ import { barraMovil } from './movil.js';
 import { montarCabecera } from './cabecera.js';
 import { ecosistema } from './ecosistema.js';
 import { plataformas } from './plataformas.js';
+import { quieto } from './estadio.js';
 
 // Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
@@ -110,7 +111,15 @@ export function iniciar(datos) {
     const titulo = page.querySelector('h1');
     document.title = 'VANTS · ' + (titulo.dataset.titulo ?? titulo.textContent);
   }
-  window.addEventListener('hashchange', rutaActual);
+  // De una sección a otra, la pantalla se corta con la inclinación de la V (identidad.css). El trabajo es el mismo, con o sin corte.
+  window.addEventListener('hashchange', () => {
+    const misma = page.dataset.route === location.hash.slice(1).split('?')[0];
+    if (misma || quieto() || document.hidden || !document.startViewTransition || document.querySelector('dialog[open]')) return rutaActual();
+    const corte = document.startViewTransition(rutaActual);
+    // Otra sección pedida a mitad de camino lo interrumpe: no es un error.
+    corte.ready.catch(() => {});
+    corte.finished.catch(() => {});
+  });
   window.addEventListener('pageshow', (e) => {
     if (e.persisted && usuario.conSesion) location.reload();
   });

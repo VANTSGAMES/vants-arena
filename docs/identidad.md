@@ -33,7 +33,7 @@ No la recuperes.
 ## El corte de la V
 
 El emblema tiene un lado inclinado. Con ese corte se separan los tres carteles de la portada (`--corte`). Se usa
-solo ahí: si está en todas partes, deja de decir algo.
+solo ahí y al pasar de una sección a otra: si está en todas partes, deja de decir algo.
 
 ## Color: tres reglas
 
@@ -70,7 +70,10 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 
 ## Movimiento
 
-- Al entrar en la portada se encienden las luces del estadio, una vez. Es lo único que se mueve solo.
+- El propietario pidió una web más avanzada (31/12/2026). El estadio de la portada está vivo (`estadio.js`, WebGL propio): nubes, luces
+  de la ciudad y focos que apuntan adonde mira el puntero. Es lo único que se mueve solo; sin tarjeta gráfica queda la imagen.
+- De una sección a otra cruza una banda roja con la inclinación de la V (0,46 s).
+- «Arma tu torneo» (`cuadro.js`): el cuadro se juega de prueba con jugadores numerados, nunca con nombres reales; el camino del campeón va en rojo.
 - El cartel que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
 - Con «reducir movimiento» o ahorro de datos, todo se queda quieto y se ve igual.
 

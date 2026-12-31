@@ -47,7 +47,7 @@ function tarjeta(c, yo) {
   </article>`;
 }
 
-export function montarCopas(page, usuario, signal, alCrear) {
+export function montarCopas(page, usuario, signal, alCrear, elegido = new URLSearchParams()) {
   const lista = page.querySelector('[data-copas]');
   const dialogo = page.querySelector('.va-copa-dialogo');
   const aviso = page.querySelector('[data-aviso-copas]');
@@ -112,14 +112,17 @@ export function montarCopas(page, usuario, signal, alCrear) {
     try { await actualizar(); } catch { aviso.textContent = 'No se pudo consultar tu plan. Inténtalo de nuevo.'; return; }
     const { limite, usados } = datos;
     const lleno = usados >= limite.maximo;
+    const pedidas = Number(elegido.get('plazas'));
+    const plazas = [2,4,8,16,32].includes(pedidas) ? Math.min(pedidas, limite.plazas) : 4;
     dialogo.innerHTML = `<form>
       <small>COMUNIDAD · 1v1</small>
       <h2 id="titulo-copa">Crear torneo</h2>
       <p>Eliminación directa. Al completar las plazas, podrás iniciar el cuadro desde Mis torneos.</p>
-      <label>Nombre del torneo<input required minlength="3" maxlength="60" name="nombre" placeholder="Copa del viernes"></label>
-      <label>Juego<select name="juego"><option value="cs2">CS2</option><option value="valorant" ${juego === 'valorant' ? 'selected' : ''}>VALORANT</option></select></label>
-      <label>Jugadores<select name="plazas">${[2,4,8,16,32].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''} ${n > limite.plazas ? 'disabled' : ''}>${n}${n > limite.plazas ? ' · PRO' : ''}</option>`).join('')}</select></label>
+      <label>Nombre del torneo<input required minlength="3" maxlength="60" name="nombre" placeholder="Copa del viernes" value="${esc((elegido.get('nombre') ?? '').slice(0, 60))}"></label>
+      <label>Juego<select name="juego"><option value="cs2">CS2</option><option value="valorant" ${(elegido.get('juego') ?? juego) === 'valorant' ? 'selected' : ''}>VALORANT</option></select></label>
+      <label>Jugadores<select name="plazas">${[2,4,8,16,32].map(n => `<option value="${n}" ${n === plazas ? 'selected' : ''} ${n > limite.plazas ? 'disabled' : ''}>${n}${n > limite.plazas ? ' · PRO' : ''}</option>`).join('')}</select></label>
       <p>Has creado ${usados} de ${limite.maximo} este mes. Máximo de ${limite.plazas} jugadores por torneo. Cancelar no devuelve el cupo.</p>
+      ${pedidas > limite.plazas ? `<b>Para ${pedidas} jugadores hace falta PRO. Con tu plan, hasta ${limite.plazas}.</b>` : ''}
       ${lleno ? '<b>Alcanzaste el límite mensual.</b>' : ''}
       ${limite.maximo === 1 ? '<a href="#planes">Con PRO puedes crear 8 al mes de hasta 32 jugadores</a>' : ''}
       <div role="alert"></div>

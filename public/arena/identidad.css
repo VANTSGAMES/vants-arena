@@ -3243,3 +3243,362 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-pf-portada h1 {
   padding-bottom: 0.14em;
 }
+
+/* ── El estadio vivo (estadio.js): encima de la imagen, con el mismo encuadre ── */
+.va-in-vivo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: va-aparece 0.9s ease-out both;
+}
+@keyframes va-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Arma tu torneo (cuadro.js): el cuadro entero, con la copa en el centro ── */
+#va-page .va-in-arma {
+  padding: 96px 0 8px;
+}
+.va-cu-mandos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 28px;
+}
+.va-cu-mandos fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.va-cu-mandos :is(legend, .va-cu-nombre > span) {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+.va-cu-mandos fieldset > div {
+  display: flex;
+  gap: 2px;
+}
+.va-cu-mandos fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+.va-cu-mandos fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.va-cu-mandos fieldset span {
+  display: grid;
+  min-width: 56px;
+  height: 52px;
+  place-items: center;
+  padding: 0 16px;
+  background: var(--alta);
+  color: var(--acero);
+  font-size: 17px;
+  font-weight: 700;
+}
+.va-cu-mandos fieldset label:hover span {
+  background: var(--edge);
+  color: #fff;
+}
+.va-cu-mandos fieldset input:checked + span {
+  background: #fff;
+  color: #000;
+}
+.va-cu-mandos fieldset input:focus-visible + span {
+  outline: 3px solid var(--vivo);
+  outline-offset: 2px;
+}
+.va-cu-nombre {
+  flex: 1 1 200px;
+}
+#va-page .va-cu-nombre input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--alta);
+  color: #fff;
+  font: 500 17px/1 Archivo, sans-serif;
+}
+.va-cu-botones {
+  display: flex;
+  gap: 10px;
+}
+.va .va-cu-botones .va-btn {
+  min-height: 52px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+.va-cu-botones [data-jugar] {
+  min-width: 158px;
+}
+.va-cu-mesa {
+  position: relative;
+  height: max(470px, calc(var(--filas) * 33px));
+  margin-top: 30px;
+  background: linear-gradient(90deg, var(--carbon), #000 42% 58%, var(--carbon));
+}
+.va-cu-mesa > img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 380px;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% 50%;
+  opacity: 0.55;
+  transform: translateX(-50%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  transition: opacity 0.6s;
+}
+.va-cu-mesa[data-campeon] > img {
+  opacity: 1;
+}
+.va-cu-mesa svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.va-cu-mesa .va-cu-alto {
+  display: none;
+}
+.va-cu-mesa polyline {
+  fill: none;
+  stroke: #45454c;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+}
+.va-cu-mesa[data-visto] polyline {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+.va-cu-mesa polyline[data-gana] {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.va-cu-mesa polyline[data-oro] {
+  stroke: var(--vivo);
+  stroke-width: 3.5;
+}
+#va-page .va-cu-mesa button {
+  position: absolute;
+  display: block;
+  top: calc(var(--a) * 100%);
+  left: calc(var(--l) * 100%);
+  width: 92px;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  background: #26262b;
+  color: var(--acero);
+  font: 600 14px/28px Archivo, sans-serif;
+  font-stretch: 84%;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+#va-page .va-cu-mesa:is([data-n='2'], [data-n='4'], [data-n='8']) button {
+  width: 132px;
+  height: 42px;
+  padding: 0 14px;
+  font-size: 17px;
+  line-height: 42px;
+}
+#va-page .va-cu-mesa[data-visto] button {
+  opacity: 1;
+  transition:
+    opacity 0.35s calc(var(--r) * 0.09s),
+    background-color 0.18s,
+    color 0.18s;
+}
+#va-page .va-cu-mesa button:disabled {
+  cursor: default;
+}
+#va-page .va-cu-mesa button:empty {
+  background: #17171a;
+}
+#va-page .va-cu-mesa button:not(:disabled):hover {
+  background: #fff;
+  color: #000;
+}
+#va-page .va-cu-mesa button[data-gana] {
+  background: #45454c;
+  color: #fff;
+}
+#va-page .va-cu-mesa button[data-fuera] {
+  background: #17171a;
+  color: #8b8d94;
+}
+#va-page .va-cu-mesa button[data-tu] {
+  box-shadow: inset 4px 0 #fff;
+}
+#va-page .va-cu-mesa button[data-oro] {
+  background: var(--rojo);
+  color: #fff;
+}
+#va-page .va-cu-mesa button:focus-visible {
+  z-index: 1;
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.va-cu-campeon {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  width: 260px;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 820;
+  font-stretch: 74%;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.va-cu-campeon small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--acero);
+  font-size: 16px;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.va-cu-campeon span {
+  display: block;
+}
+.va-cu-mesa[data-campeon] .va-cu-campeon {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.va-cu-pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.va-cu-pie a {
+  color: #fff;
+}
+/* En el móvil el cuadro va de pie: la mitad baja desde arriba, la otra sube, y la copa sigue en el centro. */
+@media (max-width: 1023px) {
+  .va-cu-mesa {
+    height: 680px;
+    background: linear-gradient(180deg, var(--carbon), #000 42% 58%, var(--carbon));
+  }
+  .va-cu-mesa .va-cu-ancho {
+    display: none;
+  }
+  .va-cu-mesa .va-cu-alto {
+    display: block;
+  }
+  #va-page .va-cu-mesa button,
+  #va-page .va-cu-mesa:is([data-n='2'], [data-n='4'], [data-n='8']) button {
+    top: calc(var(--l) * 100%);
+    left: calc(var(--a) * 100%);
+    width: min(110px, calc(100% / var(--filas) - 3px));
+    height: 38px;
+    padding: 0 4px;
+    font-size: 15px;
+    line-height: 38px;
+    text-align: center;
+  }
+  #va-page .va-cu-mesa:is([data-n='8'], [data-n='16'], [data-n='32']) button {
+    font-size: 0;
+  }
+  #va-page .va-cu-mesa:is([data-n='8'], [data-n='16'], [data-n='32']) button::before {
+    font-size: 14px;
+    content: attr(data-corto);
+  }
+  .va-cu-campeon {
+    bottom: 50%;
+    transform: translate(-50%, 50%);
+    text-shadow: 0 0 18px #000;
+  }
+  .va-cu-mesa[data-campeon] .va-cu-campeon {
+    transform: translate(-50%, 50%);
+  }
+}
+@media (max-width: 640px) {
+  #va-page .va-in-arma {
+    padding-top: 72px;
+  }
+  .va-cu-mandos > *,
+  .va-cu-botones > * {
+    flex: 1 1 100%;
+  }
+  .va-cu-mandos fieldset label {
+    flex: 1;
+  }
+  .va-cu-mandos fieldset span {
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .va-cu-botones {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── De una sección a otra: una banda roja con la inclinación de la V cruza la pantalla y deja la nueva detrás ── */
+::view-transition {
+  background: #e5092b; /* cuelga de html, donde no llegan los colores de .va */
+}
+::view-transition-group(root) {
+  animation-duration: 0.46s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: 0.46s cubic-bezier(0.6, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation-name: va-corte-sale;
+}
+::view-transition-new(root) {
+  animation-name: va-corte-entra;
+}
+@keyframes va-corte-sale {
+  from {
+    clip-path: polygon(0 0, 130% 0, 130% 100%, -18% 100%);
+  }
+  to {
+    clip-path: polygon(130% 0, 130% 0, 130% 100%, 112% 100%);
+  }
+}
+@keyframes va-corte-entra {
+  from {
+    clip-path: polygon(-30% 0, -12% 0, -30% 100%, -30% 100%);
+  }
+  to {
+    clip-path: polygon(-30% 0, 118% 0, 100% 100%, -30% 100%);
+  }
+}

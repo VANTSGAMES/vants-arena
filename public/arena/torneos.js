@@ -82,6 +82,7 @@ export async function leerCuenta(recurso) {
 export function torneos(page, usuario, signal) {
   // La dirección puede abrir una pestaña (#torneos?mios o #torneos?finalizados) o la ficha de un torneo.
   const pedida = location.hash.split('?')[1];
+  const [apartado, elegido] = [pedida?.split('&')[0], new URLSearchParams(pedida?.split('&').slice(1).join('&'))];
   if (SLUG.test(pedida ?? '') && !RESERVADAS.includes(pedida)) return torneo(page, usuario, signal, pedida);
   let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
@@ -91,7 +92,7 @@ export function torneos(page, usuario, signal) {
 
   page.innerHTML = `<section class="va-tn">
     <div class="va-title"><h1>Torneos de VANTS</h1>
-      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="' + entrarYVolver('torneos?crear') + '">Crear torneo</a>'}
+      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="' + entrarYVolver(apartado === 'crear' ? 'torneos?' + pedida : 'torneos?crear') + '">Crear torneo</a>'}
     </div>
     <dialog class="va-copa-dialogo" aria-labelledby="titulo-copa"></dialog>
     <div class="va-tn-barra">
@@ -111,14 +112,14 @@ export function torneos(page, usuario, signal) {
   const botones = [...page.querySelectorAll('[role="tab"]')];
   const filtros = page.querySelector('.va-tn-juegos');
 
-  const copas = montarCopas(page, usuario, signal, () => elegir('mios'));
-  // #torneos?crear: abre el diálogo o, sin sesión, lleva a entrar y vuelve ahí. Al cerrarlo, la dirección queda como estaba
+  const copas = montarCopas(page, usuario, signal, () => elegir('mios'), elegido);
+  // #torneos?crear (y lo elegido en la portada: &juego, &plazas y &nombre): abre el diálogo o, sin sesión, lleva a entrar y vuelve ahí. Al cerrarlo, la dirección queda como estaba
   // para que el mismo enlace lo abra otra vez.
-  if (pedida === 'crear') {
+  if (apartado === 'crear') {
     const crear = page.querySelector('[data-crear-copa]');
     if (usuario.conSesion) {
       page.querySelector('.va-copa-dialogo').addEventListener('close', () => {
-        if (location.hash === '#torneos?crear') history.replaceState(history.state, '', '#torneos');
+        if (location.hash.startsWith('#torneos?crear')) history.replaceState(history.state, '', '#torneos');
       });
       crear.click();
     } else page.querySelector('[data-aviso-copas]').innerHTML = `Entra para crear tu torneo. <a href="${esc(crear.getAttribute('href'))}">Entrar</a>`;
