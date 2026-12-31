@@ -175,7 +175,9 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
 - **Vista previa** (`src/vista-previa.js`, `wrangler.preview.toml`): enseña una rama en `vants-arena-preview.vants.workers.dev` sin
   tocar producción. Solo lleva los archivos de la rama: ni base de datos, ni servicios, ni claves. Los datos públicos los lee de
   vants.cc sin sesión, `/previa/con-sesion` enseña un jugador inventado (`src/muestra.json`, que genera `scripts/muestra.mjs`) y todo lo
-  que escriba responde 503. La publica el flujo «Vista previa de la web» de `VANTS-web`.
+  que escriba responde 503. La publica un flujo de `VANTS-web` que solo vive en su rama
+  `claude/vista-previa-arena`: lleva una copia de estos archivos en `vista-previa-arena/` (los dos repositorios son privados) y publica
+  con cada push. Esa rama no se fusiona nunca.
 - **Ningún agente despliega a mano** ni guarda tokens de Cloudflare en el repo o en GitHub: no hacen falta.
 
 ## Reglas que no se rompen
