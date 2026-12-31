@@ -4,7 +4,7 @@ import { esc, icono } from './base.js';
 
 // [clave, nombre, páginas]. La zona abre su primera página. Una página con `true` al final solo sale con sesión.
 export const ZONAS = [
-  ['compite', 'Compite', [['plataformas', 'Dónde jugar'], ['torneos', 'Torneos'], ['ranking', 'Ranking']]],
+  ['compite', 'Compite', [['torneos', 'Torneos'], ['ranking', 'Ranking'], ['plataformas', 'Dónde jugar']]],
   ['comunidad', 'Comunidad', [['equipos', 'Equipos'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
   ['gana', 'Gana', [['recompensas', 'Recompensas'], ['perfil/logros', 'Logros', true], ['planes', 'Planes']]],
   ['ecosistema', 'Ecosistema', [['ecosistema', 'Herramientas'], ['configuracion/conexiones', 'Conexiones', true], ['guia', 'Guía']]],
@@ -23,12 +23,14 @@ export function montarCabecera(root) {
       <nav class="va-cab-zonas" aria-label="Zonas">${ZONAS.map(([clave, nombre, paginas]) => `<a href="#${paginas[0][0]}" data-zona="${clave}">${nombre}</a>`).join('')}</nav>
       <div class="va-cab-util tools">
         <button type="button" class="va-cab-buscar" data-buscar aria-label="Buscar" title="Buscar (Ctrl K)">${icono('buscar')}</button>
-        <div class="va-cab-comunidad"></div>
         <a class="va-cab-creditos" href="#perfil?movimientos" hidden></a>
         <button type="button" class="profile" aria-label="Entrar"><img src="/ui/vants-emblema-v.png" alt="" width="30" height="30"><span>Entrar</span></button>
       </div>
     </div>
-    <nav class="va-cab-paginas" hidden></nav>`;
+    <nav class="va-cab-paginas" hidden></nav>
+    <div class="va-cab-comunidad"></div>`;
+  // Al pulsar con el ratón o el dedo no se queda el recuadro del foco; con el teclado, sí (e.detail es 0).
+  el.addEventListener('click', (e) => e.detail && e.target.closest('nav a')?.blur());
   const paginas = el.querySelector('.va-cab-paginas');
   let conSesion = false;
   let actual = '';

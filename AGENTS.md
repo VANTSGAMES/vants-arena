@@ -224,13 +224,14 @@ Pendiente:
     Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
     piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
     La cáscara es `public/arena/cabecera.js`: arriba, cuatro zonas (Compite, Comunidad, Gana, Ecosistema) y debajo las páginas de
-    la que está abierta; en el móvil, la barra de abajo con Dónde jugar en el centro (`movil.js`) y un menú con las mismas zonas. Una
+    la que está abierta; en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
     propias son `/donde-jugar`, `/ranking`, `/torneos`, `/ecosistema`… (`src/antiguas.js`).
     Ecosistema (`ecosistema.js`): VANTS PC, Clipper, Difusión, Highlights, Discord y las cuentas que se conectan; solo lo que ya
-    funciona. **Dónde jugar** (`#plataformas`, `plataformas.js`): la partida se juega en Overskill y lo que la
-    rodea se queda en VANTS. La página cuenta el camino de la partida al perfil, qué pone cada una y cómo podría ser la colaboración
+    funciona. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
+    (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende
+    de Overskill** (decisión del propietario): lo de VANTS va siempre delante, y en Inicio Overskill solo sale al final. La página cuenta las dos formas de jugar, el camino hasta el perfil y cómo podría ser la colaboración
     (lo que hay hoy en una columna y lo que solo es una propuesta en otra). Overskill es independiente: **no hay ningún acuerdo y no
     se puede dar a entender que lo haya** (`acuerdo: false`) hasta que el propietario lo diga. El enlace avisa antes de salir, no lleva datos de nadie, y no se cargan sus imágenes ni su código. Cada plataforma
     conserva su marca, sus usuarios, sus datos, sus reglas y sus servicios; vincular cuentas solo sería con una API autorizada y
@@ -239,7 +240,7 @@ Pendiente:
     CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
     cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
-    (`public/arena/inicio.js`): cifras, los tres carteles que llevan a Overskill, directos, torneos,
+    (`public/arena/inicio.js`): cifras, los tres carteles de «Compite en VANTS», directos, torneos,
     jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
     crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
@@ -265,7 +266,7 @@ Pendiente:
     frase, el país, la portada y ocultarlo se cambian en Configuración (`ficha-ajustes.js`). Las banderas son imágenes
     (`paises.js`, `public/ui/banderas`) porque Windows no pinta las de los emojis. Sin comentarios. La página suelta
     `/perfil` ya no existe y lleva allí.
-    Chat (`public/arena/chat.js`, se abre desde la columna derecha, `social.js`): una ventana con el global, por idiomas, o el
+    Chat (`public/arena/chat.js`, se abre desde la columna derecha, `social.js`, debajo del nombre del jugador): una ventana con el global, por idiomas, o el
     de tu equipo: quién hay, mensajes en directo, imágenes, emojis, y menús para borrar, denunciar y bloquear.
     Jugadores: cualquier elemento con `data-jugador="<pid>"` enseña su tarjeta al pasar el ratón (`tarjeta.js`), y los botones de
     seguir y agregar son los mismos en la tarjeta y en el perfil (`amigos.js`, que también pinta el panel de amigos y los contactos

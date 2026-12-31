@@ -20,7 +20,7 @@ test('las vistas consumen datos de la cuenta y escapan el texto externo', async 
     await panel.getByText(texto, { exact: true }).first().waitFor();
   }
   assert.equal(await panel.locator('a[href^="javascript:"]').count(), 0);
-  await page.getByRole('button', { name: 'Abrir notificaciones' }).click();
+  await page.getByRole('button', { name: 'Abrir avisos' }).click();
   await page.locator('#va-social').getByText('Tu equipo juega hoy').waitFor();
   assert.equal(await page.locator('#va-social img[src=x]').count(), 0);
   assert.equal(e.int.refreshes, 1);

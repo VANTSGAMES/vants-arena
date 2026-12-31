@@ -23,7 +23,7 @@ import { plataformas } from './plataformas.js';
 
 // Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
-  'cs2/play': 'plataformas', // la cola de partidas se retiró: se juega en otra plataforma
+  'cs2/play': 'plataformas', // la cola de partidas se retiró
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
   'equipos/crear': 'equipos?crear',

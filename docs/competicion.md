@@ -6,7 +6,7 @@ El 31/12/2026 el propietario pidió quitar la búsqueda de partidas y orientar l
 (`/api/arena/jugar`), las salas, la carrera semanal, la hora doble y las tablas de rivales, rachas y campeones. No deben volver a la
 web salvo que el propietario lo pida.
 
-- Las direcciones que se repartieron (`/jugar`, `/play`, `/es/cs2/play`, `#cs2/play?sala=…`) abren Dónde jugar (`#plataformas`).
+- Las direcciones que se repartieron (`/jugar`, `/play`, `/es/cs2/play`, `#cs2/play?sala=…`) abren Dónde jugar (`#plataformas`), que empieza por los torneos de VANTS.
 - Las partidas ya jugadas no se borran: siguen contando en el perfil, los logros y las difusiones (`src/partidas-tablas.js`). Las
   tablas `arena_salas` y `arena_sala_miembros` quedan en D1 sin uso.
 - La última semana jugada se paga al cerrarse (`src/carrera.js`): 15, 10 y 5 créditos a los tres primeros con tres rivales distintos.

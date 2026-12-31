@@ -153,18 +153,37 @@
   text-decoration: underline;
 }
 
-/* ── Cabecera ── */
+/* ── Cabecera ──
+   Con sesión, a la derecha va una columna con tu comunidad. Su cabeza es tu nombre: mide lo mismo (--col), y los iconos caen
+   debajo de tu foto. El resto de la página se centra en el sitio que queda. */
+html {
+  --col: 0px;
+}
+@media (min-width: 1024px) {
+  html[data-va-sesion='si'] {
+    --col: 72px;
+  }
+}
+@media (min-width: 1381px) {
+  html[data-va-sesion='si'] {
+    --col: 160px;
+  }
+}
+#root {
+  padding-right: var(--col); /* en el relleno, #root no recorta la cabecera */
+}
 #va-cabecera {
   position: sticky;
   top: 0;
   z-index: 20;
+  margin-right: calc(-1 * var(--col));
   background: var(--negro);
 }
 .va-cab-fila {
   display: flex;
   align-items: stretch;
   height: 68px;
-  padding-inline: max(32px, 50vw - 660px);
+  padding-inline: max(32px, (100vw - var(--col)) / 2 - 660px);
   border-bottom: 1px solid var(--edge);
 }
 .va .va-marca {
@@ -186,7 +205,7 @@
 .va .va-cab-zonas a {
   height: 100%;
   padding: 0 20px;
-  color: #fff;
+  color: var(--soft);
   font-size: 16px;
   font-weight: 700;
   font-stretch: 100%;
@@ -206,7 +225,7 @@
 }
 .va .va-cab-zonas a[data-activa] {
   color: #fff;
-  box-shadow: inset 0 -4px 0 #fff;
+  font-weight: 850;
 }
 .va-cab-util {
   display: flex;
@@ -246,6 +265,11 @@
   background: var(--rojo);
   font-weight: 750;
 }
+@media (min-width: 1024px) {
+  html[data-va-sesion='si'] .va-cab-fila {
+    padding-right: 0;
+  }
+}
 .va-cab-util .profile img {
   display: none;
   width: 32px;
@@ -257,14 +281,21 @@ html[data-va-sesion='no'] :is(#va-rail, #va-mobile) {
 }
 html[data-va-sesion='si'] .va .va-cab-util .profile,
 html[data-va-sesion='si'] .va-cab-util .profile {
-  padding: 0 16px 0 12px;
+  width: var(--col);
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 14px 0 18px;
   background: none;
   border-left: 1px solid var(--edge);
 }
 html[data-va-sesion='si'] .va-cab-util .profile img {
   display: block;
 }
+.va-cab-util .profile img {
+  flex: none;
+}
 .va-cab-util .profile span {
+  min-width: 0;
   max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -272,7 +303,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 .va-cab-paginas {
   height: 46px;
-  padding-inline: max(32px, 50vw - 660px);
+  margin-right: var(--col);
+  padding-inline: max(32px, (100vw - var(--col)) / 2 - 660px);
   overflow-x: auto;
   border-bottom: 1px solid var(--edge);
   background: var(--negro);
@@ -297,23 +329,43 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-weight: 800;
   font-stretch: 84%;
 }
-/* La comunidad, en la cabecera. */
+/* La comunidad, en su columna. */
 #va-rail {
-  position: static;
-  width: auto;
-  flex-direction: row;
-  gap: 2px;
-  padding: 0;
+  inset: 68px 0 0 auto;
+  width: var(--col);
+  align-items: stretch;
+  gap: 0;
+  padding: 10px 0;
+  overflow-y: auto;
   border: 0;
-  background: none;
+  border-left: 1px solid var(--edge);
+  background: var(--negro);
+  z-index: 0;
+  scrollbar-width: none;
 }
 #va-rail :is(button, a),
 #va-rail button:nth-child(n) {
+  flex: none;
+  justify-content: flex-start;
+  gap: 18px;
+  width: 100%;
+  height: 48px;
   margin: 0;
+  padding: 0 0 0 24px;
   background: none;
+  color: #fff;
+}
+#va-rail svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 #va-rail button:nth-child(3)::before {
   content: none;
+}
+#va-rail :is(button, a):hover {
+  background: var(--alta);
+  color: #fff;
 }
 #va-rail button[aria-pressed='true'] {
   background: #fff;
@@ -322,18 +374,52 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-rail button[aria-pressed='true']::after {
   content: none;
 }
+/* Lo que está sin leer: el punto rojo, sobre el icono. */
+#va-rail [data-pendiente]::before {
+  top: 11px;
+  right: auto;
+  left: 38px;
+}
+.va-shortcuts span {
+  display: none;
+}
+@media (min-width: 1024px) and (max-width: 1380px) {
+  html[data-va-sesion='si'] .va .va-cab-util .profile {
+    justify-content: center;
+    padding: 0;
+  }
+  .va-cab-util .profile span,
+  #va-rail span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html[data-va-sesion='no'] .va-cab-util .profile span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  #va-rail :is(button, a),
+  #va-rail button:nth-child(n) {
+    justify-content: center;
+    padding: 0;
+  }
+}
 #va-social {
-  inset: 70px 0 0 auto;
+  inset: 68px var(--col) 0 auto;
   border-left: 1px solid var(--edge);
   background: var(--negro);
   box-shadow: none;
 }
 #va-chat {
-  right: 24px;
+  right: calc(var(--col) + 24px);
   border: 1px solid #4b4b52;
 }
 .va-side #va-chat {
-  right: 384px;
+  right: calc(var(--col) + 384px);
 }
 @media (min-width: 1024px) {
   .va-side #va-page {
@@ -351,7 +437,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   display: block;
   position: relative;
   width: 100%;
-  padding: 150px max(32px, 50vw - 660px) 34px;
+  padding: 150px max(32px, (100vw - var(--col)) / 2 - 660px) 34px;
   background: linear-gradient(180deg, #000, #0000 34%, #000 78%), url('/ui/venue.webp') 31% 74% / max(2700px, 180vw) auto no-repeat #000;
 }
 .va-pie-fila {
@@ -496,7 +582,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: #fff;
   font-weight: 800;
 }
-/* La partida, en Overskill: tres carteles separados por el corte inclinado de la V. El que se mira se abre. */
+/* Compite en VANTS: tres carteles separados por el corte inclinado de la V. El que se mira se abre. */
 #va-page .va-in-modos {
   position: relative;
   z-index: 2;
@@ -556,7 +642,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 #va-page .va-in-modo b {
   display: block;
-  font-size: clamp(56px, 6.2vw, 92px);
+  font-size: clamp(50px, 5.4vw, 80px);
   font-weight: 820;
   font-stretch: 74%;
   letter-spacing: -0.015em;
@@ -1006,18 +1092,18 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-size: 19px;
 }
 .va-in-otras > .va-ancho {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 30px 0 60px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  padding: 44px 0 72px;
+}
+#va-page .va-in-otras h2 {
+  font-size: 27px;
 }
 #va-page .va-in-otras p {
+  max-width: 46ch;
+  margin: 10px 0 18px;
   color: var(--acero);
-  font-size: 17px;
-}
-#va-page .va-in-otras strong {
-  color: #fff;
 }
 
 /* La carrera de la semana, con su corona. */
@@ -1042,7 +1128,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   top: 0;
   left: 50%;
   z-index: -1;
-  width: 100vw;
+  width: calc(100vw - var(--col));
   height: 460px;
   background:
     linear-gradient(180deg, transparent 52%, #000 97%),
@@ -1483,19 +1569,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-portadilla .va-ps-botones {
   margin-top: 28px;
 }
-#va-page .va-portadilla .va-ps-estado {
-  margin-top: 18px;
-  color: var(--acero);
-  font-size: 15px;
-}
-/* El camino de una jugada: lo que pasa en VANTS va lleno; lo que pasa fuera, en contorno. */
+/* Lo que pasa en VANTS va lleno; lo que pasa fuera, en contorno. */
 #va-page :is(.va-ps-camino, .va-ps-lados, .va-ps-colaborar) {
   padding: 0 0 88px;
 }
-#va-page .va-portadilla:has(.va-ps-estado) > .va-ancho {
+#va-page .va-portadilla:has(.va-ps-botones) > .va-ancho {
   padding-bottom: 40px;
 }
-#va-page .va-ps-camino {
+#va-page .va-ps-lados {
   padding-top: 56px;
 }
 .va-ps-camino ol {
@@ -1523,10 +1604,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-stretch: 72%;
   line-height: 0.8;
   content: counter(paso);
-}
-.va-ps-camino li:has([data-salida]) {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--rojo);
 }
 #va-page .va-ps-camino h3 {
   margin-top: 26px;
@@ -1604,11 +1681,14 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   font-weight: 600;
 }
 .va-ps-lados footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
   margin-top: auto;
 }
 #va-page .va-ps-lados footer small {
-  display: block;
-  margin-top: 14px;
+  flex-basis: 100%;
   color: var(--soft);
   font-size: 13px;
 }
@@ -1713,28 +1793,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 
 /* ── Menos sitio ── */
-/* Con sesión, la cabecera lleva también tus accesos: se juntan y el nombre se queda en la foto. */
-@media (min-width: 1024px) and (max-width: 1380px) {
-  html[data-va-sesion='si'] .va .va-cab-util button:not(.profile),
-  html[data-va-sesion='si'] .va-cab-comunidad :is(a, button) {
-    width: 36px;
-    min-width: 36px;
-  }
-  html[data-va-sesion='si'] .va-cab-util {
-    gap: 0;
-  }
-  html[data-va-sesion='si'] .va-cab-util .profile span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  html[data-va-sesion='si'] .va .va-cab-util .profile {
-    margin-left: 6px;
-    padding: 0 12px;
-  }
-}
 @media (max-width: 1160px) {
   .va .va-cab-creditos {
     display: none;
@@ -1758,6 +1816,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   }
   .va-cab-fila {
     height: 58px;
+  }
+  html[data-va-sesion='si'] .va .va-cab-util .profile {
+    width: auto;
   }
   .va-ancho {
     width: calc(100% - 40px);
@@ -1860,7 +1921,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   html[data-va-sesion='si'] .va-cab-util .profile span {
     display: none;
   }
-  html[data-va-sesion='si'] .va-cab-util .profile {
+  html[data-va-sesion='si'] .va .va-cab-util .profile {
     padding: 0 0 0 10px;
     border: 0;
   }
@@ -1969,7 +2030,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     font-size: 13px;
     content: attr(data-de);
   }
-  .va-in-otras > .va-ancho,
+  .va-in-otras > .va-ancho {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .va-ps-cierre {
     flex-direction: column;
     align-items: flex-start;
@@ -2037,7 +2100,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   }
 }
 
-/* ── La barra del móvil: Jugar en el centro, en rojo ── */
+/* ── La barra del móvil: Torneos en el centro, en rojo ── */
 #va-barra {
   display: none;
 }
@@ -2065,7 +2128,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     font-weight: 650;
     font-stretch: 92%;
   }
-  #va-barra a[href='#plataformas'] {
+  #va-barra a[href='#torneos'] {
     background: var(--rojo);
     font-weight: 850;
   }

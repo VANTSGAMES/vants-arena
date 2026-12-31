@@ -1,5 +1,5 @@
-// Ecosistema (las herramientas de VANTS y las cuentas que se conectan) y Dónde jugar: la partida se juega en Overskill, que
-// sale como plataforma independiente: sin acuerdo, sin su logo, sin mandar datos de nadie y solo si el jugador lo decide.
+// Ecosistema (las herramientas de VANTS y las cuentas que se conectan) y Dónde jugar: primero los torneos de VANTS y, para una
+// partida suelta, Overskill, que sale como plataforma independiente: sin acuerdo, sin su logo y sin mandar datos de nadie.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -32,13 +32,13 @@ test('Ecosistema reúne VANTS PC, Clipper, Difusión y las cuentas que se conect
     assert.ok(await cuentas.getByText(red, { exact: true }).isVisible(), red);
   }
   assert.match(await cuentas.locator('li').filter({ hasText: 'Riot Games' }).innerText(), /pendiente/i);
-  assert.equal(await cuentas.getByText('Overskill').count(), 0, 'Overskill no es una cuenta que se conecte');
-  assert.equal(await vista.getByRole('link', { name: 'Dónde jugar' }).getAttribute('href'), '#plataformas');
+  assert.doesNotMatch(await vista.innerText(), /Overskill/i, 'el ecosistema es solo de VANTS');
+  assert.equal(await vista.getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
   assert.equal(await page.title(), 'VANTS · Ecosistema VANTS');
   assert.deepEqual(errores, []);
 });
 
-test('Dónde jugar presenta Overskill como independiente, cuenta qué pone cada una y no da ninguna alianza por hecha', async (t) => {
+test('Dónde jugar empieza por los torneos de VANTS; Overskill es otra opción, independiente y sin alianza por hecha', async (t) => {
   const { page, vista, errores } = await preparar(t, 'plataformas', { sesion: true });
   const texto = (await vista.innerText()).replace(/\s+/g, ' ');
   assert.match(texto, /plataforma independiente/i);
@@ -47,8 +47,15 @@ test('Dónde jugar presenta Overskill como independiente, cuenta qué pone cada 
   assert.match(texto, /algunos torneos cobran entrada/i);
   assert.match(texto, /no enviamos (ningún dato|nada) /i);
   assert.match(texto, /en estudio: no está acordada/i);
-  assert.match(texto, /VANTS no busca partidas/);
-  assert.deepEqual(await vista.locator('.va-ps-camino h3').allTextContents(), ['Arma tu equipo', 'Juega en Overskill', 'Guarda la jugada', 'Que se vea']);
+  assert.match(texto, /VANTS no busca partidas sueltas/);
+  assert.match(texto, /VANTS funciona igual con acuerdo o sin él/);
+  // Lo de VANTS va delante: el titular y los dos botones de arriba son suyos.
+  const portada = vista.locator('.va-portadilla');
+  assert.doesNotMatch(await portada.innerText(), /Overskill/);
+  assert.deepEqual(await portada.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Ver torneos', '#torneos'], ['Crear un torneo', '#torneos?crear']]);
+  const vants = vista.locator('.va-ps-lados [data-lado="vants"]');
+  assert.match((await vants.innerText()).replace(/\s+/g, ' '), /CS2 y VALORANT.*equipos.*1v1.*eliminación directa.*créditos/i);
+  assert.deepEqual(await vista.locator('.va-ps-camino h3').allTextContents(), ['Arma tu equipo', 'Entra a un torneo', 'Guarda la jugada', 'Que se vea']);
   assert.deepEqual(await vista.locator('.va-ps-lados h3').allTextContents(), ['VANTS', 'Overskill']);
   // Lo que hay hoy y lo que solo es una propuesta van en columnas distintas.
   assert.deepEqual((await vista.locator('.va-ps-colaborar thead th').allTextContents()).slice(1), ['Hoy', 'Con un acuerdo']);

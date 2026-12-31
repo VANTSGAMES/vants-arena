@@ -183,10 +183,10 @@ test('Mi perfil dentro de Arena', async (t) => {
     menu = page.locator('dialog.drawer[open]');
     await menu.getByRole('link', { name: /Ver movimientos/ }).click();
     await page.waitForFunction(() => document.activeElement?.id === 'va-pf-movimientos');
-    assert.ok(await page.locator('#va-pf-movimientos').evaluate((h) => {
-      const r = h.getBoundingClientRect();
+    await page.waitForFunction(() => {
+      const r = document.querySelector('#va-pf-movimientos').getBoundingClientRect();
       return r.top >= 0 && r.bottom <= innerHeight;
-    }));
+    }); // lo de encima puede llegar después: la lista se queda a la vista
 
     assert.ok(!pedidas.includes('/perfil'), 'no se sale a la página suelta');
     assert.deepEqual(errores, []);

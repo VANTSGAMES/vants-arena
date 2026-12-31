@@ -104,16 +104,21 @@ test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejempl
   assert.equal(await texto(cifras.locator('[data-cifra="directos"] b')), '1');
   assert.equal(await texto(cifras.locator('[data-cifra="torneos"] b')), '2');
 
-  // La partida se juega fuera: cada formato avisa antes de salir, y se dice que no hay acuerdo.
-  const modos = bloque(vista, 'modos');
-  assert.match(await texto(modos), /plataforma independiente.*no hay ningún acuerdo con VANTS/i);
-  const formatos = modos.getByRole('button', { name: /Jugar en Overskill/ });
-  assert.deepEqual(await formatos.locator('b').allTextContents(), ['1v1', '2v2', '5v5']);
-  await formatos.nth(1).click();
+  // Lo primero es lo de VANTS: sus torneos, los que creas tú y tu equipo.
+  const carteles = bloque(vista, 'competir').getByRole('link');
+  assert.deepEqual(await carteles.evaluateAll((as) => as.map((a) => [a.querySelector('b').textContent, a.getAttribute('href')])),
+    [['Torneos', '#torneos'], ['1v1', '#torneos?crear'], ['Equipos', '#equipos']]);
+  assert.doesNotMatch(await texto(bloque(vista, 'competir')), /Overskill/);
+
+  // La partida suelta se juega fuera, y va al final: avisa antes de salir y dice que no hay acuerdo.
+  const fuera = bloque(vista, 'fuera');
+  assert.match(await texto(fuera), /plataforma independiente.*sin acuerdo con VANTS/i);
+  assert.ok((await fuera.boundingBox()).y > (await bloque(vista, 'directos').boundingBox()).y, 'después de todo lo de VANTS');
+  assert.equal(await vista.locator('[data-salida]').count(), 1);
+  await fuera.getByRole('button', { name: 'Ir a Overskill' }).click();
   const aviso = page.getByRole('dialog', { name: 'Vas a salir de VANTS' });
   assert.equal(await aviso.getByRole('link', { name: /abrir Overskill/ }).getAttribute('href'), 'https://app.overskill.gg/es/cs2/play');
   await aviso.getByRole('button', { name: 'Quedarme en VANTS' }).click();
-  assert.equal(await modos.getByRole('link', { name: 'Cómo va' }).getAttribute('href'), '#plataformas');
 
   const directos = bloque(vista, 'directos');
   await listo(directos);
@@ -160,12 +165,13 @@ test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejempl
   assert.deepEqual(errores, []);
 });
 
-test('con sesión saluda al jugador sin pedir Steam y deja la comunidad en la cabecera', async (t) => {
+test('con sesión saluda al jugador sin pedir Steam y deja la comunidad a la derecha', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: true });
   const heroe = vista.locator('.va-in-heroe');
   assert.match(await texto(heroe), /Hola, <b>Runa<\/b>\./);
   assert.equal(await heroe.getByRole('link', { name: 'Entrar con Steam' }).count(), 0);
   assert.ok(await page.locator('#va-rail').isVisible());
+  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Ver torneos', '#torneos'], ['Crear un torneo', '#torneos?crear']]);
   assert.deepEqual(errores, []);
 });
 
@@ -188,8 +194,8 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   const copas = bloque(vista, 'torneos');
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
-  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos', 'sin torneos, lo que se puede hacer');
-  assert.doesNotMatch(await texto(copas), /prop[oó]n|organiza/i);
+  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos?crear', 'sin torneos, lo que se puede hacer');
+  assert.doesNotMatch(await texto(copas), /prop[oó]n/i);
   assert.equal(await bloque(vista, 'cifras').locator('[data-cifra="torneos"]').count(), 0, 'un cero no se anuncia');
 
   const cs2 = bloque(vista, 'ranking-cs2');
@@ -210,7 +216,7 @@ test('en el móvil la portada cabe sin desbordar', async (t) => {
   await listo(bloque(vista, 'ranking-cs2'));
   const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
   assert.ok(ancho <= 390, 'sin desbordes: ' + ancho);
-  const [a, b] = await bloque(vista, 'modos').locator('[data-salida]').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
-  assert.ok(b > a, 'los modos se apilan en el móvil');
+  const [a, b] = await bloque(vista, 'competir').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
+  assert.ok(b > a, 'los carteles se apilan en el móvil');
   assert.deepEqual(errores, []);
 });

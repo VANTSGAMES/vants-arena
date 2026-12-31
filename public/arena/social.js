@@ -1,5 +1,5 @@
-// La comunidad, en la cabecera (en el móvil, un solo botón): mensajes, avisos, equipos, amigos y Difusión,
-// y la ventana del chat (chat.js), que se abre a su lado.
+// La comunidad, en una columna a la derecha debajo de tu nombre (en el móvil, un solo botón): mensajes, avisos, equipos, amigos
+// y Difusión, y la ventana del chat (chat.js), que se abre a su lado.
 import { panelAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
@@ -9,23 +9,23 @@ import { difusion } from './difusion.js';
 import { avisos } from './lecturas.js';
 
 const accesos = [
-  ['chats', 'Abrir mensajes', 'chat'],
-  ['avisos', 'Abrir notificaciones', 'campana'],
-  ['global', 'Chat global', 'mundo'],
-  ['equipos', 'Chat de equipo', 'seguridad'],
-  ['amigos', 'Amigos', 'grupo'],
-  ['difusion', 'Difusión', 'emitir'],
+  ['chats', 'Abrir mensajes', 'chat', 'Mensajes'],
+  ['avisos', 'Abrir avisos', 'campana', 'Avisos'],
+  ['global', 'Chat global', 'mundo', 'Global'],
+  ['equipos', 'Chat de equipo', 'seguridad', 'Equipo'],
+  ['amigos', 'Amigos', 'grupo', 'Amigos'],
+  ['difusion', 'Difusión', 'emitir', 'Difusión'],
 ];
 const nombres = {
   chats: 'Mensajes',
   amigos: 'Mensajes',
-  avisos: 'Notificaciones',
+  avisos: 'Avisos',
   equipos: 'Equipos',
   difusion: 'Difusión',
 };
 const movil = () => matchMedia('(max-width:1023px)').matches;
-const accion = ([tipo, nombre, icon]) =>
-  `<button data-social="${tipo}" aria-label="${nombre}" title="${nombre}">${icono(icon)}</button>`;
+const accion = ([tipo, nombre, icon, corto]) =>
+  `<button data-social="${tipo}" aria-label="${nombre}" title="${nombre}">${icono(icon)}<span>${corto}</span></button>`;
 
 export function comunidad(u, prefs) {
   const rail = document.createElement('aside');
@@ -36,7 +36,7 @@ export function comunidad(u, prefs) {
     accesos.map(accion).join('') +
     '<a href="#configuracion" aria-label="Opciones" title="Opciones">' +
     icono('ajustes') +
-    '</a>';
+    '<span>Opciones</span></a>';
   const panel = document.createElement('aside');
   panel.id = 'va-social';
   panel.className = 'va';

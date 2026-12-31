@@ -30,9 +30,9 @@ const enlaces = (nav) => nav.getByRole('link').evaluateAll((as) => as.map((a) =>
 test('cuatro zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
   const { page, ir, errores } = await preparar(t);
   const zonas = page.getByRole('navigation', { name: 'Zonas' });
-  assert.deepEqual(await enlaces(zonas), [['Compite', '#plataformas'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
+  assert.deepEqual(await enlaces(zonas), [['Compite', '#torneos'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
   const casos = {
-    ranking: ['Compite', [['Dónde jugar', '#plataformas'], ['Torneos', '#torneos'], ['Ranking', '#ranking']]],
+    ranking: ['Compite', [['Torneos', '#torneos'], ['Ranking', '#ranking'], ['Dónde jugar', '#plataformas']]],
     novedades: ['Comunidad', [['Equipos', '#equipos'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
     planes: ['Gana', [['Recompensas', '#recompensas'], ['Planes', '#planes']]],
     guia: ['Ecosistema', [['Herramientas', '#ecosistema'], ['Guía', '#guia']]],
@@ -92,9 +92,51 @@ test('la cabecera cabe en una línea en cualquier ordenador, también con todos 
   }
 });
 
-test('en el móvil Dónde jugar va en el centro de la barra y nada se sale de la pantalla', async (t) => {
+test('tu comunidad va en una columna a la derecha, debajo de tu nombre y alineada con él, sin tapar nada', async (t) => {
+  const { page, ir, errores } = await preparar(t, { sesion: true });
+  const caja = (sel) => page.locator(sel).boundingBox();
+  await page.locator('#va-rail').waitFor();
+  for (const ancho of [1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    const [cuenta, foto, columna, fila] = await Promise.all(['.va-cab-util .profile', '.va-cab-util .profile img', '#va-rail', '.va-cab-fila'].map(caja));
+    assert.ok(Math.abs(columna.x + columna.width - ancho) <= 1, `${ancho}: pegada a la derecha`);
+    assert.ok(columna.y >= fila.y + fila.height - 1, `${ancho}: debajo de la cabecera`);
+    assert.ok(Math.abs(cuenta.x - columna.x) <= 1 && Math.abs(cuenta.width - columna.width) <= 1, `${ancho}: tu nombre es su cabeza`);
+    const iconos = await page.locator('#va-rail :is(button, a) svg').evaluateAll((es) => es.map((el) => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y]; }));
+    assert.equal(iconos.length, 7);
+    assert.ok(iconos.every(([x]) => Math.abs(x - (foto.x + foto.width / 2)) <= 1), `${ancho}: los iconos caen bajo tu foto (${iconos.map(([x]) => x)} y ${foto.x + foto.width / 2})`);
+    assert.ok(iconos.every(([, y], i) => !i || y > iconos[i - 1][1] + 20), `${ancho}: uno debajo de otro`);
+  }
+  // Ninguna sección queda debajo de la columna, tampoco las que van a todo lo ancho.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const ruta of ['inicio', 'plataformas', 'ranking', 'ecosistema']) {
+    await ir(ruta);
+    const [columna, ...resto] = await Promise.all(['#va-rail', '#va-page', '#va-pie'].map(caja));
+    for (const r of resto) assert.ok(r.x + r.width <= columna.x + 1, ruta);
+    assert.equal(await page.evaluate(() => document.scrollingElement.scrollWidth), 1280, ruta);
+  }
+  // Los paneles se abren a su lado, no encima.
+  await page.locator('#va-rail').getByRole('button', { name: 'Amigos' }).click();
+  const [columna, panel] = [await caja('#va-rail'), await caja('#va-social')];
+  assert.ok(Math.abs(panel.x + panel.width - columna.x) <= 1);
+  assert.deepEqual(errores, []);
+});
+
+test('al pulsar una zona no queda ningún recuadro; con el teclado sí se ve dónde estás', async (t) => {
+  const { page } = await preparar(t);
+  const zona = page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Ecosistema' });
+  await zona.click();
+  await page.locator('#va-page[data-route="ecosistema"]').waitFor();
+  await page.keyboard.press('Shift'); // cualquier tecla, como la de hacer una captura, encendía el recuadro
+  assert.deepEqual(await zona.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow]), ['none', 'none']);
+  await page.getByRole('link', { name: 'VANTS, ir al inicio' }).first().focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid');
+});
+
+test('en el móvil Torneos va en el centro de la barra y nada se sale de la pantalla', async (t) => {
   const { page, ir, errores } = await preparar(t, { movil: true });
-  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Torneos', '#torneos'], ['Dónde jugar', '#plataformas'], ['Ranking', '#ranking']]);
+  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Ranking', '#ranking'], ['Torneos', '#torneos'], ['Dónde jugar', '#plataformas']]);
   for (const ruta of ['inicio', 'ranking', 'ecosistema', 'plataformas', 'equipos', 'recompensas', 'planes']) {
     await ir(ruta);
     await page.waitForTimeout(150);

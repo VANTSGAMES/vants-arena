@@ -192,3 +192,21 @@ test('desde el móvil se crea una copa, se ve en Mis torneos y se indica el cupo
   assert.ok(await dialogo.getByRole('button', { name:'Publicar torneo' }).isDisabled());
   assert.deepEqual(errores, []);
 });
+
+test('#torneos?crear abre el diálogo de crear; sin sesión, lleva a entrar y vuelve ahí', async t => {
+  const { page, vista, errores } = await preparar(t, { sesion:true });
+  await page.evaluate(() => { location.hash = '#torneos?crear'; });
+  const dialogo = vista.getByRole('dialog', { name:'Crear torneo' });
+  await dialogo.waitFor();
+  await dialogo.getByRole('button', { name:'Volver' }).click();
+  await page.waitForFunction(() => location.hash === '#torneos'); // al cerrarlo, el mismo enlace vuelve a abrirlo
+  await page.evaluate(() => { location.hash = '#torneos?crear'; });
+  await dialogo.waitFor();
+  assert.deepEqual(errores, []);
+
+  const sin = await preparar(t);
+  await sin.page.evaluate(() => { location.hash = '#torneos?crear'; });
+  const aviso = sin.vista.getByRole('status').filter({ hasText:'Entra para crear tu torneo' });
+  assert.match(await aviso.getByRole('link').getAttribute('href'), /^\/entrar\?volver=.*torneos.*crear/);
+  assert.equal(await sin.vista.getByRole('dialog').count(), 0);
+});

@@ -23,8 +23,9 @@ const REDES = [
 ];
 
 const ENLACES = [
-  ['Dónde jugar', '/#plataformas'],
+  ['Torneos', '/#torneos'],
   ['Ranking', '/#ranking'],
+  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
   ['Ecosistema', '/#ecosistema'],
   ['Guía', '/#guia'],

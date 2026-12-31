@@ -16,8 +16,9 @@ const REDES = [
   ['VANTS en Twitch', 'https://www.twitch.tv/vantsgg'],
 ];
 const ENLACES = [
-  ['Dónde jugar', '/#plataformas'],
+  ['Torneos', '/#torneos'],
   ['Ranking', '/#ranking'],
+  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
   ['Ecosistema', '/#ecosistema'],
   ['Guía', '/#guia'],
@@ -107,15 +108,15 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   const ultimo = await page.locator('footer#va-pie a').last().boundingBox();
   const barra = page.locator('#va-barra');
   assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
-  // La barra lleva cuatro secciones con Dónde jugar en el centro; «Menú», todas las zonas y el buscador.
+  // La barra lleva cuatro secciones con Torneos en el centro; «Menú», todas las zonas y el buscador.
   assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
-    ['Inicio', '#inicio', 'page'], ['Torneos', '#torneos', null], ['Dónde jugar', '#plataformas', null], ['Ranking', '#ranking', null],
+    ['Inicio', '#inicio', 'page'], ['Ranking', '#ranking', null], ['Torneos', '#torneos', null], ['Dónde jugar', '#plataformas', null],
   ]);
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
   assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), [
-    'Dónde jugar', 'Torneos', 'Ranking', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes', 'Herramientas', 'Guía',
+    'Torneos', 'Ranking', 'Dónde jugar', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes', 'Herramientas', 'Guía',
   ]);
   await menu.getByRole('button', { name: 'Buscar…' }).click();
   await page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();

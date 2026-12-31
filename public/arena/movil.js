@@ -1,13 +1,13 @@
-// La barra de abajo del móvil, con Dónde jugar en el centro, y su menú: las mismas zonas que la cabecera (cabecera.js), con todas sus páginas.
+// La barra de abajo del móvil, con Torneos en el centro, y su menú: las mismas zonas que la cabecera (cabecera.js), con todas sus páginas.
 import { cerrar, dialogo, icono } from './base.js';
 import { ZONAS } from './cabecera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 
 const BARRA = [
   ['inicio', 'Inicio', 'casa'],
+  ['ranking', 'Ranking', 'datos'],
   ['torneos', 'Torneos', 'trofeo'],
   ['plataformas', 'Dónde jugar', 'diana'],
-  ['ranking', 'Ranking', 'datos'],
 ];
 const enlaces = (lista) => lista.map(([ruta, nombre, icon]) => `<a href="#${ruta}">${icono(icon)}<span>${nombre}</span></a>`).join('');
 

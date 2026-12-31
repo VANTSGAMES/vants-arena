@@ -1,6 +1,7 @@
-// Dónde jugar (#plataformas): VANTS no busca partidas (decisión del propietario, 31/12/2026). La partida se juega en Overskill, una
-// plataforma independiente, y el equipo, los clips y el perfil se quedan en VANTS. La página cuenta ese camino, qué pone cada
-// una y cómo podría ser la colaboración, con lo que ya hay a un lado y lo que solo es una propuesta al otro.
+// Dónde jugar (#plataformas): primero, en los torneos de VANTS y en los que crean los jugadores. VANTS no busca partidas sueltas
+// (decisión del propietario, 31/12/2026): para eso se enlaza a Overskill, una plataforma independiente. VANTS no depende de ella:
+// funciona igual con acuerdo o sin él. La página cuenta las dos formas de jugar, el camino hasta tu perfil y cómo podría ser la
+// colaboración, con lo que ya hay a un lado y lo que solo es una propuesta al otro.
 //
 // `acuerdo: false` es que no hay ninguno: la página lo dice y no lo da por hecho. Si algún día lo hay, se cambia aquí con la
 // prueba escrita delante. Solo se enlaza, con su nombre en texto y sin su logo, y nunca se manda nada de quien sale. Los datos
@@ -33,22 +34,22 @@ const { overskill } = PLATAFORMAS;
 // [título, texto, enlace, texto del enlace]. Es un camino: el orden cuenta.
 const CAMINO = [
   ['Arma tu equipo', 'Créalo en VANTS e invita con un código. Aquí tienen el chat y su página.', '#equipos', 'Ver equipos'],
-  ['Juega en Overskill', 'Allí buscas partida de CS2 y entras a sus torneos, con la cuenta que te haces en su web.', null, 'Ir a jugar'],
+  ['Entra a un torneo', 'A uno de VANTS o a uno que crees tú, de CS2 o VALORANT, y sigue el cuadro hasta la final.', '#torneos', 'Ver torneos'],
   ['Guarda la jugada', 'VANTS PC graba mientras juegas. Sacas el clip con una tecla o diciendo «saca clip».', '/descargas', 'Descargar VANTS PC'],
   ['Que se vea', 'Súbelo a Highlights y queda en tu perfil, para tu equipo y para quien te busque.', '#cs2/clips', 'Ver Highlights'],
 ];
 const DE_VANTS = [
-  ['Comunidad', 'Equipos, chat, amigos y Discord'],
-  ['Copas', '1v1 de CS2 y VALORANT, creadas por jugadores'],
-  ['Ranking', 'ELO de FACEIT y rango de VALORANT'],
-  ['Clips', 'VANTS PC, Highlights y tu YouTube'],
-  ['Directos', 'Tu canal en la portada y marcador para OBS'],
-  ['De dónde', 'Hecho en Venezuela, para toda Latinoamérica'],
+  ['Juegos', 'CS2 y VALORANT'],
+  ['De VANTS', 'Torneos por equipos, con su cuadro'],
+  ['Tuyos', 'Copas 1v1 que creas tú, de hasta 32 jugadores con PRO'],
+  ['Cuadro', 'Las copas van por eliminación directa y el rival confirma'],
+  ['Ganas', 'Créditos por jugar, por ganar y por llegar a la final'],
+  ['Cuenta', 'La tuya de VANTS, con tu equipo y tu perfil'],
 ];
 // [qué, hoy, con un acuerdo]
 const COLABORAR = [
-  ['Jugadores', 'Te decimos dónde jugar y tú decides si te registras.', 'Un sitio fijo en cada web para presentar a la otra.'],
-  ['Torneos', 'Un enlace a los suyos.', 'Una copa conjunta: se juega allí y se cuenta aquí.'],
+  ['Torneos', 'Cada una organiza los suyos. Aquí tienes un enlace a los de Overskill.', 'Además, una copa conjunta con las dos marcas.'],
+  ['Jugadores', 'Tú decides si te registras también allí.', 'Un sitio fijo en cada web para presentar a la otra.'],
   ['Clips', 'Los grabas con VANTS PC y los subes a VANTS.', 'Las mejores jugadas de sus torneos, en Highlights.'],
   ['Cuentas', 'Cada una la suya, sin conexión.', 'Conectarlas con su API, solo si tú lo permites, y poder deshacerlo.'],
   ['Datos', 'No enviamos ninguno.', 'Un nombre público y tus resultados. Ni correo, ni pagos, ni mensajes.'],
@@ -82,25 +83,24 @@ export function alSalir(e) {
 }
 
 const paso = ([titulo, texto, href, enlace]) => `<li><h3>${titulo}</h3><p>${texto}</p>
-    ${href ? `<a class="va-ps-ir" href="${href}">${enlace}${icono('ir')}</a>` : salida('partida', enlace + icono('fuera'), 'va-ps-ir')}</li>`;
+    <a class="va-ps-ir" href="${href}">${enlace}${icono('ir')}</a></li>`;
 const lado = (id, nombre, texto, datos, pie) => `<article data-lado="${id}"><h3>${nombre}</h3><p>${texto}</p>
     <dl>${datos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><footer>${pie}</footer></article>`;
 
 export function plataformas(page) {
   page.innerHTML = `<div class="va-ps">
-    <section class="va-portadilla"><div class="va-ancho"><h1 data-titulo="Dónde jugar">Juega en Overskill</h1>
-        <p>VANTS no busca partidas. Para jugar CS2 te llevamos a Overskill; tu equipo, tus clips y tu perfil se quedan aquí.</p>
-        <div class="va-ps-botones">${salida('partida', 'Buscar partida en Overskill' + icono('fuera'), 'va-btn va-accent')}${salida('torneos', 'Ver sus torneos' + icono('fuera'), 'va-btn va-hueco')}</div>
-        <p class="va-ps-estado">Overskill es una plataforma independiente. ${overskill.acuerdo ? '' : 'Hoy no hay ningún acuerdo con VANTS.'}</p></div></section>
+    <section class="va-portadilla"><div class="va-ancho"><h1 data-titulo="Dónde jugar">Juega torneos en VANTS</h1>
+        <p>Entra a los que organiza VANTS o crea el tuyo, de CS2 o VALORANT.</p>
+        <div class="va-ps-botones"><a class="va-btn va-accent" href="#torneos">Ver torneos</a><a class="va-btn va-hueco" href="#torneos?crear">Crear un torneo</a></div></div></section>
     <div class="va-ancho">
-      <section class="va-ps-camino"><h2>De la partida a tu perfil</h2><ol>${CAMINO.map(paso).join('')}</ol></section>
-      <section class="va-ps-lados"><h2>Qué pone cada una</h2><div>
-        ${lado('vants', 'VANTS', 'La comunidad alrededor de la partida.', DE_VANTS, '<a class="va-btn" href="#ecosistema">Ver el ecosistema</a>')}
-        ${lado('overskill', 'Overskill', 'La partida y sus torneos de Counter-Strike 2.', overskill.datos,
-          `${salida('cuenta', 'Crear cuenta en Overskill' + icono('fuera'))}<small>Datos de su web pública, vistos el ${overskill.visto}. Pueden cambiar.</small>`)}
+      <section class="va-ps-lados"><h2>Dos formas de jugar</h2><div>
+        ${lado('vants', 'VANTS', 'Torneos de la casa y los que creas tú.', DE_VANTS, '<a class="va-btn va-accent" href="#torneos">Ver torneos</a>')}
+        ${lado('overskill', 'Overskill', `VANTS no busca partidas sueltas; aquí puedes jugar una de CS2. Es una plataforma independiente${overskill.acuerdo ? '' : ' y hoy no hay ningún acuerdo con VANTS'}.`, overskill.datos,
+          `${salida('partida', 'Buscar partida en Overskill' + icono('fuera'))}${salida('torneos', 'Ver sus torneos' + icono('fuera'), 'va-ps-ir')}${salida('cuenta', 'Crear cuenta en Overskill' + icono('fuera'), 'va-ps-ir')}<small>Datos de su web pública, vistos el ${overskill.visto}. Pueden cambiar.</small>`)}
       </div></section>
+      <section class="va-ps-camino"><h2>Del torneo a tu perfil</h2><ol>${CAMINO.map(paso).join('')}</ol></section>
       <section class="va-ps-colaborar"><h2>Cómo queremos colaborar</h2>
-        <p>Dos comunidades que se suman, cada una con su marca, sus usuarios y sus reglas. La segunda columna es una propuesta en estudio: no está acordada.</p>
+        <p>VANTS funciona igual con acuerdo o sin él. Si lo hay, son dos comunidades que se suman, cada una con su marca, sus usuarios y sus reglas. La segunda columna es una propuesta en estudio: no está acordada.</p>
         <table><thead><tr><th scope="col"><span class="va-rk-oculto">Tema</span></th><th scope="col">Hoy</th><th scope="col">Con un acuerdo</th></tr></thead>
           <tbody>${COLABORAR.map(([que, hoy, luego]) => `<tr><th scope="row">${que}</th><td data-de="Hoy">${hoy}</td><td data-de="Con un acuerdo">${luego}</td></tr>`).join('')}</tbody></table></section>
       <section class="va-ps-bloque"><h2>Lo que pasa cuando sales</h2><ul>${REGLAS.map(([titulo, texto]) => `<li><h3>${titulo}</h3><p>${texto}</p></li>`).join('')}</ul></section>

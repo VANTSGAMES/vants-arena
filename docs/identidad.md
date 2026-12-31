@@ -77,16 +77,23 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 ## Navegación
 
 Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad**, **Gana** y **Ecosistema**, siempre arriba. Debajo,
-las páginas de la zona abierta. En el móvil, una barra con Dónde jugar en el centro y un menú con las mismas zonas.
+las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas.
 
 ## VANTS y Overskill
 
-VANTS no busca partidas: la partida se juega en Overskill y lo que la rodea (equipo, clips, perfil, copas, directos) está en VANTS.
+VANTS organiza sus torneos y cada jugador puede crear los suyos: eso va siempre primero, en Inicio, en el menú y en Dónde jugar. No busca
+partidas sueltas; para eso, y solo como otra opción, se enlaza a Overskill. VANTS no depende de esa plataforma: funciona igual con acuerdo o sin él.
 
 - Lo que pasa en VANTS va lleno; lo que pasa fuera, en contorno. Así se distingue de un vistazo de quién es cada cosa.
 - Overskill sale con su nombre en texto, con nuestra letra y nuestras imágenes: ni su logotipo, ni sus colores, ni sus capturas.
 - Siempre se dice que es independiente y que no hay acuerdo. Lo que se propone va en su propia columna, «Con un acuerdo».
 - Todo botón que sale avisa antes (`alSalir`, en `plataformas.js`) y dice que su web es para mayores de 18 años.
+
+## La columna de la derecha
+
+Con sesión, tu comunidad (mensajes, avisos, chat, equipo, amigos, Difusión y opciones) va en una columna a la derecha. Su cabeza es tu
+nombre: mide lo mismo (`--col`) y los iconos caen debajo de tu foto. Lo pidió el propietario. Por debajo de 1381 px, solo los iconos; en el
+móvil, un botón. Las zonas de arriba no llevan raya ni recuadro: la elegida va en blanco. El foco solo se ve al usar el teclado.
 
 ## Cómo se escribe
 

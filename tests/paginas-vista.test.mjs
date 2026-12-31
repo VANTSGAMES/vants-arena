@@ -55,7 +55,7 @@ test('el pie de Arena abre estas páginas y desde ellas se vuelve a Arena', asyn
   await page.locator('#va-pie').getByRole('link', { name: 'VANTS PC' }).click();
   await page.getByRole('heading', { name: 'VANTS PC', level: 1 }).waitFor();
   await page.locator('header').getByRole('link', { name: 'Compite' }).click();
-  await page.locator('#va-page[data-route="plataformas"]').waitFor();
+  await page.locator('#va-page[data-route="torneos"]').waitFor();
   assert.deepEqual(errores, []);
 });
 

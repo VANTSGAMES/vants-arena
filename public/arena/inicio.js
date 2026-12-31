@@ -1,5 +1,6 @@
-// La portada de VANTS: el estadio sobre el valle de Caracas; dónde se juega la partida (Overskill, plataformas.js); torneos,
-// rankings, jugadas y directos; y, al final, el ecosistema y la puerta para otras plataformas. Lee tres rutas en paralelo:
+// La portada de VANTS: el estadio sobre el valle de Caracas; lo que se hace aquí (torneos, los que creas tú y tu equipo); torneos,
+// rankings, jugadas y directos; y, al final, el ecosistema y lo que queda fuera: la partida suelta, en Overskill (plataformas.js),
+// y la puerta para otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
 // un cero no se anuncia.
@@ -18,11 +19,11 @@ const ICONOS = {
   play: 'M8 5v14l11-7z',
 };
 
-// [formato, qué es, dibujo]
-const MODOS = [
-  ['1v1', 'Tú contra otra persona. Nadie a quien culpar.', 'vs'],
-  ['2v2', 'Con quien te cubre siempre.', 'duo'],
-  ['5v5', 'Tu equipo entero.', 'team'],
+// [título, qué es, botón, adónde lleva, dibujo]. Todo es de VANTS.
+const COMPETIR = [
+  ['Torneos', 'Los que organiza VANTS, de CS2 y VALORANT.', 'Ver torneos', 'torneos', 'team'],
+  ['1v1', 'Crea el tuyo y que se apunte quien se atreva.', 'Crear un torneo', 'torneos?crear', 'vs'],
+  ['Equipos', 'Arma el tuyo, con su chat y su página.', 'Ver equipos', 'equipos', 'duo'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
 const FUENTES = { inicio: '/api/arena/inicio', torneos: '/api/arena/torneos', ranking: '/api/arena/ranking' };
@@ -52,7 +53,7 @@ const fallo = (titulo, fuente) =>
 
 function heroe(usuario) {
   const acciones = usuario.conSesion
-    ? '<a class="va-btn va-accent" href="#plataformas">Dónde jugar</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
+    ? '<a class="va-btn va-accent" href="#torneos">Ver torneos</a><a class="va-btn va-hueco" href="#torneos?crear">Crear un torneo</a>'
     : `<a class="va-btn va-accent" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a><a class="va-btn va-hueco" href="#ranking">Mirar sin cuenta</a>`;
   return `<div class="va-in-heroe">
     <img class="va-in-cielo" src="/ui/venue.webp" alt="" width="2172" height="724" fetchpriority="high">
@@ -65,11 +66,9 @@ function heroe(usuario) {
   </div>`;
 }
 
-// La partida no se juega en VANTS: cada formato lleva a Overskill, con su aviso antes de salir.
-const modos = () => `<section class="va-in-modos" data-bloque="modos" aria-labelledby="va-in-modos-titulo"><div class="va-ancho">
-    <header class="va-in-cabeza"><div><h2 id="va-in-modos-titulo">La partida, en Overskill</h2>
-      <p>Una plataforma independiente de CS2. Hoy no hay ningún acuerdo con VANTS: entras con la cuenta que te haces allí.</p></div>${ver('#plataformas', 'Cómo va')}</header>
-    <div class="va-in-carteles">${MODOS.map(([formato, texto, arte]) => salida('partida', `<img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><span><b>${formato}</b><span>${texto}</span><i>Jugar en Overskill</i></span>`, 'va-in-modo')).join('')}</div>
+const competir = () => `<section class="va-in-modos" data-bloque="competir" aria-labelledby="va-in-competir"><div class="va-ancho">
+    <header class="va-in-cabeza"><h2 id="va-in-competir">Compite en VANTS</h2></header>
+    <div class="va-in-carteles">${COMPETIR.map(([titulo, texto, boton, ruta, arte]) => `<a class="va-in-modo" href="#${ruta}"><img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><span><b>${titulo}</b><span>${texto}</span><i>${boton}</i></span></a>`).join('')}</div>
   </div></section>`;
 
 const ecosistema = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
@@ -84,7 +83,7 @@ function plantilla(usuario) {
   const bloque = (nombre, cabeza, cuerpo) => `<section data-bloque="${nombre}">${cabeza}<div data-cuerpo>${cuerpo}</div></section>`;
   return `<section class="va-in va-lleno" aria-label="Inicio">
     ${heroe(usuario)}
-    ${modos()}
+    ${competir()}
     <div class="va-ancho va-in-cuerpo">
       ${bloque('torneos', cabecera('Torneos', '', ver('#torneos', 'Ver torneos')), cargando(1, 260))}
       <div class="va-in-dos va-in-rankings">
@@ -95,7 +94,10 @@ function plantilla(usuario) {
       ${bloque('directos', cabecera('Directos', 'Quien emite desde VANTS sale aquí.'), cargando(2, 74))}
     </div>
     ${ecosistema()}
-    <div class="va-in-otras"><div class="va-ancho"><p><strong>¿Llevas una plataforma o una liga?</strong> Sumemos jugadores en los dos lados.</p>${ver('/marcas#contacto', 'Escribir a VANTS')}</div></div>
+    <div class="va-in-otras"><div class="va-ancho">
+      <section data-bloque="fuera"><h2>¿Solo una partida de CS2?</h2><p>VANTS no busca partidas sueltas. Overskill sí: es una plataforma independiente, sin acuerdo con VANTS.</p>${salida('partida', 'Ir a Overskill')}</section>
+      <section><h2>¿Llevas una plataforma o una liga?</h2><p>Sumemos jugadores en los dos lados.</p><a class="va-btn" href="/marcas#contacto">Escribir a VANTS</a></section>
+    </div></div>
   </section>`;
 }
 
@@ -144,8 +146,8 @@ function torneos({ torneos: datos }) {
   if (!lista.length) {
     return vitrina(
       'No hay torneos abiertos ahora',
-      'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí.',
-      '<a class="va-btn" href="#torneos">Crear un torneo</a>',
+      'Crea el tuyo de CS2 o VALORANT y que se apunte quien quiera. Los que publique VANTS también saldrán aquí.',
+      '<a class="va-btn va-accent" href="#torneos?crear">Crear un torneo</a>',
     );
   }
   return `<div aria-busy="false"><ul class="va-tn-lista va-in-torneos">${lista.map(tarjeta).join('')}</ul></div>`;

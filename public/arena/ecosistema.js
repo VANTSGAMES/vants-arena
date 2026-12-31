@@ -40,6 +40,6 @@ export function ecosistema(page, { conSesion }) {
       <section class="va-ec-cuentas"><div class="va-ec-cabeza"><h2>Tus cuentas, conectadas</h2><p>Conectas las que quieras y las quitas cuando quieras. VANTS nunca te pide la contraseña de otra plataforma.</p></div>
         <ul aria-label="Cuentas que se conectan">${CUENTAS.map(([red, nombre, texto, lista = true]) => `<li data-red="${red}"${lista ? '' : ' data-pendiente'}><b>${nombre}</b><p>${texto}</p>${lista && conSesion ? `<a href="${conexion(red)}" aria-label="Conectar ${nombre}">${icono('ir')}</a>` : ''}</li>`).join('')}</ul>
         <a class="va-btn va-accent" href="${conectar}">${conSesion ? 'Ir a Conexiones' : 'Entrar y conectar'}</a></section>
-      <section class="va-ps-cierre"><div><h2>¿Y la partida?</h2><p>La juegas en Overskill, una plataforma independiente. Lo que hagas allí lo guardas y lo enseñas aquí.</p></div><a class="va-btn" href="#plataformas">Dónde jugar</a></section>
+      <section class="va-ps-cierre"><div><h2>Pruébalo en un torneo</h2><p>Entra a uno de VANTS o crea el tuyo de CS2 o VALORANT, y guarda tus mejores jugadas.</p></div><a class="va-btn" href="#torneos">Ver torneos</a></section>
     </div></div>`;
 }

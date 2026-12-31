@@ -4,7 +4,7 @@
 // Cada torneo abre su ficha (#torneos?<slug>, torneo.js), con la inscripción.
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
 import { montarCopas } from './copas.js';
-import { esc } from './base.js';
+import { entrarYVolver, esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { torneo } from './torneo.js';
 import { dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
@@ -91,7 +91,7 @@ export function torneos(page, usuario, signal) {
 
   page.innerHTML = `<section class="va-tn">
     <div class="va-title"><h1>Torneos de VANTS</h1>
-      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="/entrar">Crear torneo</a>'}
+      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="' + entrarYVolver('torneos?crear') + '">Crear torneo</a>'}
     </div>
     <dialog class="va-copa-dialogo" aria-labelledby="titulo-copa"></dialog>
     <div class="va-tn-barra">
@@ -112,6 +112,17 @@ export function torneos(page, usuario, signal) {
   const filtros = page.querySelector('.va-tn-juegos');
 
   const copas = montarCopas(page, usuario, signal, () => elegir('mios'));
+  // #torneos?crear: abre el diálogo o, sin sesión, lleva a entrar y vuelve ahí. Al cerrarlo, la dirección queda como estaba
+  // para que el mismo enlace lo abra otra vez.
+  if (pedida === 'crear') {
+    const crear = page.querySelector('[data-crear-copa]');
+    if (usuario.conSesion) {
+      page.querySelector('.va-copa-dialogo').addEventListener('close', () => {
+        if (location.hash === '#torneos?crear') history.replaceState(history.state, '', '#torneos');
+      });
+      crear.click();
+    } else page.querySelector('[data-aviso-copas]').innerHTML = `Entra para crear tu torneo. <a href="${esc(crear.getAttribute('href'))}">Entrar</a>`;
+  }
 
   function listaPublica() {
     if (estado === 'cargando') {

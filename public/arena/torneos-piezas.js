@@ -23,7 +23,7 @@ export const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'C
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 // La ficha de un torneo dentro de Arena. Estas palabras son las otras páginas de la sección: #torneos?mios, etc. «proponer» ya no
 // existe, pero sigue en enlaces guardados: abre la lista.
-export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer'];
+export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer', 'crear'];
 export const fichaDe = (slug) => '#torneos?' + slug;
 
 const numero = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
