@@ -2123,6 +2123,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 
 /* ── Jugar: la alineación ── */
+#va-page section.va-jg {
+  padding-inline: 0;
+}
 .va-jg-sala {
   display: grid;
   grid-template-columns: 372px minmax(0, 1fr);
