@@ -1,9 +1,9 @@
-// Novedades de Arena con datos reales y la forma de la web de referencia: cabecera, pestañas por tipo
-// y la lista por meses (fecha, imagen, etiqueta, título, resumen y firma). Textos e imágenes propios.
+// Novedades de Arena con datos reales: pestañas por tipo
+// y la lista por meses: el día, el titular y el resumen.
 // - Lista: GET /api/arena/novedades (mejoras de la web nueva, anuncios de VANTS, torneos y eventos).
 // - Un anuncio entero: #novedades?<slug> → GET /api/arena/novedades/<slug>.
 // Los torneos abren su ficha (#torneos?<slug>) y los eventos su enlace.
-// Comparte con Torneos va-tn-cabeza, va-tn-insignia y va-tn-tabs, y con Ranking va-rk-vacio y
+// Comparte con Torneos va-tn-tabs, y con Ranking va-rk-vacio y
 // va-rk-esqueleto (interfaz.css). Nada de logros ni insignias antiguos.
 import { esc } from './base.js';
 
@@ -30,8 +30,6 @@ const PESTANAS = [
 ];
 const ETIQUETA = { mejora: 'Mejora', anuncio: 'Anuncio', torneo: 'Torneo', evento: 'Evento' };
 const JUEGO = { cs2: 'CS2', valorant: 'VALORANT', lol: 'League of Legends', freefire: 'Free Fire', fortnite: 'Fortnite' };
-const ARTE_JUEGO = { cs2: 'counter', valorant: 'agent' };
-const ARTES = new Set(['arena', 'core', 'crown', 'duo', 'formats', 'live', 'player', 'store', 'team', 'venue', 'vs']);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 
 const formato = (opciones) => new Intl.DateTimeFormat('es-ES', opciones);
@@ -48,29 +46,22 @@ const clave = (ms) => {
 };
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const vacio = (icono, texto, detalle, extra = '', rol = '') =>
+const vacio = (texto, detalle, extra = '', rol = '') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h2>${texto}</h2><i class="va-rk-raya" aria-hidden="true"></i>
+    <h2>${texto}</h2>
     <p>${detalle}</p>${extra}
   </div>`;
 const reintentar = '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>';
 const esqueleto = (texto) =>
   `<div class="va-rk-esqueleto va-nv-esqueleto" aria-hidden="true">${'<span></span>'.repeat(3)}</div><p class="va-rk-oculto" role="status">${texto}</p>`;
 
-// Adónde lleva cada novedad, con qué imagen, qué resumen y qué firma.
+// Adónde lleva cada novedad y con qué resumen.
 function destino(n) {
   if (n.tipo === 'mejora') return { href: n.enlace };
   if (n.tipo === 'anuncio') return { href: '#novedades?' + n.slug };
   if (n.tipo === 'torneo') return SLUG.test(n.slug ?? '') ? { href: '#torneos?' + n.slug } : null;
   if (n.tipo === 'evento' && n.enlace) return { href: n.enlace, externo: true };
   return null;
-}
-function arte(n) {
-  if (n.tipo === 'mejora') return ARTES.has(n.arte) ? n.arte : 'arena';
-  if (n.tipo === 'anuncio') return ARTE_JUEGO[n.juego] ?? 'arena';
-  return n.tipo === 'torneo' ? 'masters' : 'venue';
 }
 function resumen(n) {
   if (n.tipo !== 'torneo') return n.resumen ? esc(n.resumen) : '';
@@ -79,8 +70,6 @@ function resumen(n) {
   if (n.estado === 'ongoing') partes.push('En curso');
   return partes.join(' · ');
 }
-const firma = (n) => (n.tipo === 'evento' ? esc(n.lugar || 'Comunidad VANTS') : n.tipo === 'torneo' ? 'Torneos VANTS' : 'Equipo VANTS');
-
 function enlace(d, contenido, extra = '') {
   if (!d) return contenido;
   return `<a href="${esc(d.href)}"${d.externo ? ' target="_blank" rel="noopener noreferrer"' : ''}${extra}>${contenido}</a>`;
@@ -92,15 +81,12 @@ function fila(n, conDia) {
   const dia = conDia
     ? `<p class="va-nv-dia"><b>${DIA.format(ms)}</b><small>${corto(SEMANA, ms)} · ${corto(MES_CORTO, ms)}</small></p>`
     : '<p class="va-nv-dia" aria-hidden="true"></p>';
-  const imagen = `<img src="/ui/${arte(n)}.webp" alt="" loading="lazy" decoding="async">`;
   const texto = resumen(n);
   return `<li><article class="va-nv-item">${dia}
-    ${d ? enlace(d, imagen, ' class="va-nv-arte" tabindex="-1" aria-hidden="true"') : `<span class="va-nv-arte">${imagen}</span>`}
     <div class="va-nv-cuerpo">
-      <span class="va-nv-chip" data-tipo="${n.tipo}">${trazo(ICONOS[n.tipo])}${ETIQUETA[n.tipo]}</span>
       <h3>${enlace(d, esc(n.titulo))}</h3>
+      <span class="va-nv-chip">${ETIQUETA[n.tipo]}${n.tipo === 'evento' && n.lugar ? ` · ${esc(n.lugar)}` : ''}</span>
       ${texto ? `<p class="va-nv-resumen">${texto}</p>` : ''}
-      <p class="va-nv-firma"><span aria-hidden="true">V</span>${firma(n)}</p>
     </div>
   </article></li>`;
 }
@@ -134,10 +120,10 @@ const FUENTE_DE = { anuncio: 'anuncios', torneo: 'torneos', evento: 'eventos' };
 const unir = (partes) => (partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes.at(-1) : partes[0]);
 
 const VACIO = {
-  anuncio: ['anuncio', 'Sin anuncios', 'VANTS no ha publicado anuncios todavía. Cuando lo haga, los leerás aquí.'],
-  torneo: ['torneo', 'Sin torneos abiertos', 'No hay torneos abiertos ahora. <a href="#torneos">Ver torneos</a>'],
-  evento: ['evento', 'Sin eventos', 'No hay eventos programados. Cuando VANTS anuncie uno aparecerá aquí.'],
-  todo: ['periodico', 'Sin novedades', 'Todavía no hay nada que contar.'],
+  anuncio: ['Sin anuncios', 'VANTS no ha publicado anuncios todavía. Cuando lo haga, los leerás aquí.'],
+  torneo: ['Sin torneos abiertos', 'No hay torneos abiertos ahora. <a href="#torneos">Ver torneos</a>'],
+  evento: ['Sin eventos', 'No hay eventos programados. Cuando VANTS anuncie uno aparecerá aquí.'],
+  todo: ['Sin novedades', 'Todavía no hay nada que contar.'],
 };
 
 export function novedades(page, usuario, signal) {
@@ -149,8 +135,7 @@ export function novedades(page, usuario, signal) {
   let datos = null;
 
   page.innerHTML = `<section class="va-nv">
-    <div class="va-tn-cabeza va-nv-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.periodico)}</span>
-      <div><p>Novedades</p><h1>Lo nuevo en VANTS</h1></div></div>
+    <div class="va-title va-nv-cabeza"><h1>Lo nuevo en VANTS</h1></div>
     <div class="va-tn-tabs va-nv-tabs" role="tablist" aria-label="Tipos de novedad">${PESTANAS.map(
       ([id, texto]) =>
         `<button type="button" role="tab" id="va-nv-tab-${id}" aria-controls="va-nv-panel" aria-selected="${id === actual}" tabindex="${id === actual ? 0 : -1}">${trazo(ICONOS[id])}<span>${texto}</span></button>`,
@@ -163,7 +148,7 @@ export function novedades(page, usuario, signal) {
   function pintar() {
     if (estado === 'cargando') panel.innerHTML = esqueleto('Cargando las novedades…');
     else if (estado === 'error') {
-      panel.innerHTML = vacio('aviso', 'No se pudieron cargar las novedades', 'Vuelve a intentarlo en un momento.', reintentar, 'alert');
+      panel.innerHTML = vacio('No se pudieron cargar las novedades', 'Vuelve a intentarlo en un momento.', reintentar, 'alert');
     } else {
       const fallidas = Object.keys(NOMBRE_FUENTE).filter(
         (f) => datos.fuentes?.[f] === false && (actual === 'todo' || FUENTE_DE[actual] === f),
@@ -239,7 +224,6 @@ function anuncio(page, slug, signal) {
       r = await fetch('/api/arena/novedades/' + encodeURIComponent(slug), { headers: { Accept: 'application/json' }, signal });
       if (r.status === 404) {
         caja.innerHTML = `<h1 class="va-rk-oculto">Anuncio no encontrado</h1>${vacio(
-          'anuncio',
           'Este anuncio ya no está',
           'Puede que VANTS lo haya retirado.',
           '<a class="va-rk-secundario va-nv-todas" href="#novedades">Ver todas las novedades</a>',
@@ -265,7 +249,7 @@ function anuncio(page, slug, signal) {
       }
     } catch {
       if (signal.aborted) return;
-      caja.innerHTML = `<h1 class="va-rk-oculto">Anuncio</h1>${vacio('aviso', 'No se pudo cargar el anuncio', 'Vuelve a intentarlo en un momento.', reintentar, 'alert')}`;
+      caja.innerHTML = `<h1 class="va-rk-oculto">Anuncio</h1>${vacio('No se pudo cargar el anuncio', 'Vuelve a intentarlo en un momento.', reintentar, 'alert')}`;
       caja.querySelector('[data-reintentar]').addEventListener('click', cargar);
     }
     if (signal.aborted) return;

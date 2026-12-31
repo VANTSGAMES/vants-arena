@@ -1,4 +1,4 @@
-// Tu perfil dentro de Arena (#perfil) con la forma del perfil de la web de referencia: portada, pestañas de la cuenta y,
+// Tu perfil dentro de Arena (#perfil): portada, pestañas de la cuenta y,
 // en el Resumen, dos columnas de bloques. Lo que comparte con el que ven los demás está en tests/ficha-vista.test.mjs.
 // - Columna principal: tus jugadas, tus logros más raros, tu sello (mapa, modo y día más jugados) y tu actividad de los
 //   últimos 12 meses, todo de tu ficha (/api/arena/ficha).
@@ -69,7 +69,7 @@ async function preparar(t, { sesion = JHOAN, movil = false, ruta = '/#perfil', d
     // La primera visita crea la ficha y las tablas; después, sus partidas.
     const r = await fetch(e.url + '/auth/refresh', { method: 'POST', headers: { cookie: 'vants_rt=' + int.crearSesion(sesion ?? JHOAN) } });
     const cabeceras = { authorization: 'Bearer ' + (await r.json()).access_token };
-    for (const ruta of ['jugar', 'ficha']) await fetch(e.url + '/api/arena/' + ruta, { headers: cabeceras });
+    await fetch(e.url + '/api/arena/ficha', { headers: cabeceras });
     for (const [i, [modo, mapa, a, b, fecha]] of datos.partidas.entries()) {
       await e.db.prepare("INSERT INTO arena_partidas (id, modo, region, mapa, estado, puntos_a, puntos_b, creada, terminada) VALUES (?1,?2,'latam-norte',?3,'terminada',?4,?5,?6,?6)").bind('p' + i, modo, mapa, a, b, fecha).run();
       await e.db.prepare("INSERT INTO arena_partida_jugadores (partida, sub, equipo, nick) VALUES (?1,?2,1,'Jhoan')").bind('p' + i, (sesion ?? JHOAN).sub).run();
@@ -95,7 +95,7 @@ async function verPerfil(page) {
 }
 const bloque = (vista, nombre) => vista.locator(`.va-pf-bloque[data-bloque="${nombre}"]`);
 
-test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', async (t) => {
+test('Mi perfil dentro de Arena', async (t) => {
   await t.test('el menú abre el perfil: portada, pestañas y las dos columnas con tus datos', async (t) => {
     const { page, errores, pedidas } = await preparar(t, { ruta: '/' });
     await page.getByRole('button', { name: 'Jhoan', exact: true }).click();
@@ -114,7 +114,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await portada.innerText(), /vants\.cc\/u\/jhoan[\s\S]*Miembro desde/i);
     assert.doesNotMatch(await portada.innerText(), /correo|créditos/i);
     assert.equal(await enlace(portada, 'Editar perfil').getAttribute('href'), '#configuracion');
-    // Pestañas en el orden de la referencia.
+    // Las pestañas, en su orden.
     assert.deepEqual(await vista.locator('nav a').allTextContents(), ['Resumen', 'Análisis', 'Historial', 'Highlights', 'Logros', 'Mis equipos']);
     assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Resumen');
 
@@ -173,7 +173,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /Los V[\s\S]*CS2[\s\S]*Capitán/);
     assert.equal(await enlace(equipos, 'Gestionar').getAttribute('href'), '#equipos?mios');
 
-    // Nada de la referencia que VANTS no tiene, ni insignias antiguas, ni texto sin escapar.
+    // Nada que VANTS no tenga, ni insignias antiguas, ni texto sin escapar.
     assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /insignia|comentario|CSRep|USDC|FEISS/i);
     assert.equal(await vista.locator('a[href^="javascript:"]').count(), 0);
 
@@ -183,10 +183,10 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     menu = page.locator('dialog.drawer[open]');
     await menu.getByRole('link', { name: /Ver movimientos/ }).click();
     await page.waitForFunction(() => document.activeElement?.id === 'va-pf-movimientos');
-    assert.ok(await page.locator('#va-pf-movimientos').evaluate((h) => {
-      const r = h.getBoundingClientRect();
+    await page.waitForFunction(() => {
+      const r = document.querySelector('#va-pf-movimientos').getBoundingClientRect();
       return r.top >= 0 && r.bottom <= innerHeight;
-    }));
+    }); // lo de encima puede llegar después: la lista se queda a la vista
 
     assert.ok(!pedidas.includes('/perfil'), 'no se sale a la página suelta');
     assert.deepEqual(errores, []);
@@ -224,15 +224,15 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await bloque(vista, 'creditos').locator('.va-pf-emblema').innerText(), /^0\s+créditos$/i);
     assert.equal(await vista.locator('.va-pf-movimientos li').count(), 0);
     assert.match(await bloque(vista, 'creditos').innerText(), /Todavía no hay movimientos/);
-    assert.match(await bloque(vista, 'equipos').innerText(), /Aún no estás en ningún equipo/);
+    await bloque(vista, 'equipos').getByText(/Aún no estás en ningún equipo/).waitFor();
     assert.equal(await enlace(bloque(vista, 'equipos'), 'Crear o unirme a un equipo').getAttribute('href'), '#equipos?mios');
     await bloque(vista, 'jugadas').getByText('Todavía no tienes clips.').waitFor();
     assert.equal(await enlace(bloque(vista, 'jugadas'), 'Ver highlights').getAttribute('href'), '#cs2/clips');
     await bloque(vista, 'rango').getByText('Vincula FACEIT y aquí saldrá tu nivel.').waitFor();
-    await bloque(vista, 'sello').getByText(/^Juega en el buscador de VANTS o vincula FACEIT/).waitFor();
-    assert.equal(await enlace(bloque(vista, 'sello'), 'Jugar').getAttribute('href'), '#cs2/play');
+    await bloque(vista, 'sello').getByText(/^Vincula FACEIT para descubrir tu sello/).waitFor();
+    assert.equal(await enlace(bloque(vista, 'sello'), 'Vincular FACEIT').getAttribute('href'), '#configuracion/conexiones?faceit');
     await bloque(vista, 'actividad').getByText('0 partidas en los últimos 12 meses').waitFor();
-    await bloque(vista, 'partidas').getByText('Aún no has jugado partidas en VANTS.').waitFor();
+    await bloque(vista, 'partidas').getByText('Vincula FACEIT y tus partidas de CS2 saldrán aquí.').waitFor();
     await bloque(vista, 'cuenta').getByText('Ninguna todavía').waitFor();
     assert.deepEqual(errores, []);
   });

@@ -5,7 +5,7 @@ import { crearEntorno } from './helpers/entorno.mjs';
 
 const veces = (texto, aguja) => texto.split(aguja).length - 1;
 
-test('inserción de arena-sesion.js en la demo', async (t) => {
+test('inserción de arena-sesion.js en la portada', async (t) => {
   const e = await crearEntorno();
   t.after(() => e.dispose());
   const original = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');

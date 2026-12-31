@@ -1,28 +1,19 @@
-// Sesión real dentro de la demo compilada de Arena (el Worker inserta este script en la portada).
+// La sesión del jugador en la web (el Worker inserta este script en la portada).
 //
-// - Sin sesión: los botones de perfil de la demo (button.profile, button.feiss) dicen "Entrar"
-//   y llevan a /entrar.
-// - Con sesión: muestran el nick y la foto reales del jugador y abren el menú de cuenta.
-// - React puede redibujar los botones: un MutationObserver vuelve a aplicar los cambios.
-// - Si algo falla o no encuentra los botones, no hace nada: la demo sigue igual.
+// - Sin sesión: el botón de tu cuenta (button.profile, en la cabecera) dice "Entrar" y lleva a /entrar.
+// - Con sesión: muestra el nick y la foto reales del jugador y abre el menú de cuenta.
+// - La cabecera la pinta arena/cabecera.js: un MutationObserver aplica la sesión cuando llega.
+// - Si algo falla o no encuentra el botón, no hace nada: la web sigue sin sesión.
 (function () {
   "use strict";
   if (window.__vantsArenaSesion) return;
   window.__vantsArenaSesion = true;
 
-  var BOTONES = "button.profile, button.feiss";
+  var BOTONES = "button.profile";
   var interfaz = import("/arena/principal.js").catch(function () { return null; });
   var estado = null; // null mientras no se sabe; luego { conSesion, nick, foto }
 
-  function estilos() {
-    if (document.getElementById("vants-sesion-estilos")) return;
-    var css = document.createElement("style");
-    css.id = "vants-sesion-estilos";
-    css.textContent = "button.profile[data-vants-sesion] small{display:none}";
-    (document.head || document.documentElement).appendChild(css);
-  }
-
-  // Primer texto visible del botón que no esté dentro de <small> (la etiqueta "DEMO").
+  // Primer texto visible del botón 
   function textoPrincipal(boton) {
     var it = document.createTreeWalker(boton, NodeFilter.SHOW_TEXT);
     var n;
@@ -37,11 +28,6 @@
   function aplicar() {
     if (!estado) return;
     var etiqueta = estado.conSesion ? estado.nick : "Entrar";
-    var saludo = document.querySelector(".horizon h1");
-    if (saludo) {
-      var titulo = estado.conSesion ? "Hola, " + estado.nick : "Bienvenido a VANTS";
-      if (saludo.textContent !== titulo) saludo.textContent = titulo;
-    }
     var botones = document.querySelectorAll(BOTONES);
     for (var i = 0; i < botones.length; i++) {
       var b = botones[i];
@@ -98,7 +84,6 @@
     aplicar();
   });
 
-  // Capturar el botón antes de que la demo abra su panel de ejemplo.
   window.addEventListener(
     "click",
     function (ev) {
@@ -128,7 +113,6 @@
   }
 
   try {
-    estilos();
     new MutationObserver(alCambiar).observe(document.documentElement, {
       childList: true,
       subtree: true,

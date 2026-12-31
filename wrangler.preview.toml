@@ -1,0 +1,18 @@
+# La vista previa de una rama: https://vants-arena-preview.vants.workers.dev (src/vista-previa.js). Es de solo lectura y no comparte nada
+# con producción: ni dominio, ni base de datos, ni servicios, ni claves. No añadir nada de eso aquí (lo vigila tests/vista-previa.test.mjs).
+# La publica la rama claude/vista-previa-arena de VANTS-web, que es el repositorio con permiso para publicar en Cloudflare (AGENTS.md).
+name = "vants-arena-preview"
+main = "src/vista-previa.js"
+compatibility_date = "2026-08-01"
+account_id = "8f2424e95fec4860e19257226f209fbc"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/*", "!/arena/*", "!/ui/*", "!/arena-sesion.js", "!/vants-sesion.js"]
+
+[observability]
+enabled = true

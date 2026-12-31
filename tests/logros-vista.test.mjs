@@ -9,8 +9,9 @@ import { montarLogros } from './helpers/logros-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const JHOAN = { sub: 'google-oauth2|111', name: 'Jhoan Google', email_verified: true };
-const MEDIBLES = LOGROS.filter((l) => l.metrica).length + SECRETOS;
-const PRONTO = LOGROS.filter((l) => !l.metrica).length;
+const VIGENTES = LOGROS.filter((l) => !l.retirado);
+const MEDIBLES = VIGENTES.filter((l) => l.metrica).length + SECRETOS;
+const PRONTO = VIGENTES.filter((l) => !l.metrica).length;
 
 async function preparar(t, { inicial, movil = false, ruta = '/#perfil/logros', antes } = {}) {
   const int = crearIntFalso();
@@ -147,6 +148,18 @@ test('los filtros: conseguidos, por conseguir y los que vienen', async (t) => {
   await filtro('Pronto').click();
   assert.equal(await visibles(), PRONTO);
   assert.equal(await vista.locator('.va-lg-grupo').first().isVisible(), false);
+});
+
+test('los retirados solo los ve quien los tiene, y no cuentan en el total', async (t) => {
+  const { e, page, vista } = await preparar(t);
+  await lista(vista);
+  const total = await vista.locator('.va-lg-total').innerText();
+  assert.equal(await tarjeta(vista, 'firma-acta').count(), 0);
+  await e.db.prepare("INSERT INTO arena_logros (sub, logro, nivel, conseguido) VALUES (?1, 'firma-acta', 1, '2026-12-20T00:00:00.000Z')").bind(JHOAN.sub).run();
+  await page.reload();
+  await lista(vista);
+  assert.equal(await tarjeta(vista, 'firma-acta').getAttribute('data-clase'), 'conseguido');
+  assert.equal(await vista.locator('.va-lg-total').innerText(), total);
 });
 
 test('los secretos no dicen cuáles son hasta que caen', async (t) => {

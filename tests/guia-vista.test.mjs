@@ -76,3 +76,20 @@ test('sin sesión se lee entera y ofrece entrar, y en el móvil cabe', async (t)
   assert.deepEqual(estado.pedidas.filter(([servicio]) => servicio !== 'web'), []);
   assert.deepEqual(errores, []);
 });
+
+test('toda página del menú está también en la Guía y en el buscador', async (t) => {
+  const { page, errores } = await preparar(t);
+  const { menu, guia } = await page.evaluate(async () => {
+    const { ZONAS } = await import('/arena/cabecera.js');
+    return {
+      menu: ZONAS.flatMap(([, , paginas]) => paginas.map(([ruta]) => ruta)).filter((ruta) => ruta !== 'guia'),
+      guia: [...document.querySelectorAll('#va-page a[href^="#"]')].map((a) => a.getAttribute('href').slice(1).split('?')[0]),
+    };
+  });
+  assert.ok(menu.includes('ecosistema'));
+  assert.deepEqual(menu.filter((ruta) => !guia.includes(ruta)), [], 'faltan en la Guía');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog', { name: 'Buscar en VANTS' }).getByRole('combobox').fill('ecosistema');
+  await page.getByRole('option', { name: /Ecosistema/ }).waitFor();
+  assert.deepEqual(errores, []);
+});

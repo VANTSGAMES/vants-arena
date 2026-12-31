@@ -47,7 +47,7 @@ test('un código VANTS suma sus créditos; si no vale, dice por qué y se puede 
   await canje.getByRole('status').filter({ hasText: 'Código canjeado: +250 créditos.' }).waitFor();
   await vista.locator('.va-rc-saldo').getByText('370').waitFor();
   // El menú de la cuenta también enseña el saldo nuevo, sin recargar.
-  await page.locator('button.profile, button.feiss').first().click();
+  await page.locator('header button.profile').first().click();
   await page.locator('#va-account .va-balance').getByText('370', { exact: true }).waitFor();
   await page.keyboard.press('Escape');
 
@@ -75,7 +75,7 @@ test('se llega directo al código desde el aviso de VANTS y desde el menú, y a 
   await page.keyboard.press('Escape');
 
   const menu = async () => {
-    await page.locator('button.profile, button.feiss').first().click();
+    await page.locator('header button.profile').first().click();
     return page.locator('#va-account');
   };
   await (await menu()).getByRole('link', { name: 'Ingresar código' }).click();
@@ -90,7 +90,7 @@ test('se llega directo al código desde el aviso de VANTS y desde el menú, y a 
   await vista.getByRole('tab', { name: 'Historial', selected: true }).waitFor();
 });
 
-test('las direcciones de la demo con premios, equipos y billetera de ejemplo llevan a lo de verdad', async (t) => {
+test('las direcciones antiguas con premios, equipos y billetera de ejemplo llevan a lo de verdad', async (t) => {
   const { page } = await preparar(t);
   for (const [vieja, nueva, comprobar] of [
     ['premios', '#recompensas', () => page.getByRole('tab', { name: 'Historial', selected: true })],

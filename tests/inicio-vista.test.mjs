@@ -1,17 +1,15 @@
-// La portada (Inicio) deja los datos de ejemplo de la demo y muestra datos reales con la forma de
-// la web de referencia: cabecera, fila de cifras, modos de juego junto a los directos, torneos con
-// premio, jugadas recientes y el ranking de CS2 y VALORANT. Lee /api/arena/inicio, /api/arena/torneos
-// y /api/arena/ranking. Títulos propios: ninguno coincide con los de la referencia.
+// La portada (Inicio) con datos reales: de dónde es VANTS, las cifras que dicen algo, dónde se juega la partida (Overskill, sin dar
+// ninguna alianza por hecha), torneos, los rankings de CS2 y VALORANT, jugadas y directos. Lee /api/arena/inicio,
+// /api/arena/torneos y /api/arena/ranking.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { sembrarCarrera, sembrarPremio } from './helpers/carrera.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|444', name: '<b>Runa</b>' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const STEAM = '/auth/steam/start?returnTo=%2Fes';
 
 const torneo = (extra) => ({
   slug: 'copa-cs2-enero', nombre: 'Copa CS2 de enero', game: { slug: 'cs2', nombre: 'Counter-Strike 2' },
@@ -92,30 +90,35 @@ async function preparar(t, { sesion = false, movil = false, cambiar } = {}) {
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const bloque = (vista, nombre) => vista.locator(`[data-bloque="${nombre}"]`);
 const listo = (b) => b.locator('[aria-busy="false"]').first().waitFor();
-// Cuántas alturas distintas tienen los días de la carrera.
-const alturas = (carrera) => carrera.locator('.va-ca-dias > li').evaluateAll((dias) => new Set(dias.map((d) => { const r = document.createRange(); r.selectNodeContents(d); return Math.round(r.getBoundingClientRect().height); })).size);
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Inicio muestra datos reales con la forma de la referencia y sin datos de ejemplo', async (t) => {
+test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejemplo', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la portada de ejemplo de la demo no se ve');
-  assert.equal(await texto(vista.locator('h1')), 'Compite en CS2 y VALORANT');
+  assert.equal(await texto(vista.locator('h1')), 'Hecho en Venezuela');
   assert.equal(await page.title(), 'VANTS · Compite en CS2 y VALORANT');
-  assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
   const cifras = bloque(vista, 'cifras');
-  await listo(cifras);
+  await cifras.locator('[data-cifra="torneos"]').waitFor();
   assert.equal(await texto(cifras.locator('[data-cifra="jugadores"] b')), '2', 'las dos cuentas de datos.sql');
   assert.equal(await texto(cifras.locator('[data-cifra="directos"] b')), '1');
   assert.equal(await texto(cifras.locator('[data-cifra="torneos"] b')), '2');
-  assert.equal(await cifras.getByRole('link', { name: 'Ver ranking' }).getAttribute('href'), '#ranking');
 
-  const modos = bloque(vista, 'modos').getByRole('link');
-  assert.equal(await modos.count(), 3);
-  assert.match(await texto(bloque(vista, 'modos')), /Retake.*Próximamente/i);
-  for (const [nombre, modo] of Object.entries({Duels:'duelo', Wingman:'pareja', Competitivo:'equipo'})) {
-    assert.equal(await bloque(vista, 'modos').getByRole('link', { name: new RegExp(nombre) }).getAttribute('href'), '#cs2/play?modo=' + modo, nombre);
-  }
+  // Lo primero es lo de VANTS: sus torneos, los que creas tú y tu equipo.
+  const carteles = bloque(vista, 'competir').getByRole('link');
+  assert.deepEqual(await carteles.evaluateAll((as) => as.map((a) => [a.querySelector('b').textContent, a.getAttribute('href')])),
+    [['Torneos', '#torneos'], ['1v1', '#torneos?crear'], ['Equipos', '#equipos']]);
+  assert.doesNotMatch(await texto(bloque(vista, 'competir')), /Overskill/);
+
+  // La partida suelta se juega fuera, y va al final: avisa antes de salir y dice que no hay acuerdo.
+  const fuera = bloque(vista, 'fuera');
+  assert.match(await texto(fuera), /plataforma independiente.*sin acuerdo con VANTS/i);
+  assert.ok((await fuera.boundingBox()).y > (await bloque(vista, 'directos').boundingBox()).y, 'después de todo lo de VANTS');
+  assert.equal(await vista.locator('[data-salida]').count(), 1);
+  await fuera.getByRole('button', { name: 'Ir a Overskill' }).click();
+  const aviso = page.getByRole('dialog', { name: 'Vas a salir de VANTS' });
+  assert.equal(await aviso.getByRole('link', { name: /abrir Overskill/ }).getAttribute('href'), 'https://app.overskill.gg/es/cs2/play');
+  await aviso.getByRole('button', { name: 'Quedarme en VANTS' }).click();
 
   const directos = bloque(vista, 'directos');
   await listo(directos);
@@ -162,51 +165,13 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
   assert.deepEqual(errores, []);
 });
 
-test('la carrera semanal enseña a los tres primeros, los puestos libres y cuánto queda', async (t) => {
-  const { e, page, vista, errores } = await preparar(t);
-  const carrera = bloque(vista, 'carrera');
-  await listo(carrera);
-  assert.match(await texto(carrera), /Nadie ha jugado todavía esta semana/);
-  assert.equal(await carrera.locator('li').filter({ hasText: 'Libre' }).count(), 6);
-  // Lo que gana cada puesto, solo en la tabla de todas las partidas.
-  const premios = (tabla) => carrera.locator(`[data-tabla="${tabla}"] li`).evaluateAll((filas) => filas.map((li) => li.querySelector('.va-ca-premio')?.textContent.trim() ?? ''));
-  assert.deepEqual(await premios('semana'), ['+15', '+10', '+5']);
-  assert.deepEqual(await premios('duelos'), ['', '', '']);
-  assert.match(await texto(carrera.locator('[data-tabla="semana"] > p')), /3 rivales distintos ganan 15, 10 y 5 créditos VANTS/);
-
-  await sembrarCarrera(e);
-  await page.reload();
-  await listo(carrera);
-  assert.match(await texto(carrera), /En curso.*2 jugadores en carrera esta semana.*Cierra en \d+ (día|h|min)/);
-  assert.match(await texto(bloque(vista, 'actividad')), /Mirage.*13–5/);
-  assert.match(await texto(bloque(vista, 'rachas')), /Kira.*1 victoria/);
-  const [semana, duelos] = [carrera.locator('[data-tabla="semana"]'), carrera.locator('[data-tabla="duelos"]')];
-  assert.match(await texto(semana.locator('li').nth(0)), /1.*<b>Kira<\/b>.*3 pts/);
-  assert.equal(await semana.locator('li').nth(0).locator('a[data-jugador]').getAttribute('href'), '#u/' + 'a'.repeat(16));
-  assert.match(await texto(semana.locator('li').nth(1)), /2.*Runa.*1 pt/);
-  assert.match(await texto(semana.locator('li').nth(2)), /3.*Libre/);
-  assert.equal(await semana.getByRole('link', { name: 'Ver tabla' }).getAttribute('href'), '#ranking?semana');
-  assert.match(await texto(duelos.locator('li').nth(0)), /<b>Kira<\/b>/);
-  assert.equal(await duelos.getByRole('link', { name: 'Jugar un duelo' }).getAttribute('href'), '#cs2/play?modo=duelo');
-  // Los siete días, y hoy con la hora.
-  assert.equal(await carrera.locator('.va-ca-dias > *').count(), 7);
-  assert.match(await texto(carrera.locator('.va-ca-dias [aria-current]')), /^(lun|mar|mié|jue|vie|sáb|dom) \d{2}:\d{2}$/i);
-  assert.equal(await alturas(carrera), 1, 'la hora va en la misma línea que el día');
-  // Con un solo rival todavía no se cobra; con tres, sí.
-  assert.deepEqual(await premios('semana'), ['', '', '+15']);
-  await sembrarPremio(e);
-  await page.reload();
-  await listo(carrera);
-  assert.deepEqual(await premios('semana'), ['+15', '', '']);
-  assert.deepEqual(errores, []);
-});
-
-test('con sesión saluda al jugador sin pedir Steam y mantiene la columna de comunidad', async (t) => {
+test('con sesión saluda al jugador sin pedir Steam y deja la comunidad a la derecha', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: true });
   const heroe = vista.locator('.va-in-heroe');
-  assert.match(await texto(heroe), /Hola, <b>Runa<\/b>/);
-  assert.equal(await heroe.getByRole('link', { name: 'Conecta con Steam' }).count(), 0);
+  assert.match(await texto(heroe), /Hola, <b>Runa<\/b>\./);
+  assert.equal(await heroe.getByRole('link', { name: 'Entrar con Steam' }).count(), 0);
   assert.ok(await page.locator('#va-rail').isVisible());
+  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Ver torneos', '#torneos'], ['Crear un torneo', '#torneos?crear']]);
   assert.deepEqual(errores, []);
 });
 
@@ -229,8 +194,9 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   const copas = bloque(vista, 'torneos');
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
-  assert.doesNotMatch(await texto(copas), /prop[oó]n|organiza/i);
-  assert.equal(await texto(bloque(vista, 'cifras').locator('[data-cifra="torneos"] b')), '0');
+  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos?crear', 'sin torneos, lo que se puede hacer');
+  assert.doesNotMatch(await texto(copas), /prop[oó]n/i);
+  assert.equal(await bloque(vista, 'cifras').locator('[data-cifra="torneos"]').count(), 0, 'un cero no se anuncia');
 
   const cs2 = bloque(vista, 'ranking-cs2');
   const aviso = cs2.getByRole('alert');
@@ -248,11 +214,9 @@ test('en el móvil la portada cabe sin desbordar', async (t) => {
   const { page, vista, errores } = await preparar(t, { movil: true });
   await listo(bloque(vista, 'jugadas'));
   await listo(bloque(vista, 'ranking-cs2'));
-  await listo(bloque(vista, 'carrera'));
-  assert.ok(await oculto(vista.locator('.va-ca-dias [aria-current] span')), 'en el móvil no cabe la hora');
   const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
   assert.ok(ancho <= 390, 'sin desbordes: ' + ancho);
-  const [a, b] = await bloque(vista, 'modos').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
-  assert.ok(b > a, 'los modos se apilan en el móvil');
+  const [a, b] = await bloque(vista, 'competir').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
+  assert.ok(b > a, 'los carteles se apilan en el móvil');
   assert.deepEqual(errores, []);
 });

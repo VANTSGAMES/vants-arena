@@ -260,7 +260,7 @@ async function misClips(el, signal) {
 
 export function biblioteca(el, cuenta, usuario, signal) {
   el.innerHTML =
-    cabecera('clips', 'Highlights') +
+    cabecera('Highlights') +
     tabs(
       [
         ['cs2/clips', 'Comunidad', 'mundo'],

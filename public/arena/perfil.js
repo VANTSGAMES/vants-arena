@@ -1,4 +1,4 @@
-// Mi perfil (#perfil) con la forma del perfil de la web de referencia: la misma cabecera, las mismas pestañas y las mismas vistas
+// Mi perfil (#perfil): la misma cabecera, las mismas pestañas y las mismas vistas
 // que ven los demás (ficha.js) y, en el Resumen, además lo que solo ves tú: tu correo, tus conexiones y tus créditos. Los datos son
 // de /api/arena/yo (créditos y movimientos), /api/arena/ficha (todo lo demás) y /api/arena/cuenta/conexiones. Los logros tienen
 // su pestaña (logros.js).

@@ -1,16 +1,14 @@
-// La sección Ranking de Arena muestra el ranking real de la comunidad (GET /api/arena/ranking)
-// con la forma de la web de referencia: pestañas, cabecera, fila de datos, tabla y panel lateral.
-// El día y la semana cuentan los puntos de las partidas de Jugar.
+// La sección Ranking muestra el ranking real de la comunidad (GET /api/arena/ranking): un índice con las tablas, la elegida y
+// cómo salir en ella.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
-import { sembrarCarrera, sembrarPremio } from './helpers/carrera.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|222', name: 'Nombre de acceso' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const STEAM = '/auth/steam/start?returnTo=%2Fes';
 
 const fuentes = () => ({
   ranking: {
@@ -68,13 +66,12 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
 
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 
-test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de la referencia', async (t) => {
+test('Ranking muestra el ranking real de FACEIT y VALORANT con su índice', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la tabla de ejemplo de la demo no se ve');
 
   const pestanas = vista.getByRole('tab');
   assert.deepEqual(await pestanas.allTextContents().then((x) => x.map((s) => s.trim())), [
-    'CS2 · FACEIT', 'VALORANT', 'Día', 'Semana', 'Rivales', 'Rachas', 'Campeones', 'Salón de la fama',
+    'CS2 · FACEIT', 'VALORANT',
   ]);
   assert.equal(await pestanas.first().getAttribute('aria-selected'), 'true');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking FACEIT de VANTS');
@@ -95,15 +92,14 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
   assert.match(await segunda.innerText(), /<b>Feis<\/b>[\s\S]*feis_faceit/);
   assert.equal(await segunda.locator('b', { hasText: /^Feis$/ }).count(), 0);
 
-  const datos = panel.locator('dl.va-rk-datos');
+  const datos = panel.locator('p.va-rk-datos');
   assert.match(await datos.innerText(), /2\s*jugadores/i);
-  assert.match(await datos.innerText(), /kira_cs/);
   const texto = await page.locator('#va-page').innerText();
   assert.doesNotMatch(texto, /DEMO|NoDebeSalir|Nexo|USDC|overskill/i);
 
   // Sin sesión: entrar con Steam para salir en la tabla.
   const lado = panel.locator('aside');
-  assert.equal(await lado.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await lado.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
   await pestanas.nth(1).click();
   assert.equal(await pestanas.nth(1).getAttribute('aria-selected'), 'true');
@@ -120,11 +116,6 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de 
   assert.equal(await deValorant.nth(1).locator('a').getAttribute('href'), '#u/valorant-5924bf0c30a8d688');
   // Para salir ya no hace falta vincular nada.
   assert.match(await panel.locator('aside').innerText(), /No hace falta tener cuenta VANTS/);
-
-  await pestanas.nth(2).click();
-  assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking del día');
-  assert.equal(await panel.locator('ol.va-rk-lista > li').count(), 0);
-  assert.match(await panel.innerText(), /buscador de VANTS/i);
 
   // Las pestañas no vuelven a pedir los datos.
   assert.equal(pedidas.length, 1);
@@ -147,43 +138,13 @@ test('en VALORANT, pasar el ratón por la fila abre la tarjeta del jugador y su 
   assert.deepEqual(errores, []);
 });
 
-test('el día y la semana enseñan los puntos de Jugar, y se entra directo a la semana', async (t) => {
+test('solo hay dos tablas, y una dirección de la carrera retirada abre la de CS2', async (t) => {
   const { e, page, vista, errores } = await preparar(t);
-  const panel = vista.getByRole('tabpanel');
-  await vista.getByRole('tab', { name: 'Día' }).click();
-  await panel.getByText('Nadie ha jugado hoy todavía').waitFor();
-  assert.equal(await panel.locator('.va-rk-tabla').getByRole('link', { name: 'Jugar' }).getAttribute('href'), '#cs2/play');
-
-  await sembrarCarrera(e);
+  assert.deepEqual(await vista.getByRole('tab').allTextContents(), ['CS2 · FACEIT', 'VALORANT']);
   await page.goto('about:blank');
   await page.goto(baseNavegador(e) + '/#ranking?semana');
   await vista.waitFor();
-  assert.equal(await vista.getByRole('tab', { name: 'Semana' }).getAttribute('aria-selected'), 'true');
-  const filas = panel.locator('ol.va-rk-lista > li');
-  await filas.first().waitFor();
-  assert.equal(await filas.count(), 2);
-  assert.match(await filas.nth(0).innerText(), /1[\s\S]*<b>Kira<\/b>[\s\S]*1 partida · 1 ganada · le faltan 2 rivales[\s\S]*3\s*pts/i);
-  assert.equal(await filas.nth(0).locator('a').getAttribute('href'), '#u/' + 'a'.repeat(16));
-  assert.match(await filas.nth(1).innerText(), /2[\s\S]*Runa[\s\S]*1 partida · 0 ganadas[\s\S]*1\s*pt/i);
-  assert.equal(await filas.nth(1).locator('a').count(), 0);
-  const datos = await panel.locator('dl.va-rk-datos').innerText();
-  assert.match(datos, /2 jugadores/);
-  assert.match(datos, /Cierra en\s*\d+ (día|h|min)/i);
-  assert.match(await panel.locator('aside').innerText(), /ganar, 3[\s\S]*15, 10 y 5 créditos VANTS[\s\S]*3 rivales distintos/);
-  assert.equal(await panel.getByText('+15 créditos').count(), 0);
-  await vista.getByRole('tab', {name:'Rivales'}).click();
-  assert.match(await panel.innerText(), /Kira.*Runa|Runa.*Kira/is);
-  await vista.getByRole('tab', {name:'Rachas'}).click();
-  assert.match(await panel.innerText(), /1 victoria/i);
-  for (const name of ['Campeones','Salón de la fama']) {
-    await vista.getByRole('tab', {name}).click();
-    assert.match(await panel.innerText(), /sin resultados/i);
-  }
-  await sembrarPremio(e);
-  await page.reload();
-  assert.match(await filas.filter({ hasText: '+15 créditos' }).innerText(), /Kira[\s\S]*3 partidas · 3 ganadas · \+15 créditos/);
-  await vista.getByRole('tab', { name: 'Día' }).click();
-  assert.doesNotMatch(await panel.innerText(), /créditos/, 'el día no da premios');
+  assert.equal(await vista.getByRole('tab', { name: 'CS2 · FACEIT' }).getAttribute('aria-selected'), 'true');
   assert.deepEqual(errores, []);
 });
 
@@ -193,7 +154,7 @@ test('con sesión, el panel lateral lleva a vincular FACEIT', async (t) => {
   const vincular = lado.getByRole('link', { name: 'Vincular FACEIT' });
   await vincular.waitFor();
   assert.equal(await vincular.getAttribute('href'), '#configuracion/conexiones?faceit');
-  assert.ok(await oculto(lado.getByRole('link', { name: 'Conecta con Steam' })));
+  assert.ok(await oculto(lado.getByRole('link', { name: 'Entrar con Steam' })));
   assert.deepEqual(errores, []);
 });
 
@@ -225,7 +186,7 @@ test('en el móvil la tabla cabe sin desplazarse de lado', async (t) => {
   assert.deepEqual(errores, []);
 });
 
-test('las ocho pestañas caben sin desplazamiento horizontal en portátil, tableta y móvil', async t => {
+test('las tablas del índice caben sin desplazamiento horizontal en portátil, tableta y móvil', async t => {
   const { page, vista } = await preparar(t);
   await page.evaluate(() => document.fonts.ready);
   const tabs = vista.getByRole('tablist');

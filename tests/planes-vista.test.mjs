@@ -43,7 +43,7 @@ test('sin sesión: los tres planes con su precio y solo lo que dan hoy', async (
   }
   assert.match(await plan('VANTS PRO').innerText(), /39,99 € al año/);
   assert.match(await plan('VANTS CREATOR').innerText(), /79,99 € al año/);
-  // Nada de la web anterior que aquí no existe, ni de la demo.
+  // Nada de la web anterior que aquí no existe.
   const todo = await vista.innerText();
   assert.doesNotMatch(todo, /cola prioritaria|sin fee|overlays|marcos|premium|plus\b|simulaci|de prueba|torneos gratis|prop[oó]n|\bpase\b/i);
   assert.match(todo, /por invitación/i, 'el programa de socios no se vende');
@@ -71,16 +71,16 @@ test('antes de pagar se sabe qué se renueva y cómo se cancela; sin sesión se 
   }
 });
 
-test('el plan Gratis se elige: queda marcado y se pasa a jugar, sin pagar nada', async (t) => {
+test('el plan Gratis se elige: queda marcado y se pasa a los torneos, sin pagar nada', async (t) => {
   await t.test('con sesión', async (t2) => {
     const { page, plan, estado, errores } = await preparar(t2, { sesion: true });
     await page.locator('[data-tuyo]').getByText('Gratis', { exact: true }).waitFor();
     assert.equal(await plan('Gratis').getByText('Tu plan', { exact: true }).count(), 0, 'todavía no lo ha elegido');
     await plan('Gratis').getByRole('button', { name: 'Elegir Gratis' }).click();
     await plan('Gratis').getByText('Tu plan', { exact: true }).waitFor();
-    const jugar = plan('Gratis').getByRole('link', { name: 'Jugar ahora' });
-    assert.equal(await jugar.getAttribute('href'), '#cs2/play');
-    assert.equal(await jugar.evaluate((a) => a === document.activeElement), true, 'el foco sigue en el mismo sitio');
+    const torneos = plan('Gratis').getByRole('link', { name: 'Ver torneos' });
+    assert.equal(await torneos.getAttribute('href'), '#torneos');
+    assert.equal(await torneos.evaluate((a) => a === document.activeElement), true, 'el foco sigue en el mismo sitio');
     assert.equal(await plan('VANTS PRO').getByRole('button').count(), 2, 'los de pago se siguen pudiendo comprar');
     await page.reload();
     await plan('Gratis').getByText('Tu plan', { exact: true }).waitFor();
@@ -159,8 +159,13 @@ test('la vuelta de un pago dice qué ha pasado y no se repite al recargar', asyn
   const { page, vista, estado } = await preparar(t, { sesion: true, ruta: 'planes?pago=cancelado' });
   await vista.getByText('No se ha cobrado nada').waitFor();
   assert.equal(new URL(page.url()).hash, '#planes');
-  await page.evaluate(() => (location.hash = 'inicio'));
-  await page.evaluate(() => (location.hash = 'planes?pago=hecho'));
+  // La segunda dirección llega con el corte entre secciones a medias: se pinta una sola vez, la última.
+  await page.evaluate(async () => {
+    const cambio = new Promise((r) => addEventListener('hashchange', r, { once: true }));
+    location.hash = 'inicio';
+    await cambio;
+    location.hash = 'planes?pago=hecho';
+  });
   await page.locator('#va-page[data-route="planes"]').getByText('Pago recibido').waitFor();
   // Stripe avisa a VANTS unos segundos después: el plan aparece sin recargar.
   await page.locator('[data-tuyo]').getByText('Gratis', { exact: true }).waitFor();

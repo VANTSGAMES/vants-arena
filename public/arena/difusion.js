@@ -124,7 +124,7 @@ export function difusion(caja) {
             : `<div class="va-jg-opcion va-dif-sin">${logoRed(p)}<span>${nombreRed(p)}</span>${vincular(p)}</div>`).join('')}</fieldset>
         <label class="va-jg-opcion va-dif-retraso"><input type="checkbox" name="retraso" value="si"><span>Mi directo lleva al menos 3 minutos de retraso
           <small>En OBS está en Ajustes, Avanzado, Retraso de la emisión: pon 180 segundos o más. Así nadie puede seguir tu partida en tiempo real.</small></span></label>
-        <p class="va-dif-letra">Mientras esté abierta, VANTS mira cada dos minutos si tu canal emite y cuenta las partidas que termines en Jugar y en FACEIT.
+        <p class="va-dif-letra">Mientras esté abierta, VANTS mira cada dos minutos si tu canal emite y cuenta las partidas que termines en FACEIT.
           Si tu equipo está confirmado en un torneo, tu directo sale en la página del torneo. Las difusiones se guardan 30 días y la lista solo la ves tú.
           <a href="/privacidad" target="_blank" rel="noopener">Privacidad</a></p>`,
       boton: 'Abrir difusión',

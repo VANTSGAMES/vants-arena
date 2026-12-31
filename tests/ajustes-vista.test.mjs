@@ -50,7 +50,7 @@ test('cambiar el nombre se ve al momento en toda la web', async (t) => {
   await vista.getByRole('status').filter({ hasText: 'Nombre cambiado' }).waitFor();
   assert.equal(estado.nombres.get(JHOAN.sub), 'Jhoan_V4');
   assert.equal(await vista.locator('.va-profile .va-person h2').innerText(), 'Jhoan_V4');
-  await page.locator('button.feiss').filter({ hasText: 'Jhoan_V4' }).waitFor();
+  await page.locator('header button.profile').filter({ hasText: 'Jhoan_V4' }).waitFor();
   assert.equal(await page.getAttribute('button.profile', 'aria-label'), 'Jhoan_V4');
   // El perfil, sin recargar la página, ya lo enseña.
   await page.evaluate(() => (location.hash = '#perfil'));
@@ -71,12 +71,12 @@ test('la foto se recorta en el navegador, cambia en toda la web y se puede quita
   assert.match(hechas(estado, '/perfil/foto')[0].imagen, /^data:image\/webp;base64,/);
   const nueva = estado.fotos.get(JHOAN.sub).avatar;
   assert.equal(await cabecera.getAttribute('src'), nueva);
-  await page.locator(`button.feiss img[src="${nueva}"]`).waitFor();
+  await page.locator(`header button.profile img[src="${nueva}"]`).waitFor();
   await boton(vista, 'Quitar foto').click();
   await vista.getByRole('status').filter({ hasText: 'Foto quitada' }).waitFor();
   assert.equal(await cabecera.getAttribute('src'), JHOAN.picture, 'vuelve la de la cuenta con la que entras');
   await boton(vista, 'Quitar foto').waitFor({ state: 'hidden' });
-  await page.locator(`button.feiss img[src="${JHOAN.picture}"]`).waitFor();
+  await page.locator(`header button.profile img[src="${JHOAN.picture}"]`).waitFor();
 });
 
 test('una foto con mucho detalle cabe también en los navegadores que no escriben WebP', async (t) => {

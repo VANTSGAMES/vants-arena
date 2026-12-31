@@ -16,8 +16,11 @@ const FILTROS = [
   ['pronto', 'Pronto'],
 ];
 const DE_SECRETOS = { id: 'secretos', nombre: 'Secretos', texto: 'Se descubren jugando. No hay pistas.', dibujo: 'interrogante' };
-const MEDIBLES = LOGROS.filter((l) => l.metrica).length + SECRETOS;
-const EN_CAMINO = LOGROS.length + SECRETOS - MEDIBLES;
+// Los retirados solo los ve quien los tiene, y no cuentan en el total.
+const VIGENTES = LOGROS.filter((l) => !l.retirado);
+const MEDIBLES = VIGENTES.filter((l) => l.metrica).length + SECRETOS;
+const EN_CAMINO = VIGENTES.length + SECRETOS - MEDIBLES;
+const seVe = (l) => !l.retirado || l.nivel > 0;
 
 const numero = (n) => Number(n || 0).toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
 const fecha = (f) => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -58,16 +61,17 @@ function grupo(g, logros, extra = '', de = logros.length, suyos = logros.filter(
 const lista = (nombres) => (nombres.length > 2 ? `${nombres.slice(0, 2).join(', ')} y ${nombres.length - 2} más` : nombres.join(' y '));
 
 function pintar(d) {
-  const todos = LOGROS.map((l) => conProgreso(l, d.logros[l.id]));
+  const todos = LOGROS.map((l) => conProgreso(l, d.logros[l.id])).filter(seVe);
   const secretos = d.secretos.map((s) => conProgreso({ ...s, metrica: 'secreto' }, s));
   const suyos = [...todos, ...secretos].filter((l) => l.clase === 'conseguido');
+  const cuentan = suyos.filter((l) => !l.retirado).length;
   const nuevos = suyos.filter((l) => l.nuevo);
   const cerca = todos.filter((l) => l.parte > 0 && l.parte < 1).sort((a, b) => b.parte - a.parte).slice(0, CERCA);
-  const cuantos = { todos: LOGROS.length + SECRETOS, conseguido: suyos.length, pendiente: MEDIBLES - suyos.length, pronto: EN_CAMINO };
+  const cuantos = { todos: todos.length + SECRETOS, conseguido: suyos.length, pendiente: MEDIBLES - cuentan, pronto: EN_CAMINO };
   const html = `
     <div class="va-lg-cabecera">
-      <div><p class="va-lg-total"><b>${suyos.length}</b> de ${MEDIBLES} conseguidos</p>
-        <span class="va-lg-barra"><i style="width:${Math.round((suyos.length / MEDIBLES) * 100)}%"></i></span>
+      <div><p class="va-lg-total"><b>${cuentan}</b> de ${MEDIBLES} conseguidos</p>
+        <span class="va-lg-barra"><i style="width:${Math.round((cuentan / MEDIBLES) * 100)}%"></i></span>
         <p class="va-lg-nota">Y ${EN_CAMINO} más en camino: necesitan lo que estamos preparando, como partidas en servidores de VANTS, el chat y las temporadas.</p></div>
       <div class="va-lg-filtros" role="group" aria-label="Filtrar logros">${FILTROS.map(
         ([id, nombre]) => `<button type="button" data-filtro="${id}" aria-pressed="${id === 'todos'}">${nombre}<small>${cuantos[id]}</small></button>`).join('')}</div>
@@ -104,7 +108,7 @@ function detalle(l, reparto) {
 }
 
 // Los logros de otro jugador: los niveles que tiene, sin lo que le falta. De los secretos solo se sabe cuántos lleva.
-const ajenos = (niveles) => LOGROS.map((l) => ({ ...conProgreso(l, { nivel: niveles[l.id] ?? 0 }), ajeno: true }));
+const ajenos = (niveles) => LOGROS.map((l) => ({ ...conProgreso(l, { nivel: niveles[l.id] ?? 0 }), ajeno: true })).filter(seVe);
 export function logrosDe({ conseguidos, secretos, niveles }) {
   const todos = ajenos(niveles);
   const caja = `<li class="va-lg-tarjeta" data-clase="conseguido"><div>${insignia('interrogante', { rareza: 'epico', nivel: 1, niveles: 1, clase: 'conseguido' })}<b>Secreto</b></div></li>`;

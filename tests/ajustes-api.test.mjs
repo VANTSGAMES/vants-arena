@@ -26,9 +26,8 @@ test('GET dice si la foto es tuya y qué redes tienes; lo que no responde sale c
   assert.equal((await pedir(JHOAN, 'ajustes')).d.fotoPropia, null);
 });
 
-test('cambiar el nombre: se guarda en VANTS y en Arena, y se ve en tu perfil y en tu sala', async (t) => {
+test('cambiar el nombre: se guarda en VANTS y en Arena, y se ve en tu perfil', async (t) => {
   const { e, estado, pedir } = await crearConAjustes(t);
-  assert.equal((await pedir(JHOAN, 'jugar')).d.sala.miembros[0].nick, 'Jhoan');
   const r = await pedir(JHOAN, 'ajustes/nombre', { nombre: '  Jhoan_V4  ' }, { cabeceras: { 'cf-connecting-ip': '203.0.113.9' } });
   assert.deepEqual([r.status, r.d], [200, { ok: true, nombre: 'Jhoan_V4' }]);
   const [servicio, , ruta, cuerpo, cabeceras] = estado.pedidas.find((p) => p[0] === 'web');
@@ -37,7 +36,6 @@ test('cambiar el nombre: se guarda en VANTS y en Arena, y se ve en tu perfil y e
   const fila = await e.db.prepare("SELECT nickname FROM arena_profiles WHERE legacy_subject = 'google-oauth2|111'").first();
   assert.equal(fila.nickname, 'Jhoan_V4');
   assert.equal((await pedir(JHOAN, 'yo')).d.jugador.nick, 'Jhoan_V4');
-  assert.equal((await pedir(JHOAN, 'jugar')).d.sala.miembros[0].nick, 'Jhoan_V4');
 });
 
 test('el nombre que no vale no llega a VANTS, y si VANTS lo rechaza Arena no lo cambia', async (t) => {
@@ -59,16 +57,14 @@ test('el nombre que no vale no llega a VANTS, y si VANTS lo rechaza Arena no lo 
   assert.equal(fila.nickname, 'Jhoan');
 });
 
-test('subir y quitar la foto: se ve al momento en tu perfil y en tu sala', async (t) => {
+test('subir y quitar la foto: se ve al momento en tu perfil', async (t) => {
   const { pedir } = await crearConAjustes(t);
-  await pedir(JHOAN, 'jugar');
   const r = await pedir(JHOAN, 'ajustes/foto', { imagen: PNG });
   assert.equal(r.status, 200);
   nadie(r.texto);
   assert.match(r.d.foto, /^https:\/\/vants\.cc\/int\/foto\/[0-9a-f]{16}\?v=\d+$/);
   assert.equal(r.d.fotoPropia, true);
   assert.equal((await pedir(JHOAN, 'yo')).d.jugador.foto, r.d.foto);
-  assert.equal((await pedir(JHOAN, 'jugar')).d.sala.miembros[0].foto, r.d.foto);
   // Al quitarla vuelve la de la cuenta con la que entras.
   const q = await pedir(JHOAN, 'ajustes/foto', { quitar: true });
   assert.deepEqual(q.d, { ok: true, foto: JHOAN.picture, fotoPropia: false });

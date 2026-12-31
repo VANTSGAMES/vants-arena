@@ -113,7 +113,7 @@ test('se llega con el tema elegido: disputas desde el menú y tus datos desde Se
   const elegida = () => vista.locator('input[name="categoria"]:checked').inputValue();
   await vista.locator('input[name="categoria"]:checked').waitFor({ state: 'attached' });
   assert.equal(await elegida(), 'Reportar jugador');
-  await page.locator('button.profile, button.feiss').first().click();
+  await page.locator('header button.profile').first().click();
   const menu = page.locator('#va-account');
   assert.equal(await menu.getByRole('link', { name: 'Disputas' }).getAttribute('href'), '#soporte?disputa');
   assert.equal(await menu.getByRole('link', { name: 'Soporte' }).getAttribute('href'), '#soporte');

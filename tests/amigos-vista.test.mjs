@@ -130,7 +130,7 @@ test('el buscador encuentra jugadores y secciones, y se maneja con el teclado', 
   await page.locator('#va-rail').waitFor();
   await page.getByRole('button', { name: 'Buscar', exact: true }).first().click();
   await dialogo.waitFor();
-  assert.equal(await page.locator('dialog[open]').count(), 1); // la de la demo no se abre
+  assert.equal(await page.locator('dialog[open]').count(), 1); // solo una
   const campo = dialogo.getByPlaceholder('Jugadores, equipos, torneos o secciones');
   await campo.fill('otroj');
   const fila = dialogo.getByRole('option', { name: /OtroJugador/ });
@@ -183,30 +183,3 @@ test('en el móvil no hay tarjeta: tocar el nombre lleva a su perfil', async (t)
   assert.equal(await page.locator('#va-tarjeta').count(), 0);
 });
 
-test('invitar a un amigo a tu sala le llega por el chat, y con un clic entra', async (t) => {
-  const { navegador, jugador, errores } = await preparar(t);
-  const [jhoan, otro] = [await jugador(JHOAN), await jugador(OTRO)];
-  await jhoan.amigo('pedir', otro);
-  await otro.amigo('aceptar', jhoan);
-  const a = await navegador(JHOAN, '/#cs2/play');
-  await a.locator('#va-page').getByRole('button', { name: 'Invitar' }).first().click();
-  const dialogo = a.locator('dialog#va-jg-invitar[open]');
-  await boton(dialogo, 'Invitar a OtroJugador').click();
-  await dialogo.getByText('Invitación enviada').waitFor();
-  assert.ok(await boton(dialogo, 'Invitar a OtroJugador').isDisabled());
-
-  const b = await navegador(OTRO);
-  await boton(b.locator('#va-rail'), 'Abrir mensajes').click();
-  const conversacion = b.locator('#va-social .va-contact', { hasText: 'Jhoan' });
-  await conversacion.getByLabel('1 sin leer').waitFor();
-  assert.equal(await conversacion.getByLabel('1 sin leer').count(), 1);
-  await conversacion.click();
-  await conversacion.getByLabel('1 sin leer').waitFor({ state: 'detached' }); // ya está leída
-  const entra = b.locator('#va-chat').getByRole('link', { name: 'Entrar en la sala' });
-  assert.match(await entra.getAttribute('href'), /^#cs2\/play\?sala=[A-Z0-9]{6}$/);
-  await entra.click();
-  await b.locator('#va-page').getByText('Jhoan', { exact: true }).first().waitFor();
-  await a.keyboard.press('Escape');
-  await a.locator('#va-page').getByText('OtroJugador', { exact: true }).first().waitFor();
-  assert.deepEqual(errores, []);
-});

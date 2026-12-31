@@ -1,10 +1,9 @@
-// La sección Recompensas de Arena con datos reales y la forma de la web de referencia: cabecera,
-// pestañas y tarjetas tipo boleto.
+// La sección Recompensas con datos reales: pestañas y una lista de precios, con la cifra por delante.
 // - Descubrir: los sorteos que publica VANTS (GET /api/arena/recompensas), lo que da créditos y el canje
 //   (tests/canje-vista.test.mjs).
 // - En juego muestra el saldo y el precio de la edición.
 // - Historial: las recompensas cobradas (/api/arena/cuenta/recompensas) y los sorteos finalizados.
-// Nada de logros ni insignias antiguos, y nada del texto de la referencia ni de la demo.
+// Nada de logros ni insignias antiguos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -13,7 +12,7 @@ import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|333', name: 'Nombre de acceso' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes%2Fcs2%2Fplay';
+const STEAM = '/auth/steam/start?returnTo=%2Fes';
 
 const datosIniciales = () => ({
   eventos: [
@@ -86,9 +85,8 @@ const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().i
 const seccion = (panel, titulo) => panel.locator('.va-rc-seccion', { has: panel.page().getByRole('heading', { name: titulo, exact: true }) });
 const tarjetas = (loc) => loc.locator('ul.va-rc-lista > li');
 
-test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la forma de la referencia', async (t) => {
+test('Recompensas enseña los sorteos, lo que da créditos y el canje, en una lista de precios', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'las recompensas de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Premios VANTS');
   assert.equal(await page.title(), 'VANTS · Premios VANTS');
 
@@ -116,39 +114,38 @@ test('Recompensas enseña los sorteos, lo que da créditos y el canje, con la fo
   assert.equal(await participar.getAttribute('rel'), 'noopener noreferrer');
 
   const ganar = seccion(panel, 'Gana créditos');
-  assert.equal(await tarjetas(ganar).count(), 7);
+  assert.equal(await tarjetas(ganar).count(), 6);
   const textos = await tarjetas(ganar).allInnerTexts();
-  assert.match(textos[0], /Completa una partida[\s\S]*\+1/);
-  assert.match(textos[1], /Gana una partida[\s\S]*\+2/);
-  assert.match(textos[2], /Gana un partido[\s\S]*\+5/);
-  assert.match(textos[3], /Llega a la final[\s\S]*\+10/);
-  assert.match(textos[4], /Gana el torneo[\s\S]*\+20/);
-  assert.match(textos[5], /Carrera de la semana[\s\S]*\+15[\s\S]*\+10 y \+5[\s\S]*3 rivales distintos/);
-  assert.match(textos[6], /Edita tus clips[\s\S]*10/);
+  assert.match(textos[0], /\+1\b[\s\S]*Completa una partida/);
+  assert.match(textos[1], /\+2\b[\s\S]*Gana una partida/);
+  assert.match(textos[2], /\+5\b[\s\S]*Gana un partido/);
+  assert.match(textos[3], /\+10\b[\s\S]*Llega a la final/);
+  assert.match(textos[4], /\+20\b[\s\S]*Gana el torneo/);
+  assert.match(textos[5], /^10\b[\s\S]*Edita tus clips/);
   assert.doesNotMatch(textos.join(' '), /bono diario|inscribe a tu equipo/i);
   assert.equal(await tarjetas(ganar).nth(3).getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
-  assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
+  assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
   // Los datos de una tarjeta caben en cuatro líneas, sin apretarse en una columna estrecha.
   const altos = await tarjetas(ganar).locator('.va-rc-cuando').evaluateAll((datos) => datos.map((d) => Math.round(d.getBoundingClientRect().height)));
   assert.ok(altos.every((alto) => alto <= 80), 'altos: ' + altos);
-  assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver la carrera' }).getAttribute('href'), '#ranking?semana');
+  assert.equal(await tarjetas(ganar).nth(0).getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos', 'los créditos por partida salen de las copas');
 
   const canje = seccion(panel, 'Canjea un código');
   assert.equal(await tarjetas(canje).count(), 1);
   assert.equal(await canje.getByRole('link', { name: 'Entra para canjear' }).count(), 1, 'el canje va en canje-vista.test.mjs');
 
-  // Ni la referencia ni la demo, ni logros o insignias antiguos.
+  // Ni textos de ejemplo ni logros o insignias antiguos.
   assert.doesNotMatch(await vista.innerText(),
     /Próximamente|Descubre recompensas|Ver sorteo|ticket|tomados|para sortear|Participando|Completadas|overskill|PASE S4|Pase de temporada|Pack de equipo|Acceso Plus|Tarjeta VANTS|demostración|insignia|logro/i);
 
   // Sin sesión, «En juego» invita a entrar y el historial enseña los sorteos finalizados.
   await pestanas.nth(1).click();
-  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await panel.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
   await pestanas.nth(2).click();
-  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await panel.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
   const finalizados = seccion(panel, 'Sorteos finalizados');
   assert.equal(await tarjetas(finalizados).count(), 1);
-  assert.match(await tarjetas(finalizados).first().innerText(), /Finalizado[\s\S]*Sorteo de diciembre/i);
+  assert.match(await tarjetas(finalizados).first().innerText(), /Sorteo de diciembre[\s\S]*Finalizado/i);
 
   assert.deepEqual(pedidas, ['/api/arena/recompensas'], 'una sola petición y ninguna de cuenta sin sesión');
   assert.deepEqual(errores, []);
@@ -163,7 +160,7 @@ test('con sesión: saldo sin abono diario, torneos en juego e historial', async 
   const panel = vista.getByRole('tabpanel');
   const ganar = seccion(panel, 'Gana créditos');
   await tarjetas(ganar).first().waitFor();
-  assert.equal(await tarjetas(ganar).nth(6).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
+  assert.equal(await tarjetas(ganar).nth(5).getByRole('link', { name: 'Ver VANTS PC' }).getAttribute('href'), '/descargas');
   await vista.getByRole('tab', { name: 'En juego' }).click();
   assert.equal(await vista.getByRole('tab', { name: 'En juego' }).getAttribute('aria-selected'), 'true');
 
@@ -208,7 +205,7 @@ test('si fallan los sorteos o la cuenta se dice y se puede reintentar; sin sorte
   const aviso = sorteos.getByRole('alert');
   await aviso.waitFor();
   assert.match(await aviso.innerText(), /No se pudieron cargar los sorteos/i);
-  assert.equal(await tarjetas(seccion(panel, 'Gana créditos')).count(), 7, 'la tabla de créditos sigue');
+  assert.equal(await tarjetas(seccion(panel, 'Gana créditos')).count(), 6, 'la tabla de créditos sigue');
 
   datos.eventosFallan = false;
   datos.eventos = [];

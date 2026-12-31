@@ -1,42 +1,42 @@
-// La columna de comunidad (a la derecha; en el móvil, el botón de la cabecera): mensajes, avisos, equipos, amigos y Difusión,
-// y la ventana del chat (chat.js), que se abre a su lado.
+// La comunidad, en una columna a la derecha debajo de tu nombre (en el móvil, un solo botón): mensajes, avisos, equipos, amigos
+// y Difusión, y la ventana del chat (chat.js), que se abre a su lado.
 import { panelAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { esc, icono, vacio } from './base.js';
-import { SALA, ventanaChat } from './chat.js';
+import { ventanaChat } from './chat.js';
 import { difusion } from './difusion.js';
 
 import { avisos } from './lecturas.js';
 
 const accesos = [
-  ['chats', 'Abrir mensajes', 'chat'],
-  ['avisos', 'Abrir notificaciones', 'campana'],
-  ['global', 'Chat global', 'mundo'],
-  ['equipos', 'Chat de equipo', 'seguridad'],
-  ['amigos', 'Amigos', 'grupo'],
-  ['difusion', 'Difusión', 'emitir'],
+  ['chats', 'Abrir mensajes', 'chat', 'Mensajes'],
+  ['avisos', 'Abrir avisos', 'campana', 'Avisos'],
+  ['global', 'Chat global', 'mundo', 'Global'],
+  ['equipos', 'Chat de equipo', 'seguridad', 'Equipo'],
+  ['amigos', 'Amigos', 'grupo', 'Amigos'],
+  ['difusion', 'Difusión', 'emitir', 'Difusión'],
 ];
 const nombres = {
   chats: 'Mensajes',
   amigos: 'Mensajes',
-  avisos: 'Notificaciones',
+  avisos: 'Avisos',
   equipos: 'Equipos',
   difusion: 'Difusión',
 };
 const movil = () => matchMedia('(max-width:1023px)').matches;
-const accion = ([tipo, nombre, icon]) =>
-  `<button data-social="${tipo}" aria-label="${nombre}" title="${nombre}">${icono(icon)}</button>`;
+const accion = ([tipo, nombre, icon, corto]) =>
+  `<button data-social="${tipo}" aria-label="${nombre}" title="${nombre}">${icono(icon)}<span>${corto}</span></button>`;
 
 export function comunidad(u, prefs) {
   const rail = document.createElement('aside');
   rail.className = 'va';
   rail.id = 'va-rail';
-  rail.setAttribute('aria-label', 'Comunidad y controles');
+  rail.setAttribute('aria-label', 'Comunidad');
   rail.innerHTML =
     accesos.map(accion).join('') +
     '<a href="#configuracion" aria-label="Opciones" title="Opciones">' +
     icono('ajustes') +
-    '</a>';
+    '<span>Opciones</span></a>';
   const panel = document.createElement('aside');
   panel.id = 'va-social';
   panel.className = 'va';
@@ -50,8 +50,9 @@ export function comunidad(u, prefs) {
   movilBtn.setAttribute('aria-label', 'Abrir comunidad');
   movilBtn.dataset.social = 'chats';
   movilBtn.innerHTML = icono('chat');
-  document.querySelector('header .tools')?.prepend(movilBtn);
-  document.body.append(rail, panel, chat);
+  document.querySelector('header .tools').prepend(movilBtn);
+  document.querySelector('.va-cab-comunidad').append(rail);
+  document.body.append(panel, chat);
   let activo = '',
     parar; // para la sección que se actualiza sola (Difusión y Amigos)
   let solicitudes = u.datos?.ficha?.solicitudes ?? 0; // de amistad, por contestar
@@ -137,11 +138,11 @@ export function comunidad(u, prefs) {
       caja.innerHTML = canales.length
         ? canales
             .map((c) => {
-              const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto.replace(SALA, '') || 'imagen'}` : 'Nadie ha escrito todavía';
+              const ultimo = c.ultimo ? `${c.ultimo.nick}: ${c.ultimo.texto || 'imagen'}` : 'Nadie ha escrito todavía';
               return `<button class="va-contact" data-canal="${esc(c.id)}"><img${c.con ? ' class="va-ch-foto"' : ''} src="${esc((c.con ? c.con.foto : c.logo) || '/ui/vants-emblema-v.png')}" alt="" referrerpolicy="no-referrer"><span>${esc(c.con ? c.con.nick : c.nombre)}<small>${esc(ultimo)}</small></span>${c.sin_leer ? `<em aria-label="${c.sin_leer} sin leer">${c.sin_leer > 98 ? '99+' : c.sin_leer}</em>` : ''}</button>`;
             })
             .join('')
-        : equipos ? vacio('grupo', 'Aún no estás en ningún equipo', 'Crea uno o entra con el código de un amigo y tendréis vuestro propio chat.') : '';
+        : equipos ? vacio('grupo', 'Aún no estás en ningún equipo', 'Crea uno o entra con el código de un amigo y tendrán su propio chat.') : '';
     };
     if (ventana.canales) pintar(ventana.canales);
     try {

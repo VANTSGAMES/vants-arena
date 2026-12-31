@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const CON_SECCION = {
-  '/#cs2/play': ['/play'],
   '/#torneos': ['/torneos', '/torneos/competir', '/torneos/crear', '/torneos/crear?juego=cs2', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
     '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments', '/torneos/No%20vale'],
   '/#torneos?copa-cs2-enero': ['/torneos/copa-cs2-enero'],
@@ -14,10 +13,10 @@ const CON_SECCION = {
   '/#ranking': ['/clasificacion', '/ranking', '/rankings', '/rangos', '/ranked', '/rankeds', '/jugadores', '/jugadores/feiss'],
   '/#equipos': ['/equipos', '/equipos/meta-sports', '/equipo-vants', '/sala', '/comunidad/lfg'],
   '/#equipos?mios': ['/mi-equipo', '/mi-equipo/plantilla'],
-  '/#novedades': ['/noticias', '/eventos', '/comunidad/eventos', '/noticias/No%20vale'],
+  '/#novedades': ['/noticias', '/novedades', '/eventos', '/comunidad/eventos', '/noticias/No%20vale'],
   '/#novedades?temporada-4': ['/noticias/temporada-4'],
   '/#inicio': ['/comunidad', '/comunidad/foro', '/comunidad/votaciones', '/en-vivo', '/streams', '/creadores', '/historia', '/arena-3d'],
-  '/#recompensas': ['/inventario', '/comunidad/misiones'],
+  '/#recompensas': ['/recompensas', '/inventario', '/comunidad/misiones'],
   '/#recompensas?codigo': ['/canjear'],
   '/#perfil': ['/resumen', '/estadisticas', '/progreso', '/track', '/track/mis-estadisticas', '/perfil/estadisticas', '/workspace', '/nube'],
   '/#u/a8a8e1459d18d86b': ['/u/a8a8e1459d18d86b'],
@@ -31,14 +30,17 @@ const CON_SECCION = {
   '/youtube?estado=error&motivo=error': ['/perfil/creditos?youtube=%3Cb%3E&motivo=%3Cb%3E'],
   '/#perfil/historial': ['/perfil/partidas'],
   '/#guia': ['/guia'],
+  // Las direcciones cortas de las secciones nuevas, para compartirlas.
+  '/#ecosistema': ['/ecosistema'],
+  '/#plataformas': ['/plataformas'],
   '/#configuracion': ['/perfil/ajustes', '/configuracion'],
   '/#configuracion/conexiones': ['/perfil/cuentas', '/cuentas', '/es/settings/connections'],
   // La vuelta de vincular una cuenta: Conexiones dice si salió bien o por qué no.
   '/#configuracion/conexiones?linked=epic': ['/perfil/cuentas?linked=epic', '/es/settings/connections?linked=epic'],
   '/#configuracion/conexiones?linkerr=proveedor_server_error': ['/es/settings/connections?linkerr=proveedor_server_error'],
   '/#configuracion/conexiones?linkerr=error': ['/perfil/cuentas?linkerr=%3Cscript%3E', '/es/settings/connections?linkerr=', '/perfil/cuentas?linkerr=fetch%20failed'],
-  '/#planes': ['/membresias', '/recargar', '/membresias?utm_source=ig', '/tienda', '/tienda/pases'],
-  '/#cs2/clips': ['/clips', '/clips/recientes', '/clips/juego'],
+  '/#planes': ['/planes', '/membresias', '/recargar', '/membresias?utm_source=ig', '/tienda', '/tienda/pases'],
+  '/#cs2/clips': ['/clips', '/clips/recientes', '/clips/juego', '/highlights'],
   '/#cs2/clips/manage': ['/clips/publicar', '/clips/biblioteca'],
   // La vuelta de Stripe.
   '/#planes?pago=hecho': ['/membresias?paid=pro', '/transacciones?paid=pase'],

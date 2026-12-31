@@ -44,13 +44,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    `src/ranking.js`, `src/torneos.js`, `src/inicio.js`, `src/equipos.js`, `src/highlights.js`,
    `src/recompensas.js`, `src/novedades.js`). El ranking lee las tablas públicas de FACEIT y VALORANT de `vants-integraciones` y
    devuelve solo lo que se muestra (sin XP antigua ni identificadores internos). En VALORANT salen todos los miembros del
-   Discord de VANTS con rol de rango, también sin cuenta VANTS (`soloDiscord`), por decisión del propietario. Va junto con la carrera del día y de la semana
-   (`src/carrera.js`): las partidas terminadas en Jugar, 1 punto por jugar y 3 por ganar (6 si empieza de 18 a 20 h de Venezuela), de lunes a domingo con la hora de
-   Venezuela. La semana da créditos VANTS (`PREMIOS`: 150, 100 y 50; que sean créditos lo decidió el propietario, las
-   cantidades son una propuesta) a los tres primeros
-   con tres rivales distintos (`RIVALES`; un equipo propone el marcador y el rival debe confirmarlo). Al cerrar la semana, la primera visita al
-   ranking pide el abono a `vants-integraciones` (`https://interno/premios/carrera`, solo por Service Binding), que paga cada
-   puesto una sola vez; lo pagado queda en `arena_carrera_pagos`. Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` de `vants-integraciones` (próximos, en curso y
+   Discord de VANTS con rol de rango, también sin cuenta VANTS (`soloDiscord`), por decisión del propietario.
+   La carrera semanal se retiró con la cola de partidas; `src/carrera.js` solo paga lo que se debía de la última semana jugada
+   (`arena_carrera_pagos`). Nada de premios en dinero sin verificar antes los resultados. Los torneos leen `/api/tournaments` de `vants-integraciones` (próximos, en curso y
    finalizados), sin los de demostración y solo con los campos que se pintan. La portada cuenta las cuentas de
    la web nueva en D1 (solo el número), y lee de `vants-integraciones` los canales de Twitch y Kick y los clips
    de la comunidad, y también los últimos vídeos del YouTube de VANTS (si no hay clips). Los
@@ -68,12 +64,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    página web: entonces el anuncio sale de la lista, sin cuerpo), los torneos próximos y en curso y los eventos de
    la comunidad. **Cada cambio que se lanza y se nota en la web añade su entrada a `MEJORAS`**, con la fecha en
    que llegó a producción.
-   Jugar tiene su propia cola (`src/jugar.js`): `GET /api/arena/jugar` (tu sala, la cola y tu partida) y
-   `POST /api/arena/jugar/<acción>` (`sala`, `unirse`, `salir`, `buscar`, `cancelar`, `resultado`, `confirmar`, `disputar`, `lobby`), siempre
-   con la sesión en `Authorization`. Guarda salas, partidas y resultados en D1 (`arena_salas`, `arena_sala_miembros`,
-   `arena_partidas`, `arena_partida_jugadores`; el propio código crea las tablas si no existen) y nunca devuelve el
-   `sub` de nadie. La cola antigua de `vants-functions` (`/fn/mm`) no se usa: solo admite jugadores con fila en
-   `players` de `vants-db`, y casi ninguna cuenta de la web nueva la tiene.
+   **VANTS no busca partidas** (decisión del propietario, 31/12/2026): la cola, las salas y la hora doble se quitaron y no deben volver
+   salvo que lo pida. Las partidas ya jugadas siguen en D1 (`src/partidas-tablas.js`) y cuentan en el perfil, los logros y las
+   difusiones: no se borran. Qué se quitó y qué se conserva, en `docs/competicion.md`.
    Tus equipos (`src/mis-equipos.js`): `GET /api/arena/mis-equipos` y `POST /api/arena/mis-equipos/<acción>` (`crear`,
    `unirse`, `salir`, `expulsar`, `codigo`, `logo`). Lo hace todo `vants-integraciones` (`/mis-equipos`, `/equipos/...`);
    aquí se filtra y nunca sale el `sub` de nadie: el capitán recibe un id propio de cada jugador. Si sale el último
@@ -101,7 +94,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    sin ella, es lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
    `arena_difusiones`, `arena_difusion_partidas` y `arena_overlays`; las difusiones se borran a los 30 días. Mientras haya
    alguna abierta, el Durable Object `RevisorDifusiones` (`src/revisor.js`) las pone al día cada dos minutos con su alarma
-   (señal en `/directos`; ELO y partidas en `/faceit/jugador`; las de Jugar, en D1). Media hora sin señal al empezar, o diez
+   (señal en `/directos`; ELO y partidas en `/faceit/jugador`; las antiguas de VANTS, en D1). Media hora sin señal al empezar, o diez
    minutos de corte, y se cierra sola.
    Perfil público (`src/fichas.js`): `GET /api/arena/jugador/<dirección o pid>` (sin sesión, 60 s de caché) y
    `GET /api/arena/portada/<pid>-<versión>`; con sesión, `GET /api/arena/ficha` y `POST /guardar` y `/portada`. Cada persona
@@ -129,7 +122,7 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    solo avisa a quien lo tiene abierto, por WebSocket: se entra con una entrada de un solo uso, nunca con la sesión en la
    dirección, y si falla el chat sigue. Los límites de velocidad van en la misma sentencia que el alta. Tres denuncias de
    personas distintas ocultan un mensaje; el dueño de VANTS lo restaura, borra en el global y silencia; el capitán
-   borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces se quedan como texto, menos la invitación a una sala de Jugar (`#cs2/play?sala=…`), que es un botón.
+   borra en el de su equipo. Imágenes, solo en el de equipo. Los enlaces se quedan como texto.
    Amigos (`src/amigos.js`): `GET /api/arena/amigos` (amigos, solicitudes, a quién sigues y a quién bloqueas) y `POST /pedir`,
    `/aceptar`, `/quitar` y `/seguir`, con sesión. `GET /api/arena/tarjeta/<alias o pid>` es la tarjeta de un jugador, y con
    sesión dice qué tienes con él; `GET /api/arena/buscar?q=`, los jugadores por su nombre o su dirección. Bloquear a alguien
@@ -138,9 +131,9 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Logros (`src/logros.js`): `GET /api/arena/logros` (lo que lleva el jugador) y `POST /api/arena/logros/visto`, con sesión. Son
    un sistema nuevo y propio: el catálogo está en `public/arena/logros-catalogo.js` (lo usan el navegador y el Worker), los
    secretos solo en `src/logros-secretos.js` (no salen hasta que se consiguen) y el cálculo, sin efectos, en
-   `src/logros-metricas.js`. Lee FACEIT, conexiones, equipos, créditos, clips y torneos de sus servicios y las partidas de Jugar
+   `src/logros-metricas.js`. Lee FACEIT, conexiones, equipos, créditos, clips y torneos de sus servicios y las partidas antiguas
    en D1; revisa como mucho cada diez minutos y guarda `arena_logros`, `arena_logros_datos` y `arena_partidas_faceit`. Un
-   nivel conseguido no se pierde nunca. Un logro con `metrica: null` sale como «Pronto»: al existir lo que necesita, se le
+   nivel conseguido no se pierde nunca. Los que dependían de la cola están retirados (`RETIRADOS`): solo los ve quien los tiene. Un logro con `metrica: null` sale como «Pronto»: al existir lo que necesita, se le
    pone su métrica. Las insignias son dibujos propios (`public/arena/logros-dibujos.js`).
    **La cuenta de Cloudflare está en el plan gratuito**: 100.000 ejecuciones al día entre todos los Workers, 50 consultas a D1
    por ejecución y cinco tareas programadas, ya usadas (otra más hace fallar el despliegue, y `--dry-run` no lo avisa). Por
@@ -150,13 +143,13 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    Las rutas con acciones se registran en `CON_ACCIONES` (`src/worker.js`) y usan las piezas de `src/acciones.js`
    (errores con código, cuerpo acotado y `pedirServicio`, que llama a un servicio con la sesión del jugador).
    `/api/arena/yo` lee los créditos, los equipos y la foto en vivo de `vants-integraciones`: `null` es que no respondió.
-   Antes de todo eso, en GET y HEAD: las direcciones de la referencia (`/es/...`, mapa `enlaces`) y las de la web
+   Antes de todo eso, en GET y HEAD: las direcciones con idioma (`/es/...`, mapa `enlaces`) y las de la web
    anterior que ya tienen sección (`/torneos`, `/ranking`, `/equipos`, `/noticias`, `/registro`..., `src/antiguas.js`)
    redirigen con 302 a su sección.
 4. `/` y `/index.html` → portada de `public/` con el script de sesión insertado (`src/inyectar.js`).
 5. `/perfil` → 302 a `/#perfil`: el perfil se ve dentro de Arena. Archivos de `public/` (`/entrar`,
    `arena-sesion.js`, `ui/...`) en GET/HEAD. `/entrar?volver=/#seccion` vuelve a esa sección al terminar (solo
-   secciones de Arena): lo usan los enlaces de invitación a un equipo (`#equipos?codigo=`) y a una sala (`#cs2/play?sala=`).
+   secciones de Arena): lo usan los enlaces de invitación a un equipo (`#equipos?codigo=`).
    `/terminos`, `/privacidad`, `/eula`, `/descargas`, `/riot` y `/marcas` son páginas sueltas (`public/*.html`, con
    `documento.css` y `documento.js`): conservan su dirección porque están en Google, en las aplicaciones y en la revisión de
    Riot (App ID 907444). Los textos legales son copia literal de los de la web anterior: solo los cambia el propietario.
@@ -183,6 +176,12 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
   push a `main`: `npm ci && npm run test:worker` y, si pasa, `npx wrangler deploy`.
 - GitHub Actions («Pruebas arena», `.github/workflows/pruebas.yml`) corre `npm test` completo en cada
   push y en cada PR. No despliega.
+- **Vista previa** (`src/vista-previa.js`, `wrangler.preview.toml`): enseña una rama en `vants-arena-preview.vants.workers.dev` sin
+  tocar producción. Solo lleva los archivos de la rama: ni base de datos, ni servicios, ni claves. Los datos públicos los lee de
+  vants.cc sin sesión, `/previa/con-sesion` enseña un jugador inventado (`src/muestra.json`, que genera `scripts/muestra.mjs`) y todo lo
+  que escriba responde 503. La publica un flujo de `VANTS-web` que solo vive en su rama
+  `claude/vista-previa-arena`: lleva una copia de estos archivos en `vista-previa-arena/` (los dos repositorios son privados) y publica
+  con cada push. Esa rama no se fusiona nunca.
 - **Ningún agente despliega a mano** ni guarda tokens de Cloudflare en el repo o en GitHub: no hacen falta.
 
 ## Reglas que no se rompen
@@ -196,7 +195,8 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
 - No duplicar claves de terceros (Twitch, Discord, Faceit, Stripe, Gemini, etc.): viven en
   `vants-integraciones` y se usan a través de él.
 - Nada de los logros ni insignias antiguos (dataset `ach`, `vants-logros-db`): todo es nuevo en la web nueva. Los Logros de
-  ahora (`src/logros.js`) no leen de allí, y sus nombres, textos y dibujos son propios, no los de la referencia.
+  ahora (`src/logros.js`) no leen de allí, y sus nombres, textos y dibujos son propios.
+- No copiar recursos, código, textos ni diseño de otra plataforma, y no presentar una alianza como hecha si no lo está.
 - Los datos personales de los jugadores y del propietario son privados: no van en commits, logs ni servicios externos.
 - Cada fase se comprueba antes de pasar a la siguiente.
 
@@ -228,19 +228,33 @@ Pendiente:
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
 - Siguientes proyectos:
-  - Reconstrucción de la web (opción B): tiene que quedar **igual que https://app.overskill.gg/es/cs2/play**
-    en estructura, distribución, navegación y flujos, con la marca VANTS y la imagen que indique el propietario.
-    Logos, imágenes, textos y código son propios: no se copia nada de overskill. Las rutas ya siguen su forma
-    (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
-    Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
-    comunidad), cabecera del móvil y pie para todos (`public/arena/invitado.js`, `interfaz.css`, `html[data-va-sesion]`), y
-    la barra de abajo del móvil con su menú (`public/arena/movil.js`). De la demo compilada solo se usan la barra lateral y la
-    cabecera: su tienda, su carrito, su billetera, su menú y sus paneles internos están ocultos, y una dirección que no es de
-    una sección propia lleva a Inicio (`public/arena/principal.js`). Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
-    CS2, rango de VALORANT, y Día y Semana con los puntos de Jugar (`#ranking?semana`). Torneos con datos reales
+  - **Identidad propia** (decisión del propietario, 31/12/2026; sustituye a la «opción B», que pedía parecerse a otra
+    plataforma): VANTS se reconoce por sí mismo, se hace desde Venezuela y mira al mundo. El sistema de diseño está en
+    `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: la noche de
+    Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
+    piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
+    La cáscara es `public/arena/cabecera.js`: arriba, cuatro zonas (Compite, Comunidad, Gana, Ecosistema) y debajo las páginas de
+    la que está abierta; en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
+    sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
+    Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
+    propias son `/donde-jugar`, `/ranking`, `/torneos`, `/ecosistema`… (`src/antiguas.js`).
+    Lo avanzado de la portada: `estadio.js` mueve la imagen con WebGL propio (sin tarjeta gráfica, con «reducir movimiento», bajo
+    consumo o ahorro de datos queda la imagen) y `cuadro.js` arma y juega de prueba un cuadro, sin guardar nada, y pasa lo elegido al
+    diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
+    `buscador.js`.
+    Ecosistema (`ecosistema.js`): VANTS PC, Clipper, Difusión, Highlights, Discord y las cuentas que se conectan; solo lo que ya
+    funciona. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
+    (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende
+    de Overskill** (decisión del propietario): lo de VANTS va siempre delante, y en Inicio Overskill solo sale al final. La página cuenta las dos formas de jugar, el camino hasta el perfil y cómo podría ser la colaboración
+    (lo que hay hoy en una columna y lo que solo es una propuesta en otra). Overskill es independiente: **no hay ningún acuerdo y no
+    se puede dar a entender que lo haya** (`acuerdo: false`) hasta que el propietario lo diga. El enlace avisa antes de salir, no lleva datos de nadie, y no se cargan sus imágenes ni su código. Cada plataforma
+    conserva su marca, sus usuarios, sus datos, sus reglas y sus servicios; vincular cuentas solo sería con una API autorizada y
+    con el permiso de cada jugador.
+    Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
+    CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
     cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
-    (`public/arena/inicio.js`): cifras, modos, directos, la carrera de la semana (`carrera.js`), torneos,
+    (`public/arena/inicio.js`): cifras, los tres carteles de «Compite en VANTS», directos, torneos,
     jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
     crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
@@ -256,7 +270,7 @@ Pendiente:
     de verdad redirigen a ella (`MUDADAS` en `public/arena/principal.js`).
     Novedades con datos reales (`public/arena/novedades.js`): por meses y por tipo (Mejoras, Anuncios, Torneos,
     Eventos); el anuncio entero se lee en `#novedades?<slug>`, los torneos abren su ficha y los eventos su enlace.
-    Mi perfil dentro de Arena con la forma del perfil de la referencia (`#perfil`, `public/arena/perfil.js`): portada
+    Mi perfil dentro de Arena (`#perfil`, `public/arena/perfil.js`): portada
     de lado a lado con foto, insignias, dirección, país, frase y redes, y las pestañas Canal (solo creadores: clips,
     dónde emite y cómo juega), Resumen, Análisis, Historial, Highlights y Logros. Las vistas están en `ficha.js` (cabecera, Canal
     y Resumen), `ficha-analisis.js` y `ficha-historial.js`, con las piezas de `ficha-piezas.js`; `ficha-datos.js` pide los datos y
@@ -266,11 +280,11 @@ Pendiente:
     frase, el país, la portada y ocultarlo se cambian en Configuración (`ficha-ajustes.js`). Las banderas son imágenes
     (`paises.js`, `public/ui/banderas`) porque Windows no pinta las de los emojis. Sin comentarios. La página suelta
     `/perfil` ya no existe y lleva allí.
-    Chat (`public/arena/chat.js`, se abre desde la columna derecha, `social.js`): una ventana con el global, por idiomas, o el
+    Chat (`public/arena/chat.js`, se abre desde la columna derecha, `social.js`, debajo del nombre del jugador): una ventana con el global, por idiomas, o el
     de tu equipo: quién hay, mensajes en directo, imágenes, emojis, y menús para borrar, denunciar y bloquear.
     Jugadores: cualquier elemento con `data-jugador="<pid>"` enseña su tarjeta al pasar el ratón (`tarjeta.js`), y los botones de
     seguir y agregar son los mismos en la tarjeta y en el perfil (`amigos.js`, que también pinta el panel de amigos y los contactos
-    de Configuración). Con `data-canal` se abre una conversación. El buscador (`buscador.js`) sustituye al de la demo.
+    de Configuración). Con `data-canal` se abre una conversación. El buscador es `buscador.js`.
     Configuración de verdad (`#configuracion`, `public/arena/ajustes.js` y `conexiones.js`): nombre, foto (se recorta en el
     navegador, `imagen.js`), redes, cuentas vinculadas (Riot espera a que aprueben la aplicación) y canales de directo. Un
     cambio de nombre o de foto se ve sin recargar: `ajustes.js` avisa a `arena-sesion.js` con el evento `arena:jugador`.
@@ -285,13 +299,7 @@ Pendiente:
     cobrarían los dos). El aviso de Stripe activa el plan en `vants-functions`, cuyo código de cobro sale de `VANTS-web`
     (`script/ci/parchear-pagos.mjs`, workflow `functions-pagos.yml`, que publica solo el propietario o con su permiso).
     Cancelar o cambiar de plan se pide por soporte: aún no hay forma de hacerlo en la web. La vuelta de Stripe (`/membresias?paid=…`) abre `#planes?pago=hecho` o `?pago=cancelado`.
-    Jugar con sesión con la cola de VANTS (`#cs2/play`, `public/arena/jugar.js`): título con el modo (1V1 Duelo,
-    2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
-    por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
-    y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y un marcador que debe confirmar el rival. La vista se actualiza sola cada 3 s.
-    Falta: la dirección en la barra sin `#`, reescribir títulos que
-    coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
-    cuenta de Steam conectada a overskill).
+    Falta: la dirección en la barra sin `#`.
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends, que se guardan en Allstar y se ven solo en su
     reproductor (sus condiciones prohíben copiarlos y revenderlos). Desde la web no se suben vídeos (decisión del
     propietario); VANTS PC sigue publicando los suyos. Una sola biblioteca en la que cada clip muestra cómo se creó.

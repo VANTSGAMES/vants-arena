@@ -3,7 +3,7 @@ import { buscador } from './buscador.js';
 import { comunidad } from './social.js';
 import { tarjetas } from './tarjeta.js';
 import { biblioteca } from './clips.js';
-import { jugarSinSesion, pie } from './invitado.js';
+import { pie } from './invitado.js';
 import { ranking } from './ranking.js';
 import { torneos } from './torneos.js';
 import { inicio } from './inicio.js';
@@ -13,14 +13,18 @@ import { planes } from './planes.js';
 import { recompensas } from './recompensas.js';
 import { novedades } from './novedades.js';
 import { jugador, rutaJugador } from './jugador.js';
-import { jugar } from './jugar.js';
 import { soporte } from './soporte.js';
 import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
+import { montarCabecera } from './cabecera.js';
+import { ecosistema } from './ecosistema.js';
+import { plataformas } from './plataformas.js';
+import { quieto } from './estadio.js';
 
-// Secciones de ejemplo de la demo compilada: van a la de verdad o, si no la hay, a Inicio, como cualquier dirección que no exista.
+// Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
+  'cs2/play': 'plataformas', // la cola de partidas se retiró
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
   'equipos/crear': 'equipos?crear',
@@ -31,14 +35,8 @@ const MUDADAS = {
   tienda: 'planes',
 };
 
-const estilos = document.createElement('link');
-estilos.rel = 'stylesheet';
-estilos.href = '/arena/interfaz.css';
-document.head.append(estilos);
-const progreso = document.createElement('link');
-progreso.rel = 'stylesheet';
-progreso.href = '/arena/progreso.css';
-document.head.append(progreso);
+const root = document.getElementById('root');
+const arriba = montarCabecera(root);
 activarProgreso();
 
 let usuario;
@@ -49,21 +47,18 @@ export function abrirCuenta() {
 export function iniciar(datos) {
   if (usuario) return;
   usuario = { nick: 'Invitado', ...datos };
-  // Sin sesión la interfaz sigue a la referencia (interfaz.css): sin columna de comunidad ni billetera.
+  // Sin sesión no hay comunidad ni créditos en la cabecera (identidad.css).
   document.documentElement.dataset.vaSesion = usuario.conSesion ? 'si' : 'no';
   const id = usuario.sub || 'invitado';
   const prefs = leerPreferencias(id);
   document.documentElement.classList.toggle('va-lite', !!prefs.ahorro);
-  const root = document.getElementById('root');
   const page = document.createElement('main');
   page.id = 'va-page';
   page.className = 'va wrap';
   page.hidden = true;
-  root.querySelector('main').after(page);
-  const piePropio = pie();
-  const pieDemo = root.querySelector(':scope > footer');
-  if (pieDemo) pieDemo.after(piePropio);
-  else root.append(piePropio);
+  document.getElementById('va-espera').replaceWith(page);
+  root.append(pie());
+  arriba.sesion(usuario);
   comunidad(usuario, prefs);
   tarjetas(usuario);
   buscador();
@@ -76,8 +71,6 @@ export function iniciar(datos) {
     const ruta = location.hash.slice(1).split('?')[0];
     if (Object.hasOwn(MUDADAS, ruta)) return location.replace('#' + MUDADAS[ruta]);
     const clips = ruta === 'cs2/clips/manage';
-    const conectar = ruta === 'cs2/play' && !usuario.conSesion;
-    const cola = ruta === 'cs2/play' && usuario.conSesion;
     const tabla = ruta === 'ranking';
     const copas = ruta === 'torneos';
     const portada = ruta === '' || ruta === 'inicio';
@@ -88,18 +81,19 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
+    const herramientas = ruta === 'ecosistema';
+    const otras = ruta === 'plataformas';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || !!ficha || rutasCuenta.includes(ruta);
+      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
+    if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
     page.hidden = false;
-    root.classList.add('va-open');
     page.dataset.route = ruta;
     marcarBarra(ruta);
+    arriba.marcar(ruta);
     if (clips) biblioteca(page, id, usuario, anterior.signal);
-    else if (conectar) jugarSinSesion(page);
-    else if (cola) jugar(page, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);
     else if (copas) torneos(page, usuario, anterior.signal);
     else if (portada) inicio(page, usuario, anterior.signal);
@@ -110,11 +104,29 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
+    else if (herramientas) ecosistema(page, usuario);
+    else if (otras) plataformas(page);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
-    document.title = 'VANTS · ' + page.querySelector('h1').textContent;
+    const titulo = page.querySelector('h1');
+    document.title = 'VANTS · ' + (titulo.dataset.titulo ?? titulo.textContent);
   }
-  window.addEventListener('hashchange', rutaActual);
+  // De una sección a otra, la pantalla se corta con la inclinación de la V (identidad.css). El trabajo es el mismo, con o sin corte.
+  let enCorte = false;
+  window.addEventListener('hashchange', () => {
+    // El corte que está empezando lee la dirección al pintar: pintará esta. Hacerlo dos veces perdería los avisos de un solo uso.
+    if (enCorte) return;
+    const misma = page.dataset.route === location.hash.slice(1).split('?')[0];
+    if (misma || quieto() || document.hidden || !document.startViewTransition || document.querySelector('dialog[open]')) return rutaActual();
+    enCorte = true;
+    const corte = document.startViewTransition(() => {
+      enCorte = false;
+      rutaActual();
+    });
+    // Otra sección pedida a mitad de camino lo interrumpe: no es un error.
+    corte.ready.catch(() => {});
+    corte.finished.catch(() => {});
+  });
   window.addEventListener('pageshow', (e) => {
     if (e.persisted && usuario.conSesion) location.reload();
   });

@@ -1,4 +1,4 @@
-// Añade el script de sesión al final del <head> de la demo compilada (que no se edita).
+// Añade el script de sesión al final del <head> de la portada.
 // Solo toca respuestas HTML 200; cualquier otra cosa, o un fallo, sale sin cambios.
 export const SCRIPT_SESION = '<script src="/arena-sesion.js" defer></script>';
 

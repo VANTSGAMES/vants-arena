@@ -10,7 +10,6 @@ import { atenderConexiones } from "./conexiones.js";
 import { atenderDifusion, leerOverlay } from "./difusion.js";
 import { asegurarTablas as prepararFichas, atenderFicha, leerJugador, servirPortada } from "./fichas.js";
 import { atenderCopas } from "./copas.js";
-import { atenderJugar } from "./jugar.js";
 import { atenderLogros } from "./logros.js";
 import { atenderMisEquipos } from "./mis-equipos.js";
 import { salud, stats } from "./salud.js";
@@ -33,10 +32,10 @@ import { atenderTickets, leerRecompensas } from "./recompensas.js";
 import { leerAnuncio, leerNovedades } from "./novedades.js";
 
 // Las secciones dentro de Arena se navegan por fragmento. La raíz de los assets no cambia.
-// Las direcciones siguen la forma de la web de referencia (app.overskill.gg/es/...).
+// Estas direcciones con idioma ya se han repartido y la vuelta de entrar con Steam usa una: se conservan. Las propias, en antiguas.js.
 const enlaces = new Map([
   ["/es", "inicio"],
-  ["/es/cs2/play", "cs2/play"],
+  ["/es/cs2/play", "plataformas"],
   ["/es/cs2/rankings", "ranking"],
   ["/es/cs2/tournaments", "torneos"],
   ["/es/cs2/crews", "equipos"],
@@ -53,7 +52,6 @@ const enlaces = new Map([
 const CON_ACCIONES = [
   ["/api/arena/ficha", atenderFicha],
   ["/api/arena/copas", atenderCopas],
-  ["/api/arena/jugar", atenderJugar],
   ["/api/arena/tickets", atenderTickets],
   ["/api/arena/mis-equipos", atenderMisEquipos],
   ["/api/arena/ajustes", atenderAjustes],
@@ -174,7 +172,7 @@ export default {
       return new Response(null, { status: 302, headers: { Location: "/#perfil", "Cache-Control": "no-store" } });
     }
 
-    // Portada de la demo: se sirve con el script de sesión insertado.
+    // La portada se sirve con el script de sesión insertado.
     if (url.pathname === "/" || url.pathname === "/index.html") {
       return inyectarSesion(await env.ASSETS.fetch(request));
     }

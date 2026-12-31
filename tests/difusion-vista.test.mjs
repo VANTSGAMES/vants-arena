@@ -233,7 +233,7 @@ test('la ficha del torneo enseña los directos de quien juega', async (t) => {
   await e.db.prepare("UPDATE arena_difusiones SET revisada = '2020-01-01T00:00:00.000Z'").run();
   await fetch(e.url + '/__revisor/hora');
   await page.goto(baseNavegador(e) + '/#torneos?copa-cs2-enero');
-  const enlace = page.locator('#va-page').getByRole('link', { name: /feisreal/ });
+  const enlace = page.locator('#va-page[data-route="torneos"]').getByRole('link', { name: /feisreal/ });
   await enlace.waitFor();
   assert.equal(await enlace.getAttribute('href'), 'https://kick.com/feisreal');
   assert.match(await enlace.innerText(), /Equipo 1/);

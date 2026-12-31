@@ -8,7 +8,6 @@
 // Lo de cada cuenta (créditos, recompensas cobradas) va por /api/arena/cuenta/* con sesión.
 // No se pasan cookies, cabeceras ni parámetros del cliente. Nada de logros ni insignias antiguos.
 import { MARCA, publicarNumeros, tickets } from "./tickets.js";
-import { PREMIOS, RIVALES } from "./carrera.js";
 
 const MAXIMO = 12;
 
@@ -22,7 +21,6 @@ const REGLAS = {
   ],
   partidasDia: 5,
   editarClip: 10,
-  carrera: { creditos: PREMIOS, rivales: RIVALES }, // la única que no es una copia: es de src/carrera.js
 };
 
 const texto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);

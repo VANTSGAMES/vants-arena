@@ -1,13 +1,12 @@
-// Las secciones de la web de referencia (app.overskill.gg) tienen dirección propia: /es/cs2/play,
-// /es/cs2/rankings... En VANTS esas mismas direcciones abren su sección de la Arena y no pasan
-// nunca a la web antigua.
+// Las direcciones con idioma (/es/cs2/play, /es/cs2/rankings...) que VANTS ya ha repartido: abren su sección de la Arena y no
+// pasan nunca a la web antigua.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const SECCIONES = [
   ['/es', 'inicio'],
-  ['/es/cs2/play', 'cs2/play'],
+  ['/es/cs2/play', 'plataformas'],
   ['/es/cs2/rankings', 'ranking'],
   ['/es/cs2/tournaments', 'torneos'],
   ['/es/cs2/crews', 'equipos'],

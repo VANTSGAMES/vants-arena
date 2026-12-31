@@ -1,20 +1,20 @@
 // Direcciones de la web anterior que ya tienen sección en la nueva. Siguen en Google, en Discord y en los
 // avisos y correos que manda vants-integraciones, así que se conservan y llevan a su sección.
+// También las direcciones cortas de las secciones nuevas (/donde-jugar, /ecosistema...), para compartirlas.
 // Las que no están aquí dan la 404 de la web nueva (public/no-encontrada.html).
 // Son redirecciones temporales (302) porque las secciones se navegan por fragmento y eso va a cambiar.
 
 const EXACTAS = new Map(
   Object.entries({
-    "/#cs2/play": ["/play"],
     "/#torneos": ["/torneos", "/torneos/competir", "/torneos/crear", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
     "/#torneos?finalizados": ["/resultados"],
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
     "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
     "/#equipos?mios": ["/mi-equipo", "/mi-equipo/plantilla"],
-    "/#novedades": ["/noticias", "/eventos", "/comunidad/eventos"],
+    "/#novedades": ["/noticias", "/novedades", "/eventos", "/comunidad/eventos"],
     "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
-    "/#recompensas": ["/inventario", "/comunidad/misiones"],
+    "/#recompensas": ["/recompensas", "/inventario", "/comunidad/misiones"],
     "/#recompensas?codigo": ["/canjear"],
     "/#perfil": [
       "/resumen", "/estadisticas", "/progreso", "/track", "/perfil/estadisticas", "/workspace", "/nube",
@@ -25,10 +25,13 @@ const EXACTAS = new Map(
     "/#configuracion": ["/perfil/ajustes", "/configuracion"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/servicios"],
     "/#guia": ["/guia"],
+    "/#ecosistema": ["/ecosistema"],
+    "/#plataformas": ["/plataformas", "/donde-jugar", "/jugar", "/play"],
+    "/#cs2/clips": ["/highlights"],
     "/descargas": ["/descargar", "/apps", "/clipper", "/VANTSMovil.apk"],
     "/#cs2/clips/manage": ["/clips/publicar", "/clips/biblioteca"],
     "/marcas": ["/patrocinadores", "/patrocinantes", "/patrocinio", "/sponsors", "/colabora", "/colaborar"],
-    "/#planes": ["/membresias", "/recargar", "/tienda"],
+    "/#planes": ["/planes", "/membresias", "/recargar", "/tienda"],
     "/#configuracion/plan": ["/transacciones"],
     "/entrar": ["/registro", "/recuperar", "/login"],
     "/ui/vants-emblema-v.png": ["/favicon.ico"],

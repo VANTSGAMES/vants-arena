@@ -23,16 +23,14 @@ export const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'C
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 // La ficha de un torneo dentro de Arena. Estas palabras son las otras páginas de la sección: #torneos?mios, etc. «proponer» ya no
 // existe, pero sigue en enlaces guardados: abre la lista.
-export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer'];
+export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer', 'crear'];
 export const fichaDe = (slug) => '#torneos?' + slug;
 
 const numero = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
 export const dinero = (valor, moneda) => (moneda === 'USD' ? '$' + numero(valor) : `${numero(valor)} ${esc(moneda)}`);
 
-export const vacio = (icono, titulo, texto, extra = '', rol = '', nivel = 'h2') =>
+export const vacio = (titulo, texto, extra = '', rol = '', nivel = 'h2') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <${nivel}>${titulo}</${nivel}><i class="va-rk-raya" aria-hidden="true"></i>
+    <${nivel}>${titulo}</${nivel}>
     <p>${texto}</p>${extra}
   </div>`;

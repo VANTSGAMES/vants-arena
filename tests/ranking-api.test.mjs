@@ -58,8 +58,7 @@ test('el ranking real sale de vants-integraciones con solo los campos que se mue
   });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
-  const { carrera, ...datos } = await r.json();
-  assert.equal(carrera.semana.total, 0); // con sus propias pruebas en carrera.test.mjs
+  const datos = await r.json();
   assert.deepEqual(datos, {
     ok: true,
     cs2: {
@@ -164,9 +163,6 @@ test('si una fuente falla se muestran las demás; si fallan todas, 503', async (
 
   s.fallos.add('ranking');
   s.fallos.add('valo');
-  datos = await (await fetch(e.url + '/api/arena/ranking')).json();
-  assert.deepEqual([datos.cs2, datos.valorant, datos.carrera.semana.total], [null, null, 0]);
-  await e.db.prepare('DROP TABLE arena_partidas').run();
   r = await fetch(e.url + '/api/arena/ranking');
   assert.equal(r.status, 503);
   assert.equal(r.headers.get('cache-control'), 'no-store');

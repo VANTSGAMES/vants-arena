@@ -1,10 +1,10 @@
 // Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, la lectura de cuenta
-// «inscripciones»), con la forma de la web de referencia: cabecera, pestañas, filtro por juego y tarjetas.
-// Textos y diseño propios. Los torneos de la comunidad se gestionan en copas.js.
+// «inscripciones»): cabecera, pestañas, filtro por juego y tarjetas.
+// Los torneos de la comunidad se gestionan en copas.js.
 // Cada torneo abre su ficha (#torneos?<slug>, torneo.js), con la inscripción.
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
 import { montarCopas } from './copas.js';
-import { esc } from './base.js';
+import { entrarYVolver, esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { torneo } from './torneo.js';
 import { dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
@@ -82,6 +82,7 @@ export async function leerCuenta(recurso) {
 export function torneos(page, usuario, signal) {
   // La dirección puede abrir una pestaña (#torneos?mios o #torneos?finalizados) o la ficha de un torneo.
   const pedida = location.hash.split('?')[1];
+  const [apartado, elegido] = [pedida?.split('&')[0], new URLSearchParams(pedida?.split('&').slice(1).join('&'))];
   if (SLUG.test(pedida ?? '') && !RESERVADAS.includes(pedida)) return torneo(page, usuario, signal, pedida);
   let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
@@ -90,9 +91,8 @@ export function torneos(page, usuario, signal) {
   let mias = null; // tus inscripciones, una vez por visita; si fallan, otra al volver a la pestaña
 
   page.innerHTML = `<section class="va-tn">
-    <div class="va-tn-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.trofeo)}</span>
-      <div><p>CS2 · VALORANT</p><h1>Torneos de VANTS</h1></div>
-      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="/entrar">Crear torneo</a>'}
+    <div class="va-title"><h1>Torneos de VANTS</h1>
+      ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="' + entrarYVolver(apartado === 'crear' ? 'torneos?' + pedida : 'torneos?crear') + '">Crear torneo</a>'}
     </div>
     <dialog class="va-copa-dialogo" aria-labelledby="titulo-copa"></dialog>
     <div class="va-tn-barra">
@@ -112,7 +112,18 @@ export function torneos(page, usuario, signal) {
   const botones = [...page.querySelectorAll('[role="tab"]')];
   const filtros = page.querySelector('.va-tn-juegos');
 
-  const copas = montarCopas(page, usuario, signal, () => elegir('mios'));
+  const copas = montarCopas(page, usuario, signal, () => elegir('mios'), elegido);
+  // #torneos?crear (y lo elegido en la portada: &juego, &plazas y &nombre): abre el diálogo o, sin sesión, lleva a entrar y vuelve ahí. Al cerrarlo, la dirección queda como estaba
+  // para que el mismo enlace lo abra otra vez.
+  if (apartado === 'crear') {
+    const crear = page.querySelector('[data-crear-copa]');
+    if (usuario.conSesion) {
+      page.querySelector('.va-copa-dialogo').addEventListener('close', () => {
+        if (location.hash.startsWith('#torneos?crear')) history.replaceState(history.state, '', '#torneos');
+      });
+      crear.click();
+    } else page.querySelector('[data-aviso-copas]').innerHTML = `Entra para crear tu torneo. <a href="${esc(crear.getAttribute('href'))}">Entrar</a>`;
+  }
 
   function listaPublica() {
     if (estado === 'cargando') {
@@ -120,23 +131,23 @@ export function torneos(page, usuario, signal) {
     }
     const fuentes = actual === 'descubrir' ? [datos?.enCurso, datos?.proximos] : [datos?.finalizados];
     if (estado === 'error' || fuentes.every((f) => !Array.isArray(f))) {
-      return vacio('aviso', 'No se pudieron cargar los torneos', 'Vuelve a intentarlo en un momento.',
+      return vacio('No se pudieron cargar los torneos', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
     const lista = fuentes.flatMap((f) => f ?? []).filter((t) => !juego || t.juego === juego);
     if (lista.length) return `<ul class="va-tn-lista">${lista.map(tarjeta).join('')}</ul>`;
     const de = juego ? ` de ${JUEGOS.find(([id]) => id === juego)[1]}` : '';
     return actual === 'descubrir'
-      ? vacio('trofeo', `No hay torneos${de} abiertos ahora`,
+      ? vacio(`No hay torneos${de} abiertos ahora`,
           'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí, con su fecha, premio y plazas.',
           '<button type="button" class="va-rk-secundario" data-ir="finalizados">Ver finalizados</button>')
-      : vacio('finalizados', `Todavía no hay torneos${de} finalizados`, 'Aquí quedarán los torneos ya jugados, con su formato y su premio.');
+      : vacio(`Todavía no hay torneos${de} finalizados`, 'Aquí quedarán los torneos ya jugados, con su formato y su premio.');
   }
 
   function listaMia() {
     if (!usuario.conSesion) {
-      return vacio('mios', 'Entra para ver tus torneos', 'Tus inscripciones aparecen aquí.',
-        `<a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+      return vacio('Entra para ver tus torneos', 'Tus inscripciones aparecen aquí.',
+        `<a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a>
         <p class="va-rk-otros">¿Tienes cuenta con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>`);
     }
     return '<div class="va-tn-bloque"><h2>Tus inscripciones</h2><ul class="va-tn-filas" data-lista="inscripciones" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>';

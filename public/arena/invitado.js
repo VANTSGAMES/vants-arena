@@ -1,6 +1,4 @@
-// Vista sin sesión y pie de Arena, con la forma de la web de referencia (app.overskill.gg).
-// Textos, marca y enlaces son de VANTS.
-import { entrarYVolver } from './base.js';
+// El acceso con Steam y el pie de todas las secciones.
 
 const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -9,26 +7,8 @@ export const STEAM_ICONO = trazo(
   'M12 2a10 10 0 1 1-9.6 12.8l5.1 2.1a3 3 0 0 0 5.9-.8l3.6-2.6a4 4 0 1 0-4-4l-2.5 3.6a3 3 0 0 0-2.2.4L3 11.4A10 10 0 0 1 12 2 M16.6 10a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0',
 );
 
-// Al volver de Steam, /es/cs2/play abre otra vez Jugar (src/worker.js).
-const conSteam = (vuelta) => '/auth/steam/start?returnTo=' + encodeURIComponent(vuelta);
-export const ENTRAR_CON_STEAM = conSteam('/es/cs2/play');
-
-// Con un enlace de invitación (#cs2/play?sala=CODIGO) se entra y se vuelve al mismo enlace, que mete en la sala.
-export function jugarSinSesion(page) {
-  const conModo = /^modo=(duelo|pareja|equipo)$/.test(location.hash.split("?")[1] ?? "");
-  const invitado = /^sala=[A-Za-z0-9]{6}$/.test(location.hash.split('?')[1] ?? '');
-  page.innerHTML = `<section class="va-conecta" aria-labelledby="va-conecta-titulo">
-  <span class="va-conecta-icono">${STEAM_ICONO}</span>
-  <h1 id="va-conecta-titulo">${invitado ? 'Te han invitado a una sala' : 'Conecta Steam para jugar'}</h1>
-  <p>${
-    invitado
-      ? 'Entra con tu cuenta de Steam y te llevamos directo a la sala de tu amigo.'
-      : 'Vincula tu cuenta de Steam y entra a la cola de CS2. Rankings, torneos y highlights se pueden ver sin cuenta.'
-  }</p>
-  <a class="va-steam" href="${invitado || conModo ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
-  <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="${entrarYVolver()}">Entra aquí</a>.</p>
-</section>`;
-}
+// Al volver de Steam, /es abre Inicio (src/worker.js).
+export const ENTRAR_CON_STEAM = '/auth/steam/start?returnTo=' + encodeURIComponent('/es');
 
 const REDES = [
   ['Discord de VANTS', 'https://discord.gg/7HdrQffZUj',
@@ -43,9 +23,11 @@ const REDES = [
 ];
 
 const ENLACES = [
-  ['Jugar', '/es/cs2/play'],
-  ['Ranking', '/es/cs2/rankings'],
+  ['Torneos', '/#torneos'],
+  ['Ranking', '/#ranking'],
+  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
+  ['Ecosistema', '/#ecosistema'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],
@@ -65,8 +47,9 @@ export function pie() {
   <nav class="va-pie-redes" aria-label="Redes de VANTS">${redes}</nav>
 </div>
 <nav class="va-pie-enlaces" aria-label="Enlaces de VANTS">${enlaces}</nav>
+<p class="va-pie-origen" aria-hidden="true">VANTS</p>
 <div class="va-pie-legal">
-  <p>© ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
+  <p>Hecho en Venezuela. © ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
   <nav aria-label="Textos legales"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/eula">Licencia</a><a href="/riot">Riot Games</a></nav>
 </div>`;
   return f;

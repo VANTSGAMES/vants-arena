@@ -5,7 +5,7 @@
 // La revisión corre cada dos minutos mientras haya alguna abierta (src/revisor.js) y también cuando el jugador tiene el
 // panel abierto. Los canales salen de /directos, que vants-integraciones mira cada dos minutos, y el ELO y las partidas de
 // FACEIT, de /faceit/jugador: ninguna de las dos pide sesión. Se guardan 30 días.
-import { asegurarTablas as tablasDeJugar } from "./jugar.js";
+import { asegurarTablas as tablasDePartidas } from "./partidas-tablas.js";
 
 const INT = "https://int.vants.cc";
 const MINUTO = 60000;
@@ -36,7 +36,7 @@ const TABLAS = [
 
 let listas = null;
 export function asegurarTablas(env) {
-  listas ||= tablasDeJugar(env)
+  listas ||= tablasDePartidas(env)
     .then(() => env.DB.batch(TABLAS.map((sql) => env.DB.prepare(sql))))
     .catch((e) => {
       listas = null;
