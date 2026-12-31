@@ -3574,7 +3574,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   }
   #va-page .va-cu-mesa button,
   #va-page .va-cu-mesa:is([data-n='2'], [data-n='4'], [data-n='8']) button {
-    top: calc(var(--l) * 100%);
+    top: calc(var(--p) * 100%);
     left: calc(var(--a) * 100%);
     width: min(110px, calc(100% / var(--filas) - 3px));
     height: 38px;
@@ -3589,6 +3589,18 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   #va-page .va-cu-mesa:is([data-n='8'], [data-n='16'], [data-n='32']) button::before {
     font-size: 14px;
     content: attr(data-corto);
+  }
+  /* 32: la primera ronda, en dos filas alternas; cada casilla ocupa casi dos puestos y la línea de la de fuera baja entre dos. */
+  .va-cu-mesa[data-n='32'] {
+    height: 740px;
+  }
+  .va-cu-mesa[data-n='32'] .va-cu-alto {
+    left: 8px;
+    width: calc(100% - 16px);
+  }
+  #va-page .va-cu-mesa[data-n='32'] button {
+    left: calc(8px + var(--a) * (100% - 16px));
+    width: min(110px, calc((100% - 16px) / 8 - 6px));
   }
   #va-page .va-cu-juego {
     top: 50%;

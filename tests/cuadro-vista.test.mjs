@@ -251,3 +251,77 @@ test('con «reducir movimiento», bajo consumo o ahorro de datos, el cuadro sale
   await probar('ahorro de datos');
   assert.deepEqual(errores, []);
 });
+
+test('en el móvil se leen y se tocan todos los jugadores, de 2 a 32, y ninguna línea pasa por la casilla de otro', async (t) => {
+  const { page, arma, errores } = await preparar(t, { ancho: 360 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const ancho of [360, 390]) {
+    await page.setViewportSize({ width: ancho, height: 844 });
+    for (const n of [2, 4, 8, 16, 32]) {
+      await elegir(arma, n);
+      await arma.getByRole('button', { name: /^Jugar/ }).evaluate((b) => b.click());
+      const mal = await page.evaluate(() => {
+        const mesa = document.querySelector('.va-cu-mesa');
+        const m = mesa.getBoundingClientRect();
+        const cajas = [...mesa.querySelectorAll('button')].map((b) => ({ b, id: b.dataset.hueco, c: b.getBoundingClientRect() }));
+        const mal = [];
+        for (const { b, id, c } of cajas) {
+          if (b.scrollWidth > b.clientWidth) mal.push(`${id}: el texto mide ${b.scrollWidth} y caben ${b.clientWidth}`);
+          if (c.width < 24 || c.height < 24) mal.push(`${id}: se toca en ${c.width} × ${c.height}`);
+          if (c.left < m.left || c.right > m.right || c.top < m.top || c.bottom > m.bottom) mal.push(`${id}: se sale del cuadro`);
+          for (const o of cajas) if (o.id > id && c.left < o.c.right && o.c.left < c.right && c.top < o.c.bottom && o.c.top < c.bottom) mal.push(`${id} pisa ${o.id}`);
+        }
+        const svg = mesa.querySelector('.va-cu-alto');
+        const s = svg.getBoundingClientRect();
+        for (const l of svg.querySelectorAll('polyline')) {
+          const [r, i] = l.dataset.linea.split('-').map(Number);
+          const p = [...l.points].map((q) => [s.left + (q.x * s.width) / 1000, s.top + (q.y * s.height) / 1000]);
+          for (const { id, c } of cajas) {
+            if (id === `${r}-${i}` || id === `${r + 1}-${i >> 1}`) continue;
+            for (let k = 1; k < p.length; k++) {
+              const [x, X] = [p[k - 1][0], p[k][0]].sort((a, b) => a - b);
+              const [y, Y] = [p[k - 1][1], p[k][1]].sort((a, b) => a - b);
+              if (X > c.left && x < c.right && Y > c.top && y < c.bottom) mal.push(`la línea ${r}-${i} cruza ${id}`);
+            }
+          }
+        }
+        return mal;
+      });
+      assert.deepEqual(mal, [], `${n} jugadores a ${ancho} px`);
+    }
+    // Con el dedo: los dieciséis pares, eligiendo siempre al segundo.
+    for (let i = 1; i < 32; i += 2) await arma.locator(`[data-hueco="0-${i}"]`).click();
+    assert.deepEqual(await arma.locator('[data-hueco^="1-"]').evaluateAll((bs) => bs.map((b) => b.dataset.corto)), Array.from({ length: 16 }, (_, k) => String(k * 2 + 2)));
+  }
+  assert.deepEqual(errores, []);
+});
+
+test('el aviso del campeón se vacía en cuanto deja de haberlo y vuelve a decirse con el nuevo', async (t) => {
+  const { page, arma, errores } = await preparar(t);
+  const aviso = () => arma.locator('[data-anuncio]').textContent();
+  const ganar = async () => {
+    await elegir(arma, 4);
+    for (const x of ['Semifinal: gana Jugador 2', 'Semifinal: gana Jugador 3', 'Final: gana Jugador 2']) await pulsar(arma, x);
+    assert.equal(await aviso(), 'Campeón de la prueba: Jugador 2');
+  };
+  await ganar();
+  await pulsar(arma, 'Final: gana Jugador 3');
+  assert.equal(await aviso(), 'Campeón de la prueba: Jugador 3', 'otro ganador');
+  await pulsar(arma, 'Semifinal: gana Jugador 4');
+  assert.equal(await aviso(), '', 'corregir una ronda anterior');
+  await pulsar(arma, 'Final: gana Jugador 4');
+  assert.equal(await aviso(), 'Campeón de la prueba: Jugador 4');
+  for (const n of [8, 32, 2]) {
+    await ganar();
+    await elegir(arma, n);
+    assert.equal(await aviso(), '', `al pasar a ${n}`);
+    await pulsar(arma, 'Jugar la prueba');
+    await pulsar(arma, 'Parar');
+    assert.equal(await aviso(), '', `empezar y parar con ${n}`);
+  }
+  await ganar();
+  await pulsar(arma, 'Jugar otra vez');
+  assert.equal(await aviso(), '', 'repetir');
+  await page.waitForFunction(() => /^Campeón de la prueba: /.test(document.querySelector('[data-anuncio]').textContent));
+  assert.deepEqual(errores, []);
+});

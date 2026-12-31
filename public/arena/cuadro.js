@@ -32,12 +32,15 @@ export function siguiente(huecos) {
   return null;
 }
 // Dónde va cada hueco, de 0 a 1: la mitad del cuadro avanza desde un lado, la otra desde el otro, y se juntan en el centro.
-export function sitio(n, r, i) {
+// De pie (móvil) y con 32, la primera ronda va en dos filas alternas: en una sola, cada casilla mide 18 px y no caben dos cifras.
+export function sitio(n, r, i, dePie = false) {
   const rondas = Math.log2(n);
   if (r === rondas) return { largo: 0.5, ancho: 0.5 };
   const porLado = n / 2 ** r / 2;
   const derecha = i >= porLado;
-  const largo = (r + 0.5) / (rondas * 2 + 1.7);
+  const filas = dePie && n === 32 ? 1 : 0;
+  const fila = r ? r + filas : (i % 2) * filas;
+  const largo = (fila + 0.5) / ((rondas + filas) * 2 + 1.7);
   return { largo: derecha ? 1 - largo : largo, ancho: ((i % porLado) + 0.5) / porLado };
 }
 
@@ -134,13 +137,14 @@ export function montarCuadro(page, usuario, signal) {
   }
   function trazar() {
     // Cada línea va de un hueco a su cruce y de ahí a la ronda siguiente. En vertical (móvil), los ejes se cambian en CSS.
-    const lineas = huecos.slice(0, -1).flatMap((ronda, r) => ronda.map((_, i) => {
-      const a = sitio(n, r, i);
-      const b = sitio(n, r + 1, i >> 1);
-      const medio = (a.largo + b.largo) / 2;
+    const lineas = (dePie) => huecos.slice(0, -1).flatMap((ronda, r) => ronda.map((_, i) => {
+      const a = sitio(n, r, i, dePie);
+      const b = sitio(n, r + 1, i >> 1, dePie);
+      // Los dos del cruce doblan a la misma altura: entre la ronda siguiente y el que esté más cerca de ella.
+      const medio = (sitio(n, r, i | 1, dePie).largo + b.largo) / 2;
       return { r, i, puntos: [a, { largo: medio, ancho: a.ancho }, { largo: medio, ancho: b.ancho }, b] };
     }));
-    const dibujo = (clase, ejeX, ejeY) => `<svg class="${clase}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lineas.map(({ r, i, puntos }) =>
+    const dibujo = (clase, ejeX, ejeY) => `<svg class="${clase}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lineas(clase === 'va-cu-alto').map(({ r, i, puntos }) =>
       `<polyline data-linea="${r}-${i}" pathLength="1" points="${puntos.map((p) => `${Math.round(p[ejeX] * 1000)},${Math.round(p[ejeY] * 1000)}`).join(' ')}"/>`).join('')}</svg>`;
     mesa.style.setProperty('--filas', n / 2);
     mesa.dataset.n = n;
@@ -148,7 +152,7 @@ export function montarCuadro(page, usuario, signal) {
       ${dibujo('va-cu-ancho', 'largo', 'ancho')}${dibujo('va-cu-alto', 'ancho', 'largo')}
       ${huecos.slice(0, -1).map((ronda, r) => ronda.map((_, i) => {
         const s = sitio(n, r, i);
-        return `<button type="button" data-hueco="${r}-${i}" style="--l:${s.largo};--a:${s.ancho};--r:${r}"></button>`;
+        return `<button type="button" data-hueco="${r}-${i}" style="--l:${s.largo};--p:${sitio(n, r, i, true).largo};--a:${s.ancho};--r:${r}"></button>`;
       }).join('')).join('')}
       <strong class="va-cu-campeon"><small>Campeón</small><span></span></strong>`;
     pintar();
@@ -174,6 +178,7 @@ export function montarCuadro(page, usuario, signal) {
     }
     mesa.toggleAttribute('data-campeon', campeon != null);
     mesa.querySelector('.va-cu-campeon span').textContent = campeon == null ? '' : nombres(campeon);
+    if (campeon == null) caja.querySelector('[data-anuncio]').textContent = '';
   }
   function anunciar() {
     const campeon = huecos.at(-1)[0];
@@ -222,8 +227,8 @@ export function montarCuadro(page, usuario, signal) {
     if (reloj) return parar();
     if (huecos.at(-1)[0] != null) huecos = nuevo(n);
     cortar();
-    if (quieto()) return paso();
     pintar();
+    if (quieto()) return paso();
     jugar.textContent = 'Parar';
     reloj = setTimeout(paso, 250);
   });
