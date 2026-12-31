@@ -1,5 +1,4 @@
-// Recompensas de Arena con datos reales y la forma de la web de referencia: cabecera, pestañas y
-// tarjetas tipo boleto. Textos, imágenes y diseño propios.
+// Recompensas con datos reales: qué se gana, en una lista de precios. La cifra primero, lo que hay que hacer después.
 // - Descubrir: los sorteos que publica VANTS y la tabla de créditos (GET /api/arena/recompensas), con
 //   el canje de códigos (canje.js).
 // - En juego muestra saldo, coste de edición y torneos en curso.
@@ -38,11 +37,11 @@ const PESTANAS = [
 
 // Cómo se gana cada premio de la tabla de créditos (los números llegan de la API).
 const GANAR = {
-  partida: ['Partidas', 'Completa una partida', 'Empate o derrota', '', 'team'],
-  victoria: ['Partidas', 'Gana una partida', 'Victoria confirmada', '', 'vs'],
-  partido: ['Torneos oficiales', 'Gana un partido', 'Partido ganado', 'En cualquier ronda', 'vs'],
-  finalista: ['Torneos oficiales', 'Llega a la final', 'Al quedar segundo', 'Una vez por torneo', 'masters'],
-  campeon: ['Torneos oficiales', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo', 'crown'],
+  partida: ['Partidas', 'Completa una partida', 'Empate o derrota', ''],
+  victoria: ['Partidas', 'Gana una partida', 'Victoria confirmada', ''],
+  partido: ['Torneos oficiales', 'Gana un partido', 'Partido ganado', 'En cualquier ronda'],
+  finalista: ['Torneos oficiales', 'Llega a la final', 'Al quedar segundo', 'Una vez por torneo'],
+  campeon: ['Torneos oficiales', 'Gana el torneo', 'Al ganar la final', 'Una vez por torneo'],
 };
 const COBRADA = {
   partida: ['Partida confirmada', 'Partidas'],
@@ -83,19 +82,16 @@ function cuanto(ms) {
   return RELATIVO.format(Math.round(dif / tam), unidad);
 }
 
-const titulo = (icono, texto, detalle) =>
-  `<div class="va-rc-titulo"><span class="va-rc-circulo">${trazo(ICONOS[icono])}</span>
-    <div><h2>${texto}</h2><p>${detalle}</p></div></div>`;
+const titulo = (texto, detalle) =>
+  `<div class="va-rc-titulo"><h2>${texto}</h2><p>${detalle}</p></div>`;
 
-const vacio = (icono, texto, detalle, extra = '', rol = '') =>
+const vacio = (texto, detalle, extra = '', rol = '') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h2>${texto}</h2><i class="va-rk-raya" aria-hidden="true"></i>
+    <h2>${texto}</h2>
     <p>${detalle}</p>${extra}
   </div>`;
 
-const entrar = `<a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+const entrar = `<a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a>
   <p class="va-rk-otros">¿Tienes cuenta con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>`;
 
 const enlace = (href, texto, externo = false) =>
@@ -103,17 +99,13 @@ const enlace = (href, texto, externo = false) =>
 const boton = (atributos, texto) =>
   `<button type="button" class="va-rc-accion" ${atributos}>${trazo(ICONOS.ir)}<span>${texto}</span></button>`;
 
-// Tarjeta tipo boleto: arte con cinta, tipo, título, línea, corte y bloque de cifra. Todo llega escapado.
-function boleto({ arte, cinta, tono = 'lima', tipo, nombre, linea, cifra, unidad, etiqueta, valor, nota = '', texto = '', accion = '' }) {
-  return `<li><article class="va-rc-tarjeta">
-    <div class="va-rc-arte"><img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async">
-      <span class="va-rc-cinta" data-tono="${tono}">${cinta}</span></div>
-    <div class="va-rc-cuerpo"><p class="va-rc-tipo">${tipo}</p><h3>${nombre}</h3>
-      <p class="va-rc-linea" data-tono="${tono}">${linea}</p></div>
-    <div class="va-rc-corte" aria-hidden="true"></div>
-    <div class="va-rc-dato"><p class="va-rc-cifra"><strong>${cifra}</strong><span>${unidad}</span></p>
-      <p class="va-rc-cuando"><small>${etiqueta}</small><b>${valor}</b>${nota ? `<small>${nota}</small>` : ''}</p></div>
-    ${texto ? `<p class="va-rc-texto">${texto}</p>` : ''}${accion}
+// Una línea de la lista: la cifra, qué es, cuándo y qué hacer. `estado` es el de un sorteo. Todo llega escapado.
+function linea({ estado = '', tono = '', tipo, nombre, detalle, cifra, unidad, etiqueta, valor, nota = '', texto = '', accion = '' }) {
+  return `<li><article class="va-rc-fila">
+    <p class="va-rc-cifra"><strong>${cifra}</strong><span>${unidad}</span></p>
+    <div class="va-rc-cuerpo"><h3>${nombre}</h3><p class="va-rc-tipo">${estado ? `<b data-tono="${tono}">${estado}</b>` : ''}${tipo} · ${detalle}</p>${texto ? `<p class="va-rc-texto">${texto}</p>` : ''}</div>
+    <p class="va-rc-cuando"><small>${etiqueta}</small><b>${valor}</b>${nota ? `<small>${nota}</small>` : ''}</p>
+    <div class="va-rc-hacer">${accion}</div>
   </article></li>`;
 }
 
@@ -121,14 +113,13 @@ function tarjetaSorteo(s, usuario, mios) {
   const inicio = Date.parse(s.empieza);
   const fin = s.termina ? Date.parse(s.termina) : inicio;
   const ahora = Date.now();
-  const [cinta, tono] = fin < ahora ? ['Finalizado', 'gris'] : inicio <= ahora ? ['En curso', 'lima'] : ['Próximo', 'ambar'];
-  return boleto({
-    arte: 'arena',
-    cinta: `${trazo(ICONOS.reloj)}${cinta}`,
+  const [estado, tono] = fin < ahora ? ['Finalizado', 'pasado'] : inicio <= ahora ? ['En curso', 'curso'] : ['Próximo', 'proximo'];
+  return linea({
+    estado,
     tono,
     tipo: JUEGO[s.juego] ?? 'VANTS',
     nombre: esc(s.titulo),
-    linea: s.lugar ? esc(s.lugar) : 'Online',
+    detalle: s.lugar ? esc(s.lugar) : 'Online',
     cifra: DIA.format(inicio),
     unidad: mes(inicio),
     etiqueta: s.tickets ? 'Apertura' : 'Se sortea',
@@ -154,8 +145,7 @@ export function recompensas(page, usuario, signal) {
   let creditos = null; // resumen de créditos ya leído
 
   page.innerHTML = `<section class="va-rc">
-    <div class="va-tn-cabeza va-rc-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.boleto)}</span>
-      <div><p>Recompensas</p><h1>Premios VANTS</h1></div></div>
+    <div class="va-title va-rc-cabeza"><h1>Premios VANTS</h1></div>
     <div class="va-rc-barra">
       <div class="va-tn-tabs" role="tablist" aria-label="Recompensas">${PESTANAS.map(
         ([id, texto]) =>
@@ -226,7 +216,7 @@ export function recompensas(page, usuario, signal) {
       return `<div class="va-rk-esqueleto va-rc-esqueleto" aria-hidden="true">${'<span></span>'.repeat(4)}</div><p class="va-rk-oculto" role="status">Cargando las recompensas…</p>`;
     }
     if (estado === 'error') {
-      return vacio('aviso', 'No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
+      return vacio('No se pudieron cargar las recompensas', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
     const { sorteos, premios, partidasDia, carrera, editarClip } = datos;
@@ -242,62 +232,62 @@ export function recompensas(page, usuario, signal) {
     const ganar = premios
       .filter((p) => GANAR[p.motivo] && Number.isFinite(p.creditos))
       .map((p) => {
-        const [tipo, nombre, cuando, detalle, arte] = GANAR[p.motivo];
+        const [tipo, nombre, cuando, detalle] = GANAR[p.motivo];
         const accion =
           tipo === 'Partidas' ? enlace('#cs2/play?modo=duelo', 'Jugar') : enlace('#torneos', 'Ver torneos');
-        return boleto({
-          arte, cinta: `+${entero(p.creditos)} ${p.creditos === 1 ? 'crédito' : 'créditos'}`, tipo, nombre, linea: 'Se abona solo',
+        return linea({
+          tipo, nombre, detalle: 'Se abona solo',
           cifra: `+${entero(p.creditos)}`, unidad: p.creditos === 1 ? 'crédito' : 'créditos', etiqueta: 'Cuándo', valor: cuando,
           nota: tipo === 'Partidas' ? `Primeras ${entero(partidasDia)} al día` : detalle, accion,
         });
       });
     const [primero, ...otros] = carrera.creditos;
-    ganar.push(boleto({
-      arte: 'duo', cinta: `+${entero(primero)} créditos`, tipo: 'Cada semana', nombre: 'Carrera de la semana', linea: 'Se abona solo cada lunes',
+    ganar.push(linea({
+      tipo: 'Cada semana', nombre: 'Carrera de la semana', detalle: 'Se abona solo cada lunes',
       cifra: `+${entero(primero)}`, unidad: 'al primero', etiqueta: 'Segundo y tercero', valor: otros.map((n) => `+${entero(n)}`).join(' y '),
       nota: `Con ${carrera.rivales} rivales distintos`, accion: enlace('#ranking?semana', 'Ver la carrera'),
     }));
-    ganar.push(boleto({
-      arte: 'player', cinta: 'VANTS PC', tono: 'ambar', tipo: 'Edición', nombre: 'Edita tus clips', linea: 'Por exportación',
+    ganar.push(linea({
+      tipo: 'VANTS PC', nombre: 'Edita tus clips', detalle: 'Por exportación',
       cifra: entero(editarClip), unidad: 'créditos', etiqueta: 'Desde PRO', valor: 'Edición incluida', nota: 'Vista previa gratis',
       accion: enlace('/descargas', 'Ver VANTS PC'),
     }));
     const canjes = [
-      boleto({
-        arte: 'core', cinta: 'Código', tono: 'violeta', tipo: 'Canje', nombre: 'Código VANTS', linea: 'Premio de evento',
+      linea({
+        tipo: 'Canje', nombre: 'Código VANTS', detalle: 'Premio de evento',
         cifra: 'VANTS', unidad: 'XXXX-XXXX', etiqueta: 'Uso', valor: 'Una vez por cuenta',
         accion: conSesion ? boton('data-canje="codigo"', 'Canjear código') : enlace(entrarYVolver('recompensas?codigo'), 'Entra para canjear'),
       }),
     ];
-    return `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
-      <div class="va-rc-seccion">${titulo('moneda', 'Gana créditos', 'En Duels, otros modos y copas de la comunidad cuentan las primeras cinco partidas de al menos 5 minutos con resultado confirmado por ambos lados. Los torneos oficiales tienen premios propios.')}
+    return `<div class="va-rc-seccion">${titulo('Sorteos', 'Los sorteos que publica VANTS, con su fecha, dónde se hacen y cómo participar.')}${listaSorteos}</div>
+      <div class="va-rc-seccion">${titulo('Gana créditos', 'En duelos, otros modos y copas de la comunidad cuentan las primeras cinco partidas de al menos 5 minutos con resultado confirmado por ambos lados. Los torneos oficiales tienen premios propios.')}
         <ul class="va-rc-lista">${ganar.join('')}</ul></div>
-      <div class="va-rc-seccion" data-seccion="canje">${titulo('tienda', 'Canjea un código', 'Los códigos VANTS de sorteos y eventos desbloquean premios de la comunidad.')}
+      <div class="va-rc-seccion" data-seccion="canje">${titulo('Canjea un código', 'Los códigos VANTS de sorteos y eventos desbloquean premios de la comunidad.')}
         <ul class="va-rc-lista">${canjes.join('')}</ul>
         <p class="va-rc-aviso" data-aviso="canje" role="status" aria-live="polite"></p></div>`;
   }
 
   function enJuego() {
     if (!usuario.conSesion) {
-      return vacio('enjuego', 'Entra para ver tus créditos', 'Tu saldo y los torneos en los que juegas aparecen aquí.', entrar);
+      return vacio('Entra para ver tus créditos', 'Tu saldo y los torneos en los que juegas aparecen aquí.', entrar);
     }
-    return `<div class="va-rc-seccion">${titulo('moneda', 'Tus créditos', 'Tu saldo cambia cuando ganas o gastas créditos.')}
+    return `<div class="va-rc-seccion">${titulo('Tus créditos', 'Tu saldo cambia cuando ganas o gastas créditos.')}
         <div class="va-rc-resumen" aria-busy="true"><p class="va-tn-nota">Cargando…</p></div>
         <p class="va-rc-aviso" role="status" aria-live="polite"></p></div>
-      <div class="va-rc-seccion">${titulo('trofeo', 'Torneos en juego', 'En torneos oficiales, los premios por partido y por llegar a la final se abonan a la cuenta que inscribió al equipo.')}
+      <div class="va-rc-seccion">${titulo('Torneos en juego', 'En torneos oficiales, los premios por partido y por llegar a la final se abonan a la cuenta que inscribió al equipo.')}
         <ul class="va-tn-filas" data-lista="torneos" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>`;
   }
 
   function historial() {
     const finalizados = datos?.sorteos?.finalizados ?? [];
     const pasados = finalizados.length
-      ? `<div class="va-rc-seccion">${titulo('reloj', 'Sorteos finalizados', 'Los últimos sorteos que ha hecho VANTS.')}
+      ? `<div class="va-rc-seccion">${titulo('Sorteos finalizados', 'Los últimos sorteos que ha hecho VANTS.')}
           <ul class="va-rc-lista">${finalizados.map(tarjeta).join('')}</ul></div>`
       : '';
     if (!usuario.conSesion) {
-      return vacio('historial', 'Entra para ver tu historial', 'Las recompensas que cobres por torneos y partidas quedan aquí.', entrar) + pasados;
+      return vacio('Entra para ver tu historial', 'Las recompensas que cobres por torneos y partidas quedan aquí.', entrar) + pasados;
     }
-    return `<div class="va-rc-seccion">${titulo('historial', 'Tus recompensas', 'Los créditos que VANTS te ha abonado por torneos y partidas.')}
+    return `<div class="va-rc-seccion">${titulo('Tus recompensas', 'Los créditos que VANTS te ha abonado por torneos y partidas.')}
         <ul class="va-rc-cobradas" data-lista="cobradas" aria-busy="true"><li class="va-tn-nota">Cargando…</li></ul></div>${pasados}`;
   }
 

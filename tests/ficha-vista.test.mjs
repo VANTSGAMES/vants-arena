@@ -1,4 +1,4 @@
-// El perfil de un jugador con la forma del de la referencia: el que ve cualquiera en #u/<dirección> (public/arena/jugador.js)
+// El perfil de un jugador: el que ve cualquiera en #u/<dirección> (public/arena/jugador.js)
 // y el tuyo (#perfil), los dos con la misma cabecera y las mismas pestañas (public/arena/ficha.js); y tu ficha en Configuración.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -272,7 +272,7 @@ test('en Configuración cambias tu dirección, tu frase, tu país y tu portada, 
   const cabeza = vista.locator('.va-pf-portada');
   await cabeza.getByText('Entry de Los V').waitFor();
   assert.match(await cabeza.innerText(), /vants\.cc\/u\/jhoan-cs[\s\S]*Colombia/);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.va-pf-portada')).backgroundImage.includes('masters.webp'));
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.va-pf-portada'), '::before').backgroundImage.includes('masters.webp'));
   assert.deepEqual(errores, []);
 });
 

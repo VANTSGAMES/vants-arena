@@ -29,7 +29,7 @@ const mensaje = textosDe({
   mensaje_largo: `Como mucho ${LARGO} caracteres.`,
   mensaje_vacio: 'Ese mensaje está vacío.',
   canal_ajeno: 'Ya no estás en este equipo.',
-  no_sois_amigos: 'Para hablar en privado tenéis que ser amigos.',
+  no_sois_amigos: 'Para hablar en privado tienen que ser amigos.',
   imagen_invalida: 'Esa imagen no se puede abrir. Prueba con otra en PNG, JPG o WebP.',
   imagen_grande: 'La imagen pesa demasiado, incluso reducida. Prueba con otra.',
   demasiadas_imagenes: 'Hoy ya has enviado 20 imágenes. Mañana puedes mandar más.',
@@ -286,7 +286,7 @@ export function ventanaChat(el, u, { alCambiar }) {
   const confirmar = (titulo, texto, boton, hacer) =>
     dialogoForm({ id: 'va-ch-confirmar', titulo, cuerpo: `<p>${texto}</p>`, boton, cancelar: 'Cancelar', peligro: true, mensaje, hacer });
   const bloquearA = ({ pid, nick }) =>
-    confirmar(`Bloquear a ${nick}`, 'Dejarás de ver sus mensajes y, si sois amigos, dejaréis de serlo. Puedes deshacerlo en Configuración de mensajes.', 'Bloquear', async () => {
+    confirmar(`Bloquear a ${nick}`, 'Dejarás de ver sus mensajes y, si son amigos, dejarán de serlo. Puedes deshacerlo en Configuración de mensajes.', 'Bloquear', async () => {
       const { bloqueados } = await bloquear(pid);
       if (datos?.canal.tipo === 'privado') return cerrar();
       datos.bloqueados = bloqueados;

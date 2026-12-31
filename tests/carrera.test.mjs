@@ -109,7 +109,11 @@ test('cobran los tres primeros que se han enfrentado a tres rivales distintos', 
 
 test('al cerrar la semana se piden los premios una vez, y si el servicio falla se vuelve a intentar', async (t) => {
   const { e, partida } = await preparar(t);
-  const lunes = Date.parse('2026-12-28T04:00:00Z');
+  // Se cierra la semana en curso, que aún está abierta para el Worker de prueba: con una fecha fija, al pasar ese día la
+  // visita que crea las tablas ya la daría por pagada.
+  const { semana } = tramos(Date.now());
+  const lunes = Date.parse(semana.hasta);
+  const [cerrada, siguiente] = [semana.desde, semana.hasta].map((x) => x.slice(0, 10));
   await fetch(e.url + '/api/arena/ranking'); // crea las tablas
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|2'], b: ['steam|' + rival], fin: lunes - 1000 });
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|3'], b: ['steam|' + rival], puntos: [1, 13], fin: lunes - 7 * 86400000 });
@@ -139,9 +143,10 @@ test('al cerrar la semana se piden los premios una vez, y si el servicio falla s
   t.mock.method(console, 'error', () => {});
   t.mock.timers.enable({ apis: ['Date'], now: lunes });
 
-  assert.deepEqual(await visita(lunes - 1000), [], 'la semana sigue abierta, y las de antes de haber premios no se pagan');
+  assert.deepEqual(await visita(Date.parse('2026-12-20T12:00:00Z')), [], 'las semanas de antes de haber premios no se pagan');
+  assert.deepEqual(await visita(lunes - 1000), [], 'la semana sigue abierta');
   estado = 502;
-  const pedido = ['POST', '/premios/carrera', { semana: '2026-12-21', ganadores: [{ sub: 'steam|2', creditos: 15 }, { sub: 'steam|3', creditos: 10 }] }];
+  const pedido = ['POST', '/premios/carrera', { semana: cerrada, ganadores: [{ sub: 'steam|2', creditos: 15 }, { sub: 'steam|3', creditos: 10 }] }];
   assert.deepEqual(await visita(lunes), [pedido]);
   estado = 200;
   assert.deepEqual(await visita(lunes + 1000), [pedido]);
@@ -152,7 +157,9 @@ test('al cerrar la semana se piden los premios una vez, y si el servicio falla s
   // Una semana sin nadie que cobre se cierra sin pedir nada.
   await e.db.prepare('DELETE FROM arena_partida_jugadores').run();
   assert.deepEqual(await visita(lunes + 7 * 86400000), []);
-  assert.deepEqual((await e.db.prepare('SELECT semana FROM arena_carrera_pagos ORDER BY semana').all()).results.map((f) => f.semana), ['2026-12-21', '2026-12-28']);
+  const pagadas = (await e.db.prepare('SELECT semana FROM arena_carrera_pagos ORDER BY semana').all()).results.map((f) => f.semana);
+  assert.deepEqual(pagadas.slice(-2), [cerrada, siguiente]);
+  assert.ok(pagadas[0] >= '2026-12-21', 'ninguna de antes de haber premios');
 });
 
 test('actividad, rivales, rachas y campeones solo cuentan marcadores cerrados y no filtran cuentas', async t => {

@@ -18,8 +18,11 @@ import { soporte } from './soporte.js';
 import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
+import { montarCabecera } from './cabecera.js';
+import { ecosistema } from './ecosistema.js';
+import { plataformas } from './plataformas.js';
 
-// Secciones de ejemplo de la demo compilada: van a la de verdad o, si no la hay, a Inicio, como cualquier dirección que no exista.
+// Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
@@ -31,14 +34,8 @@ const MUDADAS = {
   tienda: 'planes',
 };
 
-const estilos = document.createElement('link');
-estilos.rel = 'stylesheet';
-estilos.href = '/arena/interfaz.css';
-document.head.append(estilos);
-const progreso = document.createElement('link');
-progreso.rel = 'stylesheet';
-progreso.href = '/arena/progreso.css';
-document.head.append(progreso);
+const root = document.getElementById('root');
+const arriba = montarCabecera(root);
 activarProgreso();
 
 let usuario;
@@ -49,21 +46,18 @@ export function abrirCuenta() {
 export function iniciar(datos) {
   if (usuario) return;
   usuario = { nick: 'Invitado', ...datos };
-  // Sin sesión la interfaz sigue a la referencia (interfaz.css): sin columna de comunidad ni billetera.
+  // Sin sesión no hay comunidad ni créditos en la cabecera (identidad.css).
   document.documentElement.dataset.vaSesion = usuario.conSesion ? 'si' : 'no';
   const id = usuario.sub || 'invitado';
   const prefs = leerPreferencias(id);
   document.documentElement.classList.toggle('va-lite', !!prefs.ahorro);
-  const root = document.getElementById('root');
   const page = document.createElement('main');
   page.id = 'va-page';
   page.className = 'va wrap';
   page.hidden = true;
-  root.querySelector('main').after(page);
-  const piePropio = pie();
-  const pieDemo = root.querySelector(':scope > footer');
-  if (pieDemo) pieDemo.after(piePropio);
-  else root.append(piePropio);
+  document.getElementById('va-espera').replaceWith(page);
+  root.append(pie());
+  arriba.sesion(usuario);
   comunidad(usuario, prefs);
   tarjetas(usuario);
   buscador();
@@ -88,15 +82,18 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
+    const herramientas = ruta === 'ecosistema';
+    const otras = ruta === 'plataformas';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || !!ficha || rutasCuenta.includes(ruta);
+      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
+    if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
     page.hidden = false;
-    root.classList.add('va-open');
     page.dataset.route = ruta;
     marcarBarra(ruta);
+    arriba.marcar(ruta);
     if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (conectar) jugarSinSesion(page);
     else if (cola) jugar(page, usuario, anterior.signal);
@@ -110,9 +107,12 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
+    else if (herramientas) ecosistema(page, usuario);
+    else if (otras) plataformas(page);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
-    document.title = 'VANTS · ' + page.querySelector('h1').textContent;
+    const titulo = page.querySelector('h1');
+    document.title = 'VANTS · ' + (titulo.dataset.titulo ?? titulo.textContent);
   }
   window.addEventListener('hashchange', rutaActual);
   window.addEventListener('pageshow', (e) => {

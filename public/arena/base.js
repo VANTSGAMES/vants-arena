@@ -92,8 +92,8 @@ export const fila = (nombre, detalle = '', accion = '') =>
   `<div class="va-row"><div><strong>${nombre}</strong>${detalle ? `<p>${detalle}</p>` : ''}</div>${accion}</div>`;
 export const avatar = (usuario) =>
   `<span class="va-avatar"><img alt="" src="${esc(usuario.foto || '/ui/vants-emblema-v.png')}"></span>`;
-export const cabecera = (icon, titulo) =>
-  `<div class="va-title"><i>${icono(icon)}</i><h1>${titulo}</h1></div>`;
+export const cabecera = (titulo) =>
+  `<div class="va-title"><h1>${titulo}</h1></div>`;
 export function dialogo(id, titulo, clase = '') {
   const d = document.createElement('dialog');
   d.id = id;

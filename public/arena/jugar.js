@@ -1,19 +1,16 @@
-// Jugar con sesión (#cs2/play): la cola de VANTS (/api/arena/jugar, src/jugar.js) con la forma de la
-// pantalla de la web de referencia. Textos, marca y código propios.
-// Tu sala (tú en el centro, invitados y huecos que se completan solos), modo, región, Buscar y, al
-// emparejar, la partida con mapa, equipos y el resultado. La vista se actualiza sola cada pocos segundos.
+// Jugar con sesión (#cs2/play): la cola de VANTS (/api/arena/jugar, src/jugar.js). A la izquierda, a qué se juega y el botón de
+// buscar; a la derecha, la alineación: tú, tus invitados y los puestos que se completan solos. Al emparejar, la partida con mapa,
+// equipos y el marcador, que confirman los dos. La vista se actualiza sola cada pocos segundos.
 import { olvidarFicha, seguirMia } from './ficha-datos.js';
 import { registrar } from './progreso.js';
 import { invitarAmigos } from './amigos.js';
 import { pedirArena } from './api.js';
 import { cerrar, dialogo, esc, icono } from './base.js';
 
-const MODOS = { duelo: ['1V1', 'Duelo'], pareja: ['2V2', 'Pareja'], equipo: ['5V5', 'Escuadra'] };
+const MODOS = { duelo: ['1v1', 'Duelo'], pareja: ['2v2', 'Pareja'], equipo: ['5v5', 'Escuadra'] };
 const REGIONES = { 'latam-norte': 'LATAM Norte', 'latam-sur': 'LATAM Sur', norteamerica: 'Norteamérica' };
 const MAPAS = 'Mirage, Dust II, Nuke, Inferno y Anubis';
 const DISCORD = 'https://discord.gg/7HdrQffZUj';
-// Dónde va cada jugador de la sala: tú en el centro y los demás a tu alrededor.
-const ORDEN = { 1: [0], 2: [0, 1], 5: [2, 1, 3, 0, 4] };
 const CADA_MS = 3000;
 const ERRORES = {
   sala_no_encontrada: 'No hay ninguna sala con ese código.',
@@ -23,7 +20,7 @@ const ERRORES = {
   en_busqueda: 'Cancela la búsqueda antes.',
   en_partida: 'Termina o deja tu partida antes.',
   solo_lider: 'Solo el líder de la sala puede hacerlo.',
-  sala_grande: 'Sois demasiados para ese modo.',
+  sala_grande: 'Son demasiados para ese modo.',
   resultado_invalido: 'Revisa el resultado: rondas de 0 a 99 y no 0–0.',
   propuesta_invalida: 'El marcador ha cambiado o tu equipo ya lo propuso. Revisa la partida.',
   ya_reportada: 'Otro jugador ya apuntó el resultado.',
@@ -34,7 +31,6 @@ const mensaje = (codigo) => ERRORES[codigo] || 'No se pudo completar. Inténtalo
 
 const trazo = (d) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-const GALONES = trazo('M5 13l7-6 7 6M5 19l7-6 7 6');
 const CORONA = trazo('M3 18h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z');
 const PLAY = trazo('M7 5v14l11-7z');
 
@@ -47,7 +43,7 @@ const foto = (url) => esc(url || '/ui/vants-emblema-v.png');
 
 export function jugar(page, usuario, signal) {
   page.innerHTML = `<section class="va-jg" aria-labelledby="va-jg-titulo">
-  <div class="va-jg-cabeza"><span class="va-jg-galones">${GALONES}</span><h1 id="va-jg-titulo">Jugar</h1></div>
+  <div class="va-jg-cabeza"><h1 id="va-jg-titulo">Jugar</h1></div>
   <p class="va-jg-cargando" role="status">Cargando tu sala…</p>
 </section>`;
   const raiz = page.querySelector('.va-jg');
@@ -89,8 +85,7 @@ export function jugar(page, usuario, signal) {
     const puedeInvitar = sala.estado === 'formando';
     const yo = sala.miembros.filter((m) => m.tu);
     const otros = sala.miembros.filter((m) => !m.tu);
-    const sitios = Array(sala.plazas).fill(null);
-    [...yo, ...otros].forEach((m, i) => (sitios[ORDEN[sala.plazas][i]] = m));
+    const sitios = [...yo, ...otros, ...Array(sala.plazas).fill(null)].slice(0, sala.plazas);
     const pastilla = sala.estado === 'buscando' ? 'Buscando' : 'En la sala';
     return sitios
       .map((m) =>
@@ -122,12 +117,11 @@ export function jugar(page, usuario, signal) {
   function cabeza(sala) {
     const cambia = sala.lider && sala.estado === 'formando';
     const opciones = Object.entries(MODOS)
-      .map(([v, [corto, nombre]]) => `<option value="${v}"${v === sala.modo ? ' selected' : ''}>${corto} · ${nombre}</option>`)
+      .map(([v, [corto, nombre]]) => `<button type="button" data-modo="${v}" aria-pressed="${v === sala.modo}" aria-label="${corto} ${nombre}"${cambia ? '' : ' disabled'}>${corto}</button>`)
       .join('');
     return `<div class="va-jg-cabeza">
-  <span class="va-jg-galones">${GALONES}</span>
   <h1 id="va-jg-titulo">${MODOS[sala.modo][1]}</h1>
-  <label class="va-jg-modo"><span>Modo</span><select data-modo${cambia ? '' : ' disabled'}>${opciones}</select></label>
+  <div class="va-jg-modos" role="group" aria-label="Modo">${opciones}</div>
 </div>`;
   }
 
@@ -136,7 +130,7 @@ export function jugar(page, usuario, signal) {
     const boton = sala.estado === 'buscando'
       ? '<button type="button" class="va-jg-buscar va-jg-cancelar" data-accion="cancelar">Cancelar búsqueda</button>'
       : sala.lider
-        ? '<button type="button" class="va-jg-buscar" data-accion="buscar">Buscar</button>'
+        ? '<button type="button" class="va-jg-buscar" data-accion="buscar">Buscar partida</button>'
         : '<button type="button" class="va-jg-buscar" disabled>Esperando al líder</button>';
     const salir = sala.estado === 'formando' && sala.miembros.length > 1
       ? '<button type="button" class="va-jg-enlace" data-accion="salir">Salir de la sala</button>'
@@ -147,13 +141,13 @@ export function jugar(page, usuario, signal) {
     const caducada = sala.aviso === 'caducada' && sala.estado === 'formando'
       ? '<p class="va-jg-nota">Tu búsqueda se detuvo tras 15 minutos sin rival. Vuelve a buscar cuando quieras.</p>'
       : '';
-    return `${cabeza(sala)}${caducada}
-<ol class="va-jg-huecos" style="--n:${sala.plazas}" aria-label="Tu sala: ${sala.miembros.length} de ${sala.plazas}">${huecos(sala)}</ol>
+    return `<div class="va-jg-sala"><div class="va-jg-plan">${cabeza(sala)}${caducada}
 <div class="va-jg-accion">${boton}<button type="button" class="va-jg-ajustes" data-region aria-label="Región y mapa" title="Región y mapa">${icono('ajustes')}</button></div>
 <p class="va-jg-linea">${PLAY}${REGIONES[sala.region]} · mapa al azar</p>
 <div class="va-jg-estado" role="status" aria-live="polite">${estadoBusqueda(d)}</div>
 <p class="va-jg-error" role="alert" hidden></p>
-<p class="va-jg-pie">${salir}${unirse}</p>`;
+<p class="va-jg-pie">${salir}${unirse}</p></div>
+<ol class="va-jg-huecos" aria-label="Tu sala: ${sala.miembros.length} de ${sala.plazas}">${huecos(sala)}</ol></div>`;
   }
 
   function vistaPartida(d) {
@@ -166,7 +160,7 @@ export function jugar(page, usuario, signal) {
     let cierre;
     if (p.estado === 'en_juego') {
       cierre = `<ol class="va-jg-pasos">
-  <li>Quedad en el <a href="${DISCORD}" target="_blank" rel="noopener noreferrer">Discord de VANTS</a> para jugar juntos.</li>
+  <li>Queden en el <a href="${DISCORD}" target="_blank" rel="noopener noreferrer">Discord de VANTS</a> para jugar juntos.</li>
   <li>El primer jugador del equipo A crea una partida privada de CS2 en ${esc(p.mapa)} e invita a los demás.</li>
   <li>Al acabar, un jugador propone el marcador y el equipo contrario lo confirma.</li>
 </ol>
@@ -222,15 +216,15 @@ export function jugar(page, usuario, signal) {
       seguirMia(null, ficha => registrar(ficha, p), signal).catch(() => {}); // se recupera al abrir el perfil
     }
     const activo = document.activeElement;
-    const enfoque = raiz.contains(activo) ? activo.dataset.accion || (activo.matches('[data-modo]') ? 'modo' : '') : '';
+    const enfoque = raiz.contains(activo) ? activo.dataset.accion || (activo.dataset.modo ? 'modo' : '') : '';
     raiz.innerHTML = d.partida ? vistaPartida(d) : vistaSala(d);
-    if (enfoque) raiz.querySelector(enfoque === 'modo' ? '[data-modo]' : '.va-jg-buscar, [data-accion="lobby"]')?.focus();
+    if (enfoque) raiz.querySelector(enfoque === 'modo' ? '[data-modo][aria-pressed="true"]' : '.va-jg-buscar, [data-accion="lobby"]')?.focus();
   }
 
   function fallo(e) {
     if (signal.aborted) return;
     const sesion = e.codigo === 'sin_sesion';
-    raiz.innerHTML = `<div class="va-jg-cabeza"><span class="va-jg-galones">${GALONES}</span><h1 id="va-jg-titulo">Jugar</h1></div>
+    raiz.innerHTML = `<div class="va-jg-cabeza"><h1 id="va-jg-titulo">Jugar</h1></div>
 <div class="va-jg-fallo" role="alert"><p>${sesion ? mensaje('sin_sesion') : 'No se pudo cargar tu sala.'}</p>${
       sesion ? '<a class="va-btn va-accent" href="/entrar">Entrar</a>' : '<button type="button" class="va-btn" data-reintentar>Reintentar</button>'
     }</div>`;
@@ -323,7 +317,8 @@ export function jugar(page, usuario, signal) {
     if (!b || b.disabled) return;
     if (['confirmar','disputar'].includes(b.dataset.accion)) {
       hacer(b.dataset.accion, { partida: datos.partida.id, ...datos.partida.resultado });
-    } else if (b.dataset.accion) hacer(b.dataset.accion);
+    } else if (b.dataset.modo) { if (b.dataset.modo !== datos.sala.modo) hacer('sala', { modo: b.dataset.modo }); }
+    else if (b.dataset.accion) hacer(b.dataset.accion);
     else if (b.hasAttribute('data-invitar')) invitar();
     else if (b.hasAttribute('data-codigo')) unirseConCodigo();
     else if (b.hasAttribute('data-region')) region();
@@ -331,9 +326,6 @@ export function jugar(page, usuario, signal) {
       raiz.querySelector('.va-jg-fallo').innerHTML = '<p role="status">Cargando tu sala…</p>';
       cargar();
     }
-  });
-  raiz.addEventListener('change', (e) => {
-    if (e.target.matches('[data-modo]')) hacer('sala', { modo: e.target.value });
   });
   raiz.addEventListener('submit', (e) => {
     if (!e.target.matches('.va-jg-resultado')) return;

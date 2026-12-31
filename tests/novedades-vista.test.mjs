@@ -1,8 +1,6 @@
-// La sección Novedades de Arena con datos reales y la forma de la web de referencia: cabecera,
-// pestañas de tipo y la lista por meses con fecha, imagen, etiqueta, título, resumen y firma.
+// La sección Novedades con datos reales: pestañas de tipo y la lista por meses, con el día, el titular, el tipo y el resumen.
 // - Lo nuevo en VANTS (GET /api/arena/novedades): mejoras de la web, anuncios, torneos y eventos.
 // - Un anuncio entero en #novedades?<slug> (GET /api/arena/novedades/<slug>).
-// Nada del texto de la referencia ni de la demo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -77,9 +75,8 @@ const meses = (panel) => panel.locator('.va-nv-mes');
 const items = (loc) => loc.locator('ol.va-nv-lista > li');
 const item = (panel, titulo) => items(panel).filter({ has: panel.page().getByRole('heading', { name: titulo, exact: true }) });
 
-test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referencia', async (t) => {
+test('Novedades enseña lo nuevo en VANTS por meses, con el día y el titular por delante', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'las novedades de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Lo nuevo en VANTS');
   assert.equal(await page.title(), 'VANTS · Lo nuevo en VANTS');
 
@@ -97,12 +94,12 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
 
   // Torneo: etiqueta, enlace a su página y resumen hecho con sus datos.
   const copa = item(panel, 'Copa CS2 de enero');
-  assert.match(await copa.innerText(), /16[\s\S]*sáb · ene[\s\S]*Torneo[\s\S]*Copa CS2 de enero[\s\S]*Torneo de CS2 · Online · 16 equipos/i);
+  assert.match(await copa.innerText(), /16[\s\S]*sáb · ene[\s\S]*Copa CS2 de enero[\s\S]*Torneo[\s\S]*Torneo de CS2 · Online · 16 equipos/i);
   assert.equal(await copa.getByRole('link', { name: 'Copa CS2 de enero' }).getAttribute('href'), '#torneos?copa-cs2-enero');
 
   // Evento: enlace externo seguro y su lugar.
   const noche = item(panel, 'Noche de comunidad');
-  assert.match(await noche.innerText(), /28[\s\S]*lun · dic[\s\S]*Evento[\s\S]*Partidas abiertas[\s\S]*Discord de VANTS/i);
+  assert.match(await noche.innerText(), /28[\s\S]*lun · dic[\s\S]*Evento · Discord de VANTS[\s\S]*Partidas abiertas/i);
   const externo = noche.getByRole('link', { name: 'Noche de comunidad' });
   assert.equal(await externo.getAttribute('href'), 'https://discord.gg/vants');
   assert.equal(await externo.getAttribute('target'), '_blank');
@@ -110,7 +107,7 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
 
   // Anuncio: se abre dentro de Novedades; el resumen se pinta como texto.
   const anuncio = item(panel, 'Abrimos la Copa de Invierno');
-  assert.match(await anuncio.innerText(), /Anuncio[\s\S]*Inscripciones <b>hasta<\/b> el 10 de enero\.[\s\S]*Equipo VANTS/i);
+  assert.match(await anuncio.innerText(), /Anuncio[\s\S]*Inscripciones <b>hasta<\/b> el 10 de enero\./i);
   // El 20 de diciembre tiene más novedades: la fecha sale en la primera de ese día.
   assert.match(await item(panel, 'La nueva web de VANTS ya está en vants.cc').locator('.va-nv-dia').innerText(), /20[\s\S]*dom · dic/i);
   assert.equal(await anuncio.getByRole('link', { name: 'Abrimos la Copa de Invierno' }).getAttribute('href'), '#novedades?copa-de-invierno');
@@ -122,10 +119,10 @@ test('Novedades enseña lo nuevo en VANTS por meses, con la forma de la referenc
   assert.equal((await premios.locator('.va-nv-dia').innerText()).trim(), '', 'el mismo día ya tiene su fecha más arriba');
   const dias = (await textos(panel.locator('.va-nv-dia b')));
   assert.equal(new Set(dias).size, dias.length);
-  assert.equal(await panel.locator('.va-nv-arte img').count(), await items(panel).count());
+  assert.equal(await panel.locator('img').count(), 0, 'la lista es de titulares, sin imágenes de relleno');
 
-  // Las etiquetas son las de VANTS, no las de la demo («Actualización», «Aviso», «Guía»).
-  for (const e of await textos(panel.locator('.va-nv-chip'))) assert.match(e, /^(Mejora|Anuncio|Torneo|Evento)$/);
+  // Las etiquetas son las de VANTS, no otras («Actualización», «Aviso», «Guía»).
+  for (const e of await textos(panel.locator('.va-nv-chip'))) assert.match(e, /^(Mejora|Anuncio|Torneo|Evento( · .+)?)$/);
   const todo = await vista.innerText();
   assert.doesNotMatch(todo, /Actualización|\bAviso\b|overskill|Lince|Organiza una copa|Una sala para cada formato|Tu plantilla, paso a paso|demostración|nick-privado/i);
 
@@ -234,15 +231,11 @@ test('si algo falla lo dice, deja lo demás y se puede reintentar', async (t) =>
   assert.deepEqual(errores, []);
 });
 
-test('en el móvil cabe sin desbordar y la imagen va a lo ancho', async (t) => {
+test('en el móvil cabe sin desbordar', async (t) => {
   const { page, vista } = await preparar(t, { movil: true });
   const panel = vista.getByRole('tabpanel');
   await items(panel).first().waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
-  const caja = await vista.boundingBox();
-  const arte = await panel.locator('.va-nv-arte').first().boundingBox();
-  assert.ok(arte.width >= caja.width - 40, 'la imagen ocupa el ancho de la página');
-  assert.ok(arte.x >= caja.x - 1 && arte.x + arte.width <= caja.x + caja.width + 1);
   await vista.getByRole('tab', { name: 'Eventos' }).scrollIntoViewIfNeeded();
   assert.ok(await vista.getByRole('tab', { name: 'Eventos' }).isVisible());
 });

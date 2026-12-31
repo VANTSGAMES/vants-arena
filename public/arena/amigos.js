@@ -11,7 +11,7 @@ export const errorDeAmigos = mensajes({
   jugador_no_existe: 'Todavía no ha entrado en la web nueva. Cuando entre, podrás hacerlo.',
   sin_solicitud: 'Esa solicitud ya no está.',
   bloqueado: 'Tienes bloqueado a este jugador. Desbloquéalo primero.',
-  no_sois_amigos: 'Ya no sois amigos.',
+  no_sois_amigos: 'Ya no son amigos.',
 });
 const avisar = () => document.dispatchEvent(new CustomEvent('va-amigos'));
 const pedir = async (accion, cuerpo) => {
@@ -86,7 +86,7 @@ const quien = (j, detalle = '') => {
 const boton = (accion, j, icon, nombre, extra = '') => `<button type="button" data-hacer="${accion}" data-pid="${j.pid}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${extra}>${icono(icon)}</button>`;
 const lista = (titulo, items, fila) => (items.length ? `<h3 class="va-am-titulo">${titulo}</h3><ul class="va-am-lista">${items.map((j) => `<li data-amigo-fila>${fila(j)}</li>`).join('')}</ul>` : '');
 
-// Tus amigos, para invitarlos a algo: a cada uno le llega `texto` por vuestra conversación. Sin amigos no se pinta nada.
+// Tus amigos, para invitarlos a algo: a cada uno le llega `texto` por su conversación. Sin amigos no se pinta nada.
 export async function invitarAmigos(caja, texto) {
   let amigos;
   try {

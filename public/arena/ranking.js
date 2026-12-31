@@ -1,7 +1,8 @@
-// Ranking de Arena con datos reales (GET /api/arena/ranking), con la forma de la web de
-// referencia: pestañas, cabecera, fila de datos, tabla y panel lateral. Textos y diseño propios.
+// Ranking de VANTS con datos reales (GET /api/arena/ranking): a la izquierda, las tablas por lo que cuentan (rango, carrera e
+// historia); a la derecha, la elegida. La de CS2 es mundial y se puede ver país a país cuando hay más de uno.
 // El día y la semana son los puntos de las partidas de Jugar.
 import { esc } from './base.js';
+import { bandera, nombrePais } from './paises.js';
 import { CLASIFICACIONES, clasificacion } from './competicion.js';
 import { puntos, quedan } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
@@ -26,22 +27,29 @@ const ICONOS = {
 
 const PESTANAS = [
   {
-    id: 'cs2', texto: 'CS2 · FACEIT', etiqueta: 'Temporada · Counter-Strike 2', titulo: 'Ranking FACEIT de VANTS',
+    id: 'cs2', texto: 'CS2 · FACEIT', titulo: 'Ranking FACEIT de VANTS',
     detalle: 'Miembros de VANTS con FACEIT vinculado, de mayor a menor ELO. Cada cuenta de FACEIT cuenta una vez.',
   },
   {
-    id: 'valorant', texto: 'VALORANT', etiqueta: 'Temporada · VALORANT', titulo: 'Ranking VALORANT de VANTS',
+    id: 'valorant', texto: 'VALORANT', titulo: 'Ranking VALORANT de VANTS',
     detalle: 'Miembros del Discord de VANTS ordenados por su rango competitivo actual, de Radiante a Hierro.',
   },
   {
-    id: 'dia', texto: 'Día', etiqueta: 'Buscador de VANTS', titulo: 'Ranking del día',
+    id: 'dia', texto: 'Día', titulo: 'Ranking del día',
     detalle: 'Puntos por las partidas de hoy en el buscador de VANTS.',
   },
   {
-    id: 'semana', texto: 'Semana', etiqueta: 'Buscador de VANTS', titulo: 'Ranking semanal',
+    id: 'semana', texto: 'Semana', titulo: 'Ranking semanal',
     detalle: 'Puntos acumulados de lunes a domingo en el buscador de VANTS.',
   },
   ...CLASIFICACIONES,
+];
+
+// Las tablas por lo que cuentan, en el mismo orden que PESTANAS (las flechas del teclado van por él).
+const GRUPOS = [
+  ['Rango', ['cs2', 'valorant']],
+  ['Carrera', ['dia', 'semana', 'rivales', 'rachas']],
+  ['Historia', ['campeones', 'fama']],
 ];
 
 const PUNTOS = [
@@ -134,56 +142,40 @@ function filaJugar(j) {
   )}</li>`;
 }
 
-const celda = (icono, etiqueta, valor, detalle) =>
-  `<div><dt>${trazo(ICONOS[icono])}${etiqueta}</dt><dd><strong>${valor}</strong><span>${detalle}</span></dd></div>`;
-
+// Una línea: cuántos hay y hasta cuándo vale.
 function filaDatos(id, fuente) {
-  const n = fuente.jugadores.length;
-  const primero = fuente.jugadores[0];
-  const cuantos = `${n} ${n === 1 ? 'jugador' : 'jugadores'}`;
-  if (id === 'cs2') {
-    return `<dl class="va-rk-datos">
-      ${celda('medida', 'Se mide', 'ELO de FACEIT', 'Nivel del 1 al 10')}
-      ${celda('grupo', 'En la tabla', cuantos, 'Con FACEIT vinculado')}
-      ${celda('corona', 'Arriba del todo', primero ? esc(primero.nombre) : 'Todavía nadie', primero?.elo != null ? `${numero(primero.elo)} ELO` : '—')}
-      ${celda('reloj', 'Actualizado', hace(fuente.actualizado), 'Datos de FACEIT')}
-    </dl>`;
-  }
-  if (enJugar(id)) {
-    return `<dl class="va-rk-datos">
-      ${celda('medida', 'Se mide', 'Puntos', 'Jugar 1 · Ganar 3')}
-      ${celda('grupo', 'En la tabla', veces(fuente.total, 'jugador', 'jugadores'), 'Con partidas en VANTS')}
-      ${celda('corona', 'Arriba del todo', primero ? esc(primero.nombre) : 'Todavía nadie', primero ? `${numero(primero.puntos)} ${puntos(primero.puntos)}` : '—')}
-      ${celda('reloj', 'Cierra en', quedan(fuente.hasta), 'Hora de Venezuela')}
-    </dl>`;
-  }
-  return `<dl class="va-rk-datos">
-    ${celda('medida', 'Se mide', 'Rango competitivo', 'De Hierro a Radiante')}
-    ${celda('grupo', 'En la tabla', cuantos, 'Miembros del Discord de VANTS')}
-    ${celda('corona', 'Arriba del todo', primero ? esc(primero.nombre) : 'Todavía nadie', primero?.rango ? esc(primero.rango) : '—')}
-    ${celda('reloj', 'Actualizado', hace(fuente.actualizado), 'Datos de VALORANT')}
-  </dl>`;
+  const n = enJugar(id) ? fuente.total : fuente.jugadores.length;
+  return `<p class="va-rk-datos"><strong>${veces(n, 'jugador', 'jugadores')}</strong><span>${
+    enJugar(id) ? `Cierra en ${quedan(fuente.hasta)}` : `Actualizado: ${hace(fuente.actualizado).toLowerCase()}`
+  }</span></p>`;
 }
 
-const vacio = (icono, titulo, texto, extra = '', rol = '') =>
+// Los países que hay en la tabla de CS2, del que más jugadores tiene al que menos.
+function paisesDe(jugadores) {
+  const cuenta = new Map();
+  for (const { pais } of jugadores) if (pais) cuenta.set(pais, (cuenta.get(pais) ?? 0) + 1);
+  return [...cuenta].sort((x, y) => y[1] - x[1]).map(([pais]) => pais);
+}
+const filtroPais = (paises, elegido) =>
+  paises.length < 2 ? '' : `<div class="va-rk-paises" role="group" aria-label="País"><button type="button" data-pais="" aria-pressed="${!elegido}">Mundial</button>${paises
+    .map((c) => `<button type="button" data-pais="${esc(c)}" aria-pressed="${c === elegido}">${bandera(c.toUpperCase())}${esc(nombrePais(c.toUpperCase()) || c.toUpperCase())}</button>`).join('')}</div>`;
+
+const vacio = (titulo, texto, extra = '', rol = '') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h2>${titulo}</h2><i class="va-rk-raya" aria-hidden="true"></i>
+    <h2>${titulo}</h2>
     <p>${texto}</p>${extra}
   </div>`;
 
 const enJugar = (id) => id === 'dia' || id === 'semana';
 const fuenteDe = (id, datos) => (enJugar(id) ? datos?.carrera?.[id] : datos?.[id]);
 
-function tabla(id, estado, datos) {
+function tabla(id, estado, datos, pais) {
   if (estado === 'cargando') {
     return `<div class="va-rk-esqueleto" aria-hidden="true">${'<span></span>'.repeat(6)}</div><p class="va-rk-oculto" role="status">Cargando el ranking…</p>`;
   }
   const fuente = fuenteDe(id, datos);
   if (estado === 'error' || !fuente) {
     return vacio(
-      'aviso',
       'No se pudo cargar el ranking',
       'Vuelve a intentarlo en un momento.',
       '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>',
@@ -192,7 +184,6 @@ function tabla(id, estado, datos) {
   }
   if (!fuente.jugadores.length && enJugar(id)) {
     return vacio(
-      id,
       `Nadie ha jugado ${id === 'dia' ? 'hoy' : 'esta semana'} todavía`,
       'Juega una partida en VANTS y confirma el marcador con el otro equipo.',
       '<a class="va-rk-secundario" href="#cs2/play">Jugar</a>',
@@ -200,7 +191,6 @@ function tabla(id, estado, datos) {
   }
   if (!fuente.jugadores.length) {
     return vacio(
-      'trofeo',
       'Nadie en la tabla todavía',
       id === 'cs2'
         ? 'Vincula FACEIT a tu cuenta VANTS y estrena el ranking de la comunidad.'
@@ -208,7 +198,10 @@ function tabla(id, estado, datos) {
     );
   }
   const fila = enJugar(id) ? filaJugar : id === 'cs2' ? filaCs2 : filaValorant;
-  return `<ol class="va-rk-lista">${fuente.jugadores.map(fila).join('')}</ol>`;
+  if (id !== 'cs2') return `<ol class="va-rk-lista">${fuente.jugadores.map(fila).join('')}</ol>`;
+  // En un país, el puesto es el que tienes en él.
+  const suyos = pais ? fuente.jugadores.filter((j) => j.pais === pais).map((j, i) => ({ ...j, pos: i + 1 })) : fuente.jugadores;
+  return `${filtroPais(paisesDe(fuente.jugadores), pais)}<ol class="va-rk-lista">${suyos.map(fila).join('')}</ol>`;
 }
 
 const deLosPremios = ({ creditos: [uno, dos, tres], rivales }) => [
@@ -234,7 +227,7 @@ function lateral(id, conSesion, premios) {
   } else {
     tarjeta = `<h2>Entra para salir en la tabla</h2>
       <p>${enJugar(id) ? 'Con tu cuenta VANTS buscas partida, y cada una que juegues suma aquí.' : 'Con tu cuenta VANTS y FACEIT vinculado apareces aquí con tu ELO.'}</p>
-      <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+      <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a>
       <p class="va-rk-otros">¿Tienes cuenta con Google, Discord o email? <a href="/entrar">Entra aquí</a>.</p>`;
   }
   return `<aside class="va-rk-lado" aria-label="Cómo entrar en la tabla">
@@ -247,11 +240,12 @@ export function ranking(page, usuario, signal) {
   let actual = PESTANAS.find((p) => p.id === location.hash.split('?')[1])?.id ?? 'cs2';
   let estado = 'cargando';
   let datos = null;
+  let pais = '';
+  const boton = (p) => `<button type="button" role="tab" id="va-rk-tab-${p.id}" aria-controls="va-rk-panel" aria-selected="${p.id === actual}" tabindex="${p.id === actual ? 0 : -1}">${p.texto}</button>`;
 
   page.innerHTML = `<section class="va-rk">
-    <div class="va-rk-tabs" role="tablist" aria-label="Rankings">${PESTANAS.map(
-      (p) =>
-        `<button type="button" role="tab" id="va-rk-tab-${p.id}" aria-controls="va-rk-panel" aria-selected="${p.id === actual}" tabindex="${p.id === actual ? 0 : -1}">${trazo(ICONOS[p.dibujo ?? p.id])}<span>${p.texto}</span></button>`,
+    <div class="va-rk-indice" role="tablist" aria-label="Rankings">${GRUPOS.map(
+      ([nombre, ids]) => `<div role="presentation"><b aria-hidden="true">${nombre}</b>${ids.map((id) => boton(PESTANAS.find((p) => p.id === id))).join('')}</div>`,
     ).join('')}</div>
     <div class="va-rk-panel" id="va-rk-panel" role="tabpanel" aria-labelledby="va-rk-tab-${actual}"></div>
   </section>`;
@@ -262,12 +256,9 @@ export function ranking(page, usuario, signal) {
     const p = PESTANAS.find((x) => x.id === actual);
     const fuente = fuenteDe(actual, datos);
     const especial = p.dibujo && estado === 'listo' && datos?.carrera;
-    const contenido = especial ? clasificacion(actual, datos.carrera[actual]) : tabla(actual, estado, datos);
-    // div y no header: la demo fija todos los header arriba al desplazar.
+    const contenido = especial ? clasificacion(actual, datos.carrera[actual]) : tabla(actual, estado, datos, pais);
     panel.innerHTML = `<div class="va-rk-cabecera">
-        <span class="va-rk-icono">${trazo(ICONOS[actual === 'dia' || actual === 'semana' ? actual : 'trofeo'])}</span>
-        <p class="va-rk-etiqueta">${p.etiqueta ?? 'Competición VANTS'}</p>
-        <h1>${p.titulo}</h1><i class="va-rk-raya" aria-hidden="true"></i>
+        <h1>${p.titulo}</h1>
         <p>${p.detalle}</p>
       </div>
       ${estado === 'listo' && fuente ? filaDatos(actual, fuente) : ''}
@@ -276,6 +267,7 @@ export function ranking(page, usuario, signal) {
         ${lateral(p.dibujo ? 'dia' : actual, !!usuario.conSesion, datos?.carrera?.premios)}
       </div>`;
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
+    for (const b of panel.querySelectorAll('[data-pais]')) b.addEventListener('click', () => { pais = b.dataset.pais; pintar(); });
     // Si una foto no carga se ve la inicial del jugador.
     for (const img of panel.querySelectorAll('img.va-rk-avatar')) {
       img.addEventListener('error', () => img.replaceWith(document.createRange().createContextualFragment(inicial(img.dataset.inicial))), { once: true });

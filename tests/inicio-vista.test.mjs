@@ -1,7 +1,6 @@
-// La portada (Inicio) deja los datos de ejemplo de la demo y muestra datos reales con la forma de
-// la web de referencia: cabecera, fila de cifras, modos de juego junto a los directos, torneos con
-// premio, jugadas recientes y el ranking de CS2 y VALORANT. Lee /api/arena/inicio, /api/arena/torneos
-// y /api/arena/ranking. Títulos propios: ninguno coincide con los de la referencia.
+// La portada (Inicio) con datos reales: de dónde es VANTS, las cifras que dicen algo, las tres formas de jugar, la hora doble y
+// la carrera de la semana, torneos, los rankings de CS2 y VALORANT, jugadas y directos. Lee /api/arena/inicio,
+// /api/arena/torneos y /api/arena/ranking.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -96,24 +95,22 @@ const listo = (b) => b.locator('[aria-busy="false"]').first().waitFor();
 const alturas = (carrera) => carrera.locator('.va-ca-dias > li').evaluateAll((dias) => new Set(dias.map((d) => { const r = document.createRange(); r.selectNodeContents(d); return Math.round(r.getBoundingClientRect().height); })).size);
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Inicio muestra datos reales con la forma de la referencia y sin datos de ejemplo', async (t) => {
+test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejemplo', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la portada de ejemplo de la demo no se ve');
-  assert.equal(await texto(vista.locator('h1')), 'Compite en CS2 y VALORANT');
+  assert.equal(await texto(vista.locator('h1')), 'Hecho en Venezuela.');
   assert.equal(await page.title(), 'VANTS · Compite en CS2 y VALORANT');
-  assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
   const cifras = bloque(vista, 'cifras');
-  await listo(cifras);
+  await cifras.locator('[data-cifra="torneos"]').waitFor();
   assert.equal(await texto(cifras.locator('[data-cifra="jugadores"] b')), '2', 'las dos cuentas de datos.sql');
   assert.equal(await texto(cifras.locator('[data-cifra="directos"] b')), '1');
   assert.equal(await texto(cifras.locator('[data-cifra="torneos"] b')), '2');
-  assert.equal(await cifras.getByRole('link', { name: 'Ver ranking' }).getAttribute('href'), '#ranking');
 
   const modos = bloque(vista, 'modos').getByRole('link');
   assert.equal(await modos.count(), 3);
-  assert.match(await texto(bloque(vista, 'modos')), /Retake.*Próximamente/i);
-  for (const [nombre, modo] of Object.entries({Duels:'duelo', Wingman:'pareja', Competitivo:'equipo'})) {
+  assert.doesNotMatch(await texto(bloque(vista, 'modos')), /próximamente|Duels|Wingman/i, 'solo los modos que existen, con su nombre');
+  for (const [nombre, modo] of Object.entries({ '1v1 Duelo': 'duelo', '2v2 Pareja': 'pareja', '5v5 Escuadra': 'equipo' })) {
     assert.equal(await bloque(vista, 'modos').getByRole('link', { name: new RegExp(nombre) }).getAttribute('href'), '#cs2/play?modo=' + modo, nombre);
   }
 
@@ -201,11 +198,11 @@ test('la carrera semanal enseña a los tres primeros, los puestos libres y cuán
   assert.deepEqual(errores, []);
 });
 
-test('con sesión saluda al jugador sin pedir Steam y mantiene la columna de comunidad', async (t) => {
+test('con sesión saluda al jugador sin pedir Steam y deja la comunidad en la cabecera', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: true });
   const heroe = vista.locator('.va-in-heroe');
-  assert.match(await texto(heroe), /Hola, <b>Runa<\/b>/);
-  assert.equal(await heroe.getByRole('link', { name: 'Conecta con Steam' }).count(), 0);
+  assert.match(await texto(heroe), /Hola, <b>Runa<\/b>\./);
+  assert.equal(await heroe.getByRole('link', { name: 'Entrar con Steam' }).count(), 0);
   assert.ok(await page.locator('#va-rail').isVisible());
   assert.deepEqual(errores, []);
 });
@@ -230,7 +227,7 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   await listo(copas);
   assert.match(await texto(copas), /No hay torneos abiertos ahora/);
   assert.doesNotMatch(await texto(copas), /prop[oó]n|organiza/i);
-  assert.equal(await texto(bloque(vista, 'cifras').locator('[data-cifra="torneos"] b')), '0');
+  assert.equal(await bloque(vista, 'cifras').locator('[data-cifra="torneos"]').count(), 0, 'un cero no se anuncia');
 
   const cs2 = bloque(vista, 'ranking-cs2');
   const aviso = cs2.getByRole('alert');

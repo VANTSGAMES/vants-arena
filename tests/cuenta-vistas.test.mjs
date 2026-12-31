@@ -38,7 +38,7 @@ test('el menÃº incluye rango, FACEIT y estado de correo sin divulgar la direcciÃ
   const { browser, page } = await abrir(e, '/', { cookie });
   t.after(() => browser.close());
   page.setDefaultTimeout(6000);
-  await page.locator('.feiss').filter({ hasText: 'Jhoan' }).click();
+  await page.locator('header button.profile').filter({ hasText: 'Jhoan' }).click();
   const menu = page.locator('dialog.drawer');
   await menu.getByText('Correo verificado').waitFor();
   assert.doesNotMatch(await menu.innerText(), /privado@example/);

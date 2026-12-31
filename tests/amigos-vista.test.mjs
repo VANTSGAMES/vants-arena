@@ -130,7 +130,7 @@ test('el buscador encuentra jugadores y secciones, y se maneja con el teclado', 
   await page.locator('#va-rail').waitFor();
   await page.getByRole('button', { name: 'Buscar', exact: true }).first().click();
   await dialogo.waitFor();
-  assert.equal(await page.locator('dialog[open]').count(), 1); // la de la demo no se abre
+  assert.equal(await page.locator('dialog[open]').count(), 1); // solo una
   const campo = dialogo.getByPlaceholder('Jugadores, equipos, torneos o secciones');
   await campo.fill('otroj');
   const fila = dialogo.getByRole('option', { name: /OtroJugador/ });

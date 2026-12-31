@@ -1,5 +1,4 @@
-// Vista sin sesión y pie de Arena, con la forma de la web de referencia (app.overskill.gg).
-// Textos, marca y enlaces son de VANTS.
+// Jugar sin sesión y el pie de todas las secciones.
 import { entrarYVolver } from './base.js';
 
 const trazo = (d) =>
@@ -18,14 +17,13 @@ export function jugarSinSesion(page) {
   const conModo = /^modo=(duelo|pareja|equipo)$/.test(location.hash.split("?")[1] ?? "");
   const invitado = /^sala=[A-Za-z0-9]{6}$/.test(location.hash.split('?')[1] ?? '');
   page.innerHTML = `<section class="va-conecta" aria-labelledby="va-conecta-titulo">
-  <span class="va-conecta-icono">${STEAM_ICONO}</span>
-  <h1 id="va-conecta-titulo">${invitado ? 'Te han invitado a una sala' : 'Conecta Steam para jugar'}</h1>
+  <h1 id="va-conecta-titulo">${invitado ? 'Te han invitado a una sala' : 'Entra y juega'}</h1>
   <p>${
     invitado
       ? 'Entra con tu cuenta de Steam y te llevamos directo a la sala de tu amigo.'
-      : 'Vincula tu cuenta de Steam y entra a la cola de CS2. Rankings, torneos y highlights se pueden ver sin cuenta.'
+      : 'Con tu cuenta de Steam buscas partida de CS2 en 1v1, 2v2 o 5v5. Lo demás lo puedes mirar sin cuenta.'
   }</p>
-  <a class="va-steam" href="${invitado || conModo ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>
+  <a class="va-steam" href="${invitado || conModo ? conSteam('/' + location.hash) : ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a>
   <p class="va-conecta-otros">¿Ya tienes cuenta VANTS con Google, Discord o email? <a href="${entrarYVolver()}">Entra aquí</a>.</p>
 </section>`;
 }
@@ -43,9 +41,11 @@ const REDES = [
 ];
 
 const ENLACES = [
-  ['Jugar', '/es/cs2/play'],
-  ['Ranking', '/es/cs2/rankings'],
+  ['Jugar', '/#cs2/play'],
+  ['Ranking', '/#ranking'],
   ['VANTS PC', '/descargas'],
+  ['Ecosistema', '/#ecosistema'],
+  ['Plataformas', '/#plataformas'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],
@@ -65,8 +65,9 @@ export function pie() {
   <nav class="va-pie-redes" aria-label="Redes de VANTS">${redes}</nav>
 </div>
 <nav class="va-pie-enlaces" aria-label="Enlaces de VANTS">${enlaces}</nav>
+<p class="va-pie-origen" aria-hidden="true">VANTS</p>
 <div class="va-pie-legal">
-  <p>© ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
+  <p>Hecho en Venezuela. © ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
   <nav aria-label="Textos legales"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/eula">Licencia</a><a href="/riot">Riot Games</a></nav>
 </div>`;
   return f;

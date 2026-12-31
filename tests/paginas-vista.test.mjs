@@ -29,7 +29,7 @@ test('tienen la cabecera y el pie de VANTS y caben en el ordenador y en el móvi
       const cabecera = page.locator('header');
       assert.equal(await cabecera.getByRole('link', { name: 'VANTS, ir al inicio' }).getAttribute('href'), '/');
       assert.ok(await cabecera.getByRole('link', { name: 'Abrir VANTS' }).isVisible(), ruta);
-      assert.equal(await cabecera.getByRole('link', { name: 'Torneos' }).isVisible(), !movil, ruta);
+      assert.equal(await cabecera.getByRole('link', { name: 'Compite' }).isVisible(), !movil, ruta);
       assert.ok(await page.locator('footer#va-pie').getByRole('link', { name: 'Privacidad' }).isVisible(), ruta);
       assert.equal(await page.getByText('algunos datos son de ejemplo').count(), 0, ruta);
       const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -54,8 +54,8 @@ test('el pie de Arena abre estas páginas y desde ellas se vuelve a Arena', asyn
   await ir('/');
   await page.locator('#va-pie').getByRole('link', { name: 'VANTS PC' }).click();
   await page.getByRole('heading', { name: 'VANTS PC', level: 1 }).waitFor();
-  await page.locator('header').getByRole('link', { name: 'Torneos' }).click();
-  await page.locator('#va-page[data-route="torneos"]').waitFor();
+  await page.locator('header').getByRole('link', { name: 'Compite' }).click();
+  await page.locator('#va-page[data-route="cs2/play"]').waitFor();
   assert.deepEqual(errores, []);
 });
 

@@ -74,7 +74,7 @@ const tarjeta = (p, conSesion) => `<article class="va-pl-plan" data-id="${p.id}"
 
 export function planes(page, usuario, signal) {
   page.innerHTML = `<section class="va-pl">
-    <div class="va-tn-cabeza"><span class="va-tn-insignia">${icono('medalla')}</span><div><p>VANTS Arena</p><h1>Planes</h1></div></div>
+    <div class="va-title"><h1>Planes</h1></div>
     <p class="va-pl-entrada">Competir en VANTS es gratis. Un plan te da más créditos cada día y clips de tus partidas de CS2.</p>
     <p class="va-pl-pago" role="status"></p>
     <div class="va-pl-tuyo" data-tuyo role="status" hidden></div>

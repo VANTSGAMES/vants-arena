@@ -1,4 +1,4 @@
-// Tu perfil dentro de Arena (#perfil) con la forma del perfil de la web de referencia: portada, pestañas de la cuenta y,
+// Tu perfil dentro de Arena (#perfil): portada, pestañas de la cuenta y,
 // en el Resumen, dos columnas de bloques. Lo que comparte con el que ven los demás está en tests/ficha-vista.test.mjs.
 // - Columna principal: tus jugadas, tus logros más raros, tu sello (mapa, modo y día más jugados) y tu actividad de los
 //   últimos 12 meses, todo de tu ficha (/api/arena/ficha).
@@ -95,7 +95,7 @@ async function verPerfil(page) {
 }
 const bloque = (vista, nombre) => vista.locator(`.va-pf-bloque[data-bloque="${nombre}"]`);
 
-test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', async (t) => {
+test('Mi perfil dentro de Arena', async (t) => {
   await t.test('el menú abre el perfil: portada, pestañas y las dos columnas con tus datos', async (t) => {
     const { page, errores, pedidas } = await preparar(t, { ruta: '/' });
     await page.getByRole('button', { name: 'Jhoan', exact: true }).click();
@@ -114,7 +114,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await portada.innerText(), /vants\.cc\/u\/jhoan[\s\S]*Miembro desde/i);
     assert.doesNotMatch(await portada.innerText(), /correo|créditos/i);
     assert.equal(await enlace(portada, 'Editar perfil').getAttribute('href'), '#configuracion');
-    // Pestañas en el orden de la referencia.
+    // Las pestañas, en su orden.
     assert.deepEqual(await vista.locator('nav a').allTextContents(), ['Resumen', 'Análisis', 'Historial', 'Highlights', 'Logros', 'Mis equipos']);
     assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Resumen');
 
@@ -173,7 +173,7 @@ test('Mi perfil dentro de Arena, con la forma del perfil de la referencia', asyn
     assert.match(await equipos.locator('.va-pf-equipos li').innerText(), /Los V[\s\S]*CS2[\s\S]*Capitán/);
     assert.equal(await enlace(equipos, 'Gestionar').getAttribute('href'), '#equipos?mios');
 
-    // Nada de la referencia que VANTS no tiene, ni insignias antiguas, ni texto sin escapar.
+    // Nada que VANTS no tenga, ni insignias antiguas, ni texto sin escapar.
     assert.doesNotMatch(await vista.locator('.va-pf').innerText(), /insignia|comentario|CSRep|USDC|FEISS/i);
     assert.equal(await vista.locator('a[href^="javascript:"]').count(), 0);
 

@@ -13,6 +13,8 @@ const SECCIONES = [
   ['Recompensas', 'recompensas', 'regalo'],
   ['Canjear un código', 'recompensas?codigo', 'regalo'],
   ['Planes', 'planes', 'medalla'],
+  ['Ecosistema: VANTS PC, Clipper y Difusión', 'ecosistema', 'mapa'],
+  ['Plataformas: otras webs donde competir', 'plataformas', 'link'],
   ['Novedades', 'novedades', 'campana'],
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],
@@ -135,7 +137,7 @@ export function abrirBuscador() {
   });
 }
 
-// El botón «Buscar» de la barra y Ctrl K, que la demo usa para el suyo.
+// El botón «Buscar» de la barra y Ctrl K.
 export function buscador() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-buscar], button.lookup')) return;

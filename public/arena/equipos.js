@@ -1,11 +1,11 @@
-// Equipos de Arena con datos reales (GET /api/arena/equipos), con la forma de la web de referencia: cabecera,
-// pestañas, «Crear equipo», tarjetas de equipo y los jugadores de las plantillas. Textos y diseño propios.
+// Equipos de Arena con datos reales (GET /api/arena/equipos): cabecera, pestañas,
+// «Crear equipo», tarjetas de equipo y los jugadores de las plantillas.
 // Con sesión, «Mis equipos» (mis-equipos.js) crea, invita y lleva tus equipos. La dirección puede abrirla:
 // #equipos?mios, #equipos?crear o un enlace de invitación, #equipos?codigo=XXXXXXXX.
-// Reutiliza piezas de Torneos (va-tn-cabeza, va-tn-tabs), de Inicio (va-in-cabeza) y de Ranking (va-rk-vacio,
+// Reutiliza piezas de Torneos (va-tn-tabs), de Inicio (va-in-cabeza) y de Ranking (va-rk-vacio,
 // va-rk-nivel, va-rk-esqueleto).
 import { entrarYVolver, esc } from './base.js';
-import { arteJuego, nombreJuego } from './juegos.js';
+import { nombreJuego } from './juegos.js';
 import { CODIGO, misEquipos } from './mis-equipos.js';
 import { bandera, esPais, nombrePais } from './paises.js';
 
@@ -34,11 +34,9 @@ const iniciales = (s) =>
       .toUpperCase(),
   );
 
-const vacio = (icono, titulo, texto, extra = '', rol = '') =>
+const vacio = (titulo, texto, extra = '', rol = '') =>
   `<div class="va-rk-vacio"${rol ? ` role="${rol}"` : ''}>
-    <div class="va-rk-fondo" aria-hidden="true"><span></span><span></span></div>
-    <span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h2>${titulo}</h2><i class="va-rk-raya" aria-hidden="true"></i>
+    <h2>${titulo}</h2>
     <p>${texto}</p>${extra}
   </div>`;
 
@@ -59,7 +57,6 @@ function tarjeta(e) {
   const cuenta =
     Number.isInteger(e.miembros) ? `<span class="va-eq-cuenta">${trazo(ICONOS.jugadores)}${e.miembros} ${e.miembros === 1 ? 'jugador' : 'jugadores'}</span>` : '';
   return `<li><article class="va-eq-tarjeta">
-    <div class="va-eq-arte" aria-hidden="true">${arteJuego(e.juego) ? `<img src="${arteJuego(e.juego)}" alt="" loading="lazy" decoding="async">` : ''}</div>
     <div class="va-eq-cuerpo">
       ${
         e.logo
@@ -131,8 +128,7 @@ export function equipos(page, usuario, signal) {
     : (clase) => `<a class="${clase}" href="${esc(entrarYVolver('equipos?crear'))}">${trazo(ICONOS.crear)}<span>Crear equipo</span></a>`;
 
   page.innerHTML = `<section class="va-eq">
-    <div class="va-tn-cabeza"><span class="va-tn-insignia">${trazo(ICONOS.escudo)}</span>
-      <div><p>CS2 · VALORANT</p><h1>Equipos de VANTS</h1></div></div>
+    <div class="va-title"><h1>Equipos de VANTS</h1></div>
     <div class="va-tn-barra va-eq-barra">
       <div class="va-tn-tabs" role="tablist" aria-label="Equipos">${pestanas
         .map(
@@ -153,12 +149,12 @@ export function equipos(page, usuario, signal) {
       return `<div class="va-rk-esqueleto va-eq-esqueleto" aria-hidden="true">${'<span></span>'.repeat(4)}</div><p class="va-rk-oculto" role="status">Cargando los equipos…</p>`;
     }
     if (estado === 'error') {
-      return vacio('aviso', 'No se pudieron cargar los equipos', 'Vuelve a intentarlo en un momento.',
+      return vacio('No se pudieron cargar los equipos', 'Vuelve a intentarlo en un momento.',
         '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
     }
     if (!datos.equipos.length) {
-      return vacio('escudo', 'Todavía no hay equipos',
-        'Crea el tuyo, invita a tus compañeros con un código y apuntaos juntos a los torneos de VANTS.',
+      return vacio('Todavía no hay equipos',
+        'Crea el tuyo, invita a tus compañeros con un código y entren juntos a los torneos de VANTS.',
         crear('va-rk-secundario'));
     }
     return `<div class="va-in-fila" data-bloque="equipos">

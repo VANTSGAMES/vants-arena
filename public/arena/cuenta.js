@@ -17,7 +17,7 @@ const ajustes = [
   ['configuracion/plan', 'Plan y pagos', 'pagos'],
   ['configuracion/seguridad', 'Seguridad', 'seguridad'],
 ];
-// El perfil de un creador abre por su Canal, como en la referencia; el de los demás, por el Resumen.
+// El perfil de un creador abre por su Canal; el de los demás, por el Resumen.
 const perfil = [
   ['perfil/canal', 'Canal', 'emitir'],
   ['perfil/resumen', 'Resumen', 'rejilla'],
@@ -171,10 +171,10 @@ export function cuenta(el, pedida, u, id, prefs, signal) {
   const ruta = pedida === 'perfil' ? deEntrada(u) : pedida;
   const pestanas = config ? ajustes : perfil.filter(([r]) => r !== 'perfil/canal' || esCreador(u));
   const titulo = config ? 'Configuración' : 'Mi perfil';
-  // El perfil, con sesión, abre con la portada (foto y nombre), como el perfil de la referencia.
+  // El perfil, con sesión, abre con la portada (foto y nombre).
   const conPortada = !config && u.conSesion;
   el.innerHTML =
-    (conPortada ? portada(u) : cabecera(config ? 'ajustes' : 'usuario', titulo)) +
+    (conPortada ? portada(u) : cabecera(titulo)) +
     tabs(pestanas, ruta, titulo).replace('<nav', conPortada ? '<nav class="va-pf-nav"' : '<nav') +
     '<div class="va-note" role="status" hidden></div>' +
     contenido(ruta, u, prefs);

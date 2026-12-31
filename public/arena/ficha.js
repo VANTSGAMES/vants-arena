@@ -1,4 +1,4 @@
-// El perfil de un jugador, con la forma del de la web de referencia: la cabecera con su portada, el Canal, el Resumen y los
+// El perfil de un jugador: la cabecera con su portada, el Canal, el Resumen y los
 // clips. Análisis está en ficha-analisis.js, e Historial y Highlights, en ficha-historial.js. Lo usan el tuyo (perfil.js) y el
 // que ve cualquiera en #u/<dirección> (jugador.js). Todo son funciones que dan HTML a partir de la respuesta de
 // /api/arena/ficha o /api/arena/jugador/<dirección> (src/fichas.js). `propia` es que lo mira su dueño: cambia cómo se le habla,

@@ -1,12 +1,13 @@
-// Portada (Inicio) de Arena con datos reales, con la forma de la web de referencia: cabecera, fila
-// de cifras, modos de juego junto a los directos, torneos con premio, jugadas recientes y el ranking
-// de CS2 y VALORANT. Textos, títulos y diseño propios. Lee tres rutas en paralelo:
+// La portada de VANTS: la V en rojo, negro y blanco; las tres formas de jugar; la hora doble y la carrera de la semana; torneos,
+// rankings, jugadas y directos; y, al final, el ecosistema y las otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
-// Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar».
-// La carrera de la semana sale de las partidas de Jugar. VANTS no tiene sorteos: ese bloque de la referencia no se inventa.
+// Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
+// un cero no se anuncia.
 import { esc } from './base.js';
 import { actividad, clasificacion } from './competicion.js';
-import { carrera } from './carrera.js';
+import { carrera, quedan } from './carrera.js';
+import { animar, campo } from './cinetica.js';
+import { enTuHora, horaDoble } from './hora-doble.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 import { tarjeta } from './torneos.js';
 
@@ -14,27 +15,17 @@ const trazo = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 
 const ICONOS = {
-  jugadores: 'M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6m1 4q4 0 4 6',
-  directo:
-    'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10 M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16',
-  meta: 'M5 21V4 M5 4q4-2 7 0t7 0v10q-4 2-7 0t-7 0',
-  trofeo: 'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6v4H9z',
-  modos: 'M14.5 17.5 3 6V3h3l11.5 11.5 M13 19l6-6 M16 16l4 4 M19 21l2-2 M9.5 14.5 3 21 M6 18l-2-2',
-  clips: 'M3 7l17-5 1 4L4 11Zm1 4h17v10H4zM8 6l3 3m3-5 3 3',
-  ranking: 'M3 3v18h18 M8 16v-4m5 4V6m5 10v-7',
-  corona: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z',
   flecha: 'M5 12h14m-6-6 6 6-6 6',
   atras: 'M15 6l-6 6 6 6',
   adelante: 'M9 6l6 6-6 6',
   play: 'M8 5v14l11-7z',
-  aviso: 'M12 3 2 20h20z M12 10v4m0 3v.1',
 };
 
+// [formato, nombre, qué es, dibujo, modo]
 const MODOS = [
-  ['Duels', '1v1', 'Un rival, un arma y toda tu puntería. Gana ronda a ronda.', 'Preparar partida', 'duelo'],
-  ['Wingman', '2v2', 'Coordina las compras y defiende el punto con tu compañero.', 'Preparar partida', 'pareja'],
-  ['Competitivo', '5v5', 'Dos equipos de cinco. Entra con tu plantilla o completa tu grupo.', 'Preparar partida', 'equipo'],
-  ['Retake', '5v5', 'Recupera el punto en equipo. Aún no hay servidor disponible.', 'Próximamente'],
+  ['1v1', 'Duelo', 'Tú contra otra persona. Nadie a quien culpar.', 'vs', 'duelo'],
+  ['2v2', 'Pareja', 'Con quien te cubre siempre. O con quien toque.', 'duo', 'pareja'],
+  ['5v5', 'Escuadra', 'Tu equipo entero, o los huecos que falten.', 'team', 'equipo'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
 const FUENTES = { inicio: '/api/arena/inicio', torneos: '/api/arena/torneos', ranking: '/api/arena/ranking' };
@@ -53,115 +44,85 @@ function fecha(iso) {
 const imagen = (src, clase, ancho, alto) =>
   `<img class="${clase}" src="${esc(src)}" alt="" width="${ancho}" height="${alto}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 
-const cabecera = (icono, titulo, texto, enlace = '') =>
-  `<div class="va-in-cabeza"><span class="va-in-ico">${trazo(ICONOS[icono])}</span>
-    <div><h2>${titulo}</h2><p>${texto}</p></div>${enlace}</div>`;
 const ver = (href, texto) => `<a class="va-in-ver" href="${href}">${texto}${trazo(ICONOS.flecha)}</a>`;
+const cabecera = (titulo, texto, enlace = '') => `<div class="va-in-cabeza"><div><h2>${titulo}</h2>${texto ? `<p>${texto}</p>` : ''}</div>${enlace}</div>`;
 const cargando = (n, alto) =>
   `<div class="va-in-cargando" aria-busy="true"><div class="va-rk-esqueleto va-in-esqueleto" style="--alto:${alto}px" aria-hidden="true">${'<span></span>'.repeat(n)}</div><p class="va-rk-oculto" role="status">Cargando…</p></div>`;
-const vacio = (icono, titulo, texto, extra = '') =>
-  `<div class="va-in-vacio" aria-busy="false"><span class="va-rk-icono">${trazo(ICONOS[icono])}</span>
-    <h3>${titulo}</h3><p>${texto}</p>${extra}</div>`;
+const vacio = (titulo, texto) => `<div class="va-in-vacio" aria-busy="false"><h3>${titulo}</h3><p>${texto}</p></div>`;
 const fallo = (titulo, fuente) =>
-  `<div class="va-in-vacio" role="alert" aria-busy="false"><span class="va-rk-icono">${trazo(ICONOS.aviso)}</span>
-    <h3>${titulo}</h3><p>Vuelve a intentarlo en un momento.</p>
-    <button type="button" class="va-rk-secundario" data-reintentar="${fuente}">Reintentar</button></div>`;
+  `<div class="va-in-vacio" role="alert" aria-busy="false"><h3>${titulo}</h3><p>Vuelve a intentarlo en un momento.</p>
+    <button type="button" class="va-btn" data-reintentar="${fuente}">Reintentar</button></div>`;
 
 function heroe(usuario) {
-  const nota = usuario.conSesion
-    ? `<p class="va-in-nota">Hola, ${esc(usuario.nick)}. Elige modo, sigue el ranking y apúntate al próximo torneo. <a href="#guia">Ver la guía</a></p>`
-    : `<p class="va-in-nota">Puedes mirarlo todo sin cuenta. Para jugar, entra con Steam. <a href="#guia">Ver la guía</a></p>
-       <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>`;
+  const acciones = usuario.conSesion
+    ? '<a class="va-btn va-negro" href="#cs2/play">Jugar ahora</a><a class="va-btn va-hueco" href="#torneos">Ver torneos</a>'
+    : `<a class="va-btn va-negro" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Entrar con Steam</span></a><a class="va-btn va-hueco" href="#ranking">Mirar sin cuenta</a>`;
   return `<div class="va-in-heroe">
-    <img class="va-in-emblema" src="/ui/vants-emblema-v.png" alt="" width="72" height="72">
-    <div class="va-in-heroe-texto">
-      <small class="va-in-ojo">VANTS · CS2 · VALORANT</small>
-      <h1>Compite en CS2 y VALORANT</h1>
-      <span class="va-in-lema">Torneos, ranking y directos</span>
-      <p>Sigue el ranking de FACEIT y VALORANT de la comunidad, apúntate a torneos con premio y mira quién está en directo.</p>
-      ${nota}
+    ${campo({ ancho: 1440, alto: 620, paso: 13, v: { x: 720, y: -30, alto: 680 }, apertura: [320, 1500] })}
+    <div class="va-ancho">
+      <h1 data-titulo="Compite en CS2 y VALORANT">Hecho en Venezuela.</h1>
+      <p>${usuario.conSesion ? `Hola, ${esc(usuario.nick)}. ` : ''}Compite en CS2 y VALORANT desde aquí, contra quien sea.</p>
+      <div class="va-in-acciones">${acciones}</div>
+      <p class="va-in-cifras" data-bloque="cifras"></p>
     </div>
   </div>`;
 }
 
-function modos() {
-  return `<div class="va-in-modos" data-bloque="modos">${MODOS.map(
-    ([nombre, formato, texto, accion, modo], i) => `<${modo ? 'a href="#cs2/play?modo=' + modo + '"' : 'div aria-disabled="true"'} class="va-in-modo" data-arte="${i}">
-      <span class="va-in-modo-arte" aria-hidden="true">${i < 3 ? '<b>VS</b>' : ''}</span>
-      <span class="va-in-modo-texto">
-        <span class="va-in-modo-nombre"><h3>${nombre}</h3><span>${formato}</span></span>
-        <span class="va-in-modo-detalle">${texto}</span>
-        <span class="va-in-modo-accion">${accion}${modo ? trazo(ICONOS.flecha) : ''}</span>
-      </span>
-    </${modo ? 'a' : 'div'}>`,
-  ).join('')}</div>`;
+const modos = () => `<section class="va-in-modos" data-bloque="modos"><div class="va-ancho">
+    <h2>¿Cuántos son?</h2>
+    ${MODOS.map(([formato, nombre, texto, arte, modo]) => `<a class="va-in-modo" href="#cs2/play?modo=${modo}">
+      <b>${formato}</b><span><h3>${nombre}</h3><span>${texto}</span></span>
+      <img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><i>Jugar${trazo(ICONOS.flecha)}</i></a>`).join('')}
+  </div></section>`;
+
+function doble() {
+  const { abierta, cambia } = horaDoble();
+  const tuya = enTuHora();
+  return `<div class="va-ancho"><p><strong>Hora doble</strong> <span>${abierta ? 'Abierta ahora' : 'Cada día'}, de 18:00 a 20:00 de Venezuela${tuya ? ` (${tuya} en tu hora)` : ''}: ganar suma 6 puntos en vez de 3.</span></p>
+    <p class="va-in-reloj">${abierta ? 'Cierra' : 'Empieza'} en <b>${quedan(new Date(cambia).toISOString())}</b></p></div>`;
 }
 
+const ecosistema = () => `<section class="va-in-eco"><div class="va-ancho">
+    <h2>La jugada no se pierde</h2>
+    <p>VANTS PC guarda tus mejores momentos mientras juegas. Con una tecla, diciendo «saca clip» o solo, en CS2 y VALORANT.</p>
+    <div class="va-in-acciones"><a class="va-btn va-negro" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#ecosistema">Ver el ecosistema</a></div>
+  </div></section>`;
+
 function plantilla(usuario) {
-  return `<section class="va-in" aria-label="Inicio">
+  const bloque = (nombre, cabeza, cuerpo) => `<section data-bloque="${nombre}">${cabeza}<div data-cuerpo>${cuerpo}</div></section>`;
+  return `<section class="va-in va-lleno" aria-label="Inicio">
     ${heroe(usuario)}
-    <div class="va-in-cifras" data-bloque="cifras">${cargando(1, 70)}</div>
-    <div class="va-in-dos">
-      <div>
-        ${cabecera('modos', 'Elige cómo competir', 'Duels 1v1, Wingman 2v2 o Competitivo 5v5: entra solo, en pareja o con tu equipo.')}
-        ${modos()}
+    ${modos()}
+    <div class="va-in-doble" data-doble>${doble()}</div>
+    <div class="va-ancho va-in-cuerpo">
+      ${bloque('carrera', cabecera('La carrera de la semana', 'De lunes a domingo. El lunes se empieza de cero.'), cargando(1, 300))}
+      <div class="va-in-dos" data-partidas>
+        ${bloque('actividad', cabecera('Últimos marcadores', 'Los confirman los dos equipos.', ver('#cs2/play', 'Jugar')), cargando(2, 54))}
+        ${bloque('rachas', cabecera('En racha', 'Victorias seguidas esta semana.', ver('#ranking?rachas', 'Ver rachas')), cargando(2, 54))}
       </div>
-      <div>
-        ${cabecera('directo', 'En directo', 'Canales de Twitch y Kick de la comunidad de VANTS.')}
-        <div data-bloque="directos">${cargando(2, 74)}</div>
+      ${bloque('torneos', cabecera('Torneos', '', ver('#torneos', 'Ver torneos')), cargando(1, 260))}
+      <div class="va-in-dos va-in-rankings">
+        ${bloque('ranking-cs2', cabecera('CS2', 'Por ELO de FACEIT.', ver('#ranking', 'Ver ranking completo')), cargando(4, 54))}
+        ${bloque('ranking-valorant', cabecera('VALORANT', 'Por rango competitivo.', ver('#ranking?valorant', 'Ver ranking completo')), cargando(4, 54))}
       </div>
+      ${bloque('jugadas', cabecera('Jugadas', 'De la comunidad y del canal de VANTS.', ver('#cs2/clips', 'Ver todas')), cargando(1, 300))}
+      ${bloque('directos', cabecera('Directos', 'Quien emite desde VANTS sale aquí.'), cargando(2, 74))}
     </div>
-    <div class="va-in-fila" data-bloque="carrera">
-      ${cabecera('meta', 'Carrera de la semana', 'De lunes a domingo, con las partidas que juegas en VANTS. Cada lunes se empieza de cero.')}
-      <div data-cuerpo>${cargando(1, 300)}</div>
-    </div>
-    <div class="va-in-dos">
-      <div data-bloque="actividad">
-        ${cabecera('modos', 'Partidas en curso y recientes', 'CS2 · Resultados de los últimos siete días · Hora de Venezuela', ver('#cs2/play', 'Jugar'))}
-        <div data-cuerpo>${cargando(2, 54)}</div>
-      </div>
-      <div data-bloque="rachas">
-        ${cabecera('corona', 'Mejores rachas', 'Victorias consecutivas de esta semana', ver('#ranking?rachas', 'Ver rachas'))}
-        <div data-cuerpo>${cargando(2, 54)}</div>
-      </div>
-    </div>
-    <div class="va-in-fila" data-bloque="torneos">
-      ${cabecera('trofeo', 'Torneos con premio', 'Torneos de CS2 y VALORANT publicados en VANTS; primero los que se están jugando.', ver('#torneos', 'Ver torneos'))}
-      <div data-cuerpo>${cargando(1, 260)}</div>
-    </div>
-    <div class="va-in-fila" data-bloque="jugadas">
-      ${cabecera('clips', 'Jugadas recientes', 'Clips de la comunidad y vídeos del canal de VANTS en YouTube.', ver('#cs2/clips', 'Ver todos'))}
-      <div data-cuerpo>${cargando(1, 300)}</div>
-    </div>
-    <div class="va-in-dos va-in-rankings">
-      <div data-bloque="ranking-cs2">
-        ${cabecera('ranking', 'Ranking FACEIT · CS2', 'Los 10 primeros de la comunidad por ELO de FACEIT.')}
-        <div data-cuerpo>${cargando(4, 54)}</div>
-      </div>
-      <div data-bloque="ranking-valorant">
-        ${cabecera('corona', 'Ranking VALORANT', 'Los 10 primeros de la comunidad por rango competitivo.')}
-        <div data-cuerpo>${cargando(4, 54)}</div>
-      </div>
-    </div>
+    ${ecosistema()}
+    <div class="va-in-otras"><div class="va-ancho"><p><strong>¿Quieres competir en más sitios?</strong> Mira otras plataformas independientes.</p>${ver('#plataformas', 'Ver plataformas')}</div></div>
   </section>`;
 }
 
 /* ------------------------------------------------------------------ bloques */
 
 function cifras({ inicio, torneos }) {
-  if (inicio === undefined || torneos === undefined) return cargando(1, 70);
-  const directos = inicio?.directos ? inicio.directos.filter((d) => d.enVivo).length : null;
-  const abiertos = torneos && Array.isArray(torneos.enCurso) && Array.isArray(torneos.proximos)
-    ? torneos.enCurso.length + torneos.proximos.length
-    : null;
-  const cifra = (clave, icono, valor, etiqueta) =>
-    `<div data-cifra="${clave}"><i>${trazo(ICONOS[icono])}</i><span><b>${valor == null ? '—' : numero(valor)}</b><small>${etiqueta}</small></span></div>`;
-  return `<div class="va-in-pulso" aria-busy="false">
-    ${cifra('jugadores', 'jugadores', inicio?.jugadores ?? null, 'jugadores en VANTS')}
-    ${cifra('directos', 'directo', directos, 'en directo ahora')}
-    ${cifra('torneos', 'trofeo', abiertos, 'torneos abiertos')}
-    ${ver('#ranking', 'Ver ranking')}
-  </div>`;
+  const directos = inicio?.directos?.filter((d) => d.enVivo).length;
+  const abiertos = (torneos?.enCurso?.length ?? 0) + (torneos?.proximos?.length ?? 0);
+  return [
+    ['jugadores', inicio?.jugadores, 'jugador', 'jugadores'],
+    ['directos', directos, 'en directo', 'en directo'],
+    ['torneos', abiertos, 'torneo abierto', 'torneos abiertos'],
+  ].map(([clave, n, uno, varios]) => (n ? `<span data-cifra="${clave}"><b>${numero(n)}</b> ${n === 1 ? uno : varios}</span>` : '')).join('');
 }
 
 function canal(d) {
@@ -183,7 +144,7 @@ function directos({ inicio }) {
   if (inicio === undefined) return cargando(2, 74);
   if (!inicio?.directos) return fallo('No se pudieron cargar los directos', 'inicio');
   if (!inicio.directos.length) {
-    return vacio('directo', 'Todavía no hay canales', 'Cuando un miembro de VANTS conecte su canal de Twitch o Kick, sus directos saldrán aquí.');
+    return vacio('Todavía no hay canales', 'Cuando un miembro de VANTS conecte su canal de Twitch o Kick, sus directos saldrán aquí.');
   }
   return `<ul class="va-in-canales" aria-busy="false">${inicio.directos.slice(0, MAX_DIRECTOS).map(canal).join('')}</ul>`;
 }
@@ -196,7 +157,6 @@ function torneos({ torneos: datos }) {
   const lista = [...datos.enCurso, ...datos.proximos].slice(0, MAX_TORNEOS);
   if (!lista.length) {
     return vacio(
-      'trofeo',
       'No hay torneos abiertos ahora',
       'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí.',
     );
@@ -209,7 +169,7 @@ function jugada(j) {
   const pie = (youtube ? [fecha(j.fecha)] : [j.autor ? esc(j.autor) : '', fecha(j.fecha)]).filter(Boolean).join(' · ');
   return `<li><a class="va-in-jugada" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">
     <span class="va-in-jugada-arte">${j.miniatura ? imagen(j.miniatura, '', 320, 400) : ''}</span>
-    <span class="va-in-sello">${trazo(ICONOS.clips)}${youtube ? 'YouTube' : 'Clip'}</span>
+    <span class="va-in-sello">${youtube ? 'YouTube' : 'Clip'}</span>
     <span class="va-in-play" aria-hidden="true">${trazo(ICONOS.play)}</span>
     <span class="va-in-jugada-pie"><strong>${esc(j.titulo)}</strong>${pie ? `<small>${pie}</small>` : ''}</span>
   </a></li>`;
@@ -219,7 +179,7 @@ function jugadas({ inicio }) {
   if (inicio === undefined) return cargando(1, 300);
   if (!inicio?.jugadas) return fallo('No se pudieron cargar las jugadas', 'inicio');
   if (!inicio.jugadas.length) {
-    return vacio('clips', 'Todavía no hay jugadas', 'Los clips que publique la comunidad y los vídeos del canal de VANTS saldrán aquí.');
+    return vacio('Todavía no hay jugadas', 'Los clips que publique la comunidad y los vídeos del canal de VANTS saldrán aquí.');
   }
   return `<div class="va-in-carrusel" aria-busy="false">
     <ul class="va-in-jugadas">${inicio.jugadas.map(jugada).join('')}</ul>
@@ -239,21 +199,6 @@ const insignia = (id, j) =>
       : ''
     : `<span class="va-in-rango">${j.icono ? imagen(j.icono, '', 24, 24) : ''}${esc(j.rango ?? 'Sin rango')}</span>`;
 
-function podio(id, lista) {
-  const puesto = (pos) => {
-    const j = lista[pos - 1];
-    if (!j) {
-      return `<div class="va-in-puesto" data-libre data-orden="${pos}"><span class="va-in-avatar va-in-hueco" aria-hidden="true"></span><span class="va-in-libre">Puesto libre</span></div>`;
-    }
-    return `<div class="va-in-puesto" data-puesto="${pos}" data-orden="${pos}">
-      ${pos === 1 ? `<span class="va-in-corona">${trazo(ICONOS.corona)}</span>` : ''}
-      ${avatar(j, pos === 1 ? 64 : 48)}
-      <strong>${esc(j.nombre)}</strong>${insignia(id, j)}
-    </div>`;
-  };
-  return `<div class="va-in-podio">${puesto(2)}${puesto(1)}${puesto(3)}</div>`;
-}
-
 function ranking(id, { ranking: datos }) {
   if (datos === undefined) return cargando(4, 54);
   const fuente = datos?.[id];
@@ -261,19 +206,15 @@ function ranking(id, { ranking: datos }) {
   const lista = fuente.jugadores.slice(0, MAX_RANKING);
   if (!lista.length) {
     return vacio(
-      'ranking',
       'Nadie en la tabla todavía',
       id === 'cs2'
         ? 'Vincula FACEIT a tu cuenta VANTS y estrena el ranking de la comunidad.'
         : 'Cuando el bot de VANTS lea tu rango en Discord, aparecerás aquí.',
     );
   }
-  const resto = lista.slice(3).map(
-    (j, i) => `<li data-puesto="${i + 4}"><span class="va-in-pos">${i + 4}</span>${avatar(j, 32)}<span class="va-in-nombre">${esc(j.nombre)}</span>${insignia(id, j)}</li>`,
-  );
-  return `<div aria-busy="false">${podio(id, lista)}
-    ${resto.length ? `<ol class="va-in-tabla">${resto.join('')}</ol>` : ''}
-    <p class="va-in-completo">${ver('#ranking', 'Ver ranking completo')}</p></div>`;
+  return `<ol class="va-in-tabla" aria-busy="false">${lista.map((j, i) =>
+    `<li data-puesto="${i + 1}"><b>${i + 1}</b>${avatar(j, 40)}<strong>${esc(j.nombre)}</strong>${insignia(id, j)}</li>`).join('')}${
+    lista.length < 5 ? `<li data-libre><b>${lista.length + 1}</b><a href="#${id === 'cs2' ? 'configuracion/conexiones?faceit' : 'ranking?valorant'}">Este puesto es para ti${trazo(ICONOS.flecha)}</a></li>` : ''}</ol>`;
 }
 
 /* ------------------------------------------------------------------ vista */
@@ -312,6 +253,9 @@ async function leer(url, signal) {
 
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
+  animar(page.querySelector('.va-in-heroe'));
+  const reloj = setInterval(() => (page.querySelector('[data-doble]').innerHTML = doble()), 30000);
+  signal.addEventListener('abort', () => clearInterval(reloj));
   // undefined: cargando · null: falló · objeto: datos
   const estado = { inicio: undefined, torneos: undefined, ranking: undefined };
   const pintar = (bloque) => {
@@ -325,7 +269,11 @@ export function inicio(page, usuario, signal) {
     leer(FUENTES[fuente], signal)
       .then((d) => (estado[fuente] = d), () => (estado[fuente] = null))
       .then(() => {
-        if (!signal.aborted) DEPENDE[fuente].forEach(pintar);
+        if (signal.aborted) return;
+        DEPENDE[fuente].forEach(pintar);
+        // Sin partidas no hay marcadores ni rachas que enseñar: de eso ya avisa la carrera.
+        const { actividad: ultimas, rachas } = estado.ranking?.carrera ?? {};
+        page.querySelector('[data-partidas]').hidden = !!estado.ranking?.carrera && !ultimas?.length && !rachas?.length;
       });
   };
   page.addEventListener(

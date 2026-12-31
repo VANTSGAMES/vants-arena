@@ -1,7 +1,7 @@
-// La sección Highlights de Arena muestra los clips reales (GET /api/arena/highlights) con la forma de
-// la web de referencia: un muro vertical con un highlight por pantalla, el título de la página oculto,
-// el reproductor, autor y juego, «Compartir», el enlace al vídeo, y las flechas arriba y abajo para
-// pasar de uno a otro. Se filtra por juego y destacados, y «Cargar más» trae los anteriores. YouTube y Allstar no se cargan hasta que se pulsa reproducir.
+// La sección Highlights muestra los clips reales (GET /api/arena/highlights) como una cartelera: el que está abierto, con su
+// reproductor, autor y juego, «Compartir» y el enlace al vídeo; los demás son títulos que lo abren ahí mismo. Las flechas
+// arriba y abajo pasan de uno a otro. Se filtra por juego y destacados, y «Cargar más» trae los anteriores. YouTube y Allstar
+// no se cargan hasta que se pulsa reproducir.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -84,13 +84,10 @@ async function preparar(t, { sesion = false, movil = false, ruta = 'cs2/clips', 
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Highlights muestra los clips reales con la forma de la referencia', async (t) => {
+test('Highlights es una cartelera con los clips reales', async (t) => {
   const { page, vista, errores, pedidas, archivos } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los highlights de ejemplo de la demo no se ven');
-  // Como en la referencia, el título existe para los lectores de pantalla pero no se ve.
   assert.equal(await texto(vista.locator('h1')), 'Highlights');
-  const caja = await vista.locator('h1').boundingBox();
-  assert.ok(!caja || (caja.width <= 1 && caja.height <= 1), 'el título está oculto a la vista');
+  assert.ok(await vista.locator('h1').isVisible());
   assert.equal(await page.title(), 'VANTS · Highlights');
   assert.equal(await vista.locator('a[href="#cs2/clips/manage"]').count(), 0, 'sin sesión no hay «Tus clips»');
 
@@ -111,7 +108,7 @@ test('Highlights muestra los clips reales con la forma de la referencia', async 
   assert.equal(await ver.getAttribute('href'), '/int/clips/archivo/' + A);
   assert.equal(await ver.getAttribute('target'), '_blank');
 
-  // El vídeo no carga (404): el reproductor lo dice y ofrece «Reintentar», como la referencia.
+  // El vídeo no carga (404): el reproductor lo dice y ofrece «Reintentar».
   await primero.getByText('No se pudo cargar el vídeo').waitFor();
   const antes = archivos.length;
   await Promise.all([
@@ -206,7 +203,7 @@ test('un clip de Allstar se ve en su reproductor, que solo se carga al pulsar y 
   await page.keyboard.press('ArrowDown');
   await page.waitForFunction(() => document.querySelector('.va-hl-estado')?.textContent.startsWith('Highlight 2 de 4'));
   assert.equal(await li.locator('iframe').count(), 0, 'deja de sonar al pasar a otro');
-  assert.ok(await li.getByRole('button', { name: 'Reproducir vídeo' }).count());
+  assert.ok(await li.locator('h2').getByRole('button').isVisible(), 'queda su título, que lo vuelve a abrir');
   assert.deepEqual(errores, []);
 });
 
@@ -325,7 +322,7 @@ test('en el móvil el vídeo ocupa el ancho y no hay desbordamiento', async (t) 
   const reproductor = await primero.locator('.va-hl-video').boundingBox();
   assert.ok(Math.abs(reproductor.width - lista.width) <= 1, 'el vídeo ocupa el ancho de la lista');
   assert.ok(await primero.getByRole('button', { name: 'Compartir' }).isVisible());
-  // Con los filtros, el highlight sigue cabiendo entero entre la cabecera y la barra de abajo.
+  // El primer vídeo se ve entero, bajo los filtros y por encima de la barra de abajo.
   const filtros = await vista.getByRole('group', { name: 'Filtrar highlights' }).boundingBox();
-  assert.ok(filtros.y + filtros.height <= lista.y + 1 && lista.y + lista.height <= 844 - 58);
+  assert.ok(filtros.y + filtros.height <= lista.y + 1 && reproductor.y + reproductor.height <= 844 - 62, JSON.stringify(reproductor));
 });

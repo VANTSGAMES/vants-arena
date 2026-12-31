@@ -1,0 +1,98 @@
+// La cáscara de la web es de VANTS: cabecera arriba con cuatro zonas (Compite, Comunidad, Gana y Ecosistema) y, debajo, las
+// páginas de la zona en la que estás. No queda nada de la maqueta con la que empezó.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { crearEntorno } from './helpers/entorno.mjs';
+import { abrir, baseNavegador } from './helpers/navegador.mjs';
+
+const jugador = { sub: 'google-oauth2|111', name: 'Nombre de acceso' };
+const raiz = (ruta) => new URL('../' + ruta, import.meta.url);
+
+async function preparar(t, { sesion = false, movil = false } = {}) {
+  const e = await crearEntorno();
+  t.after(() => e.dispose());
+  const { page, browser } = await abrir(e, '/', { cookie: sesion ? e.int.crearSesion(jugador) : undefined });
+  t.after(() => browser.close());
+  page.setDefaultTimeout(6500);
+  const errores = [];
+  page.on('pageerror', (err) => errores.push(err.message));
+  await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
+  const ir = async (ruta) => {
+    await page.goto(baseNavegador(e) + '/#' + ruta);
+    await page.locator(`#va-page[data-route="${ruta}"]`).waitFor();
+  };
+  return { e, page, ir, errores };
+}
+const enlaces = (nav) => nav.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+
+test('cuatro zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
+  const { page, ir, errores } = await preparar(t);
+  const zonas = page.getByRole('navigation', { name: 'Zonas' });
+  assert.deepEqual(await enlaces(zonas), [['Compite', '#cs2/play'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
+  const casos = {
+    ranking: ['Compite', [['Jugar', '#cs2/play'], ['Torneos', '#torneos'], ['Ranking', '#ranking']]],
+    novedades: ['Comunidad', [['Equipos', '#equipos'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
+    planes: ['Gana', [['Recompensas', '#recompensas'], ['Planes', '#planes']]],
+    guia: ['Ecosistema', [['Herramientas', '#ecosistema'], ['Plataformas', '#plataformas'], ['Guía', '#guia']]],
+  };
+  for (const [ruta, [zona, paginas]] of Object.entries(casos)) {
+    await ir(ruta);
+    const de = page.getByRole('navigation', { name: 'Páginas de ' + zona });
+    assert.deepEqual(await enlaces(de), paginas, ruta);
+    assert.equal(await de.locator('[aria-current="page"]').getAttribute('href'), '#' + ruta);
+    assert.equal((await zonas.locator('[data-activa]').allTextContents()).join().trim(), zona);
+  }
+  // Las secciones sin zona (soporte, tu cuenta) no marcan ninguna.
+  await ir('soporte');
+  assert.equal(await zonas.locator('[data-activa]').count(), 0);
+  assert.equal(await page.locator('.va-cab-paginas').isVisible(), false);
+  // Todo el contenido queda debajo de la cabecera y centrado: nada a su izquierda.
+  const [cabecera, principal] = await Promise.all(['header#va-cabecera', '#va-page'].map((s) => page.locator(s).boundingBox()));
+  assert.ok(principal.y >= cabecera.height - 1, 'el contenido empieza debajo de la cabecera');
+  assert.equal(await page.locator('#root > aside').count(), 0);
+  assert.deepEqual(errores, []);
+});
+
+test('sin sesión se entra desde la cabecera; con sesión salen tus créditos, tu comunidad y tu nombre', async (t) => {
+  const { page } = await preparar(t);
+  const cabecera = page.locator('header#va-cabecera');
+  await cabecera.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.waitForURL('**/entrar');
+
+  const con = await preparar(t, { sesion: true });
+  const suya = con.page.locator('header#va-cabecera');
+  assert.equal(await suya.getByRole('link', { name: '980 créditos' }).getAttribute('href'), '#perfil?movimientos');
+  assert.ok(await suya.getByRole('button', { name: 'Abrir mensajes' }).isVisible());
+  await con.ir('recompensas');
+  assert.deepEqual(await enlaces(con.page.getByRole('navigation', { name: 'Páginas de Gana' })), [['Recompensas', '#recompensas'], ['Logros', '#perfil/logros'], ['Planes', '#planes']]);
+  await suya.getByRole('button', { name: 'Jhoan', exact: true }).click();
+  await con.page.locator('dialog.drawer[open]').waitFor();
+  await con.page.keyboard.press('Escape');
+  await suya.getByRole('button', { name: 'Buscar' }).click();
+  await con.page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();
+  assert.deepEqual(con.errores, []);
+});
+
+test('en el móvil Jugar va en el centro de la barra y nada se sale de la pantalla', async (t) => {
+  const { page, ir, errores } = await preparar(t, { movil: true });
+  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Torneos', '#torneos'], ['Jugar', '#cs2/play'], ['Ranking', '#ranking']]);
+  for (const ruta of ['inicio', 'ranking', 'ecosistema', 'plataformas', 'equipos', 'recompensas', 'planes']) {
+    await ir(ruta);
+    await page.waitForTimeout(150);
+    const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
+    assert.ok(ancho <= 390, `${ruta} mide ${ancho}`);
+  }
+  assert.deepEqual(errores, []);
+});
+
+test('la identidad es roja, negra y blanca: ni el verde ni la letra anteriores quedan en ninguna hoja', async () => {
+  for (const hoja of ['interfaz.css', 'identidad.css', 'base.css', 'documento.css']) {
+    const css = await readFile(raiz('public/arena/' + hoja), 'utf8');
+    assert.doesNotMatch(css, /#bdff|--lime|Chakra|border-radius:\s*[1-9]/i, hoja);
+  }
+  const portada = await readFile(raiz('public/index.html'), 'utf8');
+  assert.ok(portada.length < 12000, 'la portada ya no lleva la maqueta compilada: ' + portada.length);
+  assert.doesNotMatch(portada, /createRoot|Caracas Open|DEMO/);
+});

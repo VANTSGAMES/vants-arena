@@ -1,5 +1,5 @@
 // La sección Torneos de Arena muestra los torneos publicados de verdad (GET /api/arena/torneos)
-// con la forma de la web de referencia: cabecera, pestañas Descubrir / Mis torneos / Finalizados,
+// con cabecera, pestañas Descubrir / Mis torneos / Finalizados,
 // filtro por juego y tarjetas. «Mis torneos» lee la cuenta con sesión. Las copas de la comunidad tienen su propio formulario.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,9 +68,8 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 const tarjetas = (panel) => panel.locator('ul.va-tn-lista > li');
 
-test('Torneos muestra los torneos publicados con la forma de la referencia', async (t) => {
+test('Torneos muestra los torneos publicados con sus datos reales', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'los torneos de ejemplo de la demo no se ven');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Torneos de VANTS');
   assert.equal(await page.title(), 'VANTS · Torneos de VANTS');
 
@@ -108,7 +107,7 @@ test('Torneos muestra los torneos publicados con la forma de la referencia', asy
 
   // Sin sesión, «Mis torneos» invita a entrar.
   await pestanas.nth(1).click();
-  assert.equal(await panel.getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await panel.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
   assert.equal(pedidas.length, 1, 'las pestañas no vuelven a pedir los torneos');
   assert.deepEqual(errores, []);

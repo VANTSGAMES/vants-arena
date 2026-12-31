@@ -51,6 +51,7 @@ const FUNCIONES = [
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
     ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS. En la carrera semanal, las victorias en partidas iniciadas de 18:00 a 20:00 de Venezuela suman 6 puntos en lugar de 3.', '#ranking?semana'],
     ['Perfil de VALORANT', 'Si tienes rango en el Discord de VANTS, tu ficha ya aparece en el ranking. Entra con ese Discord o vincúlalo en Conexiones si usas Steam o Google. La ficha abrirá tu perfil automáticamente.', '#ranking?valorant'],
+    ['Otras plataformas', 'Webs independientes de VANTS donde también puedes competir, con sus condiciones y tu decisión de entrar.', '#plataformas'],
     ['Rivales y rachas', 'Consulta tus enfrentamientos, las mejores rachas, los campeones diarios y el salón de la fama.', '#ranking?rivales'],
   ]],
   ['Tu perfil', 'usuario', [
@@ -88,7 +89,7 @@ function funcion([titulo, detalle, href], conSesion) {
 
 export function guia(el, usuario, signal) {
   const { conSesion } = usuario;
-  el.innerHTML = `${cabecera('mapa', 'Guía')}
+  el.innerHTML = `${cabecera('Guía')}
     <div class="va-gu">
       <p class="va-gu-intro">Qué puedes hacer en VANTS y cómo empezar.</p>
       <h2>Primeros pasos</h2>

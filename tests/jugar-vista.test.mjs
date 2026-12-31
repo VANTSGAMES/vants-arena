@@ -1,7 +1,6 @@
-// Jugar con sesión (#cs2/play) con la cola propia de VANTS (/api/arena/jugar), con la forma de la
-// pantalla de la web de referencia: título con el modo, selector de modo, huecos de la sala (tú en el
-// centro, los demás huecos para invitar o que se completan solos), Buscar con ajustes de región y,
-// al emparejar, la partida con mapa, equipos y el resultado. Nada de «Simulación local».
+// Jugar con sesión (#cs2/play) con la cola propia de VANTS (/api/arena/jugar): a la izquierda, a qué se juega (el modo, buscar
+// partida y la región); a la derecha, con quién (tú el primero y los demás huecos, para invitar o que se completan solos).
+// Al emparejar, la partida con mapa, equipos y el resultado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -29,32 +28,36 @@ async function verSala(page) {
   return vista;
 }
 
+const modo = (vista, nombre) => vista.getByRole('group', { name: 'Modo' }).getByRole('button', { name: nombre });
+const elegido = (vista) => vista.getByRole('group', { name: 'Modo' }).locator('[aria-pressed="true"]').getAttribute('data-modo');
+const buscar = (vista) => vista.getByRole('button', { name: 'Buscar partida' });
+
 test('Jugar con la cola de VANTS', async (t) => {
   const e = await crearEntorno();
   t.after(() => e.dispose());
 
-  await t.test('tu sala: modo, huecos, tú en el centro, Buscar y región; sin la demo', async (t) => {
+  await t.test('tu sala: modo, tú el primero, los huecos, buscar y región', async (t) => {
     const { page, errores } = await navegador(t, e, JHOAN);
     const vista = await verSala(page);
     assert.equal(await page.title(), 'VANTS · Jugar');
     assert.equal(await vista.locator('h1').textContent(), 'Escuadra');
-    const modo = vista.getByLabel('Modo');
-    assert.equal(await modo.inputValue(), 'equipo');
-    assert.deepEqual(await modo.locator('option').allTextContents(), ['1V1 · Duelo', '2V2 · Pareja', '5V5 · Escuadra']);
+    assert.equal(await elegido(vista), 'equipo');
+    assert.deepEqual(await vista.getByRole('group', { name: 'Modo' }).getByRole('button').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label'))),
+      ['1v1 Duelo', '2v2 Pareja', '5v5 Escuadra']);
 
     const huecos = vista.locator('.va-jg-huecos > li');
     assert.equal(await huecos.count(), 5);
-    const tu = huecos.nth(2);
+    const tu = huecos.nth(0);
     assert.match(await tu.innerText(), /Jhoan/);
     assert.equal(await tu.locator('img').getAttribute('src'), 'https://img.test/111-viva.png');
     assert.equal(await tu.getByLabel('Líder de la sala').count(), 1);
     assert.equal(await vista.getByRole('button', { name: 'Invitar' }).count(), 4);
     assert.equal(await vista.getByText('Se completa solo').count(), 4);
 
-    assert.equal(await vista.getByRole('button', { name: 'Buscar', exact: true }).isEnabled(), true);
+    assert.equal(await buscar(vista).isEnabled(), true);
     assert.match(await vista.locator('.va-jg-linea').innerText(), /LATAM Norte · mapa al azar/);
     const texto = await page.locator('body').innerText();
-    assert.doesNotMatch(texto, /Simulación local|FEISS|AUTOFILL/);
+    assert.doesNotMatch(texto, /Simulación local|AUTOFILL/);
     assert.deepEqual(errores, []);
   });
 
@@ -62,7 +65,7 @@ test('Jugar con la cola de VANTS', async (t) => {
     const { page } = await navegador(t, e, CARLA, { ruta: '/#cs2/play?modo=pareja' });
     const vista = await verSala(page);
     await vista.locator('h1', { hasText: 'Pareja' }).waitFor();
-    assert.equal(await vista.getByLabel('Modo').inputValue(), 'pareja');
+    assert.equal(await elegido(vista), 'pareja');
   });
 
   await t.test('invitar: el enlace mete al amigo en tu sala y los dos lo ven', async (t) => {
@@ -82,14 +85,14 @@ test('Jugar con la cola de VANTS', async (t) => {
     assert.equal(new URL(b.page.url()).hash, '#cs2/play');
     // El invitado no lanza la búsqueda ni cambia el modo.
     assert.equal(await vistaB.getByRole('button', { name: 'Esperando al líder' }).isDisabled(), true);
-    assert.equal(await vistaB.getByLabel('Modo').isDisabled(), true);
+    assert.equal(await modo(vistaB, '1v1 Duelo').isDisabled(), true);
     // El líder ve llegar a Bea sin recargar.
     await vista.locator('.va-jg-huecos > li', { hasText: 'Bea' }).waitFor();
     assert.equal(await vista.getByRole('button', { name: 'Invitar' }).count(), 3);
 
     // Bea sale y vuelve a su propia sala.
     await vistaB.getByRole('button', { name: 'Salir de la sala' }).click();
-    await vistaB.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
+    await buscar(vistaB).waitFor();
     assert.equal(await vistaB.locator('.va-jg-huecos > li', { hasText: 'Jhoan' }).count(), 0);
     await vista.locator('.va-jg-huecos > li', { hasText: 'Bea' }).waitFor({ state: 'detached' });
   });
@@ -107,7 +110,7 @@ test('Jugar con la cola de VANTS', async (t) => {
   await t.test('modo, región, buscar y cancelar', async (t) => {
     const { page } = await navegador(t, e, CARLA);
     const vista = await verSala(page);
-    await vista.getByLabel('Modo').selectOption('duelo');
+    await modo(vista, '1v1 Duelo').click();
     await vista.locator('h1', { hasText: 'Duelo' }).waitFor();
     assert.equal(await vista.locator('.va-jg-huecos > li').count(), 1);
     assert.equal(await vista.getByRole('button', { name: 'Invitar' }).count(), 0);
@@ -118,15 +121,15 @@ test('Jugar con la cola de VANTS', async (t) => {
     await dialogo.getByRole('button', { name: 'Guardar' }).click();
     await vista.locator('.va-jg-linea', { hasText: 'LATAM Sur · mapa al azar' }).waitFor();
 
-    await vista.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await buscar(vista).click();
     const estado = vista.locator('.va-jg-estado');
     await estado.getByText('Buscando partida').waitFor();
     assert.match(await estado.innerText(), /\d\d:\d\d/);
-    assert.match(await estado.innerText(), /1 jugador buscando 1V1 en LATAM Sur/);
+    assert.match(await estado.innerText(), /1 jugador buscando 1v1 en LATAM Sur/);
     assert.match(await estado.innerText(), /Invita a un amigo o sigue esperando/);
-    assert.equal(await vista.getByLabel('Modo').isDisabled(), true);
+    assert.equal(await modo(vista, '2v2 Pareja').isDisabled(), true);
     await vista.getByRole('button', { name: 'Cancelar búsqueda' }).click();
-    await vista.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
+    await buscar(vista).waitFor();
   });
 
   await t.test('emparejar: los dos ven la partida, uno propone y el otro confirma antes de volver a la sala', async (t) => {
@@ -135,18 +138,18 @@ test('Jugar con la cola de VANTS', async (t) => {
     const vistaA = await verSala(a.page);
     const vistaB = await verSala(b.page);
     for (const v of [vistaA, vistaB]) {
-      await v.getByLabel('Modo').selectOption('duelo');
+      await modo(v, '1v1 Duelo').click();
       await v.locator('h1', { hasText: 'Duelo' }).waitFor();
     }
-    await vistaA.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await buscar(vistaA).click();
     await vistaA.locator('.va-jg-estado').getByText('Buscando partida').waitFor();
-    await vistaB.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await buscar(vistaB).click();
 
     const partidaB = vistaB.locator('.va-jg-partida');
     await partidaB.getByRole('heading', { name: 'Partida encontrada' }).waitFor();
     const partidaA = vistaA.locator('.va-jg-partida');
     await partidaA.getByRole('heading', { name: 'Partida encontrada' }).waitFor();
-    assert.match(await partidaA.innerText(), /(Mirage|Dust II|Nuke|Inferno|Anubis) · LATAM Norte · 1V1/);
+    assert.match(await partidaA.innerText(), /(Mirage|Dust II|Nuke|Inferno|Anubis) · LATAM Norte · 1v1/);
     const equipoA = partidaA.locator('[data-equipo="1"]');
     const equipoB = partidaA.locator('[data-equipo="2"]');
     assert.match(await equipoA.innerText(), /Equipo A[\s\S]*Jhoan[\s\S]*Tú/i);
@@ -174,7 +177,7 @@ test('Jugar con la cola de VANTS', async (t) => {
       b.page.locator('.vp-aviso b', { hasText: 'Nivel 1' }).waitFor(),
     ]);
     await partidaB.getByRole('button', { name: 'Volver a la sala' }).click();
-    await vistaB.getByRole('button', { name: 'Buscar', exact: true }).waitFor();
+    await buscar(vistaB).waitFor();
   });
 
   await t.test('si la sala no carga, lo dice y se puede reintentar', async (t) => {
