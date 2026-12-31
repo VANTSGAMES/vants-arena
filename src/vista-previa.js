@@ -10,7 +10,7 @@ import { SCRIPT_SESION } from "./inyectar.js";
 import MUESTRA from "./muestra.json" with { type: "json" };
 
 const PRODUCCION = "https://vants.cc";
-const PUBLICAS = /^\/api\/arena\/(?:(?:inicio|ranking|torneos|equipos|highlights|recompensas|novedades|buscar)|(?:torneos|novedades|jugador|tarjeta|portada)\/[\w.-]+)$/;
+const PUBLICAS = /^\/api\/arena\/(?:(?:inicio|ranking|torneos|copas|equipos|highlights|recompensas|novedades|buscar)|(?:torneos|novedades|jugador|tarjeta|portada)\/[\w.-]+)$/;
 // Fotos, logos, vídeos y miniaturas públicas: el navegador los pide a vants.cc.
 const ARCHIVOS = /^\/int\/(?:clips\/(?:archivo|mini)|foto|equipos\/logo)\/[\w.-]+$/;
 const COOKIE = "va_previa";

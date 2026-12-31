@@ -30,7 +30,7 @@ function preparar(t) {
 
 test('los datos públicos se leen de vants.cc, sin sesión ni cookies', async (t) => {
   const { pedir, salidas } = preparar(t);
-  const rutas = ['inicio', 'ranking', 'torneos', 'torneos/copa-cs2', 'equipos', 'highlights?antes=1', 'recompensas', 'novedades', 'jugador/fe1ss?ahora', 'tarjeta/fe1ss', 'buscar?q=a'];
+  const rutas = ['inicio', 'ranking', 'torneos', 'torneos/copa-cs2', 'copas', 'equipos', 'highlights?antes=1', 'recompensas', 'novedades', 'jugador/fe1ss?ahora', 'tarjeta/fe1ss', 'buscar?q=a'];
   for (const ruta of rutas) {
     const r = await pedir('/api/arena/' + ruta, { headers: { cookie: 'vants_rt=secreto', authorization: 'Bearer secreto' } });
     assert.equal(r.status, 200, ruta);
