@@ -75,6 +75,23 @@ test('sin sesión se entra desde la cabecera; con sesión salen tus créditos, t
   assert.deepEqual(con.errores, []);
 });
 
+test('la cabecera cabe en una línea en cualquier ordenador, también con todos los accesos de la sesión', async (t) => {
+  const { page } = await preparar(t, { sesion: true });
+  await page.locator('.va-cab-creditos:not([hidden])').waitFor();
+  for (const ancho of [1024, 1100, 1200, 1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    const partidos = await page.locator('#va-cabecera .va-cab-fila').locator('a:visible, button:visible').evaluateAll((es) =>
+      es.filter((el) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(el);
+        return new Set([...texto.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round((r.top + r.bottom) / 24))).size > 1;
+      }).map((el) => el.textContent.trim()));
+    assert.deepEqual(partidos, [], ancho + ' px');
+    const fila = await page.locator('.va-cab-fila').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    assert.ok(fila[0] <= fila[1], `${ancho} px: la fila mide ${fila}`);
+  }
+});
+
 test('en el móvil Jugar va en el centro de la barra y nada se sale de la pantalla', async (t) => {
   const { page, ir, errores } = await preparar(t, { movil: true });
   assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Torneos', '#torneos'], ['Jugar', '#cs2/play'], ['Ranking', '#ranking']]);

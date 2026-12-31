@@ -213,6 +213,11 @@
 }
 .va-cab-zonas {
   height: 100%;
+  flex: none;
+}
+.va-cab-fila :is(.va-marca, .va-cab-zonas a) {
+  flex: none;
+  white-space: nowrap;
 }
 .va .va-cab-zonas a:hover {
   color: #fff;
@@ -1489,7 +1494,32 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 }
 
 /* ── Menos sitio ── */
+/* Con sesión, la cabecera lleva también tus accesos: se juntan y el nombre se queda en la foto. */
+@media (min-width: 1024px) and (max-width: 1380px) {
+  html[data-va-sesion='si'] .va .va-cab-util button:not(.profile),
+  html[data-va-sesion='si'] .va-cab-comunidad :is(a, button) {
+    width: 36px;
+    min-width: 36px;
+  }
+  html[data-va-sesion='si'] .va-cab-util {
+    gap: 0;
+  }
+  html[data-va-sesion='si'] .va-cab-util .profile span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html[data-va-sesion='si'] .va .va-cab-util .profile {
+    margin-left: 6px;
+    padding: 0 12px;
+  }
+}
 @media (max-width: 1160px) {
+  .va .va-cab-creditos {
+    display: none;
+  }
   .va .va-cab-zonas a {
     padding: 0 13px;
     font-size: 15px;
