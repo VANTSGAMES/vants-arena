@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-opciones-conexiones",
+    fecha: "2026-12-31T23:35:00Z",
+    titulo: "Tus cuentas, juntas en Opciones",
+    resumen: "Perfil, Conexiones, Preferencias, Plan y Seguridad en un solo sitio. En Conexiones ves qué cuentas tienes vinculadas y cuáles puedes añadir. Riot Games, próximamente.",
+    enlace: "#configuracion/conexiones",
+    arte: "core",
+  },
+  {
     id: "mejora-cuadro-en-movimiento",
     fecha: "2026-12-31T09:20:00Z",
     titulo: "«Arma tu torneo» cobra vida",

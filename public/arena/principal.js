@@ -18,7 +18,6 @@ import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
 import { montarCabecera } from './cabecera.js';
-import { ecosistema } from './ecosistema.js';
 import { plataformas } from './plataformas.js';
 import { quieto } from './estadio.js';
 
@@ -33,6 +32,7 @@ const MUDADAS = {
   reportes: 'soporte?disputa',
   pases: 'planes',
   tienda: 'planes',
+  ecosistema: 'guia',
 };
 
 const root = document.getElementById('root');
@@ -81,11 +81,10 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
-    const herramientas = ruta === 'ecosistema';
     const otras = ruta === 'plataformas';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
+      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || otras || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
@@ -104,7 +103,6 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
-    else if (herramientas) ecosistema(page, usuario);
     else if (otras) plataformas(page);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
@@ -113,10 +111,28 @@ export function iniciar(datos) {
   }
   // De una sección a otra, la pantalla se corta con la inclinación de la V (identidad.css). El trabajo es el mismo, con o sin corte.
   let enCorte = false;
+  // Entre pestañas de Configuración la página es la misma: se quedan el sitio y el foco, y solo entra el contenido, desde el lado de su
+  // pestaña. Moverlo no tapa los botones: se pueden pulsar desde el primer momento.
+  const deOpciones = (ruta) => /^configuracion(?:\/|$)/.test(ruta ?? '');
+  function cambiarPestana() {
+    const pestanas = () => page.querySelector(':scope > nav');
+    const puesto = () => [...pestanas().querySelectorAll('a')].findIndex((a) => a.hasAttribute('aria-current'));
+    const [antes, y, conFoco] = [puesto(), scrollY, pestanas().contains(document.activeElement)];
+    rutaActual();
+    const nav = pestanas();
+    window.scrollTo(0, Math.min(y, nav.getBoundingClientRect().top + scrollY));
+    if (conFoco) nav.querySelector('[aria-current]').focus({ preventScroll: true });
+    if (quieto()) return;
+    const lado = puesto() < antes ? -14 : 14;
+    for (let el = nav.nextElementSibling; el; el = el.nextElementSibling)
+      el.animate([{ transform: `translateX(${lado}px)`, opacity: 0.25 }, {}], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
   window.addEventListener('hashchange', () => {
     // El corte que está empezando lee la dirección al pintar: pintará esta. Hacerlo dos veces perdería los avisos de un solo uso.
     if (enCorte) return;
-    const misma = page.dataset.route === location.hash.slice(1).split('?')[0];
+    const ruta = location.hash.slice(1).split('?')[0];
+    const misma = page.dataset.route === ruta;
+    if (!misma && deOpciones(page.dataset.route) && deOpciones(ruta) && rutasCuenta.includes(ruta)) return cambiarPestana();
     if (misma || quieto() || document.hidden || !document.startViewTransition || document.querySelector('dialog[open]')) return rutaActual();
     enCorte = true;
     const corte = document.startViewTransition(() => {

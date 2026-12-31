@@ -20,7 +20,6 @@ const ENLACES = [
   ['Ranking', '/#ranking'],
   ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
-  ['Ecosistema', '/#ecosistema'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],
@@ -116,8 +115,10 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
   assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), [
-    'Torneos', 'Ranking', 'Dónde jugar', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes', 'Herramientas', 'Guía',
+    'Torneos', 'Ranking', 'Dónde jugar', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes',
   ]);
+  assert.equal(await menu.locator('a[href="#guia"]').count(), 1);
+  assert.equal(await menu.locator('a[href="#configuracion"]').count(), 0);
   await menu.getByRole('button', { name: 'Buscar…' }).click();
   await page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();
   assert.equal(await menu.count(), 0);

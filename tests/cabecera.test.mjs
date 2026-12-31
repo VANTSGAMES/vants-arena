@@ -1,4 +1,4 @@
-// La cáscara de la web es de VANTS: cabecera arriba con cuatro zonas (Compite, Comunidad, Gana y Ecosistema) y, debajo, las
+// La cáscara de la web es de VANTS: cabecera arriba con tres zonas (Compite, Comunidad y Gana) y, debajo, las
 // páginas de la zona en la que estás. No queda nada de la maqueta con la que empezó.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,15 +27,14 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
 }
 const enlaces = (nav) => nav.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
 
-test('cuatro zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
+test('tres zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
   const { page, ir, errores } = await preparar(t);
   const zonas = page.getByRole('navigation', { name: 'Zonas' });
-  assert.deepEqual(await enlaces(zonas), [['Compite', '#torneos'], ['Comunidad', '#equipos'], ['Gana', '#recompensas'], ['Ecosistema', '#ecosistema']]);
+  assert.deepEqual(await enlaces(zonas), [['Compite', '#torneos'], ['Comunidad', '#equipos'], ['Gana', '#recompensas']]);
   const casos = {
     ranking: ['Compite', [['Torneos', '#torneos'], ['Ranking', '#ranking'], ['Dónde jugar', '#plataformas']]],
     novedades: ['Comunidad', [['Equipos', '#equipos'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
     planes: ['Gana', [['Recompensas', '#recompensas'], ['Planes', '#planes']]],
-    guia: ['Ecosistema', [['Herramientas', '#ecosistema'], ['Guía', '#guia']]],
   };
   for (const [ruta, [zona, paginas]] of Object.entries(casos)) {
     await ir(ruta);
@@ -52,6 +51,32 @@ test('cuatro zonas arriba y las páginas de la tuya debajo, sin columna a la izq
   const [cabecera, principal] = await Promise.all(['header#va-cabecera', '#va-page'].map((s) => page.locator(s).boundingBox()));
   assert.ok(principal.y >= cabecera.height - 1, 'el contenido empieza debajo de la cabecera');
   assert.equal(await page.locator('#root > aside').count(), 0);
+  assert.deepEqual(errores, []);
+});
+
+test('Opciones abre Configuración y Conexiones conserva una sola pestaña en ordenador y móvil', async (t) => {
+  const { page, errores } = await preparar(t, { sesion: true });
+  for (const width of [1920, 1152, 390, 360]) {
+    await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
+    const movil = width < 1024;
+    if (movil) await page.locator('#va-barra button').click();
+    const opciones = page.locator(movil ? '#va-menu' : '#va-rail').getByRole('link', { name: 'Opciones', exact: true });
+    await opciones.click();
+    const nav = page.getByRole('navigation', { name: 'Configuración' });
+    await page.locator('#va-page[data-route="configuracion"]').waitFor();
+    await nav.getByRole('link', { name: 'Conexiones' }).click();
+    await page.locator('#va-page[data-route="configuracion/conexiones"]').waitFor();
+    assert.equal(await nav.locator('[aria-current]').innerText(), 'Conexiones');
+    assert.equal(await page.locator('.va-cab-paginas').isVisible(), false);
+    assert.equal(await page.locator('[data-zona][data-activa]').count(), 0);
+    assert.equal(await page.locator('#va-rail a[aria-current="location"]').count(), 1);
+    const cuentas = page.locator('[data-cx="cuentas"]');
+    await cuentas.locator('[data-red="steam"]').waitFor();
+    const filas = await cuentas.locator('.va-cx-cuenta').evaluateAll((lista) => lista.map((el) => el.offsetTop));
+    assert.ok(filas.length >= 2);
+    assert.equal(filas[0] === filas[1], !movil, width + ' px');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
   assert.deepEqual(errores, []);
 });
 
@@ -109,7 +134,7 @@ test('tu comunidad va en una columna a la derecha, debajo de tu nombre y alinead
   }
   // Ninguna sección queda debajo de la columna, tampoco las que van a todo lo ancho.
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const ruta of ['inicio', 'plataformas', 'ranking', 'ecosistema']) {
+  for (const ruta of ['inicio', 'plataformas', 'ranking', 'guia', 'configuracion/conexiones']) {
     await ir(ruta);
     const [columna, ...resto] = await Promise.all(['#va-rail', '#va-page', '#va-pie'].map(caja));
     for (const r of resto) assert.ok(r.x + r.width <= columna.x + 1, ruta);
@@ -124,9 +149,9 @@ test('tu comunidad va en una columna a la derecha, debajo de tu nombre y alinead
 
 test('al pulsar una zona no queda ningún recuadro; con el teclado sí se ve dónde estás', async (t) => {
   const { page } = await preparar(t);
-  const zona = page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Ecosistema' });
+  const zona = page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Comunidad' });
   await zona.click();
-  await page.locator('#va-page[data-route="ecosistema"]').waitFor();
+  await page.locator('#va-page[data-route="equipos"]').waitFor();
   await page.keyboard.press('Shift'); // cualquier tecla, como la de hacer una captura, encendía el recuadro
   assert.deepEqual(await zona.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow]), ['none', 'none']);
   await page.getByRole('link', { name: 'VANTS, ir al inicio' }).first().focus();
@@ -137,7 +162,7 @@ test('al pulsar una zona no queda ningún recuadro; con el teclado sí se ve dó
 test('en el móvil Torneos va en el centro de la barra y nada se sale de la pantalla', async (t) => {
   const { page, ir, errores } = await preparar(t, { movil: true });
   assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Ranking', '#ranking'], ['Torneos', '#torneos'], ['Dónde jugar', '#plataformas']]);
-  for (const ruta of ['inicio', 'ranking', 'ecosistema', 'plataformas', 'equipos', 'recompensas', 'planes']) {
+  for (const ruta of ['inicio', 'ranking', 'guia', 'configuracion/conexiones', 'plataformas', 'equipos', 'recompensas', 'planes']) {
     await ir(ruta);
     await page.waitForTimeout(150);
     const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);

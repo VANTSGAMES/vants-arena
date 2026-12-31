@@ -1,5 +1,4 @@
-// La cabecera de VANTS: arriba, cuatro zonas según lo que quieres hacer (competir, estar con la comunidad, ganar o usar las
-// herramientas); debajo, las páginas de la zona en la que estás. No se organiza por juegos.
+// La cabecera de VANTS muestra tres zonas. Las opciones de cuenta tienen sus propias pestañas.
 import { esc, icono } from './base.js';
 
 // [clave, nombre, páginas]. La zona abre su primera página. Una página con `true` al final solo sale con sesión.
@@ -7,7 +6,6 @@ export const ZONAS = [
   ['compite', 'Compite', [['torneos', 'Torneos'], ['ranking', 'Ranking'], ['plataformas', 'Dónde jugar']]],
   ['comunidad', 'Comunidad', [['equipos', 'Equipos'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
   ['gana', 'Gana', [['recompensas', 'Recompensas'], ['perfil/logros', 'Logros', true], ['planes', 'Planes']]],
-  ['ecosistema', 'Ecosistema', [['ecosistema', 'Herramientas'], ['configuracion/conexiones', 'Conexiones', true], ['guia', 'Guía']]],
 ];
 // Páginas que cuelgan de otra.
 const DENTRO = { 'cs2/clips/manage': 'cs2/clips' };
@@ -40,6 +38,9 @@ export function montarCabecera(root) {
     const suya = DENTRO[ruta] ?? ruta;
     const zona = ZONAS.find(([, , lista]) => lista.some(([r, , cuenta]) => r === suya && (!cuenta || conSesion)));
     for (const a of el.querySelectorAll('[data-zona]')) a.toggleAttribute('data-activa', a.dataset.zona === zona?.[0]);
+    const opciones = el.querySelector('#va-rail a[href="#configuracion"]');
+    if (ruta === 'configuracion' || ruta.startsWith('configuracion/')) opciones?.setAttribute('aria-current', 'location');
+    else opciones?.removeAttribute('aria-current');
     paginas.hidden = !zona;
     if (!zona) return paginas.replaceChildren();
     paginas.setAttribute('aria-label', 'Páginas de ' + zona[1]);

@@ -124,7 +124,7 @@
   padding: 0;
   overflow: visible;
 }
-#va-page:has(> .va-lleno, > .va-ps, > .va-ec) {
+#va-page:has(> .va-lleno, > .va-ps) {
   width: 100%;
   max-width: none;
   padding: 0;
@@ -367,6 +367,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   background: var(--alta);
   color: #fff;
 }
+#va-rail a[aria-current='location'] {
+  background: linear-gradient(90deg, var(--rojo) 3px, var(--carbon) 3px);
+}
 #va-rail button[aria-pressed='true'] {
   background: #fff;
   color: var(--negro);
@@ -426,7 +429,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     width: calc(100% - 412px);
     margin-left: 26px;
   }
-  .va-side #va-page:has(> .va-lleno, > .va-ps, > .va-ec) {
+  .va-side #va-page:has(> .va-lleno, > .va-ps) {
     width: calc(100% - 360px);
     margin-left: 0;
   }
@@ -1052,7 +1055,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   flex: 1;
   min-width: 0;
 }
-/* El ecosistema: la imagen a todo lo ancho, como la portada. */
+/* VANTS PC: la imagen a todo lo ancho, como la portada. */
 #va-page .va-in-eco {
   position: relative;
   overflow: hidden;
@@ -1138,6 +1141,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   transform: translateX(-50%);
 }
 #va-page:not(
+  [data-route^='configuracion'],
   :has(.va-tn, .va-rk, .va-eq-panel, .va-hl, .va-rc-panel, .va-nv-panel, .va-pl-lista, .va-gu, .va-portadilla)
 )::before {
   content: none;
@@ -1185,8 +1189,12 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   --arte: url('/ui/arena.webp');
   --donde: 100% 30% / cover;
 }
-#va-page:has(.va-ec) {
+/* La V de acero queda a la derecha de las pestañas y por encima del título en pantallas pequeñas. */
+#va-page[data-route^='configuracion'] {
   --arte: url('/ui/core.webp');
+  --donde: 94% 50% / cover;
+  --movil: 88% 36% / auto 290px;
+  --velo: linear-gradient(90deg, #000 8%, #000d 32%, #0001 75%);
 }
 #va-page:has(.va-ps) {
   --arte: url('/ui/arena.webp');
@@ -1436,7 +1444,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 
 /* ── Entrar para jugar ── */
 
-/* ── Ecosistema y Dónde jugar ── */
+/* ── Dónde jugar ── */
 .va-portadilla > .va-ancho {
   padding: 96px 0 84px;
 }
@@ -1452,114 +1460,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   color: #fff;
   font-size: 18px;
 }
-#va-page .va-ec-pc {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 72px;
-  padding: 80px 0;
-}
-#va-page :is(.va-ec-pc, .va-ec-cuentas, .va-ps-bloque, .va-ps-cierre, .va-ps-camino, .va-ps-lados, .va-ps-colaborar) h2 {
+#va-page :is(.va-ps-bloque, .va-ps-cierre, .va-ps-camino, .va-ps-lados, .va-ps-colaborar) h2 {
   font-size: clamp(27px, 3.2vw, 44px);
-}
-#va-page .va-ec-pc p {
-  margin: 16px 0 26px;
-  color: #d6d6d6;
-  font-size: 17px;
-}
-#va-page .va-ec-clipper ol {
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-#va-page .va-ec-clipper li {
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  gap: 20px;
-  padding: 18px 0;
-  border-top: 1px solid var(--edge);
-}
-.va-ec-clipper li b {
-  font-size: 20px;
-  font-weight: 850;
-  font-stretch: 84%;
-  letter-spacing: -0.012em;
-}
-.va-ec-clipper li span {
-  color: #d6d6d6;
-}
-.va-ec-tres {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-#va-page .va-ec-tres > section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 10px;
-  min-height: 460px;
-  padding: 30px;
-  background:
-    linear-gradient(180deg, transparent 22%, #000000d9 62%, #000),
-    var(--foto) 50% 14% / cover no-repeat;
-}
-.va-ec-tres > section:nth-child(1) {
-  --foto: url('/ui/live.webp');
-}
-.va-ec-tres > section:nth-child(2) {
-  --foto: url('/ui/vs.webp');
-}
-.va-ec-tres > section:nth-child(3) {
-  --foto: url('/ui/duo.webp');
-}
-#va-page .va-ec-tres h2 {
-  font-size: 40px;
-}
-#va-page .va-ec-tres p {
-  color: #e4e5e8;
-}
-#va-page .va-ec-tres .va-btn {
-  margin-top: 8px;
-}
-#va-page .va-ec-cuentas {
-  padding: 88px 0 72px;
-}
-#va-page .va-ec-cabeza p {
-  max-width: 60ch;
-  margin-top: 14px;
-}
-#va-page .va-ec-cuentas ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 36px 0 32px;
-  padding: 0;
-  list-style: none;
-}
-#va-page .va-ec-cuentas li {
-  position: relative;
-  min-height: 116px;
-  padding: 20px 56px 20px 22px;
-  background: var(--carbon);
-}
-.va-ec-cuentas li b {
-  font-size: 18px;
-  font-weight: 800;
-}
-.va-ec-cuentas li[data-pendiente] {
-  opacity: 0.72;
-}
-#va-page .va-ec-cuentas li a {
-  position: absolute;
-  top: 12px;
-  right: 10px;
-  width: 40px;
-  height: 40px;
-}
-#va-page .va-ec-cuentas li a:hover {
-  background: #fff;
-  color: var(--negro);
 }
 .va-ps-botones {
   display: flex;
@@ -1859,15 +1761,12 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   #va-page .va-in-modo > span {
     left: 22px;
   }
-  .va-in-dos,
-  #va-page .va-ec-pc {
+  .va-in-dos {
     grid-template-columns: minmax(0, 1fr);
   }
-  .va-in-canales,
-  #va-page .va-ec-cuentas ul {
+  .va-in-canales {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .va-ec-tres,
   .va-ps-lados > div {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2065,7 +1964,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     gap: 10px;
   }
   .va-in-canales,
-  #va-page .va-ec-cuentas ul,
   #va-page .va-rk-lado {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2090,9 +1988,6 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   }
   #va-page .va-tn-cuerpo {
     padding: 18px 20px 24px;
-  }
-  #va-page .va-ec-clipper li {
-    grid-template-columns: 112px minmax(0, 1fr);
   }
   .va-pie-fila {
     flex-direction: column;
@@ -3087,6 +2982,70 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   border: 0;
   background: var(--alta);
   color: #fff;
+}
+/* Opciones. El panel usa el espacio disponible incluso con el chat abierto. */
+#va-page[data-route^='configuracion'] > nav {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-bottom: 32px;
+}
+#va-page[data-route^='configuracion'] > nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+#va-page[data-route^='configuracion'] > nav a > svg {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+}
+#va-page section:has(> .va-cx-cuenta) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 490px), 1fr));
+  gap: 8px;
+}
+#va-page .va-cx-cuenta {
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 0;
+  background: linear-gradient(110deg, #1b1b1e, var(--carbon) 65%);
+}
+#va-page .va-cx-logo {
+  background: linear-gradient(135deg, #333339, #0c0c0e 72%);
+  border-color: #414146 #28282c #222226;
+}
+#va-page .va-cx-cuenta:has([data-desconectar], [data-soltar]) .va-chip::before {
+  content: '✓ ';
+}
+#va-page .va-cx-cuenta[data-red='allstar'] {
+  flex-wrap: wrap;
+}
+/* Allstar puede mostrar dos acciones. Si falta espacio, baja un botón antes de apretar el texto. */
+#va-page .va-cx-allstar > div {
+  flex-basis: 168px;
+}
+@media (max-width: 800px) {
+  #va-page[data-route^='configuracion'] .va-title {
+    margin-bottom: 26px;
+  }
+  #va-page[data-route^='configuracion'] .va-title h1 {
+    font-size: clamp(40px, 14vw, 76px);
+  }
+  #va-page[data-route^='configuracion'] > nav a {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  #va-page[data-route^='configuracion'] > nav a > svg {
+    display: none;
+  }
+  #va-page .va-cx-cuenta {
+    padding: 14px 12px;
+    gap: 10px;
+  }
 }
 /* Logros: filtros como las demás pestañas, avisos con su línea y las metas cercanas sin caja. */
 #va-page .va-lg-filtros button {

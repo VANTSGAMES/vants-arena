@@ -97,6 +97,11 @@ test('si un servicio no responde se dice, y el resto sigue', async (t) => {
   // Sin saber qué proveedores funcionan hoy se ofrece vincular: el error, si lo hay, sale al pulsar.
   estado.falla = (p) => p === '/fn/linker/';
   assert.equal(de((await pedir(JHOAN, 'conexiones')).d, 'kick').estado, 'libre');
+  // Lo mismo si contesta pero no dice nada de esa plataforma. Si dice que le falta algo, no se ofrece.
+  estado.falla = null;
+  estado.plataformas = { kick: undefined, tiktok: 'falta TIKTOK_CLIENT_KEY' };
+  r = await pedir(JHOAN, 'conexiones');
+  assert.deepEqual([de(r.d, 'kick').estado, de(r.d, 'tiktok').estado], ['libre', 'no_disponible']);
 });
 
 test('vincular devuelve la página oficial del proveedor y la vuelta es a tus conexiones', async (t) => {

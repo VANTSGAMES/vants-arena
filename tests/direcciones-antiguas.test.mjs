@@ -29,9 +29,8 @@ const CON_SECCION = {
   '/youtube?estado=error&motivo=sin_canal': ['/perfil/creditos?youtube=error&motivo=sin_canal'],
   '/youtube?estado=error&motivo=error': ['/perfil/creditos?youtube=%3Cb%3E&motivo=%3Cb%3E'],
   '/#perfil/historial': ['/perfil/partidas'],
-  '/#guia': ['/guia'],
+  '/#guia': ['/guia', '/ecosistema'],
   // Las direcciones cortas de las secciones nuevas, para compartirlas.
-  '/#ecosistema': ['/ecosistema'],
   '/#plataformas': ['/plataformas'],
   '/#configuracion': ['/perfil/ajustes', '/configuracion'],
   '/#configuracion/conexiones': ['/perfil/cuentas', '/cuentas', '/es/settings/connections'],

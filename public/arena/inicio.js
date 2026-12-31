@@ -1,6 +1,6 @@
 // La portada de VANTS: el estadio sobre el valle de Caracas (estadio.js lo mueve); lo que se hace aquí (torneos, los que creas tú y
 // tu equipo); el cuadro que se arma y se prueba (cuadro.js); torneos,
-// rankings, jugadas y directos; y, al final, el ecosistema y lo que queda fuera: la partida suelta, en Overskill (plataformas.js),
+// rankings, jugadas y directos; y, al final, VANTS PC y lo que queda fuera: la partida suelta, en Overskill (plataformas.js),
 // y la puerta para otras plataformas. Lee tres rutas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
@@ -74,10 +74,10 @@ const competir = () => `<section class="va-in-modos" data-bloque="competir" aria
     <div class="va-in-carteles">${COMPETIR.map(([titulo, texto, boton, ruta, arte]) => `<a class="va-in-modo" href="#${ruta}"><img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><span><b>${titulo}</b><span>${texto}</span><i>${boton}</i></span></a>`).join('')}</div>
   </div></section>`;
 
-const ecosistema = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
+const vantsPC = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
     <h2>La jugada no se pierde</h2>
     <p>VANTS PC guarda tus mejores momentos mientras juegas. Con una tecla, diciendo «saca clip» o solo, en CS2 y VALORANT.</p>
-    <div class="va-in-acciones"><a class="va-btn va-accent" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#ecosistema">Ver el ecosistema</a></div>
+    <div class="va-in-acciones"><a class="va-btn va-accent" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#guia">Cómo guardar clips</a></div>
   </div></section>`;
 // Sin nada que enseñar todavía, la copa espera: qué es y qué se puede hacer.
 const vitrina = (titulo, texto, boton) => `<div class="va-in-vitrina" aria-busy="false"><img src="/ui/masters.webp" alt="" loading="lazy" decoding="async"><div><h3>${titulo}</h3><p>${texto}</p>${boton}</div></div>`;
@@ -97,7 +97,7 @@ function plantilla(usuario) {
       ${bloque('jugadas', cabecera('Jugadas', 'De la comunidad y del canal de VANTS.', ver('#cs2/clips', 'Ver todas')), cargando(1, 300))}
       ${bloque('directos', cabecera('Directos', 'Quien emite desde VANTS sale aquí.'), cargando(2, 74))}
     </div>
-    ${ecosistema()}
+    ${vantsPC()}
     <div class="va-in-otras"><div class="va-ancho">
       <section data-bloque="fuera"><h2>¿Solo una partida de CS2?</h2><p>VANTS no busca partidas sueltas. Overskill sí: es una plataforma independiente, sin acuerdo con VANTS.</p>${salida('partida', 'Ir a Overskill')}</section>
       <section><h2>¿Llevas una plataforma o una liga?</h2><p>Sumemos jugadores en los dos lados.</p><a class="va-btn" href="/marcas#contacto">Escribir a VANTS</a></section>

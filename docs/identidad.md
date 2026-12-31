@@ -28,7 +28,7 @@ No la recuperes.
 | Equipos / Novedades | `team.webp` / `duo.webp` |
 | Highlights y Difusión | `live.webp` |
 | Recompensas | `store.webp`, la mascota |
-| Ecosistema, Guía y VANTS PC | `core.webp`, el chip |
+| Configuración, Guía y VANTS PC | `core.webp`, el chip |
 
 ## El corte de la V
 
@@ -73,6 +73,7 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 - El propietario pidió una web más avanzada (31/12/2026). El estadio de la portada está vivo (`estadio.js`, WebGL propio): nubes, luces
   de la ciudad y focos que apuntan adonde mira el puntero. Es lo único que se mueve solo; sin tarjeta gráfica queda la imagen.
 - De una sección a otra cruza una banda roja con la inclinación de la V (0,46 s).
+- Entre pestañas de Configuración no hay banda: se quedan la portada, el sitio y el foco, y el contenido entra desde el lado de su pestaña (0,22 s).
 - «Arma tu torneo» (`cuadro.js`): el cuadro se juega de prueba con jugadores numerados, nunca con nombres reales; el camino del campeón va en rojo.
   - Al ganar un cruce, la luz roja recorre su línea (0,36 s) y enciende la casilla siguiente. En la final, un reflejo pasa por la V de la
     copa y descubre el nombre del campeón. Al cambiar de juego, una banda cruza por detrás: líneas y casillas no se mueven.
@@ -83,8 +84,8 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 
 ## Navegación
 
-Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad**, **Gana** y **Ecosistema**, siempre arriba. Debajo,
-las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas.
+Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad** y **Gana**, siempre arriba. Debajo,
+las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas. La Guía sigue en el menú y al pie. Para vincular cuentas, abre Opciones → Configuración → Conexiones desde la columna derecha o el menú móvil.
 
 ## VANTS y Overskill
 

@@ -86,10 +86,11 @@ test('toda página del menú está también en la Guía y en el buscador', async
       guia: [...document.querySelectorAll('#va-page a[href^="#"]')].map((a) => a.getAttribute('href').slice(1).split('?')[0]),
     };
   });
-  assert.ok(menu.includes('ecosistema'));
+  assert.ok(!menu.includes('ecosistema') && !guia.includes('ecosistema'));
   assert.deepEqual(menu.filter((ruta) => !guia.includes(ruta)), [], 'faltan en la Guía');
   await page.keyboard.press('Control+k');
-  await page.getByRole('dialog', { name: 'Buscar en VANTS' }).getByRole('combobox').fill('ecosistema');
-  await page.getByRole('option', { name: /Ecosistema/ }).waitFor();
+  await page.getByRole('dialog', { name: 'Buscar en VANTS' }).getByRole('combobox').fill('conexiones');
+  const opcion = page.getByRole('option', { name: /^Conexiones/ });
+  assert.equal(await opcion.getAttribute('href'), '#configuracion/conexiones');
   assert.deepEqual(errores, []);
 });

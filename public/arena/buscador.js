@@ -13,13 +13,12 @@ const SECCIONES = [
   ['Recompensas', 'recompensas', 'regalo'],
   ['Canjear un código', 'recompensas?codigo', 'regalo'],
   ['Planes', 'planes', 'medalla'],
-  ['Ecosistema: VANTS PC, Clipper y Difusión', 'ecosistema', 'mapa'],
   ['Novedades', 'novedades', 'campana'],
   ['Mi perfil', 'perfil', 'usuario'],
   ['Mis logros', 'perfil/logros', 'medalla'],
   ['Configuración', 'configuracion', 'ajustes'],
   ['Conexiones: FACEIT, Steam, Discord, YouTube, Allstar, Twitch y Kick', 'configuracion/conexiones', 'link'],
-  ['Guía: qué puedes hacer en VANTS', 'guia', 'mapa'],
+  ['Guía: VANTS PC, Clipper y Difusión', 'guia', 'mapa'],
   ['Soporte', 'soporte', 'ayuda'],
 ];
 // Lo que se puede hacer desde cualquier sitio, sin buscar la página.
