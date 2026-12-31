@@ -174,3 +174,80 @@ test('Ctrl K: además de buscar, crea un torneo o un equipo desde cualquier pág
   await page.getByRole('dialog', { name: 'Crear torneo' }).waitFor();
   assert.deepEqual(errores, []);
 });
+
+// Los efectos en marcha del cuadro (los de CSS no cuentan): qué se mueve y hasta cuándo.
+const enMarcha = (page) => page.evaluate(() => document.getAnimations()
+  .filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation) && a.effect.target.closest('.va-cu-mesa'))
+  .map((a) => a.effect.target.dataset.hueco ?? a.effect.target.getAttribute('class')).sort());
+const pulsar = (arma, nombre) => arma.getByRole('button', { name: nombre, exact: true }).evaluate((b) => b.click());
+
+test('ganar un cruce: la luz recorre la línea y enciende la casilla siguiente; la final pasa por la V y presenta al campeón', async (t) => {
+  for (const ancho of [1440, 390]) {
+    const { page, arma, errores } = await preparar(t, { ancho });
+    await elegir(arma, 4);
+    // En la misma tarea: el resultado ya está pintado cuando empieza el efecto.
+    const alPulsar = await arma.getByRole('button', { name: 'Semifinal: gana Jugador 2', exact: true }).evaluate((b) => {
+      b.click();
+      const pulso = document.querySelector('.va-cu-pulso');
+      return { siguiente: document.querySelector('[data-hueco="1-0"]').textContent, trazo: pulso.getAnimations()[0].effect.getKeyframes()[0].strokeDashoffset, visible: pulso.ownerSVGElement.getBoundingClientRect().width > 0 };
+    });
+    assert.equal(alPulsar.siguiente, 'Jugador 2');
+    assert.ok(parseFloat(alPulsar.trazo) > 20, 'recorre toda la línea');
+    assert.ok(alPulsar.visible);
+    assert.deepEqual(await enMarcha(page), ['1-0', 'va-cu-pulso']);
+    await page.waitForFunction(() => !document.querySelector('.va-cu-pulso'));
+    await pulsar(arma, 'Semifinal: gana Jugador 3');
+    await pulsar(arma, 'Final: gana Jugador 3');
+    assert.deepEqual(await enMarcha(page), ['va-cu-brillo', 'va-cu-campeon', 'va-cu-pulso', 'va-cu-reflejo'], 'lo de la semifinal ya no sigue');
+    assert.equal(await arma.locator('.va-cu-campeon span').textContent(), 'Jugador 3');
+    // Corregir a mitad corta el efecto y deja el cuadro sin campeón.
+    await pulsar(arma, 'Semifinal: gana Jugador 4');
+    assert.deepEqual(await enMarcha(page), ['1-1', 'va-cu-pulso']);
+    assert.equal(await arma.locator('.va-cu-mesa[data-campeon]').count(), 0);
+    // Repetir y cambiar de plazas también.
+    await elegir(arma, 8);
+    assert.deepEqual(await enMarcha(page), []);
+    assert.equal(await arma.locator('.va-cu-pulso').count(), 0);
+    assert.deepEqual(errores, []);
+  }
+});
+
+test('cambiar de juego presenta el nombre sin mover ni borrar el cuadro', async (t) => {
+  const { page, arma, errores } = await preparar(t);
+  await elegir(arma, 4);
+  await pulsar(arma, 'Semifinal: gana Jugador 2');
+  const casillas = () => arma.locator('.va-cu-mesa button').evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [b.textContent, Math.round(r.x), Math.round(r.width), getComputedStyle(b).opacity]; }));
+  await page.waitForFunction(() => [...document.querySelectorAll('.va-cu-mesa button')].every((b) => getComputedStyle(b).opacity === '1'));
+  const antes = await casillas();
+  await arma.getByRole('radio', { name: 'VALORANT' }).check({ force: true });
+  assert.deepEqual(await casillas(), antes);
+  assert.equal(await arma.locator('.va-cu-juego').textContent(), 'VALORANT');
+  await elegir(arma, 8);
+  assert.equal(await arma.locator('.va-cu-juego').textContent(), 'VALORANT', 'al cambiar de plazas se conserva');
+  assert.deepEqual(errores, []);
+});
+
+test('con «reducir movimiento», bajo consumo o ahorro de datos, el cuadro sale resuelto y sin efectos', async (t) => {
+  const { page, arma, errores } = await preparar(t);
+  const probar = async (caso) => {
+    await elegir(arma, 32);
+    const r = await arma.getByRole('button', { name: /^Jugar/ }).evaluate((b) => {
+      b.click();
+      return { campeon: document.querySelector('.va-cu-campeon span').textContent, boton: b.textContent, pulsos: document.querySelectorAll('.va-cu-pulso').length };
+    });
+    assert.match(r.campeon, /^(Tú|Jugador \d+)$/, caso);
+    assert.deepEqual([r.boton, r.pulsos], ['Jugar otra vez', 0], caso);
+    assert.deepEqual(await enMarcha(page), [], caso);
+  };
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await probar('reducir movimiento');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => document.documentElement.classList.add('va-lite'));
+  await probar('bajo consumo');
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('va-lite');
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
+  });
+  await probar('ahorro de datos');
+  assert.deepEqual(errores, []);
+});

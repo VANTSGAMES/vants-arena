@@ -87,6 +87,7 @@ test('la portada avisa de que es una vista previa y lo demás son los archivos d
   const html = await r.text();
   assert.match(html, /<script src="\/arena-sesion\.js" defer><\/script>\s*<\/head>/);
   assert.match(html, /Vista previa · solo lectura[\s\S]*href="\/previa\/con-sesion"/);
+  assert.doesNotMatch(html.slice(html.indexOf('data-previa')), /position:fixed/, 'el aviso no puede seguir a la pantalla: taparía el cuadro');
   assert.equal(r.headers.get('content-length'), null);
   assert.match(await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text(), /href="\/previa\/sin-sesion"/);
   assert.match(await (await pedir('/descargas')).text(), /VANTS PC/);
