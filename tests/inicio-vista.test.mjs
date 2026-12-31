@@ -1,7 +1,4 @@
-// La portada (Inicio) deja los datos de ejemplo de la demo y muestra datos reales con la forma de
-// la web de referencia: cabecera, fila de cifras, modos de juego junto a los directos, torneos con
-// premio, jugadas recientes y el ranking de CS2 y VALORANT. Lee /api/arena/inicio, /api/arena/torneos
-// y /api/arena/ranking. Títulos propios: ninguno coincide con los de la referencia.
+// El circuito conserva la agenda, la actividad y la clasificación reales de Arena.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -96,11 +93,11 @@ const listo = (b) => b.locator('[aria-busy="false"]').first().waitFor();
 const alturas = (carrera) => carrera.locator('.va-ca-dias > li').evaluateAll((dias) => new Set(dias.map((d) => { const r = document.createRange(); r.selectNodeContents(d); return Math.round(r.getBoundingClientRect().height); })).size);
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Inicio muestra datos reales con la forma de la referencia y sin datos de ejemplo', async (t) => {
+test('El circuito conserva sus fuentes reales y filtra la agenda sin nuevas consultas', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
   assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la portada de ejemplo de la demo no se ve');
-  assert.equal(await texto(vista.locator('h1')), 'Compite en CS2 y VALORANT');
-  assert.equal(await page.title(), 'VANTS · Compite en CS2 y VALORANT');
+  assert.equal(await texto(vista.locator('h1')), 'Circuito VANTS');
+  assert.equal(await page.title(), 'VANTS · Circuito VANTS');
   assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Conecta con Steam' }).getAttribute('href'), STEAM);
 
   const cifras = bloque(vista, 'cifras');
@@ -113,7 +110,7 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
   const modos = bloque(vista, 'modos').getByRole('link');
   assert.equal(await modos.count(), 3);
   assert.match(await texto(bloque(vista, 'modos')), /Retake.*Próximamente/i);
-  for (const [nombre, modo] of Object.entries({Duels:'duelo', Wingman:'pareja', Competitivo:'equipo'})) {
+  for (const [nombre, modo] of Object.entries({Duelo:'duelo', Pareja:'pareja', Escuadra:'equipo'})) {
     assert.equal(await bloque(vista, 'modos').getByRole('link', { name: new RegExp(nombre) }).getAttribute('href'), '#cs2/play?modo=' + modo, nombre);
   }
 
@@ -136,6 +133,12 @@ test('Inicio muestra datos reales con la forma de la referencia y sin datos de e
     'primero los torneos en curso; nunca los de ejemplo',
   );
   assert.equal(await copas.getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
+  await copas.getByRole('button', { name: 'VALORANT' }).click();
+  assert.deepEqual(await tarjetas.evaluateAll(as => as.map(a => a.hash)), ['#torneos?liga-valorant']);
+  await copas.getByRole('button', { name: 'CS2' }).click();
+  assert.deepEqual(await tarjetas.evaluateAll(as => as.map(a => a.hash)), ['#torneos?copa-cs2-enero']);
+  await copas.getByRole('button', { name: 'Todos' }).click();
+  assert.equal(await tarjetas.count(), 2);
 
   const jugadas = bloque(vista, 'jugadas');
   await listo(jugadas);

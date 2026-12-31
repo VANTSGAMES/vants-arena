@@ -1,4 +1,4 @@
-// Vista sin sesión y pie de Arena, con la forma de la web de referencia (app.overskill.gg).
+// Acceso al juego y pie del circuito.
 // Textos, marca y enlaces son de VANTS.
 import { entrarYVolver } from './base.js';
 
@@ -46,6 +46,7 @@ const ENLACES = [
   ['Jugar', '/es/cs2/play'],
   ['Ranking', '/es/cs2/rankings'],
   ['VANTS PC', '/descargas'],
+  ['VANTS Connect', '/#connect'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],

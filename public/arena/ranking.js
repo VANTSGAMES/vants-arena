@@ -1,5 +1,4 @@
-// Ranking de Arena con datos reales (GET /api/arena/ranking), con la forma de la web de
-// referencia: pestañas, cabecera, fila de datos, tabla y panel lateral. Textos y diseño propios.
+// Ranking de la comunidad VANTS. Las posiciones se conservan al filtrar.
 // El día y la semana son los puntos de las partidas de Jugar.
 import { esc } from './base.js';
 import { CLASIFICACIONES, clasificacion } from './competicion.js';
@@ -96,7 +95,7 @@ function contenedor(j, contenido) {
 }
 
 function filaCs2(j) {
-  const sub = [j.faceit && j.faceit !== j.nombre ? esc(j.faceit) : '', j.pais ? j.pais.toUpperCase() : '']
+  const sub = [j.faceit && j.faceit !== j.nombre ? esc(j.faceit) : '', j.pais ? esc(j.pais.toUpperCase()) : '']
     .filter(Boolean)
     .join(' · ');
   const cifras = [
@@ -211,6 +210,39 @@ function tabla(id, estado, datos) {
   return `<ol class="va-rk-lista">${fuente.jugadores.map(fila).join('')}</ol>`;
 }
 
+// La búsqueda es local a la tabla recibida. Nunca recalcula puestos ni envía el texto.
+function filtros(panel, id, jugadores) {
+  const filas = [...panel.querySelectorAll('.va-rk-lista > li')];
+  if (!filas.length || !['cs2', 'valorant'].includes(id)) return;
+  const campo = id === 'cs2' ? 'pais' : 'region';
+  const zona = j => j[campo]?.toUpperCase() || '';
+  const zonas = [...new Set(jugadores.map(zona).filter(Boolean))].sort();
+  const barra = document.createElement('div');
+  barra.className = 'vc-rk-filtros';
+  barra.innerHTML = `<input type="search" aria-label="Buscar jugador" placeholder="Buscar jugador" maxlength="80">
+    <select aria-label="${campo === 'pais' ? 'País' : 'Región'}"><option value="">Global VANTS</option>
+      ${zonas.map(z => `<option>${esc(z)}</option>`).join('')}</select>
+    <output aria-live="polite"></output>`;
+  filas[0].parentNode.before(barra);
+  const texto = barra.querySelector('input');
+  const filtro = barra.querySelector('select');
+  filtro.hidden = !zonas.length;
+  function aplicar() {
+    const q = texto.value.trim().toLowerCase();
+    let n = 0;
+    filas.forEach((fila, i) => {
+      const j = jugadores[i];
+      fila.hidden = (filtro.value && filtro.value !== zona(j)) ||
+        ![j.nombre, j.faceit].some(alias => (alias || '').toLowerCase().includes(q));
+      if (!fila.hidden) n++;
+    });
+    barra.querySelector('output').textContent = n ? `${n} de ${filas.length}` : 'Sin coincidencias';
+  }
+  texto.addEventListener('input', aplicar);
+  filtro.addEventListener('change', aplicar);
+  aplicar();
+}
+
 const deLosPremios = ({ creditos: [uno, dos, tres], rivales }) => [
   `El lunes, los tres primeros ganan ${uno}, ${dos} y ${tres} créditos VANTS. Se abonan solos.`,
   `Para cobrar hay que haber tenido ${rivales} rivales distintos; si a alguien le faltan, cobra el siguiente.`,
@@ -275,6 +307,7 @@ export function ranking(page, usuario, signal) {
         <div class="va-rk-tabla" aria-busy="${estado === 'cargando'}">${contenido}</div>
         ${lateral(p.dibujo ? 'dia' : actual, !!usuario.conSesion, datos?.carrera?.premios)}
       </div>`;
+    filtros(panel, actual, fuente?.jugadores);
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     // Si una foto no carga se ve la inicial del jugador.
     for (const img of panel.querySelectorAll('img.va-rk-avatar')) {

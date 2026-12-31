@@ -1,4 +1,4 @@
-// La barra de abajo del móvil y su menú, con la forma de la web de referencia: cuatro secciones y «Menú», que abre el resto.
+// Accesos al circuito en móvil.
 // Sustituyen a los de la demo compilada, que llevaban a una tienda y a unos paneles con cifras de ejemplo.
 import { cerrar, dialogo, icono } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
@@ -15,8 +15,10 @@ const EXPLORAR = [
   ['recompensas', 'Recompensas', 'regalo'],
   ['novedades', 'Novedades', 'noticias'],
   ['planes', 'Planes', 'medalla'],
+  ['connect', 'Connect', 'mundo'],
+  ['/descargas', 'VANTS PC', 'bajar'],
 ];
-const enlaces = (lista) => lista.map(([ruta, nombre, icon]) => `<a href="#${ruta}">${icono(icon)}<span>${nombre}</span></a>`).join('');
+const enlaces = (lista) => lista.map(([ruta, nombre, icon]) => `<a href="${ruta.startsWith('/') ? ruta : '#' + ruta}">${icono(icon)}<span>${nombre}</span></a>`).join('');
 
 function abrirMenu(conSesion) {
   if (document.querySelector('dialog[open]')) return;

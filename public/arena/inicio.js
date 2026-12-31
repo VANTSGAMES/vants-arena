@@ -1,10 +1,5 @@
-// Portada (Inicio) de Arena con datos reales, con la forma de la web de referencia: cabecera, fila
-// de cifras, modos de juego junto a los directos, torneos con premio, jugadas recientes y el ranking
-// de CS2 y VALORANT. Textos, títulos y diseño propios. Lee tres rutas en paralelo:
-// /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
-// Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar».
-// La carrera de la semana sale de las partidas de Jugar. VANTS no tiene sorteos: ese bloque de la referencia no se inventa.
-import { esc } from './base.js';
+// Inicio del circuito. Las tres consultas de Arena son independientes y el filtro trabaja en memoria.
+import { esc, icono } from './base.js';
 import { actividad, clasificacion } from './competicion.js';
 import { carrera } from './carrera.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
@@ -31,9 +26,9 @@ const ICONOS = {
 };
 
 const MODOS = [
-  ['Duels', '1v1', 'Un rival, un arma y toda tu puntería. Gana ronda a ronda.', 'Preparar partida', 'duelo'],
-  ['Wingman', '2v2', 'Coordina las compras y defiende el punto con tu compañero.', 'Preparar partida', 'pareja'],
-  ['Competitivo', '5v5', 'Dos equipos de cinco. Entra con tu plantilla o completa tu grupo.', 'Preparar partida', 'equipo'],
+  ['Duelo', '1v1', 'Un rival, un arma y toda tu puntería. Gana ronda a ronda.', 'Preparar partida', 'duelo'],
+  ['Pareja', '2v2', 'Coordina las compras y defiende el punto con tu compañero.', 'Preparar partida', 'pareja'],
+  ['Escuadra', '5v5', 'Dos equipos de cinco. Entra con tu plantilla o completa tu grupo.', 'Preparar partida', 'equipo'],
   ['Retake', '5v5', 'Recupera el punto en equipo. Aún no hay servidor disponible.', 'Próximamente'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
@@ -68,18 +63,43 @@ const fallo = (titulo, fuente) =>
     <button type="button" class="va-rk-secundario" data-reintentar="${fuente}">Reintentar</button></div>`;
 
 function heroe(usuario) {
-  const nota = usuario.conSesion
-    ? `<p class="va-in-nota">Hola, ${esc(usuario.nick)}. Elige modo, sigue el ranking y apúntate al próximo torneo. <a href="#guia">Ver la guía</a></p>`
-    : `<p class="va-in-nota">Puedes mirarlo todo sin cuenta. Para jugar, entra con Steam. <a href="#guia">Ver la guía</a></p>
-       <a class="va-rk-cta" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}<span>Conecta con Steam</span></a>`;
   return `<div class="va-in-heroe">
-    <img class="va-in-emblema" src="/ui/vants-emblema-v.png" alt="" width="72" height="72">
     <div class="va-in-heroe-texto">
-      <small class="va-in-ojo">VANTS · CS2 · VALORANT</small>
-      <h1>Compite en CS2 y VALORANT</h1>
-      <span class="va-in-lema">Torneos, ranking y directos</span>
-      <p>Sigue el ranking de FACEIT y VALORANT de la comunidad, apúntate a torneos con premio y mira quién está en directo.</p>
-      ${nota}
+      <small class="vc-kicker"><img alt="" src="/ui/banderas/ve.svg" width="22" height="15"> Desde Venezuela</small>
+      <h1>Circuito <em>VANTS</em></h1>
+      <p>${usuario.conSesion ? 'Hola, ' + esc(usuario.nick) + '. ' : ''}Compite en CS2 y VALORANT con tu equipo y guarda tus mejores jugadas.</p>
+      <div class="vc-botones">
+        <a class="vc-boton vc-rojo" href="#torneos">${icono('trofeo')}Explorar torneos</a>
+        ${usuario.conSesion
+          ? `<a class="vc-boton" href="#cs2/play">${icono('diana')}Jugar CS2</a>`
+          : `<a class="vc-boton" href="${ENTRAR_CON_STEAM}">${STEAM_ICONO}Conecta con Steam</a>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function agenda() {
+  return `<div class="vc-agenda" data-bloque="torneos">
+    <div class="vc-filtros">
+      <h2>Agenda competitiva</h2>
+      <div role="group" aria-label="Filtrar agenda">
+        <button type="button" data-juego="" aria-pressed="true">Todos</button>
+        <button type="button" data-juego="cs2" aria-pressed="false">CS2</button>
+        <button type="button" data-juego="valorant" aria-pressed="false">VALORANT</button>
+      </div>
+      <a href="#torneos">Ver torneos</a>
+    </div>
+    <div data-cuerpo aria-live="polite">${cargando(3, 260)}</div>
+  </div>`;
+}
+
+function herramientas(usuario) {
+  return `<div class="vc-productos">
+    <div><small class="vc-kicker">VANTS PC · Windows</small>
+      <h2>Tus jugadas, con VANTS Clipper</h2>
+      <p>Guarda un momento por voz o con una tecla. Decide qué clips quieres mostrar en tu perfil.</p>
+      <div class="vc-botones"><a class="vc-boton vc-rojo" href="/descargas">${icono('descargar')}Descargar VANTS PC</a>
+        <a class="vc-boton" href="${usuario.conSesion ? '#cs2/clips/manage' : '#guia'}">${usuario.conSesion ? 'Tus clips' : 'Ver la guía'}</a></div>
     </div>
   </div>`;
 }
@@ -100,16 +120,28 @@ function modos() {
 function plantilla(usuario) {
   return `<section class="va-in" aria-label="Inicio">
     ${heroe(usuario)}
+    ${agenda()}
     <div class="va-in-cifras" data-bloque="cifras">${cargando(1, 70)}</div>
     <div class="va-in-dos">
       <div>
-        ${cabecera('modos', 'Elige cómo competir', 'Duels 1v1, Wingman 2v2 o Competitivo 5v5: entra solo, en pareja o con tu equipo.')}
+        ${cabecera('modos', 'Elige cómo competir', 'Partidas de CS2. Elige tu formato y prepara tu sala.')}
         ${modos()}
       </div>
       <div>
         ${cabecera('directo', 'En directo', 'Canales de Twitch y Kick de la comunidad de VANTS.')}
         <div data-bloque="directos">${cargando(2, 74)}</div>
       </div>
+    </div>
+    ${herramientas(usuario)}
+    <div class="va-in-fila" data-bloque="jugadas">
+      ${cabecera('clips', 'Highlights', 'Las últimas jugadas de la comunidad.', ver('#cs2/clips', 'Ver todos'))}
+      <div data-cuerpo>${cargando(1, 300)}</div>
+    </div>
+    <div class="vc-progreso" aria-label="Progreso en VANTS">
+      <a href="#equipos">${icono('grupo')}Equipos</a>
+      <a href="#perfil">${icono('usuario')}Mi perfil</a>
+      <a href="#perfil/logros">${icono('medalla')}Logros</a>
+      <a href="#recompensas">${icono('regalo')}Recompensas</a>
     </div>
     <div class="va-in-fila" data-bloque="carrera">
       ${cabecera('meta', 'Carrera de la semana', 'De lunes a domingo, con las partidas que juegas en VANTS. Cada lunes se empieza de cero.')}
@@ -125,21 +157,14 @@ function plantilla(usuario) {
         <div data-cuerpo>${cargando(2, 54)}</div>
       </div>
     </div>
-    <div class="va-in-fila" data-bloque="torneos">
-      ${cabecera('trofeo', 'Torneos con premio', 'Torneos de CS2 y VALORANT publicados en VANTS; primero los que se están jugando.', ver('#torneos', 'Ver torneos'))}
-      <div data-cuerpo>${cargando(1, 260)}</div>
-    </div>
-    <div class="va-in-fila" data-bloque="jugadas">
-      ${cabecera('clips', 'Jugadas recientes', 'Clips de la comunidad y vídeos del canal de VANTS en YouTube.', ver('#cs2/clips', 'Ver todos'))}
-      <div data-cuerpo>${cargando(1, 300)}</div>
-    </div>
+
     <div class="va-in-dos va-in-rankings">
       <div data-bloque="ranking-cs2">
-        ${cabecera('ranking', 'Ranking FACEIT · CS2', 'Los 10 primeros de la comunidad por ELO de FACEIT.')}
+        ${cabecera('ranking', 'Global · CS2', 'Los 10 primeros de la comunidad por ELO de FACEIT.')}
         <div data-cuerpo>${cargando(4, 54)}</div>
       </div>
       <div data-bloque="ranking-valorant">
-        ${cabecera('corona', 'Ranking VALORANT', 'Los 10 primeros de la comunidad por rango competitivo.')}
+        ${cabecera('corona', 'Global · VALORANT', 'Los 10 primeros de la comunidad por rango competitivo.')}
         <div data-cuerpo>${cargando(4, 54)}</div>
       </div>
     </div>
@@ -188,17 +213,19 @@ function directos({ inicio }) {
   return `<ul class="va-in-canales" aria-busy="false">${inicio.directos.slice(0, MAX_DIRECTOS).map(canal).join('')}</ul>`;
 }
 
-function torneos({ torneos: datos }) {
+function torneos({ torneos: datos, juego }) {
   if (datos === undefined) return cargando(1, 260);
   if (!datos || !Array.isArray(datos.enCurso) || !Array.isArray(datos.proximos)) {
     return fallo('No se pudieron cargar los torneos', 'torneos');
   }
-  const lista = [...datos.enCurso, ...datos.proximos].slice(0, MAX_TORNEOS);
+  const lista = [...datos.enCurso, ...datos.proximos]
+    .filter(t => !juego || t.juego === juego).slice(0, MAX_TORNEOS);
   if (!lista.length) {
     return vacio(
       'trofeo',
       'No hay torneos abiertos ahora',
-      'Cuando se publique un torneo de CS2 o VALORANT lo verás aquí.',
+      juego ? 'Prueba con otro juego o consulta todos los torneos.' : 'Los próximos torneos aparecerán aquí.',
+      '<a class="vc-boton" href="#equipos">Explorar equipos</a>',
     );
   }
   return `<div aria-busy="false"><ul class="va-tn-lista va-in-torneos">${lista.map(tarjeta).join('')}</ul></div>`;
@@ -228,6 +255,8 @@ function jugadas({ inicio }) {
   </div>`;
 }
 
+const nombre = j => j.pid && /^[a-z0-9-]+$/i.test(j.pid)
+  ? `<a href="#u/${j.pid}" data-jugador="${j.pid}">${esc(j.nombre)}</a>` : esc(j.nombre);
 const avatar = (j, tam) =>
   j.avatar
     ? imagen(j.avatar, 'va-in-avatar', tam, tam)
@@ -248,7 +277,7 @@ function podio(id, lista) {
     return `<div class="va-in-puesto" data-puesto="${pos}" data-orden="${pos}">
       ${pos === 1 ? `<span class="va-in-corona">${trazo(ICONOS.corona)}</span>` : ''}
       ${avatar(j, pos === 1 ? 64 : 48)}
-      <strong>${esc(j.nombre)}</strong>${insignia(id, j)}
+      <strong>${nombre(j)}</strong>${insignia(id, j)}
     </div>`;
   };
   return `<div class="va-in-podio">${puesto(2)}${puesto(1)}${puesto(3)}</div>`;
@@ -269,11 +298,11 @@ function ranking(id, { ranking: datos }) {
     );
   }
   const resto = lista.slice(3).map(
-    (j, i) => `<li data-puesto="${i + 4}"><span class="va-in-pos">${i + 4}</span>${avatar(j, 32)}<span class="va-in-nombre">${esc(j.nombre)}</span>${insignia(id, j)}</li>`,
+    (j, i) => `<li data-puesto="${i + 4}"><span class="va-in-pos">${i + 4}</span>${avatar(j, 32)}<span class="va-in-nombre">${nombre(j)}</span>${insignia(id, j)}</li>`,
   );
   return `<div aria-busy="false">${podio(id, lista)}
     ${resto.length ? `<ol class="va-in-tabla">${resto.join('')}</ol>` : ''}
-    <p class="va-in-completo">${ver('#ranking', 'Ver ranking completo')}</p></div>`;
+    <p class="va-in-completo">${ver(id === 'valorant' ? '#ranking?valorant' : '#ranking', 'Ver ranking completo')}</p></div>`;
 }
 
 /* ------------------------------------------------------------------ vista */
@@ -313,7 +342,7 @@ async function leer(url, signal) {
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
   // undefined: cargando · null: falló · objeto: datos
-  const estado = { inicio: undefined, torneos: undefined, ranking: undefined };
+  const estado = { juego: '', inicio: undefined, torneos: undefined, ranking: undefined };
   const pintar = (bloque) => {
     const caja = page.querySelector(`[data-bloque="${bloque}"]`);
     const destino = caja?.querySelector(':scope > [data-cuerpo]') ?? caja;
@@ -331,6 +360,12 @@ export function inicio(page, usuario, signal) {
   page.addEventListener(
     'click',
     (ev) => {
+      const filtro = ev.target.closest('.vc-filtros [data-juego]');
+      if (filtro) {
+        estado.juego = filtro.dataset.juego;
+        for (const b of page.querySelectorAll('.vc-filtros button')) b.setAttribute('aria-pressed', String(b === filtro));
+        pintar('torneos');
+      }
       const reintentar = ev.target.closest('[data-reintentar]');
       if (reintentar) cargar(reintentar.dataset.reintentar);
       const mover = ev.target.closest('[data-mover]');

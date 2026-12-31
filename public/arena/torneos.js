@@ -1,5 +1,5 @@
 // Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, la lectura de cuenta
-// «inscripciones»), con la forma de la web de referencia: cabecera, pestañas, filtro por juego y tarjetas.
+// «inscripciones»), con filtro por juego y fichas del circuito.
 // Textos y diseño propios. Los torneos de la comunidad se gestionan en copas.js.
 // Cada torneo abre su ficha (#torneos?<slug>, torneo.js), con la inscripción.
 // Comparte con Ranking las piezas de interfaz.css va-rk-tabs, va-rk-vacio, va-rk-cta y va-rk-esqueleto.
@@ -19,35 +19,39 @@ const JUEGOS = [
   ['cs2', 'CS2'],
   ['valorant', 'VALORANT'],
 ];
-const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
+const ARTE = { cs2: '/ui/circuito-cs2.webp', valorant: '/ui/circuito-valorant.webp' };
 const CORTO = { cs2: 'CS2', valorant: 'VALORANT' };
 function fecha(iso) {
   const d = new Date(iso ?? '');
   return Number.isFinite(d.getTime())
-    ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
+    ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Caracas' }).format(d)
     : '';
 }
 
 // También la usa la portada (inicio.js) para los torneos con premio.
 export function tarjeta(t) {
   const [estado, clase] = ESTADO[t.estado] ?? ['', ''];
-  const arte = t.logo || ARTE[t.juego];
+  const arte = t.logo || (t.juego === 'cs2' && t.estado === 'ongoing' ? '/ui/circuito-duelo.webp' : ARTE[t.juego]);
+  const instante = new Date(t.empieza || '');
+  const hora = Number.isFinite(instante.getTime())
+    ? instante.toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
   const meta = [
-    CORTO[t.juego] ?? (t.nombreJuego ? esc(t.nombreJuego) : ''),
+    !CORTO[t.juego] && t.nombreJuego ? esc(t.nombreJuego) : '',
     t.region ? esc(t.region) : '',
     t.modalidad === 'lan' ? 'Presencial' : 'Online',
     t.plazas ? `${t.plazas} equipos` : '',
     t.formato ? esc(t.formato) : '',
     t.cuota > 0 ? `Inscripción ${dinero(t.cuota, t.premio?.moneda ?? 'USD')}` : t.cuota === 0 ? 'Inscripción gratis' : '',
   ].filter(Boolean);
-  return `<li><a class="va-tn-tarjeta" href="${fichaDe(t.slug)}">
+  return `<li><a class="va-tn-tarjeta" data-juego="${esc(t.juego)}" href="${fichaDe(t.slug)}">
     <span class="va-tn-arte">${arte ? `<img src="${esc(arte)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
       ${estado ? `<span class="va-tn-estado" data-estado="${clase}">${estado}</span>` : ''}
       ${t.major ? '<span class="va-tn-major">Major</span>' : ''}
+      ${CORTO[t.juego] ? `<b class="vc-juego">${CORTO[t.juego]}</b>` : ''}
     </span>
     <span class="va-tn-cuerpo">
       <span class="va-tn-datos">
-        <span class="va-tn-fecha">${trazo(ICONOS.calendario)}${fecha(t.empieza) || 'Fecha por anunciar'}</span>
+        <span class="va-tn-fecha">${trazo(ICONOS.calendario)}${fecha(t.empieza) || 'Fecha por anunciar'}${hora ? ' · ' + hora + ' VEN' : ''}</span>
         ${t.premio ? `<span class="va-tn-premio">${trazo(ICONOS.trofeo)}${dinero(t.premio.valor, t.premio.moneda)}</span>` : ''}
       </span>
       <h3>${esc(t.nombre)}</h3>

@@ -1,5 +1,5 @@
 // La sección Ranking de Arena muestra el ranking real de la comunidad (GET /api/arena/ranking)
-// con la forma de la web de referencia: pestañas, cabecera, fila de datos, tabla y panel lateral.
+// con filtros locales para explorar la comunidad.
 // El día y la semana cuentan los puntos de las partidas de Jugar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +68,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
 
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 
-test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas de la referencia', async (t) => {
+test('Ranking muestra el ranking real de FACEIT y VALORANT con las pestañas del circuito', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
   assert.ok(await oculto(page.locator('#root > main:not(#va-page)')), 'la tabla de ejemplo de la demo no se ve');
 
@@ -255,4 +255,24 @@ test('la ficha de comunidad de VALORANT se abre al pasar el ratón y en móvil s
   await page.locator('.va-fi-nombre h1').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errores, []);
+});
+
+test('Filtrar el ranking global mantiene el puesto y no vuelve a pedir los datos', async (t) => {
+  const { vista, pedidas } = await preparar(t);
+  await vista.locator('.va-rk-lista li').first().waitFor();
+  const filtro = vista.getByRole('searchbox', { name: 'Buscar jugador' });
+  assert.equal(await filtro.count(), 1);
+  const visibles = vista.locator('.va-rk-lista li:visible');
+  await vista.getByRole('combobox', { name: 'País' }).selectOption('VE');
+  assert.equal(await visibles.count(), 1);
+  assert.equal(await visibles.getAttribute('data-pos'), '2');
+  await filtro.fill('kira');
+  assert.equal(await visibles.count(), 0);
+  await vista.getByRole('combobox').selectOption('');
+  assert.equal(await visibles.getAttribute('data-pos'), '1');
+  await vista.getByRole('tab', { name: 'VALORANT' }).click();
+  await vista.getByRole('combobox', { name: 'Región' }).selectOption('LATAM');
+  assert.equal(await visibles.count(), 1);
+  assert.match(await visibles.innerText(), /Lumen/);
+  assert.equal(pedidas.length, 1);
 });

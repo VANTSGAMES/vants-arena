@@ -1,3 +1,4 @@
+import { cita, descargarCita } from './calendario.js';
 // La ficha de un torneo dentro de Arena (#torneos?<slug>): datos, equipos, cuadro y partidos (/api/arena/torneos/<slug>) e
 // inscripción (/api/arena/competir). La abre torneos.js. Se comparte como /torneos/<slug>, que lleva aquí.
 import { pedirArena } from './api.js';
@@ -111,6 +112,7 @@ export function torneo(page, usuario, signal, slug) {
 
   function pintar() {
     const t = d.torneo;
+    const calendario = cita(t, slug);
     const arte = t.logo || arteJuego(t.juego);
     const [estado, clase] = ESTADO[t.estado] ?? ['', ''];
     document.title = 'VANTS · ' + t.nombre;
@@ -118,6 +120,7 @@ export function torneo(page, usuario, signal, slug) {
         <div><p>${[estado && `<span class="va-tn-estado" data-estado="${clase}">${estado}</span>`, t.major && '<span class="va-tn-major">Major</span>', `<span>${esc(t.nombreJuego ?? nombreJuego(t.juego ?? 'VANTS'))}</span>`].filter(Boolean).join('')}</p>
           <h1>${esc(t.nombre)}</h1>
           <div class="va-td-botones">${abierto() ? '<button type="button" class="va-btn va-accent" data-apuntarse>Participar</button>' : ''}
+            ${calendario ? '<button type="button" class="va-btn" data-calendario>' + icono('calendario') + 'Guardar en calendario</button>' : ''}
             <button type="button" class="va-btn" data-compartir>${icono('link')}Compartir</button><span role="status"></span></div></div></div>
       <div class="va-tn-tabs" role="tablist" aria-label="${esc(t.nombre)}">${PESTANAS.map(
         ([id, texto]) => `<button type="button" role="tab" id="va-td-tab-${id}" aria-controls="va-td-panel"><span>${texto}</span></button>`,
@@ -134,6 +137,7 @@ export function torneo(page, usuario, signal, slug) {
         ficha.querySelector('[aria-selected="true"]').focus();
       };
     });
+    ficha.querySelector('[data-calendario]')?.addEventListener('click', () => descargarCita(calendario, slug));
     ficha.querySelector('[data-compartir]').onclick = compartir;
     ficha.querySelector('[data-apuntarse]')?.addEventListener('click', () => {
       elegir('resumen');
