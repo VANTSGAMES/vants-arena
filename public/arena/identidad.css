@@ -3111,3 +3111,8 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page [data-racha='pierde'] :is(dd, dd svg, small) {
   color: var(--soft);
 }
+
+/* El nombre es muy grande: deja sitio a las letras que bajan (g, j, p, y). */
+#va-page .va-pf-portada h1 {
+  padding-bottom: 0.14em;
+}
