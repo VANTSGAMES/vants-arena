@@ -111,10 +111,28 @@ export function iniciar(datos) {
   }
   // De una sección a otra, la pantalla se corta con la inclinación de la V (identidad.css). El trabajo es el mismo, con o sin corte.
   let enCorte = false;
+  // Entre pestañas de Configuración la página es la misma: se quedan el sitio y el foco, y solo entra el contenido, desde el lado de su
+  // pestaña. Moverlo no tapa los botones: se pueden pulsar desde el primer momento.
+  const deOpciones = (ruta) => /^configuracion(?:\/|$)/.test(ruta ?? '');
+  function cambiarPestana() {
+    const pestanas = () => page.querySelector(':scope > nav');
+    const puesto = () => [...pestanas().querySelectorAll('a')].findIndex((a) => a.hasAttribute('aria-current'));
+    const [antes, y, conFoco] = [puesto(), scrollY, pestanas().contains(document.activeElement)];
+    rutaActual();
+    const nav = pestanas();
+    window.scrollTo(0, Math.min(y, nav.getBoundingClientRect().top + scrollY));
+    if (conFoco) nav.querySelector('[aria-current]').focus({ preventScroll: true });
+    if (quieto()) return;
+    const lado = puesto() < antes ? -14 : 14;
+    for (let el = nav.nextElementSibling; el; el = el.nextElementSibling)
+      el.animate([{ transform: `translateX(${lado}px)`, opacity: 0.25 }, {}], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
   window.addEventListener('hashchange', () => {
     // El corte que está empezando lee la dirección al pintar: pintará esta. Hacerlo dos veces perdería los avisos de un solo uso.
     if (enCorte) return;
-    const misma = page.dataset.route === location.hash.slice(1).split('?')[0];
+    const ruta = location.hash.slice(1).split('?')[0];
+    const misma = page.dataset.route === ruta;
+    if (!misma && deOpciones(page.dataset.route) && deOpciones(ruta) && rutasCuenta.includes(ruta)) return cambiarPestana();
     if (misma || quieto() || document.hidden || !document.startViewTransition || document.querySelector('dialog[open]')) return rutaActual();
     enCorte = true;
     const corte = document.startViewTransition(() => {

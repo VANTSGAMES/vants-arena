@@ -140,7 +140,7 @@
     {
      "origen": "vants",
      "modo": "duelo",
-     "fecha": "2026-12-30T23:06:10.332Z",
+     "fecha": "2026-12-31T18:24:11.491Z",
      "propias": 9,
      "rivales": 13,
      "mapa": "mirage",
@@ -183,7 +183,7 @@
    "dias": {
     "2026-12-20": 1,
     "2026-12-21": 1,
-    "2026-12-30": 1
+    "2026-12-31": 1
    },
    "mapas": [
     {
@@ -237,7 +237,7 @@
     "maxAdr": 131
    },
    "logros": {
-    "conseguidos": 45,
+    "conseguidos": 46,
     "secretos": 1,
     "niveles": {
      "a-cero": 1,
@@ -279,6 +279,7 @@
      "redes": 1,
      "saldo": 1,
      "todo-conectado": 1,
+     "todo-trayectoria": 1,
      "triples": 2,
      "uno-dos": 2,
      "uno-uno": 2,
@@ -682,6 +683,13 @@
      "nivel": 0,
      "fechas": []
     },
+    "todo-trayectoria": {
+     "valor": 1,
+     "nivel": 1,
+     "fechas": [
+      null
+     ]
+    },
     "estaba-alli": {
      "valor": 1,
      "nivel": 1,
@@ -769,19 +777,19 @@
     },
     {
      "red": "twitch",
-     "estado": "no_disponible"
+     "estado": "libre"
     },
     {
      "red": "kick",
-     "estado": "no_disponible"
+     "estado": "libre"
     },
     {
      "red": "tiktok",
-     "estado": "no_disponible"
+     "estado": "libre"
     },
     {
      "red": "youtube",
-     "estado": "desconocido"
+     "estado": "libre"
     }
    ],
    "allstar": {
@@ -903,7 +911,7 @@
    },
    "sinSenal": false,
    "overlay": {
-    "clave": "d698ac8d36724ce2a09d146b0cc74639",
+    "clave": "ad947abea34740138b324f584f3b4444",
     "modo": "partidas",
     "partidas": "barra",
     "torneo": "recorrido",
@@ -1059,7 +1067,7 @@
     {
      "origen": "vants",
      "modo": "duelo",
-     "fecha": "2026-12-30T23:06:10.332Z",
+     "fecha": "2026-12-31T18:24:11.491Z",
      "propias": 9,
      "rivales": 13,
      "mapa": "mirage",
@@ -1102,7 +1110,7 @@
    "dias": {
     "2026-12-20": 1,
     "2026-12-21": 1,
-    "2026-12-30": 1
+    "2026-12-31": 1
    },
    "mapas": [
     {
@@ -1156,7 +1164,7 @@
     "maxAdr": 131
    },
    "logros": {
-    "conseguidos": 45,
+    "conseguidos": 46,
     "secretos": 1,
     "niveles": {
      "a-cero": 1,
@@ -1198,6 +1206,7 @@
      "redes": 1,
      "saldo": 1,
      "todo-conectado": 1,
+     "todo-trayectoria": 1,
      "triples": 2,
      "uno-dos": 2,
      "uno-uno": 2,

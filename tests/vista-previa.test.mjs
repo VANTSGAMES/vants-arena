@@ -81,6 +81,13 @@ test('los datos de muestra no son de nadie', async () => {
   assert.doesNotMatch(texto, /@[\w-]+\.\w|google-oauth2|steam\||discord\||fe[1i]ss?\b|jhoan|SECRETO1|"sub": "(?!muestra")|access_token|\b\d{17,19}\b/i);
 });
 
+test('en la muestra solo falta Riot: las demás plataformas están vinculadas o se pueden vincular', async () => {
+  const { cuentas, allstar } = JSON.parse(await readFile(raiz('src/muestra.json'), 'utf8')).respuestas.conexiones;
+  assert.deepEqual(cuentas.filter((c) => !['vinculada', 'libre'].includes(c.estado)), [{ red: 'riot', estado: 'no_disponible' }]);
+  assert.ok(cuentas.some((c) => c.estado === 'vinculada') && cuentas.some((c) => c.estado === 'libre'), 'se ven los dos casos');
+  assert.ok(allstar.conectada);
+});
+
 test('la portada avisa de que es una vista previa y lo demás son los archivos de la rama', async (t) => {
   const { pedir } = preparar(t);
   const r = await pedir('/');
