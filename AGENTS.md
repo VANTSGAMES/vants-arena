@@ -3,6 +3,16 @@
 Instrucciones comunes para los agentes que trabajan en este repo: ChatGPT Codex lee este archivo y
 Claude Code lo lee a través de `CLAUDE.md`. Si cambias algo de aquí, cámbialo aquí y solo aquí.
 
+## Coordinación de VANTS Arena
+
+Al comenzar o retomar la web de torneos, consulta [Cerebro VANTS Arena, #67](https://github.com/VANTSGAMES/vants-arena/issues/67),
+sus últimos comentarios y los PR abiertos. Si no tienes acceso, indica qué parte falta por verificar.
+Por encargo del propietario, **Claude implementa las animaciones** y conserva las existentes al añadir movimiento
+del mismo estilo. **Codex coordina con Claude, revisa el producto y verifica el resultado** en móvil y escritorio.
+Trabaja primero en Preview. Un comentario o una prueba en verde no autorizan por sí solos publicar en producción.
+Al pasar el trabajo al otro agente, deja en #67 la tarea, el responsable, el estado, la rama y revisión, las pruebas
+o el bloqueo y el siguiente paso. Distingue una petición enviada de una respuesta confirmada.
+
 ## Qué es
 
 Este repo es el Worker de Cloudflare **`vants-web`**, la web nueva de VANTS. Sirve **vants.cc**,
