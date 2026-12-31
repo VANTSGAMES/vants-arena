@@ -1,3 +1,5 @@
+import { cabeceraCircuito } from './circuito.js';
+import { connect } from './connect.js';
 import { cuenta, leerPreferencias, menu, rutasCuenta } from './cuenta.js';
 import { buscador } from './buscador.js';
 import { comunidad } from './social.js';
@@ -39,6 +41,10 @@ const progreso = document.createElement('link');
 progreso.rel = 'stylesheet';
 progreso.href = '/arena/progreso.css';
 document.head.append(progreso);
+const circuito = document.createElement('link');
+circuito.rel = 'stylesheet';
+circuito.href = '/arena/circuito.css';
+document.head.append(circuito);
 activarProgreso();
 
 let usuario;
@@ -49,7 +55,7 @@ export function abrirCuenta() {
 export function iniciar(datos) {
   if (usuario) return;
   usuario = { nick: 'Invitado', ...datos };
-  // Sin sesión la interfaz sigue a la referencia (interfaz.css): sin columna de comunidad ni billetera.
+  // Vista pública: sin columna de comunidad ni billetera.
   document.documentElement.dataset.vaSesion = usuario.conSesion ? 'si' : 'no';
   const id = usuario.sub || 'invitado';
   const prefs = leerPreferencias(id);
@@ -68,6 +74,7 @@ export function iniciar(datos) {
   tarjetas(usuario);
   buscador();
   const marcarBarra = barraMovil(usuario);
+  const marcarCircuito = cabeceraCircuito();
 
   let anterior;
   function rutaActual() {
@@ -87,17 +94,20 @@ export function iniciar(datos) {
     const tarifas = ruta === 'planes';
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
+    const directorio = ruta === 'connect';
     const manual = ruta === 'guia';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || !!ficha || rutasCuenta.includes(ruta);
+      directorio || clips || conectar || cola || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     page.replaceChildren();
     page.hidden = false;
     root.classList.add('va-open');
     page.dataset.route = ruta;
     marcarBarra(ruta);
-    if (clips) biblioteca(page, id, usuario, anterior.signal);
+    marcarCircuito(ruta);
+    if (directorio) connect(page, anterior.signal);
+    else if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (conectar) jugarSinSesion(page);
     else if (cola) jugar(page, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);
@@ -113,6 +123,7 @@ export function iniciar(datos) {
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     document.title = 'VANTS · ' + page.querySelector('h1').textContent;
+    if (document.scrollingElement.scrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
   }
   window.addEventListener('hashchange', rutaActual);
   window.addEventListener('pageshow', (e) => {

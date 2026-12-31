@@ -69,7 +69,7 @@ test('arena-sesion.js en la demo', async (t) => {
       // Ni se ofrecen: fuera la tienda, el carrito y «Gestión»; y la billetera lleva a tus créditos.
       for (const [ancho, alto] of [[1440, 900], [900, 900], [390, 844]]) {
         await page.setViewportSize({ width: ancho, height: alto });
-        const nombres = await page.locator('#root > :not(main, footer), #va-barra').locator('button:visible, a:visible').evaluateAll((els) => els.map((el) => (el.getAttribute('aria-label') || el.textContent).trim()));
+        const nombres = await page.locator('#root > :not(main, footer), #va-barra, #va-circuito').locator('button:visible, a:visible').evaluateAll((els) => els.map((el) => (el.getAttribute('aria-label') || el.textContent).trim()));
         assert.ok(nombres.length > 3, `${ancho}: ${nombres}`);
         assert.doesNotMatch(nombres.join(' · '), /tienda|carrito|gesti[oó]n|patrocinio|administraci/i, String(ancho));
       }
@@ -95,7 +95,7 @@ test('arena-sesion.js en la demo', async (t) => {
     try {
       await page.goto(baseNavegador(e) + '/');
       await lateral(page).filter({ hasText: 'Entrar' }).waitFor();
-      await page.getByRole('button', { name: 'Torneos' }).first().click();
+      await page.locator('#va-circuito').getByRole('link', { name: 'Torneos', exact: true }).click();
       await page.waitForFunction(() => location.hash === '#torneos');
       assert.deepEqual(errores, []);
     } finally {

@@ -218,10 +218,10 @@ Pendiente:
   escribe en D1 en cada llamada; espera de 200 ms en la primera carga; `/api/arena/salud` es pública;
   el script de sesión no lleva versión.
 - Siguientes proyectos:
-  - Reconstrucción de la web (opción B): tiene que quedar **igual que https://app.overskill.gg/es/cs2/play**
-    en estructura, distribución, navegación y flujos, con la marca VANTS y la imagen que indique el propietario.
-    Logos, imágenes, textos y código son propios: no se copia nada de overskill. Las rutas ya siguen su forma
-    (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
+  - Circuito VANTS (Preview): identidad propia desde Venezuela, rojo, negro y blanco. Diseñar la distribución,
+    navegación y flujos de VANTS de forma independiente. No copiar código ni recursos de Overskill.
+    Connect es un directorio externo opcional, sin alianza confirmada ni vinculación de cuentas.
+    Mantener los enlaces existentes por compatibilidad (`/es`, `/es/cs2/play`, `/es/cs2/rankings`... redirigen a su sección; `src/worker.js`).
     Hecho: vista sin sesión (Jugar pide conectar Steam, barra lateral solo con «Entrar», sin columna de
     comunidad), cabecera del móvil y pie para todos (`public/arena/invitado.js`, `interfaz.css`, `html[data-va-sesion]`), y
     la barra de abajo del móvil con su menú (`public/arena/movil.js`). De la demo compilada solo se usan la barra lateral y la
@@ -279,9 +279,7 @@ Pendiente:
     2V2 Pareja, 5V5 Escuadra), huecos de la sala (tú en el centro; invitar por enlace `#cs2/play?sala=<código>` o
     por código; los huecos libres se completan con la cola), Buscar con región (LATAM Norte, LATAM Sur, Norteamérica)
     y, al emparejar, la partida con mapa al azar, equipos, pasos para jugarla en CS2 (sin servidores propios) y un marcador que debe confirmar el rival. La vista se actualiza sola cada 3 s.
-    Falta: la dirección en la barra sin `#`, reescribir títulos que
-    coinciden literalmente con la referencia, y ver la vista con sesión de la referencia (hace falta una
-    cuenta de Steam conectada a overskill).
+    Pendiente: valorar rutas sin `#` sin romper los enlaces existentes.
   - VANTS Highlights: Allstar para los clips de CS2 y League of Legends, que se guardan en Allstar y se ven solo en su
     reproductor (sus condiciones prohíben copiarlos y revenderlos). Desde la web no se suben vídeos (decisión del
     propietario); VANTS PC sigue publicando los suyos. Una sola biblioteca en la que cada clip muestra cómo se creó.

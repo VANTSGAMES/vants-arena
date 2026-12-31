@@ -44,6 +44,7 @@ const trazos = {
   campana: 'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zm6 3q2 3 4 0',
   enviar: 'M3 3l18 9-18 9 3-9zm3 9h15',
   bajar: 'M5 9l7 7 7-7',
+  descargar: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   puntos: 'M12 4v1m0 6v1m0 6v1',
   plegar: 'M6 9l6 6 6-6',
   emoji: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 4 8 0M9 9v.1M15 9v.1',

@@ -4,6 +4,7 @@ import { cerrar, dialogo, esc, icono } from './base.js';
 
 const SECCIONES = [
   ['Inicio', 'inicio', 'mundo'],
+  ['VANTS Connect · Plataformas externas', 'connect', 'mundo'],
   ['Jugar', 'cs2/play', 'play'],
   ['Ranking', 'ranking', 'datos'],
   ['Torneos', 'torneos', 'medalla'],

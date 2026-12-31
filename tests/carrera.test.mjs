@@ -1,7 +1,7 @@
 // La carrera de la semana y la del día: los puntos de las partidas terminadas en Jugar, dentro de GET /api/arena/ranking.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tramos } from '../src/carrera.js';
+import { leerCarrera, tramos } from '../src/carrera.js';
 import { leerRanking } from '../src/ranking.js';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
@@ -110,7 +110,8 @@ test('cobran los tres primeros que se han enfrentado a tres rivales distintos', 
 test('al cerrar la semana se piden los premios una vez, y si el servicio falla se vuelve a intentar', async (t) => {
   const { e, partida } = await preparar(t);
   const lunes = Date.parse('2026-12-28T04:00:00Z');
-  await fetch(e.url + '/api/arena/ranking'); // crea las tablas
+  // Crear tablas sin iniciar el pago con el reloj real antes de sembrar la semana.
+  await leerCarrera({ DB: e.db }, lunes - 1000);
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|2'], b: ['steam|' + rival], fin: lunes - 1000 });
   for (const rival of [4, 5, 6]) await partida({ a: ['steam|3'], b: ['steam|' + rival], puntos: [1, 13], fin: lunes - 7 * 86400000 });
   // Ya es de la semana nueva: no cuenta para la que se cierra.

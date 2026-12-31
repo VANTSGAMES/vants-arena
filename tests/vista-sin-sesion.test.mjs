@@ -1,6 +1,4 @@
-// La vista sin sesión y el pie siguen a la web de referencia (app.overskill.gg/es/cs2/play):
-// sin cuenta, Jugar pide conectar Steam, la barra lateral solo ofrece entrar y no hay columna
-// de comunidad; el pie (para todos) lleva marca, redes, enlaces y textos legales de VANTS.
+// El acceso de invitado y las funciones de sesión deben seguir separados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
@@ -119,14 +117,14 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   const ultimo = await page.locator('footer#va-pie a').last().boundingBox();
   const barra = page.locator('#va-barra');
   assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
-  // La barra y su menú, como en la referencia: cuatro secciones y, en «Menú», el resto y el buscador.
+  // La barra y su menú de VANTS: cuatro secciones y, en «Menú», el resto y el buscador.
   assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
     ['Inicio', '#inicio', 'page'], ['Torneos', '#torneos', null], ['Highlights', '#cs2/clips', null], ['Ranking', '#ranking', null],
   ]);
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
-  assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), ['Jugar', 'Equipos', 'Recompensas', 'Novedades', 'Planes']);
+  assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), ['Jugar', 'Equipos', 'Recompensas', 'Novedades', 'Planes', 'Connect', 'VANTS PC']);
   await menu.getByRole('button', { name: 'Buscar…' }).click();
   await page.getByRole('dialog', { name: 'Buscar en VANTS' }).waitFor();
   assert.equal(await menu.count(), 0);

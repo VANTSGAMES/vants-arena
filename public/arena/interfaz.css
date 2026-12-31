@@ -1,4 +1,4 @@
-/* El contenedor de la demo conserva la navegación y sus puntos de corte. */
+/* Estilos comunes para las vistas de Arena y sus estados de sesión. */
 .va-lite *,
 .va-lite *::before,
 .va-lite *::after {
@@ -17,7 +17,7 @@ body:has(#va-rail) .utility,
   --soft: #a7a7ab;
   --edge: #262629;
   --card: #0e0e10;
-  --lime: #bdff50;
+  --lime: #ff5369;
   color: var(--ink);
   font:
     500 14px/1.5 Chakra,
@@ -115,7 +115,7 @@ body:has(#va-rail) .utility,
 }
 .va .va-accent:hover {
   color: black;
-  background: #d2ff89;
+  background: #ff8596;
 }
 .va :is(select, input) {
   background: #08080a;
@@ -303,7 +303,7 @@ body:has(#va-rail) .utility,
   position: sticky;
   top: 10px;
   z-index: 2;
-  color: #d3ff92;
+  color: #ff8596;
   background: #171d10;
   border: 1px solid #394725;
   border-radius: 8px;
@@ -1323,7 +1323,7 @@ html[data-va-sesion='no'] header button.profile {
   height: 36px;
   padding: 0 13px;
   border-radius: 9px;
-  background: #bdff50;
+  background: #ff5369;
   color: #0b0b0c;
   font: 700 13px/1 Chakra, Inter, sans-serif;
 }
@@ -2244,7 +2244,7 @@ small.endtime {
 #va-page .va-tn-juegos button[aria-pressed='true'] {
   border-color: var(--lime);
   color: var(--ink);
-  background: #bdff5014;
+  background: #ff536914;
 }
 #va-page .va-tn-lista {
   list-style: none;
@@ -2439,7 +2439,7 @@ small.endtime {
   font-weight: 700;
 }
 #va-page .va-tn-chip:is([data-estado='confirmado'], [data-estado='upcoming'], [data-estado='ongoing']) {
-  background: #bdff5018;
+  background: #ff536918;
   color: var(--lime);
 }
 #va-page .va-tn-chip:is([data-estado='rechazado']) {
@@ -3417,9 +3417,9 @@ small.endtime {
   gap: 16px;
   margin: 20px 0 8px;
   padding: 18px 20px;
-  border: 1px solid #bdff5040;
+  border: 1px solid #ff536940;
   border-radius: 14px;
-  background: linear-gradient(90deg, #bdff5014, #0b0b0c 70%);
+  background: linear-gradient(90deg, #ff536914, #0b0b0c 70%);
 }
 #va-page .va-me-invitacion strong {
   font: 700 18px/1.2 Chakra, Inter, sans-serif;
@@ -5910,7 +5910,7 @@ small.endtime {
   color: #0b0b0b;
 }
 #va-page .va-pf-acciones :is(.va-pf-editar, .va-rel-seguir:not(.va-rel-puesto)):hover {
-  background: #d4ff8a;
+  background: #ff8596;
 }
 #va-page .va-pf-acciones .va-rel-puesto {
   background: #0006;
@@ -6209,9 +6209,9 @@ small.endtime {
 #va-page .va-pf-bienvenida {
   margin-bottom: 40px;
   padding: 16px 20px;
-  border: 1px solid #bdff5040;
+  border: 1px solid #ff536940;
   border-radius: 12px;
-  background: #bdff500d;
+  background: #ff53690d;
   line-height: 1.55;
 }
 #va-page .va-pf-aviso {
@@ -6642,7 +6642,7 @@ small.endtime {
 }
 #va-page [data-forma='linea'] [data-resultado='gana']::before {
   background: var(--lime);
-  box-shadow: 0 0 0 2px #5d8a1d, 0 0 12px 4px #bdff5059;
+  box-shadow: 0 0 0 2px #9c243b, 0 0 12px 4px #ff536959;
 }
 #va-page [data-forma='linea'] [data-resultado='pierde']::before {
   background: #ff6b62;
@@ -6766,7 +6766,7 @@ small.endtime {
 #va-page .va-lg-resumen > .va-lg-barra {
   max-width: none;
   height: 7px;
-  background: #bdff502e;
+  background: #ff53692e;
 }
 #va-page .va-lg-notas {
   display: flex;
@@ -7392,7 +7392,7 @@ small.endtime {
   stroke: #ffffff14;
 }
 #va-page .va-an-forma {
-  fill: #bdff5029;
+  fill: #ff536929;
   stroke: var(--lime);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -7477,7 +7477,7 @@ small.endtime {
   font: 600 12px/1 Chakra, Inter, sans-serif;
 }
 #va-page .va-an-letras [data-resultado='gana'] {
-  border-color: #5d8a1d;
+  border-color: #9c243b;
   background: #2b4210;
   color: var(--lime);
 }
@@ -8531,7 +8531,7 @@ dialog.va .va-jg-enlace {
   background: #141418;
 }
 .va-jg-equipo[data-tuyo] {
-  border-color: #bdff5066;
+  border-color: #ff536966;
 }
 .va-jg-equipo h3 {
   margin: 0 0 10px;
@@ -9214,9 +9214,9 @@ dialog.va.va-jg-dialogo {
   gap: 10px 14px;
   margin: 0;
   padding: 14px 18px;
-  border: 1px solid #bdff5040;
+  border: 1px solid #ff536940;
   border-radius: 12px;
-  background: #bdff500d;
+  background: #ff53690d;
   line-height: 1.5;
 }
 #va-page .va-lg-aviso span {
@@ -10240,7 +10240,7 @@ dialog.va .va-bu-campo [data-close] {
   font: 700 14px/1 Chakra, sans-serif;
 }
 .va .va-ch-sala:hover {
-  background: #d4ff8a;
+  background: #ff8596;
   color: #101010;
 }
 
@@ -10405,7 +10405,7 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-competicion b { overflow-wrap:anywhere; }
 #va-page .va-competicion small { color:#aaaab5; font-size:12px; font-weight:500; }
 #va-page .va-competicion strong { font-variant-numeric:tabular-nums; text-align:right; }
-#va-page .va-competicion .va-en-curso, #va-page ol.va-competicion li:first-child strong { color:#ceff45; }
+#va-page .va-competicion .va-en-curso, #va-page ol.va-competicion li:first-child strong { color:#ff6479; }
 @media(max-width:760px) {
   #va-page .va-competicion li { padding:12px; gap:8px; font-size:13px; }
   #va-page .va-competicion small { display:block; }
@@ -10413,12 +10413,12 @@ dialog.va .va-bu-campo [data-close] {
 }
 
 #va-page .va-tk { padding:14px 18px; display:grid; gap:8px; font:500 14px/1.5 Inter,sans-serif; }
-#va-page .va-tk :is(a,b,strong,summary) { color:#ceff45; font-weight:700; }
+#va-page .va-tk :is(a,b,strong,summary) { color:#ff6479; font-weight:700; }
 #va-page .va-tk summary { cursor:pointer; padding-block:8px; }
 #va-page .va-tk :is(small,p) { color:#bbbdc4; font-size:13px; }
 #va-page .va-tk-rejilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(41px,1fr)); gap:5px; margin:14px 0; max-height:240px; overflow:auto; }
 #va-page .va-tk-rejilla button { background:#202028; color:white; padding:0; min-height:42px; border:1px solid #42424a; border-radius:7px; cursor:pointer; }
-#va-page .va-tk-rejilla button[aria-pressed=true] { color:#111; background:#ceff45; }
+#va-page .va-tk-rejilla button[aria-pressed=true] { color:#111; background:#ff6479; }
 #va-page .va-tk button:disabled { opacity:.48; cursor:default; }
 #va-page .va-tk-rejilla button:disabled { text-decoration:line-through; }
 #va-page .va-tk button:focus-visible { outline:2px solid white; outline-offset:-3px; }
@@ -10444,7 +10444,7 @@ dialog.va .va-bu-campo [data-close] {
 /* Perfiles en la plantilla y copas 1v1 */
 #va-page .va-eq-roster a { display:inline-flex; align-items:center; gap:5px; color:inherit; vertical-align:middle }
 #va-page .va-eq-roster img { border-radius:50%; object-fit:cover }
-#va-page .va-eq-roster a:hover b, #va-page [data-copas] small, #va-page .va-copa-dialogo small { color:#bdff41 }
+#va-page .va-eq-roster a:hover b, #va-page [data-copas] small, #va-page .va-copa-dialogo small { color:#ff6479 }
 #va-page [data-crear-copa] { margin-left:auto }
 #va-page .va-tn-cabeza { flex-wrap:wrap }
 #va-page [data-copas] header, #va-page [data-copas] li, #va-page [data-copas] article div, #va-page .va-copa-dialogo footer {
@@ -10460,7 +10460,7 @@ dialog.va .va-bu-campo [data-close] {
 #va-page .va-copa-dialogo :is(h2,p), #va-page [data-copas] h2 { margin:0 }
 #va-page [data-copas] :is(h3,p) { margin:8px 0 }
 #va-page [data-copas] :is(p,li), #va-page .va-copa-dialogo p { font-size:14px; color:#d0d0d5; line-height:1.5 }
-#va-page [data-copas] a, #va-page .va-copa-dialogo a { color:#bdff41 }
+#va-page [data-copas] a, #va-page .va-copa-dialogo a { color:#ff6479 }
 #va-page [data-copas] ul { margin:10px 0 0; padding:0 }
 #va-page [data-copas] li { padding:10px 0; border-top:1px solid var(--edge) }
 #va-page [data-copas] article { margin:14px 0 }
