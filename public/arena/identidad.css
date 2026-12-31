@@ -3019,3 +3019,65 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
     height: 54px;
   }
 }
+
+/* ── Resultados: lo ganado va en blanco; una derrota es solo un contorno, nunca roja ── */
+#va-page .va-hi-lista {
+  border: 0;
+}
+#va-page .va-hi-lista > li {
+  border: 0;
+  border-top: 2px solid #4a4a4a;
+  background-color: var(--negro);
+}
+#va-page .va-hi-lista > li[data-resultado='gana'] {
+  border-top-color: #fff;
+}
+#va-page .va-hi-lista > li[data-resultado='pierde'] {
+  --tinte: #5c5c5c;
+}
+#va-page .va-hi-lista > li::before {
+  filter: grayscale(1);
+}
+#va-page .va-hi-lista [data-resultado],
+#va-page .va-hi-lista [data-resultado] :is(b, strong, em) {
+  color: inherit;
+}
+#va-page :is([data-forma='barra'], [data-forma='linea'], .va-an-letras) [data-resultado='pierde'] {
+  border-color: #7a7a7a;
+  background: none;
+  color: var(--soft);
+}
+#va-page [data-forma='linea'] [data-resultado='pierde']::before {
+  border: 2px solid #7a7a7a;
+  background: none;
+}
+#va-page .va-an-letras [data-resultado='gana'] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--negro);
+}
+
+/* ── Mis equipos y avisos vacíos: sin caja y a la izquierda ── */
+#va-page .va-me-equipo {
+  padding: 26px 0 40px;
+  border: 0;
+  border-top: 2px solid #fff;
+  background: none;
+}
+#va-page .va-me-equipo :is(.va-me-invitar, .va-me-lista li) {
+  border: 0;
+  background: var(--carbon);
+}
+#va-page .va-empty {
+  width: auto;
+  max-width: 56ch;
+  margin: 0;
+  padding: 30px 0;
+  text-align: left;
+}
+#va-page .va-empty i {
+  display: none;
+}
+#va-page [data-racha='pierde'] :is(dd, dd svg, small) {
+  color: var(--soft);
+}

@@ -172,6 +172,10 @@ Las pruebas no salen a internet. Una prueba nueva que no abra el navegador **tie
   push a `main`: `npm ci && npm run test:worker` y, si pasa, `npx wrangler deploy`.
 - GitHub Actions («Pruebas arena», `.github/workflows/pruebas.yml`) corre `npm test` completo en cada
   push y en cada PR. No despliega.
+- **Vista previa** (`src/vista-previa.js`, `wrangler.preview.toml`): enseña una rama en `vants-arena-preview.vants.workers.dev` sin
+  tocar producción. Solo lleva los archivos de la rama: ni base de datos, ni servicios, ni claves. Los datos públicos los lee de
+  vants.cc sin sesión, `/previa/con-sesion` enseña un jugador inventado (`src/muestra.json`, que genera `scripts/muestra.mjs`) y todo lo
+  que escriba responde 503. La publica el flujo «Vista previa de la web» de `VANTS-web`.
 - **Ningún agente despliega a mano** ni guarda tokens de Cloudflare en el repo o en GitHub: no hacen falta.
 
 ## Reglas que no se rompen

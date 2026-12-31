@@ -30,8 +30,6 @@ const PESTANAS = [
 ];
 const ETIQUETA = { mejora: 'Mejora', anuncio: 'Anuncio', torneo: 'Torneo', evento: 'Evento' };
 const JUEGO = { cs2: 'CS2', valorant: 'VALORANT', lol: 'League of Legends', freefire: 'Free Fire', fortnite: 'Fortnite' };
-const ARTE_JUEGO = { cs2: 'counter', valorant: 'agent' };
-const ARTES = new Set(['arena', 'core', 'crown', 'duo', 'formats', 'live', 'player', 'store', 'team', 'venue', 'vs']);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 
 const formato = (opciones) => new Intl.DateTimeFormat('es-ES', opciones);
@@ -57,7 +55,7 @@ const reintentar = '<button type="button" class="va-rk-secundario" data-reintent
 const esqueleto = (texto) =>
   `<div class="va-rk-esqueleto va-nv-esqueleto" aria-hidden="true">${'<span></span>'.repeat(3)}</div><p class="va-rk-oculto" role="status">${texto}</p>`;
 
-// Adónde lleva cada novedad, con qué imagen, qué resumen y qué firma.
+// Adónde lleva cada novedad y con qué resumen.
 function destino(n) {
   if (n.tipo === 'mejora') return { href: n.enlace };
   if (n.tipo === 'anuncio') return { href: '#novedades?' + n.slug };
