@@ -79,7 +79,9 @@ export async function cuentasVinculadas(request, env) {
     if (red === "epic") return estadoDe(red, epic && { vinculada: epic.vinculada === true, cuenta: epic.nombre });
     if (red === "riot") return estadoDe(red, riot && { vinculada: riot.conectado === true, cuenta: riot.riot, disponible: riot.disponible === true });
     const v = vinculos && vinculos.find((x) => x && x.platform === red);
-    const disponible = !proveedores || !proveedores.plataformas || proveedores.plataformas[red] === "ok";
+    // El vinculador dice "ok" o lo que le falta a cada una. Si no contesta o no nombra una, se ofrece: el error, si lo hay, sale al pulsar.
+    const aviso = proveedores?.plataformas?.[red];
+    const disponible = typeof aviso !== "string" || aviso === "ok";
     return estadoDe(red, vinculos && { vinculada: !!v, cuenta: v && v.handle, disponible });
   });
   return { cuentas, yo };

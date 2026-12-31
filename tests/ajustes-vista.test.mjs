@@ -311,6 +311,58 @@ test('si algo no responde se dice y se puede reintentar', async (t) => {
   assert.equal(await redes.locator('input:enabled').count(), 0);
 });
 
+test('solo Riot dice «Próximamente»: si a otra plataforma le falla algo, se dice y se puede reintentar', async (t) => {
+  const { estado, vista, errores } = await preparar(t, { ruta: 'configuracion/conexiones', antes: (s) => (s.plataformas = { twitch: 'falta TWITCH_CLIENT_ID' }) });
+  await accion(vista, 'kick', 'Vincular').waitFor();
+  const pronto = () => vista.locator('[data-red]').filter({ hasText: /próximamente/i }).evaluateAll((f) => f.map((x) => x.dataset.red));
+  assert.deepEqual(await pronto(), ['riot']);
+  assert.match(await texto(red(vista, 'twitch')), /^Twitch Ahora mismo no se puede vincular\.$/);
+  estado.plataformas = {};
+  await boton(vista, 'Reintentar').click();
+  await boton(red(vista, 'twitch'), 'Vincular Twitch').waitFor();
+  assert.deepEqual(await pronto(), ['riot']);
+  assert.equal(await boton(vista, 'Reintentar').count(), 0, 'que Riot esté pendiente no es un fallo');
+  assert.deepEqual(errores, []);
+});
+
+test('entre pestañas de Configuración solo se mueve el contenido: sin corte de pantalla y sin perder el sitio ni el foco', async (t) => {
+  for (const ancho of [360, 1920]) {
+    const { page, vista, errores } = await preparar(t);
+    await page.setViewportSize({ width: ancho, height: 844 });
+    await page.evaluate(() => {
+      const antes = document.startViewTransition.bind(document);
+      window.cortes = 0;
+      document.startViewTransition = (f) => (window.cortes++, antes(f));
+    });
+    // En la misma tarea en la que cambia: qué se mueve, dónde está el foco y cuánto se ha desplazado la página.
+    const cambiar = (nombre) => vista.getByRole('link', { name: nombre, exact: true }).evaluate(async (a) => {
+      a.focus({ preventScroll: true });
+      scrollTo(0, 40);
+      const cambio = new Promise((r) => addEventListener('hashchange', r, { once: true }));
+      a.click();
+      await cambio;
+      return {
+        mueve: document.getAnimations().filter((x) => !(x instanceof CSSTransition) && !(x instanceof CSSAnimation)).map((x) => x.effect.target.closest('nav') !== null),
+        foco: document.activeElement.textContent.trim(), cortes: window.cortes, alto: scrollY,
+      };
+    });
+    const r = await cambiar('Conexiones');
+    assert.equal(r.cortes, 0, 'sin corte a pantalla completa');
+    assert.ok(r.mueve.length > 0 && !r.mueve.includes(true), 'se mueve el contenido, no las pestañas');
+    assert.equal(r.foco, 'Conexiones');
+    assert.equal(r.alto, 40);
+    await accion(vista, 'steam', 'Vincular').click({ trial: true });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const quieta = await cambiar('Seguridad');
+    assert.deepEqual([quieta.mueve, quieta.foco, quieta.alto], [[], 'Seguridad', 40]);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => (location.hash = '#guia'));
+    await page.locator('#va-page[data-route="guia"]').waitFor();
+    assert.equal(await page.evaluate(() => window.cortes), 1, 'al salir de Configuración sí hay corte');
+    assert.deepEqual(errores, []);
+  }
+});
+
 test('en el móvil cabe todo y sin sesión solo se ofrece entrar', async (t) => {
   const { page, vista } = await preparar(t, { movil: true });
   await boton(vista, 'Quitar foto').waitFor();

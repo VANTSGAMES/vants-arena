@@ -30,6 +30,9 @@ const mensaje = mensajes({});
 // La vuelta de los proveedores es siempre a vants.cc, y la sesión de arena.vants.cc no vale allí.
 const EN_VANTS = location.hostname === 'arena.vants.cc' ? `https://vants.cc/#${RUTA}` : '';
 
+// Solo Riot está por llegar: espera su aprobación. Que otra plataforma no se pueda vincular o comprobar es un fallo, y se reintenta.
+const falla = ({ red, estado }) => estado === 'desconocido' || (estado === 'no_disponible' && red !== 'riot');
+
 function detalle({ red, estado, cuenta }) {
   if (estado === 'espera') return 'Comprobando…';
   if (estado === 'vinculada') return esc(cuenta) || CUENTAS[red];
@@ -43,7 +46,7 @@ function accion({ red, estado }) {
   if (estado === 'vinculada') return `<span class="va-chip">Vinculada</span><button type="button" class="va-btn" data-desconectar>${con('Desconectar')}</button>`;
   if (estado === 'libre')
     return EN_VANTS ? `<a class="va-btn" href="${EN_VANTS}?${red}">${con('Vincular')}</a>` : `<button type="button" class="va-btn" data-vincular>${con('Vincular')}</button>`;
-  return estado === 'no_disponible' ? '<span class="va-chip">Próximamente</span>' : '';
+  return estado === 'no_disponible' && red === 'riot' ? '<span class="va-chip">Próximamente</span>' : '';
 }
 
 const filaCuenta = (c) => `<div class="va-row va-cx-cuenta" data-red="${c.red}" tabindex="-1">
@@ -178,7 +181,7 @@ export function activarConexiones(el, signal) {
     campos.disabled = guardar.disabled = !d?.canales;
     if (d?.canales) pintarCanales(d.canales);
     escribir(form, d?.canales ? '' : 'No se han podido leer tus canales.', true);
-    reintentar.hidden = !!d?.canales && cuentas.every((c) => c.estado !== 'desconocido');
+    reintentar.hidden = !!d?.canales && !cuentas.some(falla);
     if (d) {
       recibir(llegada);
       llegada = new URLSearchParams();

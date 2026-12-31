@@ -19,7 +19,7 @@ export function montarLogros(int, inicial = {}) {
         valorant: { activo: false, valores: {} }, conseguidos: { 'f-partidas-1': '2026-01-01' }, nuevos: 0,
       },
       '/yo': { faceit: { jugador: { id: 'x', nivel: 8, elo: 1690 }, partidas: [enVivoFaceit('1-aaa'), enVivoFaceit('1-bbb', { mapa: 'de_nuke', marcador: '13 / 0', fecha: '2026-12-21T07:10:00.000Z' })] }, faceit_vinculado: true, canales: { twitch: null, kick: 'feisreal' }, directos: [] },
-      '/epic/yo': { vinculada: false }, '/riot/estado': { disponible: false, conectado: false },
+      '/epic/yo': { vinculada: false }, '/riot/estado': { disponible: false, conectado: false }, '/youtube/estado': { conectado: false },
       '/creditos': { saldo: 120, racha: 4, movimientos: [{ delta: 15, motivo: 'bono', creado: '2026-12-20 10:00:00' }] },
       '/recompensas': { ganadas: [{ motivo: 'victoria', creditos: 2 }, { motivo: 'clip', creditos: 5 }, { motivo: 'inscripcion', creditos: 20 }] },
       '/clips/mios': { subidos: [{ titulo: 'Ace' }, { titulo: 'Clutch' }] },
@@ -50,7 +50,7 @@ export function montarLogros(int, inicial = {}) {
   estado.fn = async (request) => {
     const p = new URL(request.url).pathname;
     if (estado.cae.has(p)) return new Response('caído', { status: 502 });
-    if (p === '/fn/linker/') return json({ ok: true, plataformas: {} });
+    if (p === '/fn/linker/') return json({ ok: true, plataformas: { ...Object.fromEntries(['steam', 'faceit', 'discord', 'twitch', 'kick', 'tiktok'].map((k) => [k, 'ok'])), riot: 'falta RIOT_CLIENT_ID' } });
     return p === '/fn/linker/api/link/mine' ? json({ ok: true, vinculos: estado.vinculos }) : json({ error: 'ruta_desconocida' }, 404);
   };
   estado.vants = async (request) => {
