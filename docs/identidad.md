@@ -28,7 +28,7 @@ No la recuperes.
 | Equipos / Novedades | `team.webp` / `duo.webp` |
 | Highlights y Difusión | `live.webp` |
 | Recompensas | `store.webp`, la mascota |
-| Ecosistema, Guía y VANTS PC | `core.webp`, el chip |
+| Configuración, Guía y VANTS PC | `core.webp`, el chip |
 
 ## El corte de la V
 
@@ -83,8 +83,8 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 
 ## Navegación
 
-Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad**, **Gana** y **Ecosistema**, siempre arriba. Debajo,
-las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas.
+Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad** y **Gana**, siempre arriba. Debajo,
+las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas. La Guía sigue en el menú y al pie. Para vincular cuentas, abre Opciones → Configuración → Conexiones desde la columna derecha o el menú móvil.
 
 ## VANTS y Overskill
 

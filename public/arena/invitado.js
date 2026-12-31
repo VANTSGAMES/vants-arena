@@ -27,7 +27,6 @@ const ENLACES = [
   ['Ranking', '/#ranking'],
   ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
-  ['Ecosistema', '/#ecosistema'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
   ['Marcas', '/marcas'],

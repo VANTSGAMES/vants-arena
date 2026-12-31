@@ -18,7 +18,6 @@ import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
 import { montarCabecera } from './cabecera.js';
-import { ecosistema } from './ecosistema.js';
 import { plataformas } from './plataformas.js';
 import { quieto } from './estadio.js';
 
@@ -33,6 +32,7 @@ const MUDADAS = {
   reportes: 'soporte?disputa',
   pases: 'planes',
   tienda: 'planes',
+  ecosistema: 'guia',
 };
 
 const root = document.getElementById('root');
@@ -81,11 +81,10 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
-    const herramientas = ruta === 'ecosistema';
     const otras = ruta === 'plataformas';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || herramientas || otras || !!ficha || rutasCuenta.includes(ruta);
+      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || otras || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
@@ -104,7 +103,6 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
-    else if (herramientas) ecosistema(page, usuario);
     else if (otras) plataformas(page);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);

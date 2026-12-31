@@ -63,7 +63,6 @@ const FUNCIONES = [
     ['Tus clips', 'Todos los tuyos: búscalos, ocúltalos o pide el de una partida.', '#cs2/clips/manage'],
     ['Canales de directo', 'Pon tu Twitch o tu Kick: cuando emitas, sales en la portada y en Discord.', '#configuracion/conexiones'],
     ['Difusión', 'Un overlay para OBS con tu ELO, tu racha o tu torneo.', 'panel:difusion'],
-    ['Ecosistema', 'VANTS PC, Clipper, Difusión y las cuentas que se conectan, en una sola página.', '#ecosistema'],
   ]],
   ['Comunidad y premios', 'grupo', [
     ['Chat', 'Habla con todos, con tu equipo o en privado con tus amigos.', 'panel:global'],

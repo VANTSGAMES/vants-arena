@@ -19,6 +19,8 @@ function abrirMenu(conSesion) {
     <button type="button" class="va-me-buscar" data-buscar>${icono('buscar')}Buscar…</button>
     ${ZONAS.map(([, nombre, paginas]) => `<nav class="va-me-zona" aria-label="${nombre}"><h3>${nombre}</h3>${paginas
       .filter(([, , cuenta]) => !cuenta || conSesion).map(([ruta, texto]) => `<a href="#${ruta}">${texto}</a>`).join('')}</nav>`).join('')}
+    ${conSesion ? `<a class="va-me-fila" aria-label="Opciones" href="#configuracion">${icono('ajustes')}<span><b>Opciones</b><small>Perfil, conexiones y preferencias</small></span>${icono('ir')}</a>` : ''}
+    <a class="va-me-fila" aria-label="Guía" href="#guia">${icono('mapa')}<span><b>Guía</b><small>Primeros pasos y herramientas</small></span>${icono('ir')}</a>
     <a class="va-me-fila" href="#soporte">${icono('ayuda')}<span><b>Soporte</b><small>Escribe al equipo de VANTS</small></span>${icono('ir')}</a>`;
   d.showModal();
 }

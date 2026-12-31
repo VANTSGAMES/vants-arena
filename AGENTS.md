@@ -223,17 +223,17 @@ Pendiente:
     `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: la noche de
     Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
     piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
-    La cáscara es `public/arena/cabecera.js`: arriba, cuatro zonas (Compite, Comunidad, Gana, Ecosistema) y debajo las páginas de
+    La cáscara es `public/arena/cabecera.js`: arriba, tres zonas (Compite, Comunidad y Gana) y debajo las páginas de
     la que está abierta; en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
-    propias son `/donde-jugar`, `/ranking`, `/torneos`, `/ecosistema`… (`src/antiguas.js`).
+    propias son `/donde-jugar`, `/ranking`, `/torneos`, `/guia`… (`src/antiguas.js`).
     Lo avanzado de la portada: `estadio.js` mueve la imagen con WebGL propio (sin tarjeta gráfica, con «reducir movimiento», bajo
     consumo o ahorro de datos queda la imagen) y `cuadro.js` arma y juega de prueba un cuadro, sin guardar nada, y pasa lo elegido al
     diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
     `buscador.js`.
-    Ecosistema (`ecosistema.js`): VANTS PC, Clipper, Difusión, Highlights, Discord y las cuentas que se conectan; solo lo que ya
-    funciona. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
+    Opciones abre Configuración en la columna derecha y en el menú móvil. Conexiones es una pestaña de Configuración.
+    Los antiguos enlaces a Ecosistema abren la Guía. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
     (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende
     de Overskill** (decisión del propietario): lo de VANTS va siempre delante, y en Inicio Overskill solo sale al final. La página cuenta las dos formas de jugar, el camino hasta el perfil y cómo podría ser la colaboración
     (lo que hay hoy en una columna y lo que solo es una propuesta en otra). Overskill es independiente: **no hay ningún acuerdo y no

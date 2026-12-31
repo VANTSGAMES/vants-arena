@@ -1,6 +1,6 @@
 // Direcciones de la web anterior que ya tienen sección en la nueva. Siguen en Google, en Discord y en los
 // avisos y correos que manda vants-integraciones, así que se conservan y llevan a su sección.
-// También las direcciones cortas de las secciones nuevas (/donde-jugar, /ecosistema...), para compartirlas.
+// También las direcciones cortas de las secciones nuevas (/donde-jugar, /guia...), para compartirlas.
 // Las que no están aquí dan la 404 de la web nueva (public/no-encontrada.html).
 // Son redirecciones temporales (302) porque las secciones se navegan por fragmento y eso va a cambiar.
 
@@ -24,8 +24,7 @@ const EXACTAS = new Map(
     "/#perfil/historial": ["/perfil/partidas"],
     "/#configuracion": ["/perfil/ajustes", "/configuracion"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/servicios"],
-    "/#guia": ["/guia"],
-    "/#ecosistema": ["/ecosistema"],
+    "/#guia": ["/guia", "/ecosistema"],
     "/#plataformas": ["/plataformas", "/donde-jugar", "/jugar", "/play"],
     "/#cs2/clips": ["/highlights"],
     "/descargas": ["/descargar", "/apps", "/clipper", "/VANTSMovil.apk"],

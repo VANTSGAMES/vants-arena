@@ -1,4 +1,4 @@
-// Ecosistema (las herramientas de VANTS y las cuentas que se conectan) y Dónde jugar: primero los torneos de VANTS y, para una
+// Dónde jugar: primero los torneos de VANTS y, para una
 // partida suelta, Overskill, que sale como plataforma independiente: sin acuerdo, sin su logo y sin mandar datos de nadie.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,21 +20,13 @@ async function preparar(t, ruta, { sesion = false } = {}) {
   return { e, page, context, vista, errores };
 }
 
-test('Ecosistema reúne VANTS PC, Clipper, Difusión y las cuentas que se conectan, solo con lo que ya funciona', async (t) => {
-  const { page, vista, errores } = await preparar(t, 'ecosistema');
-  assert.match(await vista.locator('h1').innerText(), /ecosistema/i);
-  assert.equal(await vista.getByRole('link', { name: 'Descargar VANTS PC' }).getAttribute('href'), '/descargas');
-  for (const nombre of ['VANTS PC', 'VANTS Clipper', 'Difusión', 'Highlights', 'Discord de VANTS']) {
-    assert.ok(await vista.getByRole('heading', { name: nombre, exact: true }).isVisible(), nombre);
-  }
-  const cuentas = vista.getByRole('list', { name: 'Cuentas que se conectan' });
-  for (const red of ['Steam', 'FACEIT', 'Discord', 'Twitch', 'Kick', 'YouTube', 'Allstar', 'Epic Games', 'Riot Games']) {
-    assert.ok(await cuentas.getByText(red, { exact: true }).isVisible(), red);
-  }
-  assert.match(await cuentas.locator('li').filter({ hasText: 'Riot Games' }).innerText(), /pendiente/i);
-  assert.doesNotMatch(await vista.innerText(), /Overskill/i, 'el ecosistema es solo de VANTS');
-  assert.equal(await vista.getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
-  assert.equal(await page.title(), 'VANTS · Ecosistema VANTS');
+test('los enlaces antiguos a herramientas llevan a la Guía, sin una cuarta zona', async (t) => {
+  const { page, errores } = await preparar(t, 'plataformas');
+  await page.evaluate(() => { location.hash = 'ecosistema'; });
+  await page.locator('#va-page[data-route="guia"]').waitFor();
+  assert.equal(new URL(page.url()).hash, '#guia');
+  assert.equal(await page.locator('a[href$="#ecosistema"]').count(), 0);
+  assert.equal(await page.locator('#va-page a[href="/descargas"]').first().isVisible(), true);
   assert.deepEqual(errores, []);
 });
 
