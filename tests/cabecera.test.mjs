@@ -56,7 +56,7 @@ test('tres zonas arriba y las páginas de la tuya debajo, sin columna a la izqui
 
 test('Opciones abre Configuración y Conexiones conserva una sola pestaña en ordenador y móvil', async (t) => {
   const { page, errores } = await preparar(t, { sesion: true });
-  for (const width of [1920, 390, 360]) {
+  for (const width of [1920, 1152, 390, 360]) {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 844 });
     const movil = width < 1024;
     if (movil) await page.locator('#va-barra button').click();
@@ -70,7 +70,11 @@ test('Opciones abre Configuración y Conexiones conserva una sola pestaña en or
     assert.equal(await page.locator('.va-cab-paginas').isVisible(), false);
     assert.equal(await page.locator('[data-zona][data-activa]').count(), 0);
     assert.equal(await page.locator('#va-rail a[aria-current="location"]').count(), 1);
-    await page.locator('[data-cx="cuentas"] [data-red="steam"]').waitFor();
+    const cuentas = page.locator('[data-cx="cuentas"]');
+    await cuentas.locator('[data-red="steam"]').waitFor();
+    const filas = await cuentas.locator('.va-cx-cuenta').evaluateAll((lista) => lista.map((el) => el.offsetTop));
+    assert.ok(filas.length >= 2);
+    assert.equal(filas[0] === filas[1], !movil, width + ' px');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   assert.deepEqual(errores, []);

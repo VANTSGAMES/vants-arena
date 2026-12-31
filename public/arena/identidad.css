@@ -2999,7 +2999,7 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   width: 18px;
   height: 18px;
 }
-#va-page [data-cx='cuentas'] {
+#va-page section:has(> .va-cx-cuenta) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 490px), 1fr));
   gap: 8px;
@@ -3021,8 +3021,9 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
 #va-page .va-cx-cuenta[data-red='allstar'] {
   flex-wrap: wrap;
 }
-#va-page .va-cx-cuenta > div {
-  min-width: 0;
+/* Allstar puede mostrar dos acciones. Si falta espacio, baja un botón antes de apretar el texto. */
+#va-page .va-cx-allstar > div {
+  flex-basis: 168px;
 }
 @media (max-width: 800px) {
   #va-page[data-route^='configuracion'] .va-title {
