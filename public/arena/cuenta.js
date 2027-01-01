@@ -84,9 +84,7 @@ function control(prefs, clave, nombre, detalle) {
 function opciones(lista, valor) {
   return lista.map((v) => `<option ${v === valor ? 'selected' : ''}>${esc(v)}</option>`).join('');
 }
-const pendiente = '<span class="va-chip">Pendiente de conexión</span>';
-const contactos = (u) => `<h2>URL de intercambio de Steam</h2><section>${fila('Intercambios', 'La recepción de objetos requiere la conexión con Steam.', pendiente)}</section>
-    ${u.conSesion ? '<h2>Contactos</h2><section data-contactos></section>' : ''}`;
+const contactos = (u) => (u.conSesion ? '<h2>Contactos</h2><section data-contactos></section>' : '');
 function preferencias(prefs) {
   const sonidos = [
     'Mensaje directo',
