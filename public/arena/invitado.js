@@ -23,7 +23,9 @@ const REDES = [
 ];
 
 const ENLACES = [
+  ['Plantilla', '/#plantilla'],
   ['Torneos', '/#torneos'],
+  ['Sala 5v5', '/#sala'],
   ['Ranking', '/#ranking'],
   ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
@@ -48,7 +50,7 @@ export function pie() {
 <nav class="va-pie-enlaces" aria-label="Enlaces de VANTS">${enlaces}</nav>
 <p class="va-pie-origen" aria-hidden="true">VANTS</p>
 <div class="va-pie-legal">
-  <p>Hecho en Venezuela. © ${new Date().getFullYear()} VANTS. Todos los derechos reservados.</p>
+  <p>Hecho en Venezuela. © ${new Date().getFullYear()} VANTS. Todos los derechos reservados. VALORANT es una marca de Riot Games, que no avala a VANTS ni organiza sus torneos.</p>
   <nav aria-label="Textos legales"><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a><a href="/eula">Licencia</a><a href="/riot">Riot Games</a></nav>
 </div>`;
   return f;

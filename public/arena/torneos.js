@@ -16,8 +16,8 @@ const PESTANAS = [
 ];
 const JUEGOS = [
   ['', 'Todos'],
-  ['cs2', 'CS2'],
   ['valorant', 'VALORANT'],
+  ['cs2', 'CS2'],
 ];
 const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
 const CORTO = { cs2: 'CS2', valorant: 'VALORANT' };
