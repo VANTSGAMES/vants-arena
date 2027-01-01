@@ -249,3 +249,18 @@ test('Inicio separa un fallo de lectura de una ficha sin rango y permite reinten
   assert.match(await texto(casa), /Sin rango/);
   assert.deepEqual(errores, []);
 });
+
+test('Ver sin sesión ignora al jugador de ejemplo de otra pestaña en Preview', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  // La respuesta HTML de Preview marca al visitante. Una pestaña con la sesión anterior no debe cambiar esa decisión.
+  await page.route(new URL('/', page.url()).href, async (ruta) => {
+    const respuesta = await ruta.fetch();
+    const html = (await respuesta.text()).replace('</header>', '</header><div data-previa="visita"></div>');
+    await ruta.fulfill({ response: respuesta, body: html });
+  });
+  await page.reload();
+  await bloque(vista, 'casa').getByText('Ranking', { exact: true }).waitFor();
+  assert.equal(await vista.locator('.va-in-entrada').getByRole('link', { name: 'Entrar con Discord' }).count(), 1);
+  assert.equal(await bloque(vista, 'casa').getByText('Mi rango').count(), 0);
+  assert.deepEqual(errores, []);
+});

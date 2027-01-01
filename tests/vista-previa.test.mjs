@@ -123,3 +123,11 @@ test('el rango de ejemplo se identifica y no atribuye un puesto en la tabla púb
     assert.equal(jugador.valorant.pos, null);
   }
 });
+
+test('la página indica si se eligió visitar sin la cuenta de ejemplo, incluso con otra pestaña abierta', async (t) => {
+  const { pedir } = preparar(t);
+  const visitante = await (await pedir('/')).text();
+  const ejemplo = await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text();
+  assert.match(visitante, /<div data-previa="visita"/);
+  assert.doesNotMatch(ejemplo, /<div data-previa="visita"/);
+});
