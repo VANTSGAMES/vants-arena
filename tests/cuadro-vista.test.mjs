@@ -121,6 +121,8 @@ test('el estadio se mueve con tarjeta gráfica, y para al salir; sin ella o con 
   });
   await page.setViewportSize({ width: 480, height: 420 });
   await page.reload();
+  // Su imagen carga al acercarse, y el estadio se enciende con ella.
+  await page.locator('.va-in-sede').scrollIntoViewIfNeeded();
   const vivo = page.locator('.va-in-vivo');
   await vivo.waitFor();
   assert.equal(await vivo.getAttribute('aria-hidden'), 'true');
