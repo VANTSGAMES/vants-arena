@@ -6,7 +6,7 @@ const SECCIONES = [
   ['Inicio', 'inicio', 'mundo'],
   ['Plantilla de VALORANT', 'plantilla', 'grupo'],
   ['Torneos', 'torneos', 'medalla'],
-  ['Ranking de jugadores de VALORANT', 'ranking?valorant', 'datos'],
+  ['Ranking de VALORANT', 'ranking?valorant', 'datos'],
   ['Equipos', 'equipos', 'seguridad'],
   ['Highlights', 'cs2/clips', 'clips'],
   ['Recompensas', 'recompensas', 'regalo'],

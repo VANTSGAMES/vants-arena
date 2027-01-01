@@ -224,7 +224,7 @@ Pendiente:
     Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
     piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
     La navegación en `public/arena/cabecera.js` tiene tres zonas (Equipo, Jugadores y Torneos) con las páginas de la zona activa
-    debajo. en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
+    debajo. En el móvil, la barra inferior lleva Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
     propias son `/donde-jugar`, `/ranking`, `/torneos`, `/guia`… (`src/antiguas.js`).

@@ -2,7 +2,7 @@
 
 ## VANTS no busca partidas
 
-El 01/01/2027 el propietario confirmó que VANTS se dedica al equipo, a sus jugadores y a sus torneos. Se retira también la sala privada 5v5 y el acceso a PvP externo. Se retiraron la cola
+El 01/01/2027 el propietario confirmó que VANTS se dedica al equipo, a sus jugadores y a sus torneos. También se retiran la sala privada 5v5 y el acceso a PvP externo. Se retiraron la cola
 (`/api/arena/jugar`), las salas, la carrera semanal, la hora doble y las tablas de rivales, rachas y campeones. No deben volver a la
 web salvo que el propietario lo pida.
 
