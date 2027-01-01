@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-casa-valorant",
+    fecha: "2027-01-01T02:18:00Z",
+    titulo: "VANTS, tu casa para jugar VALORANT",
+    resumen: "Portada nueva con tu rango, la plantilla de la comunidad y la Sala 5v5: equipos parejos, mapas por turnos y un cartel para compartir. Y puedes pedir una prueba para jugar con VANTS. Lo de CS2 sigue en su sitio.",
+    enlace: "#inicio",
+    arte: "arena",
+  },
+  {
     id: "mejora-conexiones-sin-contradiccion",
     fecha: "2027-01-01T01:30:00Z",
     titulo: "Steam dice su estado una sola vez",

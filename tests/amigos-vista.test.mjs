@@ -146,11 +146,11 @@ test('el buscador encuentra jugadores y secciones, y se maneja con el teclado', 
   await campo.fill('zzzzzz');
   await dialogo.getByText('No hay nada con «zzzzzz»').waitFor();
   await campo.fill('ran');
-  await dialogo.getByRole('option', { name: 'Ranking' }).waitFor();
+  await dialogo.getByRole('option', { name: 'Ranking de VALORANT' }).waitFor();
   await campo.press('ArrowDown');
   await campo.press('ArrowUp');
   await campo.press('Enter');
-  await page.waitForURL('**/#ranking');
+  await page.waitForURL('**/#ranking?valorant');
   assert.deepEqual(errores, []);
 });
 

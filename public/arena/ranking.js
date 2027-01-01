@@ -1,4 +1,4 @@
-// Ranking de VANTS con datos reales (GET /api/arena/ranking): a la izquierda, las dos tablas (CS2 por FACEIT y VALORANT por rango);
+// Ranking de VANTS con datos reales (GET /api/arena/ranking): a la izquierda, las dos tablas (VALORANT por rango y CS2 por FACEIT);
 // a la derecha, la elegida. La de CS2 es mundial y se puede ver país a país cuando hay más de uno.
 import { esc } from './base.js';
 import { bandera, nombrePais } from './paises.js';
@@ -11,12 +11,12 @@ const DISCORD_ICONO = 'M8 5.5q4-1.4 8 0l1.6 2.4q2.3 4.3 1.5 9.1l-3 1.5-1.2-1.8q-
 
 const PESTANAS = [
   {
-    id: 'cs2', texto: 'CS2 · FACEIT', titulo: 'Ranking FACEIT de VANTS',
-    detalle: 'Miembros de VANTS con FACEIT vinculado, de mayor a menor ELO. Cada cuenta de FACEIT cuenta una vez.',
-  },
-  {
     id: 'valorant', texto: 'VALORANT', titulo: 'Ranking VALORANT de VANTS',
     detalle: 'Miembros del Discord de VANTS ordenados por su rango competitivo actual, de Radiante a Hierro.',
+  },
+  {
+    id: 'cs2', texto: 'CS2 · FACEIT', titulo: 'Ranking FACEIT de VANTS',
+    detalle: 'Miembros de VANTS con FACEIT vinculado, de mayor a menor ELO. Cada cuenta de FACEIT cuenta una vez.',
   },
 ];
 
@@ -163,7 +163,7 @@ function lateral(id, conSesion) {
 }
 
 export function ranking(page, usuario, signal) {
-  let actual = PESTANAS.find((p) => p.id === location.hash.split('?')[1])?.id ?? 'cs2';
+  let actual = PESTANAS.find((p) => p.id === location.hash.split('?')[1])?.id ?? 'valorant';
   let estado = 'cargando';
   let datos = null;
   let pais = '';

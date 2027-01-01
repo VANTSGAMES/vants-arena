@@ -137,8 +137,8 @@ test('la portada se puede encontrar en Google y lleva imagen al compartirla', as
   const { pedir } = await preparar(t);
   const html = await (await pedir('https://vants.cc/')).text();
   assert.doesNotMatch(html, /noindex/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/vants\.cc\/ui\/vants-compartir\.jpg">/);
-  for (const ruta of ['/ui/vants-compartir.jpg', '/apple-touch-icon.png']) {
+  assert.match(html, /<meta property="og:image" content="https:\/\/vants\.cc\/ui\/val-compartir\.jpg">/);
+  for (const ruta of ['/ui/val-compartir.jpg', '/ui/vants-compartir.jpg', '/apple-touch-icon.png']) {
     const r = await pedir('https://vants.cc' + ruta);
     assert.equal(r.status, 200, ruta);
     assert.match(r.headers.get('content-type'), /^image\//, ruta);

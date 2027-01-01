@@ -102,7 +102,14 @@
       "usuario": "@ejemplo",
       "url": "https://x.com/ejemplo"
      }
-    ]
+    ],
+    "valorant": {
+     "rango": "Ascendente 2",
+     "icono": null,
+     "region": "latam",
+     "pos": null,
+     "ejemplo": true
+    }
    },
    "faceit": {
     "nick": "ejemplo",
@@ -1029,7 +1036,14 @@
       "usuario": "@ejemplo",
       "url": "https://x.com/ejemplo"
      }
-    ]
+    ],
+    "valorant": {
+     "rango": "Ascendente 2",
+     "icono": null,
+     "region": "latam",
+     "pos": null,
+     "ejemplo": true
+    }
    },
    "faceit": {
     "nick": "ejemplo",

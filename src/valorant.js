@@ -69,12 +69,13 @@ export async function aplicarVinculos(env, jugadores) {
 
 // Solo mientras se siga publicando el rango. El enlace original lleva a la cuenta incluso
 // después de que el servicio cambie el identificador de la fila por el de VANTS.
+// null: no tiene rango. undefined: no se ha podido leer el ranking, así que no se sabe.
 export async function jugadorValorant(env, direccion) {
   const invitado = COMUNIDAD.test(direccion);
   const asociado = await env.DB.prepare(`SELECT origen,pid FROM arena_perfiles_valorant WHERE ${invitado ? "origen" : "pid"}=?`).bind(direccion).first();
   if (!invitado && !asociado) return null;
   const tabla = await leerValorant(env);
-  if (!tabla) return null;
+  if (!tabla) return undefined;
   const pid = asociado?.pid ?? direccion;
   const fila = tabla.jugadores.find(j => j.pid === pid)
     ?? (asociado && tabla.jugadores.find(j => j.pid === asociado.origen && j.soloDiscord));

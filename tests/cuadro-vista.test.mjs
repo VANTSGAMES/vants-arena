@@ -99,7 +99,7 @@ test('sin sesión, crear lleva a entrar y vuelve con lo elegido; en el móvil el
   await arma.getByLabel('Nombre').fill('Copa del viernes');
   const href = await arma.getByRole('link', { name: 'Crear este torneo' }).getAttribute('href');
   const volver = new URL(href, 'https://vants.cc').searchParams.get('volver');
-  assert.equal(volver, '/#torneos?crear&juego=cs2&plazas=32');
+  assert.equal(volver, '/#torneos?crear&juego=valorant&plazas=32');
   assert.match(volver, /^\/#[a-z][a-z0-9\/?=&_-]{0,150}$/i, 'lo que admite entrar.html');
   assert.equal(await arma.locator('.va-cu-mesa button').first().getAttribute('aria-label'), 'Primera ronda: gana Tú');
   assert.ok(await page.evaluate(() => {
@@ -121,16 +121,18 @@ test('el estadio se mueve con tarjeta gráfica, y para al salir; sin ella o con 
   });
   await page.setViewportSize({ width: 480, height: 420 });
   await page.reload();
+  // Su imagen carga al acercarse, y el estadio se enciende con ella.
+  await page.locator('.va-in-sede').scrollIntoViewIfNeeded();
   const vivo = page.locator('.va-in-vivo');
   await vivo.waitFor();
   assert.equal(await vivo.getAttribute('aria-hidden'), 'true');
-  assert.ok(await page.locator('.va-in-cielo').isVisible(), 'debajo sigue la imagen');
+  assert.ok(await page.locator('.va-in-sede .va-in-cielo').isVisible(), 'debajo sigue la imagen');
   await page.evaluate(() => { location.hash = '#guia'; });
   await page.locator('#va-page[data-route="guia"]').waitFor();
   assert.equal(await vivo.count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { location.hash = '#inicio'; });
-  await page.locator('.va-in-cielo').waitFor();
+  await page.locator('.va-in-sede .va-in-cielo').waitFor();
   await page.waitForTimeout(400);
   assert.equal(await vivo.count(), 0);
   const cuadro = await page.evaluate(async () => {

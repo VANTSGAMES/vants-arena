@@ -18,7 +18,7 @@ function preparar(t) {
     ASSETS: {
       async fetch(request) {
         const { pathname } = new URL(request.url);
-        if (pathname === '/' || pathname === '/index.html') return new Response('<html><head></head><body><div id="root"></div></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'content-length': '69' } });
+        if (pathname === '/' || pathname === '/index.html') return new Response('<html><head></head><body><div id="root"><header id="va-cabecera"></header><main></main></div></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'content-length': '69' } });
         if (pathname === '/no-encontrada') return new Response('<h1>Esta página no existe</h1>', { headers: { 'content-type': 'text/html' } });
         return pathname === '/descargas' ? new Response('<h1>VANTS PC</h1>', { headers: { 'content-type': 'text/html' } }) : new Response('no', { status: 404 });
       },
@@ -94,7 +94,8 @@ test('la portada avisa de que es una vista previa y lo demás son los archivos d
   const html = await r.text();
   assert.match(html, /<script src="\/arena-sesion\.js" defer><\/script>\s*<\/head>/);
   assert.match(html, /Vista previa · solo lectura[\s\S]*href="\/previa\/con-sesion"/);
-  assert.doesNotMatch(html.slice(html.indexOf('data-previa')), /position:fixed/, 'el aviso no puede seguir a la pantalla: taparía el cuadro');
+  assert.match(html, /<\/header>\s*<div data-previa[^>]+>[\s\S]*<main>/, 'el aviso ocupa su lugar bajo la cabecera');
+  assert.doesNotMatch(html.slice(html.indexOf('data-previa')), /position:(?:fixed|absolute)/, 'el aviso no puede seguir a la pantalla: taparía el cuadro');
   assert.equal(r.headers.get('content-length'), null);
   assert.match(await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text(), /href="\/previa\/sin-sesion"/);
   assert.match(await (await pedir('/descargas')).text(), /VANTS PC/);
@@ -110,4 +111,23 @@ test('su configuración no comparte nada con producción', async () => {
   const toml = (await readFile(raiz('wrangler.preview.toml'), 'utf8')).replace(/#.*$/gm, '');
   assert.match(toml, /^name = "vants-arena-preview"$/m);
   assert.doesNotMatch(toml, /routes|custom_domain|crons|triggers|d1_databases|services|durable_objects|kv_namespaces|r2_buckets|queues|vars/);
+});
+
+
+test('el rango de ejemplo se identifica y no atribuye un puesto en la tabla pública', async (t) => {
+  const { pedir } = preparar(t);
+  for (const ruta of ['ficha', 'jugador/ejemplo']) {
+    const { jugador } = await (await pedir('/api/arena/' + ruta, { headers: { cookie: 'va_previa=1' } })).json();
+    assert.equal(jugador.valorant?.rango, 'Ascendente 2');
+    assert.equal(jugador.valorant.ejemplo, true);
+    assert.equal(jugador.valorant.pos, null);
+  }
+});
+
+test('la página indica si se eligió visitar sin la cuenta de ejemplo, incluso con otra pestaña abierta', async (t) => {
+  const { pedir } = preparar(t);
+  const visitante = await (await pedir('/')).text();
+  const ejemplo = await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text();
+  assert.match(visitante, /<div data-previa="visita"/);
+  assert.doesNotMatch(ejemplo, /<div data-previa="visita"/);
 });

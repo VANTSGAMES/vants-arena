@@ -79,6 +79,11 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
     copa y descubre el nombre del campeón. Al cambiar de juego, una banda cruza por detrás: líneas y casillas no se mueven.
   - En el móvil, con 32, la primera ronda va en dos filas alternas: caben las dos cifras y cada casilla se toca bien desde 360 px.
   - El resultado se pinta antes que el efecto: corregir, repetir o salir lo corta en el acto (`mover` y `cortar`).
+- Gestos cortos (`gestos.js`), de 0,16 a 0,36 s y una sola vez. El dato se pinta antes; el siguiente toque o salir de la sección los corta.
+  - Llega tu rango a Inicio: el emblema se dibuja como un neón, una luz cruza la casilla y el rango se descubre. Volver a Inicio no lo repite.
+  - Te inscribes, en un torneo o en una copa de la comunidad: la luz cruza la ficha y tu estado llega en rojo. También se dice con palabras.
+  - Cambia el turno de mapas en la Sala 5v5: el color de quien tocó el mapa se retira con la inclinación de la V, y el nombre de quien juega se
+    descubre desde su lado.
 - El cartel que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
 - Con «reducir movimiento» o ahorro de datos, todo se queda quieto y se ve igual.
 
@@ -116,3 +121,13 @@ móvil, un botón. Las zonas de arriba no llevan raya ni recuadro: la elegida va
 2. ¿Queda un trozo grande de negro sin nada? Dale imagen, contenido o quítalo.
 3. ¿Se lee a 390 px sin que el texto pise la imagen?
 4. Si tapas el logotipo, ¿se sigue notando que es VANTS?
+
+## VALORANT por delante
+
+VANTS se presenta como equipo de VALORANT y organizador de torneos. CS2 sigue en sus secciones (`#ranking?cs2`, su filtro en Torneos), pero no abre la portada.
+
+- **La plantilla es una ciudad.** Una torre por rango, de Hierro a Radiante; cada ventana encendida es un jugador real del ranking y siempre queda una libre: «Este puesto es para ti». Roja, la torre abierta. Se enciende una vez, al llegar.
+- **Dos lados: blanco contra rojo**, partidos por la inclinación de la V. En la sala 5v5, en el cartel y en la foto del escenario.
+- **La equipación es negra, con una franja roja y la V.** Las personas de las fotos son inventadas: no se presentan como jugadores de VANTS. Cuando haya fotos del equipo de verdad, van en su sitio.
+- **De Riot no se usa nada:** ni logo, ni agentes, ni planos de mapas, ni nombres de sus torneos («Masters», «Champions»). Los mapas llevan un dibujo de barras propio, y el pie dice que Riot no avala a VANTS.
+- La rotación de mapas está en `public/arena/sala-logica.js`, con la fecha en que se miró. Si Riot la cambia, se cambia ahí y en el texto de `sala.js`.

@@ -168,7 +168,7 @@ export async function resumenDeFicha(env, user, identidad) {
 // Todo lo que se enseña de él. Lo de otros servicios sale de lo guardado, sin esperar a nadie; se les vuelve a preguntar si no
 // hay nada, o si tiene más de `cada` ms. `alDia` dice si lo que va es reciente, y `sinRespuesta`, que falta por saberse.
 async function componer(env, pid, fila, { cada = Infinity, miembro } = {}) {
-  const deValorant = miembro ?? jugadorValorant(env, pid).catch(() => null);
+  const deValorant = miembro ?? jugadorValorant(env, pid).catch(() => undefined);
   const arena = deArena(env, pid);
   let publico = publicoDe(fila);
   let perfil = null;
@@ -178,7 +178,8 @@ async function componer(env, pid, fila, { cada = Infinity, miembro } = {}) {
     // Solo si nadie lo ha cambiado mientras tanto (otra visita, o su dueño al ocultar un clip).
     if (fila) await env.DB.prepare("UPDATE arena_fichas SET publico = ?2 WHERE pid = ?1 AND publico = ?3").bind(pid, JSON.stringify(publico), fila.publico).run();
   }
-  const valorant = (await deValorant)?.valorant;
+  const miRango = await deValorant;
+  const valorant = miRango?.valorant;
   return {
     jugador: {
       ...(valorant && { valorant }),
@@ -194,6 +195,7 @@ async function componer(env, pid, fila, { cada = Infinity, miembro } = {}) {
     ...(await arena),
     alDia: Date.now() - Date.parse(publico.cuando) < VALE_MS,
     ...(!estaCompleta(publico) && { sinRespuesta: true }),
+    ...(miRango === undefined && { rangoSinRespuesta: true }),
   };
 }
 
@@ -204,7 +206,7 @@ export async function tarjetaDe(env, quien) {
   if (COMUNIDAD.test(id)) {
     await asegurarTablas(env);
     const miembro = await jugadorValorant(env, id);
-    if (!miembro || miembro.soloDiscord) return miembro;
+    if (!miembro || miembro.soloDiscord) return miembro ?? null;
     id = miembro.pid;
   }
   const porPid = PID.test(id);

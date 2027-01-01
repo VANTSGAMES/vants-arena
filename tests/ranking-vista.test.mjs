@@ -33,7 +33,7 @@ const fuentes = () => ({
   fallan: false,
 });
 
-async function preparar(t, { sesion = false, movil = false } = {}) {
+async function preparar(t, { tabla = '?cs2', sesion = false, movil = false } = {}) {
   const datos = fuentes();
   const int = crearIntFalso();
   const original = int.fetch;
@@ -55,7 +55,7 @@ async function preparar(t, { sesion = false, movil = false } = {}) {
   const pedidas = [];
   page.on('request', (r) => r.url().includes('/api/arena/ranking') && pedidas.push(r.url()));
   await page.setViewportSize(movil ? { width: 390, height: 844 } : { width: 1440, height: 900 });
-  await page.goto(baseNavegador(e) + '/#ranking');
+  await page.goto(baseNavegador(e) + '/#ranking' + tabla);
   await page.locator(`html[data-va-sesion="${sesion ? 'si' : 'no'}"]`).waitFor({ state: 'attached' });
   // Lo que se comprueba depende de interfaz.css: se espera a que esté cargada.
   await page.waitForFunction(() => [...document.styleSheets].some((s) => s.href?.endsWith('/arena/interfaz.css')));
@@ -71,9 +71,9 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con su índice', asyn
 
   const pestanas = vista.getByRole('tab');
   assert.deepEqual(await pestanas.allTextContents().then((x) => x.map((s) => s.trim())), [
-    'CS2 · FACEIT', 'VALORANT',
+    'VALORANT', 'CS2 · FACEIT',
   ]);
-  assert.equal(await pestanas.first().getAttribute('aria-selected'), 'true');
+  assert.equal(await pestanas.nth(1).getAttribute('aria-selected'), 'true');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking FACEIT de VANTS');
   assert.equal(await page.title(), 'VANTS · Ranking FACEIT de VANTS');
 
@@ -101,9 +101,9 @@ test('Ranking muestra el ranking real de FACEIT y VALORANT con su índice', asyn
   const lado = panel.locator('aside');
   assert.equal(await lado.getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
 
-  await pestanas.nth(1).click();
-  assert.equal(await pestanas.nth(1).getAttribute('aria-selected'), 'true');
-  assert.equal(await pestanas.first().getAttribute('aria-selected'), 'false');
+  await pestanas.first().click();
+  assert.equal(await pestanas.first().getAttribute('aria-selected'), 'true');
+  assert.equal(await pestanas.nth(1).getAttribute('aria-selected'), 'false');
   assert.equal((await vista.locator('h1').textContent()).trim(), 'Ranking VALORANT de VANTS');
   await panel.locator('ol.va-rk-lista > li').first().waitFor();
   const deValorant = panel.locator('ol.va-rk-lista > li');
@@ -138,13 +138,14 @@ test('en VALORANT, pasar el ratón por la fila abre la tarjeta del jugador y su 
   assert.deepEqual(errores, []);
 });
 
-test('solo hay dos tablas, y una dirección de la carrera retirada abre la de CS2', async (t) => {
-  const { e, page, vista, errores } = await preparar(t);
-  assert.deepEqual(await vista.getByRole('tab').allTextContents(), ['CS2 · FACEIT', 'VALORANT']);
+test('solo hay dos tablas; sin decir cuál, o con una dirección de la carrera retirada, se abre la de VALORANT', async (t) => {
+  const { e, page, vista, errores } = await preparar(t, { tabla: '' });
+  assert.deepEqual(await vista.getByRole('tab').allTextContents(), ['VALORANT', 'CS2 · FACEIT']);
+  assert.equal(await vista.getByRole('tab', { name: 'VALORANT' }).getAttribute('aria-selected'), 'true');
   await page.goto('about:blank');
   await page.goto(baseNavegador(e) + '/#ranking?semana');
   await vista.waitFor();
-  assert.equal(await vista.getByRole('tab', { name: 'CS2 · FACEIT' }).getAttribute('aria-selected'), 'true');
+  assert.equal(await vista.getByRole('tab', { name: 'VALORANT' }).getAttribute('aria-selected'), 'true');
   assert.deepEqual(errores, []);
 });
 

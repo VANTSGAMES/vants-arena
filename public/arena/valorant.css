@@ -1,0 +1,1246 @@
+/* VALORANT: la plantilla como ciudad (ciudad.js), la prueba para el equipo (plantilla.js) y la sala 5v5 (sala.js). Va después de
+   identidad.css y usa sus colores. */
+
+/* ── Portada ── */
+/* La portada usa las dos capas del cartel Equipo. La palabra queda entre el público y los jugadores. */
+#va-page .va-in-entrada {
+  isolation: isolate;
+  container-type: inline-size;
+  height: auto;
+  min-height: 0;
+  background: radial-gradient(ellipse at 60% 22%, #25030b, transparent 56%), #030203;
+}
+#va-page .va-in-entrada::after {
+  background: linear-gradient(0deg, #000 0%, transparent 27%);
+  z-index: -1;
+}
+#va-page .va-in-entrada > .va-ancho {
+  position: static;
+  z-index: auto;
+  padding-block: clamp(58px, 6.4cqw, 105px) clamp(46px, 5.3cqw, 84px);
+}
+#va-page .va-in-entrada h1 {
+  max-width: none;
+  margin-top: 22px;
+  font-size: clamp(64px, 8.45cqw, 124px);
+  font-stretch: 72%;
+  line-height: .95;
+  letter-spacing: -.016em;
+  overflow-wrap: normal;
+}
+.va-in-escena {
+  position: absolute;
+  z-index: -2;
+  top: max(-4.5cqw, -64px);
+  right: max(0px, (100% - 1690px) / 2);
+  width: min(60%, 890px);
+  aspect-ratio: 1229 / 1536;
+  container-type: inline-size;
+  background: var(--grana);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 96%, transparent);
+  pointer-events: none;
+}
+.va-in-escena .va-in-cielo {
+  height: 100%;
+  object-position: center;
+}
+.va-in-escena > span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+  padding-top: 20.7%;
+  color: white;
+  text-align: center;
+  font-size: 33cqw;
+  letter-spacing: -.02em;
+  background: linear-gradient(#0003, #1000099c 62%, transparent);
+}
+.va-in-cinco {
+  position: absolute;
+  left: 2.52%;
+  top: 34.375%;
+  width: 92.35%;
+  height: auto;
+}
+.va-in-origen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #eeeef0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.va-in-grito,
+.va-in-grito span {
+  display: block;
+}
+.va-in-grito::first-letter {
+  text-transform: uppercase;
+}
+.va-in-grito span {
+  color: #ff334c;
+}
+#va-page .va-in-entrada p:not(.va-in-cifras) {
+  max-width: min(36ch, 40%);
+  font-size: clamp(17px, 1.5cqw, 20px);
+  color: #e4e5e8;
+  overflow-wrap: anywhere;
+}
+#va-page .va-in-entrada .va-in-acciones .va-btn {
+  min-height: 52px;
+  padding: 0 clamp(16px, 1.7cqw, 28px);
+}
+#va-page .va-in-entrada .va-in-cifras {
+  max-width: 46%;
+  margin-top: 18px;
+}
+.va-in-entrada .va-in-cifras:empty {
+  min-height: 0;
+}
+
+/* Los tres accesos usan la ficha de quien inició sesión. El resto de la portada no espera por ella. */
+#va-page .va-in-casa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #000;
+}
+#va-page .va-in-casa :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 23px clamp(16px, 1.9vw, 32px);
+  text-align: left;
+  background: var(--carbon);
+  color: white;
+}
+#va-page .va-in-casa [data-rango-inicio] > * {
+  background: linear-gradient(115deg, #470514, #190a10 70%);
+}
+#va-page .va-in-casa :is(a, button):is(:hover, :focus-visible) {
+  background: var(--alta);
+  outline: 2px solid var(--vivo);
+  outline-offset: -2px;
+}
+#va-page .va-in-casa svg:first-child {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.5;
+  color: var(--vivo);
+}
+#va-page .va-in-casa svg:last-child {
+  margin-left: auto;
+}
+.va-in-casa :is(button, a) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#va-page .va-in-casa small,
+#va-page .va-in-casa span span {
+  display: block;
+  color: var(--acero);
+  font-size: 14px;
+  line-height: 1.35;
+}
+#va-page .va-in-casa strong {
+  display: block;
+  margin-block: 4px;
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-stretch: 76%;
+  font-weight: 820;
+  line-height: 1;
+  letter-spacing: -.015em;
+}
+
+/* Carteles de competición. Se mantienen los cortes y la apertura originales de VANTS. */
+#va-page .va-in-modos {
+  margin-top: 0;
+  padding-top: clamp(52px, 5.5vw, 90px);
+}
+#va-page .va-in-modo[data-cartel='torneos'] img {
+  object-position: 78% 45%;
+}
+@media (min-width: 641px) {
+  #va-page .va-in-modo::after {
+    background: linear-gradient(180deg, transparent 25%, #000a 55%, #000 100%);
+  }
+}
+#va-page .va-in-modo[data-cartel='sala'] img {
+  object-position: center 42%;
+}
+#va-page .va-in-modo[data-cartel='equipos'] img {
+  width: 89%;
+  height: 130%;
+  left: 12%;
+  object-position: 50% 0%;
+}
+#va-page .va-in-modo[data-cartel='equipos'] {
+  background: linear-gradient(90deg, var(--carbon) 0 35%, var(--rojo) 35%);
+}
+#va-page .va-in-modo > span {
+  left: max(32px, var(--corte) * .66);
+}
+#va-page .va-in-modo:first-child > span {
+  left: 30px;
+}
+#va-page .va-in-modo:last-child > span {
+  right: 22px;
+}
+@media (max-width: 1023px) {
+  #va-page .va-in-entrada > .va-ancho {
+    padding-block: 48px 28px;
+  }
+  #va-page .va-in-entrada h1 {
+    font-size: 8.9cqw;
+  }
+  #va-page .va-in-entrada .va-in-acciones .va-btn {
+    min-height: 46px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  #va-page .va-in-casa :is(a, button) {
+    padding: 18px 14px;
+    gap: 10px;
+  }
+  #va-page .va-in-casa svg:first-child {
+    width: 24px;
+    height: 24px;
+  }
+  #va-page .va-in-casa svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  #va-page .va-in-entrada > .va-ancho {
+    padding-block: min(73cqw, 365px) 26px;
+  }
+  .va-in-escena {
+    width: min(100%, 520px);
+    top: -4cqw;
+    right: 50%;
+    transform: translateX(50%);
+    mask-image: linear-gradient(180deg, #000 48%, transparent 74%);
+  }
+  #va-page .va-in-entrada::after {
+    background: linear-gradient(transparent 35%, #000 72%);
+  }
+  #va-page .va-in-entrada h1 {
+    margin-top: 12px;
+    font-size: min(12.3cqw, 76px);
+  }
+  .va-in-grito span {
+    display: inline;
+  }
+  #va-page .va-in-entrada p:not(.va-in-cifras) {
+    max-width: 38ch;
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .va-in-origen {
+    font-size: 14px;
+  }
+  #va-page .va-in-entrada .va-in-acciones {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  #va-page .va-in-entrada .va-in-acciones .va-btn {
+    padding-inline: 12px;
+    flex: 1 0 auto;
+  }
+  #va-page .va-in-entrada .va-in-cifras {
+    margin-top: 14px;
+    max-width: none;
+    font-size: 13px;
+    gap: 5px 14px;
+    min-height: 0;
+  }
+  #va-page .va-in-casa {
+    grid-template-columns: 1fr;
+  }
+  #va-page .va-in-casa svg:last-child {
+    display: block;
+  }
+  #va-page .va-in-casa :is(a, button) {
+    gap: 16px;
+    padding: 14px 18px;
+  }
+  #va-page .va-in-casa strong {
+    margin-block: 2px;
+  }
+  #va-page .va-in-casa small,
+  #va-page .va-in-casa span span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  #va-page .va-in-modos .va-in-modo > span {
+    left: 16px;
+    right: 25%;
+  }
+  #va-page .va-in-modo[data-cartel='equipos'] img {
+    left: 36%;
+    width: 70%;
+    height: 155%;
+  }
+}
+
+#va-page .va-in-plantilla {
+  padding: 120px 0 104px;
+}
+#va-page .va-in-plantilla .va-in-cabeza p {
+  max-width: 52ch;
+}
+.va-in-puesto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 560px;
+  overflow: hidden;
+  background: #000;
+}
+.va-in-puesto > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 40%;
+}
+.va-in-puesto::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #000 0, transparent 20%, transparent 80%, #000),
+    linear-gradient(90deg, #000 8%, #000000a6 40%, transparent 62%);
+  content: '';
+}
+.va-in-puesto > .va-ancho {
+  position: relative;
+  z-index: 1;
+  padding: 88px 0;
+}
+#va-page :is(.va-in-puesto, .va-in-sede) h2 {
+  max-width: 10ch;
+  font-size: clamp(46px, 6.4vw, 96px);
+  font-weight: 820;
+  line-height: 0.88;
+}
+#va-page :is(.va-in-puesto, .va-in-sede) p {
+  max-width: 38ch;
+  margin-top: 20px;
+  color: #fff;
+  font-size: 18px;
+}
+#va-page .va-in-sede {
+  height: auto;
+  min-height: clamp(560px, 78vh, 740px);
+}
+#va-page .va-in-sede > .va-ancho {
+  padding: 96px 0;
+}
+.va-in-sede .va-in-torneos {
+  margin: 30px 0 18px;
+}
+
+/* ── La ciudad ── */
+.va-ci-cielo {
+  position: relative;
+  padding: 56px 30px 0;
+  background: linear-gradient(180deg, #000 0, #4a0310 38%, #c90826 100%);
+}
+#va-page .va-ci-cerro {
+  position: absolute;
+  bottom: 46px;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  fill: #2a0209;
+}
+.va-ci-torres {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+#va-page .va-ci-torres button {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 0 58px;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: center;
+}
+.va-ci-edificio {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  gap: 7px;
+  padding: 22px 9px 12px;
+  background: #050506;
+  clip-path: polygon(0 13px, 100% 0, 100% 100%, 0 100%);
+  transition: background-color 0.22s;
+}
+.va-ci-torres button:nth-child(even) .va-ci-edificio {
+  clip-path: polygon(0 0, 100% 13px, 100% 100%, 0 100%);
+}
+.va-ci-edificio i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #17171a;
+  font-style: normal;
+}
+.va-ci-edificio i[data-luz] {
+  background: #fff;
+}
+.va-ci-edificio img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08);
+}
+.va-ci-edificio b {
+  color: #000;
+  font: 800 17px/1 Archivo, Arial, sans-serif;
+}
+.va-ci-torres button:hover .va-ci-edificio {
+  background: #2a2a2e;
+}
+.va-ci-torres button[aria-pressed='true'] .va-ci-edificio {
+  background: var(--rojo);
+}
+.va-ci-torres button[aria-pressed='true'] .va-ci-edificio i:not([data-luz]) {
+  background: #8f061f;
+}
+.va-ci-torres button[aria-pressed='true'] .va-ci-edificio i[data-libre] {
+  background: none;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+/* El suelo: los nombres de los rangos. */
+.va-ci-torres::after {
+  position: absolute;
+  right: -30px;
+  bottom: 0;
+  left: -30px;
+  z-index: -1;
+  height: 46px;
+  background: #000;
+  content: '';
+}
+.va-ci-torres {
+  isolation: isolate;
+}
+.va-ci-rango,
+.va-ci-torres small {
+  position: absolute;
+  right: 0;
+  left: 0;
+  font-size: 14px;
+  font-weight: 650;
+  font-stretch: 88%;
+}
+.va-ci-rango {
+  bottom: 14px;
+}
+.va-ci-torres small {
+  display: none;
+}
+.va-ci-torres button[aria-pressed='true'] .va-ci-rango {
+  text-decoration: underline;
+  text-decoration-color: var(--vivo);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+/* Se enciende una ventana tras otra, una sola vez. */
+.va-ci-torres[data-apagada=''] i[data-luz] {
+  background: #17171a;
+}
+.va-ci-torres[data-apagada=''] i[data-luz] > * {
+  opacity: 0;
+}
+.va-ci-torres[data-apagada='no'] i[data-luz] {
+  animation: va-ventana 0.28s calc(var(--turno) * 55ms) both;
+}
+@keyframes va-ventana {
+  0%,
+  40% {
+    filter: brightness(0);
+  }
+  55% {
+    filter: brightness(1.6);
+  }
+  70% {
+    filter: brightness(0.3);
+  }
+}
+.va-ci-gente {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  padding: 30px;
+  background: #000;
+}
+#va-page .va-ci-gente h3 {
+  font-size: 36px;
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1;
+}
+.va-ci-gente ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-ci-gente li > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  height: 100%;
+  min-height: 72px;
+  padding: 8px 16px 8px 8px;
+  background: var(--carbon);
+  color: #fff;
+}
+#va-page .va-ci-gente a:hover {
+  background: #fff;
+  color: #000;
+}
+.va-ci-gente li :is(img, div > b, a > b) {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+.va-ci-gente li :is(div, a) > b {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #000;
+  font-size: 24px;
+  font-weight: 820;
+}
+.va-ci-gente li span {
+  min-width: 0;
+}
+.va-ci-gente li span b {
+  display: block;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.va-ci-gente small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-ci-gente a:hover small {
+  color: #333;
+}
+.va-ci-gente [data-libre] {
+  grid-column: span 2;
+}
+#va-page .va-ci-gente [data-libre] > a {
+  padding: 12px 18px;
+  background: none;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+#va-page .va-ci-gente [data-libre] > a:hover {
+  background: #fff;
+}
+.va-ci-gente [data-libre] b {
+  overflow: visible;
+  white-space: normal;
+}
+.va-ci-espera {
+  padding: 120px 0;
+  color: var(--soft);
+  text-align: center;
+}
+
+/* ── La prueba ── */
+#va-page:has(.va-pv) {
+  --arte: url('/ui/val-camiseta.webp');
+  --donde: 100% 30% / cover;
+  --movil: 84% 0 / auto 300px;
+}
+.va-pv .va-in-cabeza h2:focus {
+  outline: none;
+}
+.va-pv-prueba {
+  padding: 104px 0 96px;
+  scroll-margin-top: 70px;
+}
+#va-page .va-pv-puestos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.va-pv-puesto {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.va-pv-puesto input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Una sola foto con las cuatro caras: cada puesto enseña la suya. */
+.va-pv-foto {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: url('/ui/val-puestos.webp') calc(var(--cara) * 100% / 3) 50% / 400% 100% #e5092b;
+  filter: brightness(0.72);
+  transition: filter 0.22s;
+}
+.va-pv-dicho {
+  display: block;
+  padding: 16px 16px 18px;
+  background: var(--carbon);
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.va-pv-dicho b {
+  display: block;
+  font-size: clamp(24px, 2.6vw, 38px);
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1;
+}
+.va-pv-dicho small {
+  display: block;
+  margin-top: 6px;
+  color: var(--acero);
+  font-size: 15px;
+}
+.va-pv-puesto:hover .va-pv-foto,
+.va-pv-puesto:has(:checked) .va-pv-foto {
+  filter: none;
+}
+.va-pv-puesto:has(:checked) .va-pv-dicho {
+  background: #fff;
+  color: #000;
+}
+.va-pv-puesto:has(:checked) small {
+  color: #333;
+}
+.va-pv-puesto:has(:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+#va-page .va-pv-datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 8px;
+  margin-top: 28px;
+}
+.va-pv-datos > p {
+  grid-column: 1 / -1;
+  max-width: 56ch;
+  color: #fff;
+}
+.va-pv-datos > a {
+  justify-self: start;
+}
+.va-pv-datos label:has(textarea),
+.va-pv-enviar {
+  grid-column: 1 / -1;
+}
+.va-pv-datos label > span,
+.va-sl-invitado label > span {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+#va-page :is(.va-pv-datos, .va-sl-filtros, .va-sl-invitado) :is(input, select, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid #ffffff5c;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font: 500 16px/1.4 Archivo, Arial, sans-serif;
+}
+#va-page :is(.va-pv-datos, .va-sl-filtros, .va-sl-invitado) :is(input, select, textarea):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+.va-pv-enviar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.va-pv-enviar a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── La sala 5v5 ── */
+#va-page:has(.va-sl) {
+  --arte: url('/ui/val-sala.webp');
+  --donde: 100% 50% / cover;
+  --movil: 60% 0 / auto 300px;
+}
+.va-sl-cuerpo {
+  display: grid;
+  gap: 88px;
+  padding: 24px 0 104px;
+}
+.va-sl-cuerpo > section {
+  min-width: 0;
+  scroll-margin-top: 84px;
+}
+.va-sl-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 22px;
+}
+#va-page .va-sl-cabeza h2 {
+  font-size: clamp(36px, 4.2vw, 62px);
+  line-height: 0.92;
+}
+.va-sl-cabeza > span,
+.va-sl-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#va-page .va-sl-cabeza > p {
+  color: #fff;
+  font-size: 18px;
+}
+.va-sl-cabeza > p b {
+  font-size: 30px;
+  font-weight: 820;
+  font-stretch: 74%;
+}
+.va-sl-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.va-sl-filtros label {
+  flex: 1 1 260px;
+}
+#va-page .va-sl button:disabled:not([data-mapa]) {
+  opacity: 0.45;
+  cursor: default;
+}
+#va-page .va-sl-nota {
+  max-width: 68ch;
+  margin-top: 16px;
+  color: var(--soft);
+}
+.va-sl-gente,
+.va-sl-equipo ul,
+.va-sl-rotacion,
+.va-sl-mapas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.va-sl-gente {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+#va-page :is(.va-sl-gente, .va-sl-equipo) button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px 8px 8px;
+  border: 0;
+  background: var(--carbon);
+  color: #fff;
+  text-align: left;
+  transition: background-color 0.16s;
+}
+#va-page .va-sl-gente button:not(:disabled):hover {
+  background: #2a2a2e;
+}
+#va-page .va-sl-gente button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+.va-sl :is(.va-sl-gente, .va-sl-equipo) button > :is(img, i) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  background: #2a2a2e;
+  color: #fff;
+  font: 800 18px/1 Archivo, Arial, sans-serif;
+}
+.va-sl button > span {
+  min-width: 0;
+}
+.va-sl button > span > b {
+  display: block;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.va-sl button > span > small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.va-sl button[aria-pressed='true'] > span > small {
+  color: #333;
+}
+.va-sl-invitado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px auto;
+  align-items: end;
+  gap: 8px;
+  margin-top: 26px;
+}
+#va-page .va-sl-invitado .va-btn {
+  min-height: 52px;
+}
+.va-sl-sigue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 30px;
+}
+#va-page .va-sl-sigue .va-btn {
+  min-height: 56px;
+  padding-inline: 28px;
+  font-size: 17px;
+}
+.va-sl-sigue small {
+  color: var(--acero);
+  font-size: 15px;
+}
+/* Blanco contra rojo, partidos por la V. */
+.va-sl-duelo {
+  --corte: 46px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.va-sl-equipo {
+  padding: 30px;
+}
+.va-sl-equipo[data-lado='a'] {
+  margin-right: calc(5px - var(--corte) / 2);
+  padding-right: calc(var(--corte) + 14px);
+  background: #fff;
+  color: #000;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%);
+}
+.va-sl-equipo[data-lado='b'] {
+  margin-left: calc(5px - var(--corte) / 2);
+  padding-left: calc(var(--corte) + 14px);
+  background: var(--rojo);
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%);
+}
+#va-page .va-sl-equipo > input {
+  width: 100%;
+  min-height: 0;
+  margin-bottom: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 820 clamp(38px, 5vw, 76px)/1 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+}
+#va-page .va-sl-equipo > input:focus-visible {
+  outline: 0;
+  box-shadow: 0 3px 0 currentColor;
+}
+#va-page .va-sl-equipo[data-lado='b'] > input {
+  text-align: right;
+}
+.va-sl-equipo ul {
+  display: grid;
+  gap: 4px;
+}
+#va-page .va-sl-equipo button {
+  background: #00000012;
+  color: inherit;
+}
+#va-page .va-sl-equipo[data-lado='b'] button {
+  flex-direction: row-reverse;
+  padding: 8px 8px 8px 14px;
+  background: #00000029;
+  text-align: right;
+}
+#va-page .va-sl-equipo button > span > small {
+  color: inherit;
+  opacity: 0.78;
+}
+#va-page .va-sl-equipo button:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+#va-page .va-sl-equipo button[aria-pressed='true'] {
+  background: #000;
+  color: #fff;
+}
+.va-sl-balanza {
+  margin-top: 18px;
+}
+.va-sl-balanza > i {
+  display: block;
+  height: 10px;
+  background: linear-gradient(90deg, #fff calc(var(--a) - 3px), #000 0 calc(var(--a) + 3px), var(--rojo) 0);
+}
+.va-sl-balanza p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  text-align: center;
+}
+/* Mapas */
+.va-sl-formato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.va-sl-formato label {
+  position: relative;
+}
+.va-sl-formato input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.va-sl-formato span,
+#va-page .va-sl-rotacion button {
+  display: block;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 0;
+  background: var(--carbon);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.va-sl-formato :checked + span,
+#va-page .va-sl-rotacion button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+.va-sl-formato :focus-visible + span {
+  outline: 3px solid var(--vivo);
+  outline-offset: 2px;
+}
+.va-sl-rotacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+/* La luz de un gesto (gestos.js): cruza su caja una vez y se quita. */
+.va-luz {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #ff4a5f59 55%, #ffffff66 92%, transparent);
+  pointer-events: none;
+}
+.va-luz:is(.va-luz-a, .va-luz-b) {
+  width: 100%;
+  background: #fff;
+}
+.va-luz.va-luz-b {
+  background: var(--rojo);
+}
+#va-page :has(> .va-luz) {
+  position: relative;
+  overflow: clip;
+}
+#va-page [data-inscripcion] p:focus {
+  outline: 0;
+}
+#va-page .va-sl-turno {
+  margin-bottom: 18px;
+  color: #fff;
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.25;
+}
+.va-sl-turno b[data-lado] {
+  display: inline-block;
+  padding: 2px 10px;
+  background: #fff;
+  color: #000;
+}
+.va-sl-turno b[data-lado='b'] {
+  background: var(--rojo);
+  color: #fff;
+}
+.va-sl-lados {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.va-sl-mapas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+#va-page .va-sl-mapas button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+  height: 230px;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  background: #1b1b1e;
+  color: #fff;
+  filter: none;
+  opacity: 1;
+  text-align: left;
+  transition: background-color 0.22s;
+}
+.va-sl-mapas svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.va-sl-mapas :is(b, small) {
+  position: relative;
+}
+.va-sl-mapas b {
+  font-size: 31px;
+  font-weight: 820;
+  font-stretch: 74%;
+  line-height: 1;
+}
+#va-page .va-sl-mapas small {
+  color: inherit;
+  min-height: 2.7em;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#va-page .va-sl-mapas[data-tipo='quita'] button:not(:disabled):hover {
+  background: #000;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+#va-page .va-sl-mapas[data-tipo='elige'] button:not(:disabled):hover,
+#va-page .va-sl-mapas button[data-juega] {
+  background: var(--rojo);
+}
+#va-page .va-sl-mapas button[data-fuera] {
+  background: #0b0b0c;
+  color: var(--soft);
+}
+.va-sl-mapas button[data-fuera] b {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+.va-sl-mapas button[data-juega]::before {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  font: 820 64px/1 Archivo, Arial, sans-serif;
+  font-stretch: 74%;
+  content: attr(data-juega);
+}
+.va-sl-cartel {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  align-items: end;
+  gap: 40px;
+}
+.va-sl-cartel canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+  outline: 1px solid #2a2a2e;
+}
+#va-page .va-sl-cartel > div > p:first-child {
+  color: #fff;
+  max-width: 42ch;
+  margin-bottom: 22px;
+  font-size: 18px;
+}
+
+@media (max-width: 1023px) {
+  #va-page .va-in-plantilla {
+    padding: 72px 0;
+  }
+  .va-ci-cielo {
+    margin-inline: -20px;
+    padding: 36px 14px 0;
+  }
+  .va-ci-torres {
+    gap: 4px;
+  }
+  .va-ci-torres::after {
+    right: -14px;
+    left: -14px;
+  }
+  .va-ci-edificio {
+    gap: 2px;
+    padding: 12px 3px 4px;
+    clip-path: polygon(0 7px, 100% 0, 100% 100%, 0 100%);
+  }
+  .va-ci-torres button:nth-child(even) .va-ci-edificio {
+    clip-path: polygon(0 0, 100% 7px, 100% 100%, 0 100%);
+  }
+  .va-ci-gente {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px 0 0;
+  }
+  .va-in-puesto {
+    align-items: flex-end;
+    min-height: 620px;
+  }
+  .va-in-puesto > img {
+    height: 62%;
+    object-position: 82% 40%;
+  }
+  .va-in-puesto::after {
+    background: linear-gradient(180deg, transparent 24%, #000 58%);
+  }
+  .va-in-puesto > .va-ancho {
+    padding: 0 0 64px;
+  }
+}
+@media (max-width: 719px) {
+  /* Con ventanas tan pequeñas las caras no se ven: queda la luz. El nombre del rango, en la torre elegida. */
+  .va-ci-edificio i {
+    aspect-ratio: 3 / 4;
+  }
+  .va-ci-edificio i > * {
+    display: none;
+  }
+  #va-page .va-ci-torres button {
+    padding-bottom: 44px;
+  }
+  .va-ci-torres .va-ci-rango {
+    display: none;
+  }
+  .va-ci-torres small {
+    display: block;
+    bottom: 13px;
+  }
+  .va-ci-gente ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-ci-gente li > * {
+    gap: 10px;
+    min-height: 60px;
+    padding: 6px 10px 6px 6px;
+  }
+  .va-ci-gente li :is(img, div > b, a > b) {
+    width: 46px;
+    height: 46px;
+  }
+  #va-page .va-pv-puestos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .va-pv-dicho small {
+    font-size: 14px;
+  }
+  #va-page .va-pv-datos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .va-pv-prueba {
+    padding: 72px 0;
+  }
+  .va-sl-cuerpo {
+    gap: 64px;
+    padding-bottom: 72px;
+  }
+  .va-sl-gente {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .va-sl-invitado {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .va-sl-duelo {
+    --corte: 22px;
+  }
+  .va-sl-equipo {
+    padding: 18px 12px;
+  }
+  .va-sl-equipo[data-lado='a'] {
+    padding-right: 24px;
+  }
+  .va-sl-equipo[data-lado='b'] {
+    padding-left: 24px;
+  }
+  #va-page .va-sl-equipo button {
+    gap: 8px;
+    padding: 6px;
+  }
+  #va-page .va-sl-equipo[data-lado='b'] button {
+    padding: 6px;
+  }
+  .va-sl .va-sl-equipo button > :is(img, i) {
+    width: 32px;
+    height: 32px;
+  }
+  .va-sl-equipo button > span > b {
+    font-size: 14px;
+  }
+  .va-sl-balanza span {
+    font-size: 14px;
+  }
+  .va-sl-mapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #va-page .va-sl-mapas button {
+    height: 150px;
+  }
+  .va-sl-cartel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .va-ci-torres i[data-luz] {
+    animation: none !important;
+  }
+}

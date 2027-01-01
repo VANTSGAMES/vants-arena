@@ -1,4 +1,5 @@
 import { esc } from './base.js';
+import { gestos, plazaReservada } from './gestos.js';
 
 const errores = {
   sin_sesion: 'Entra de nuevo para continuar.',
@@ -51,6 +52,7 @@ export function montarCopas(page, usuario, signal, alCrear, elegido = new URLSea
   const lista = page.querySelector('[data-copas]');
   const dialogo = page.querySelector('.va-copa-dialogo');
   const aviso = page.querySelector('[data-aviso-copas]');
+  const gesto = gestos(signal);
   let datos, pestaña, juego, ocupado = false;
   const pedir = async (accion = '', cuerpo) => {
     const token = usuario.conSesion && window.VantsSesion?.token();
@@ -95,6 +97,11 @@ export function montarCopas(page, usuario, signal, alCrear, elegido = new URLSea
         aviso.textContent = 'Torneo publicado. Puedes inscribirte también como jugador.';
       }
       await actualizar();
+      const copa = accion === 'unirse' && lista.querySelector(`[data-id="${CSS.escape(cuerpo.id)}"]`);
+      if (copa) {
+        aviso.textContent = `Estás dentro de «${copa.querySelector('h3').textContent}».`;
+        gesto(plazaReservada(copa, copa.querySelector('h3'), copa.querySelector(`[data-jugador="${CSS.escape(datos.yo)}"]`)));
+      }
     } catch (e) {
       if (signal.aborted) return;
       (dialogo.open ? mensaje : aviso).textContent = errores[e.message] || 'Revisa la lista actualizada y vuelve a intentarlo.';
