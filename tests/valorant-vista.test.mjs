@@ -136,6 +136,7 @@ test('la sala: de elegir a los jugadores al cartel, con equipos parejos y los ma
   await mapa('Sunset').click();
   assert.match(await texto(turno), /^Mapas listos/);
   assert.deepEqual(await page.locator('[data-juega]').evaluateAll((bs) => bs.map((x) => [x.dataset.mapa, x.dataset.juega])), [['Haven', '1'], ['Lotus', '2'], ['Summit', '3']]);
+  assert.equal(await mapa('Haven').evaluate((x) => getComputedStyle(x).filter), 'none', 'el que se juega queda en rojo, no en gris');
 
   // Cartel: una imagen de verdad, y el texto para Discord.
   const [bajada] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar imagen' }).click()]);
