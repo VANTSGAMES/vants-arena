@@ -35,6 +35,10 @@ No la recuperes.
 El emblema tiene un lado inclinado. Con ese corte se separan los tres carteles de la portada (`--corte`). Se usa
 solo ahí y al pasar de una sección a otra: si está en todas partes, deja de decir algo.
 
+Los paneles con la esquina cortada vienen de los diseños que trajo el propietario el 01/01/2027. Se usan donde se maneja algo paso a paso
+(«Organizar»), no en las listas ni en las fichas de lectura. De esos diseños salen también el verde `#37d67a` («listo») y el dorado
+`#f5c242`, solo para el campeón.
+
 ## Color: tres reglas
 
 | Color | Valor | Qué significa |

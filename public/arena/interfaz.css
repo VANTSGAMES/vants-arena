@@ -7036,3 +7036,324 @@ dialog.va .va-bu-campo [data-close] {
 #va-page [data-crear-copa] { display:inline-flex; align-items:center; justify-content:center; cursor:pointer }
 #va-page [data-copas] { overflow-wrap:anywhere }
 #va-page [data-copas] button { max-width:100%; height:auto; min-height:40px; padding-block:6px }
+
+/* Los pasos de un torneo, su campeón y «Organizar» (torneo.js y organizar.js). El corte de las esquinas viene del diseño del propietario. */
+#va-page .va-td {
+  --esquina: 12px;
+  --hex: polygon(0 0, calc(100% - var(--esquina)) 0, 100% var(--esquina), 100% 100%, var(--esquina) 100%, 0 calc(100% - var(--esquina)));
+  --verde: #37d67a;
+  --oro: #f5c242;
+}
+#va-page .va-td-fases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-td-fases li {
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  background: #0b0b0d;
+  color: #8a8c92;
+  font-size: 14px;
+  font-weight: 650;
+}
+#va-page .va-td-fases b {
+  margin-right: 4px;
+  font-weight: 750;
+}
+#va-page .va-td-fases [data-hecho] {
+  color: var(--soft);
+}
+#va-page .va-td-fases [data-hecho] b {
+  color: var(--verde);
+}
+#va-page .va-td-fases [aria-current] {
+  border-color: #fff;
+  color: #fff;
+}
+#va-page .va-td-fases [aria-current] b {
+  color: var(--vivo);
+}
+#va-page .va-td-campeon {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 20px 24px;
+  border-left: 4px solid var(--oro);
+  background: linear-gradient(90deg, #2b2107, #111113 70%);
+  clip-path: var(--hex);
+}
+#va-page .va-td-campeon svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--oro);
+}
+#va-page .va-td-campeon p {
+  min-width: 0;
+}
+#va-page .va-td-campeon small {
+  display: block;
+  color: var(--acero);
+  font-size: 14px;
+}
+#va-page .va-td-campeon strong {
+  color: var(--oro);
+  font-size: clamp(26px, 4vw, 38px);
+  font-stretch: 76%;
+  font-weight: 820;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+#va-page .va-td-equipos em,
+#va-page .va-td-listo {
+  color: var(--verde);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+#va-page .va-td-equipos em {
+  margin-left: auto;
+}
+#va-page .va-td-listo {
+  font-size: 16px;
+}
+#va-page .va-td .va-tn-chip[data-estado='confirmado'] {
+  background: #12251a;
+  color: var(--verde);
+}
+#va-page .va-td-reglas {
+  max-width: 68ch;
+  color: #c9c9ce;
+  line-height: 1.55;
+}
+#va-page .va-td-reglas h3 {
+  margin: 18px 0 6px;
+  color: #fff;
+  font-size: 15px;
+}
+#va-page .va-td-reglas ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+}
+#va-page .va-td-reglas li::marker {
+  color: var(--vivo);
+}
+#va-page .va-td-reglas p {
+  margin-top: 16px;
+}
+#va-page .va-or h1 {
+  margin: 0 0 22px;
+}
+#va-page .va-or-panel {
+  position: relative;
+  isolation: isolate;
+  padding: 20px;
+  background: var(--edge);
+  clip-path: var(--hex);
+}
+#va-page .va-or-panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--card);
+  clip-path: var(--hex);
+}
+#va-page .va-or aside {
+  display: grid;
+  gap: 18px;
+}
+#va-page .va-or .va-or-panel > h2 {
+  margin: 0 0 12px;
+}
+#va-page .va-or form.va-td-form {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+#va-page .va-or form.va-td-form > :is(h2, .va-or-botones, p) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+#va-page .va-or :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+#va-page .va-or .va-aj-error:empty {
+  display: none;
+}
+#va-page .va-or > .va-aj-error {
+  position: sticky;
+  bottom: 12px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #2a050c;
+  color: #fff;
+}
+#va-page .va-or[aria-busy] {
+  opacity: .6;
+}
+#va-page .va-or-panel > .va-td-nota + .va-btn {
+  margin-top: 14px;
+}
+#va-page .va-or-cifra {
+  margin-bottom: 14px;
+  color: var(--soft);
+}
+#va-page .va-or-cifra b {
+  margin-right: 8px;
+  color: #fff;
+  font-size: 40px;
+  font-stretch: 76%;
+  font-weight: 820;
+  line-height: 1;
+}
+#va-page .va-or-cifra span {
+  color: #8a8c92;
+  font-size: 20px;
+}
+#va-page .va-or ul.va-or-equipos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#va-page .va-or-equipos li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #0b0b0d;
+}
+#va-page .va-or-equipos li > span:first-child {
+  padding: 4px 6px;
+  background: #1c1c20;
+  color: var(--acero);
+  font-size: 13px;
+  text-align: center;
+}
+#va-page .va-or-equipos b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-or-equipos small {
+  color: var(--soft);
+}
+#va-page .va-or-equipos small a {
+  display: inline;
+  color: #fff;
+  text-decoration: underline;
+}
+#va-page .va-tn-chip[data-estado='listo'] {
+  color: var(--verde);
+}
+#va-page .va-or-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#va-page .va-or-cruces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+#va-page .va-or-cruce {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  background: #0b0b0d;
+}
+#va-page .va-or-cruce > small {
+  color: var(--soft);
+  font-size: 13px;
+}
+#va-page .va-or-cruce label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 12px;
+  color: var(--acero);
+}
+#va-page .va-or-cruce label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#va-page .va-or-cruce [data-gana] {
+  color: #fff;
+  font-weight: 750;
+}
+#va-page .va-or-cruce input {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #ffffff1f;
+  background: #0f0f12;
+  color: #fff;
+  font: 750 18px/1 Archivo, sans-serif;
+  text-align: center;
+}
+#va-page .va-or-cruce > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#va-page .va-or-cruce > div p {
+  min-width: 0;
+  color: var(--verde);
+  font-weight: 700;
+}
+#va-page .va-or-cruce > div button {
+  margin-left: auto;
+}
+#va-page .va-or-aviso {
+  padding: 12px 14px;
+  border-left: 4px solid var(--rojo);
+  background: #0b0b0d;
+}
+#va-page .va-or-aviso p {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#va-page .va-or aside .va-or-aviso + p {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  #va-page .va-td-fases {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #va-page .va-td-fases li {
+    padding: 8px 4px;
+    font-size: 13px;
+    text-align: center;
+  }
+  #va-page .va-td-fases b {
+    display: block;
+    margin: 0;
+    font-size: 16px;
+  }
+  #va-page .va-or-equipos li {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+  #va-page .va-or-equipos .va-or-botones {
+    grid-column: 1 / -1;
+  }
+  #va-page .va-or-panel {
+    padding: 16px;
+  }
+}

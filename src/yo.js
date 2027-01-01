@@ -11,7 +11,7 @@ import { resumenDeFicha } from "./fichas.js";
 import { json } from "./http.js";
 import { sha16 } from "./huella.js";
 import { equiposDeCuenta } from "./mis-equipos.js";
-import { estrenarNombre } from "./nombres.js";
+import { esDueno, estrenarNombre } from "./nombres.js";
 
 const MOVIMIENTOS = 10;
 
@@ -143,5 +143,6 @@ export async function manejarYo(request, env) {
   ]);
 
   if (ficha) await sincronizarDiscord(env, user, discord).catch(() => console.error("arena yo: no se pudo actualizar el vínculo de VALORANT"));
-  return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, ficha, creditos, equipos });
+  const organiza = esDueno(env, await sha16(user.sub)); // solo entonces sale en la respuesta: abre «Organizar» en los torneos
+  return json({ ok: true, nuevo, jugador: { nick, foto, correoVerificado: user.email_verified === true }, ficha, creditos, equipos, ...(organiza && { organiza }) });
 }

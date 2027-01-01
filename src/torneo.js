@@ -1,6 +1,7 @@
 // GET /api/arena/torneos/<slug> — la ficha de un torneo: sus datos, los equipos confirmados, el cuadro y los partidos.
 // /api/arena/competir — con sesión. GET: tus inscripciones y los equipos con los que puedes inscribirte; lo que no responde
-// va a null. POST /inscribir. Los torneos los publica VANTS: nadie los crea ni los propone desde la web.
+// va a null. POST /inscribir y /asistencia (el capitán confirma que su equipo está). Los torneos los publica VANTS, y los lleva
+// su dueño desde la ficha (src/organizar.js): ningún jugador los crea ni los propone desde la web.
 //
 // Los guarda, con sus inscripciones, vants-integraciones (/api/tournaments/<slug>, /api/torneos/bracket, /api/matches y
 // /api/torneos/inscribir). No comprueba si el torneo existe, está abierto o tiene plazas: se comprueba aquí antes de
@@ -9,6 +10,7 @@ import { campo, fallo, Fallo, leerCuerpo, pedirServicio, repartir } from "./acci
 import { directosDeTorneo } from "./difusiones.js";
 import { json } from "./http.js";
 import { equiposPropios } from "./mis-equipos.js";
+import { confirmarAsistencia, extrasDeTorneo } from "./organizar.js";
 import { elegir, fecha, texto } from "./torneos.js";
 
 const VANTS = "https://vants.cc";
@@ -104,12 +106,15 @@ async function partidosDe(env, request, { slug, juego }) {
 export async function leerTorneo(request, env, slug) {
   try {
     const ficha = await publicado(env, request, slug);
-    const [cuadro, partidos, directos] = await Promise.all([
+    const [cuadro, partidos, directos, extras] = await Promise.all([
       cuadroDe(env, request, slug),
       partidosDe(env, request, ficha.torneo),
       // Los de quien juega y tiene una difusión abierta. Si fallan, la ficha sale igual.
       directosDeTorneo(env, slug).catch(() => []),
+      extrasDeTorneo(env, slug).catch(() => null),
     ]);
+    if (extras?.reglas) ficha.torneo.reglas = extras.reglas;
+    for (const e of ficha.equipos) if (extras?.listos.has(e.nombre)) e.listo = true;
     const cuerpo = { ok: true, ...ficha, pendientes: cuadro && cuadro.pendientes, cuadro: cuadro && cuadro.llaves, partidos, directos };
     return new Response(JSON.stringify(cuerpo), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cuadro && partidos ? "public, max-age=15" : "no-store" },
@@ -139,6 +144,7 @@ async function leer(request, env) {
 const NOMBRE = /^[^<>\\]{3,32}$/; // `vants` quita esos signos del nombre: mejor decirlo que cambiarlo
 
 const acciones = {
+  asistencia: confirmarAsistencia,
   async inscribir(request, env) {
     const c = await leerCuerpo(request);
     const datos = { equipo: campo(c.equipo, 40), tag: campo(c.tag, 8).toUpperCase(), capitan: campo(c.capitan, 40), region: campo(c.region, 40) };

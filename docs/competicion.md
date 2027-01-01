@@ -14,6 +14,24 @@ web salvo que el propietario lo pida.
   cuentan en el total y no impiden completar su grupo.
 - Los créditos por partida siguen en las copas 1v1 de la comunidad (`src/copas.js`), que tienen sus propias tablas.
 
+## Llevar un torneo oficial
+
+Todo se hace en vants.cc con la cuenta del dueño. Diseño de los cuatro pasos: prototipo del propietario del 01/01/2027.
+
+1. **Abrir.** Torneos → «Abrir torneo oficial». El formulario trae puesta la copa de VALORANT con sus reglas. Al abrirlo se avisa a todos
+   los jugadores y en Discord, una sola vez.
+2. **Dar plazas.** En la ficha, pestaña «Organizar». Al dar o quitar una plaza se avisa al capitán por correo.
+3. **Check-in.** Desde una hora antes, cada capitán confirma en la ficha. También se puede marcar a mano.
+4. **Sortear y empezar.** Entran los equipos listos: 2, 4 u 8. La inscripción se cierra.
+5. **Resultados.** Quien gana pasa de ronda. En la final van los mapas ganados; al guardarla, el torneo se cierra con su campeón.
+
+Los créditos (5 por partido, 10 al finalista y 20 al campeón) los reparte `vants-integraciones` a la cuenta que inscribió al equipo, a
+los dos minutos. Corregir después quién ganó no retira los ya abonados.
+
+**Normas de Riot** para torneos de la comunidad: sin «Masters» ni «Champions» en el nombre, sin patrocinadores dentro del nombre, sin
+apuestas, alcohol, tabaco ni criptomonedas, y con su formulario de aviso rellenado antes de jugar. Revisa el texto vigente en
+valorantesports.com antes de cada torneo: aquí se ha leído a través de prensa.
+
 ## Publicar un sorteo gratuito con tickets
 
 1. Crea un evento de tipo `sorteo` en el gestor de eventos de VANTS. Usa un identificador nuevo y define el comienzo y el cierre de la participación.

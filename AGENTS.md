@@ -78,7 +78,12 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
    partidos, sin capitanes ni identificadores) y `/api/arena/competir` lo de cada jugador: GET (inscripciones y equipos) y
    `POST /inscribir`. `vants` guarda la inscripción sin mirar si el torneo existe, está abierto o tiene plazas, así que se
    comprueba aquí. Los torneos los publica VANTS y nadie más: «Proponer torneo» se retiró por decisión del propietario
-   (24/12/2026) y no debe volver a la web.
+   (24/12/2026) y no debe volver a la web. `POST /competir/asistencia` es el check-in del capitán, desde una hora antes.
+   Organizar (`src/organizar.js`, `/api/arena/organizar`): solo para el dueño (`esDueno`, y `organiza: true` en `/api/arena/yo`).
+   GET `?torneo=<slug>` y POST `/abrir`, `/cambiar`, `/equipo`, `/asistencia`, `/sortear` y `/resultado`. Abrir y dar plazas lo hace
+   `vants-integraciones` (`/admin/torneo`, `/admin/inscripcion`), que avisa a los jugadores; el cuadro se escribe en D1 con el
+   identificador de cada equipo. **Un cruce no se cambia con UPDATE:** el disparador `tm_avanza` no mira la ronda y estropea la
+   primera semifinal; se reemplaza la fila. Crea `arena_torneo_asistencia`. Cómo se lleva una copa: `docs/competicion.md`.
    Difusión (`src/difusion.js` y `src/difusiones.js`): el jugador la abre cuando va a emitir en Twitch o Kick.
    `GET /api/arena/difusion` y `POST /abrir`, `/cerrar`, `/overlay` y `/entendido`, con sesión; `GET /api/arena/overlay/<clave>`,
    sin ella, es lo que pinta la página `/overlay#<clave>` que se pone en OBS (sin identificadores de nadie). Guarda en D1
@@ -243,7 +248,8 @@ Pendiente:
     Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
-    cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
+    cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`), con sus cuatro pasos (inscripción, check-in, cuadro y campeón) y la
+    pestaña «Organizar» (`organizar.js`), que solo ve el dueño; abre torneos en `#torneos?organizar`. Inicio con datos reales
     (`public/arena/inicio.js`): cifras, los tres carteles de «Compite en VANTS», directos, torneos,
     jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):

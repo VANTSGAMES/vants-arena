@@ -28,6 +28,7 @@ import { leerTorneos } from "./torneos.js";
 import { leerInicio } from "./inicio.js";
 import { leerEquipos } from "./equipos.js";
 import { leerHighlights } from "./highlights.js";
+import { atenderOrganizar } from "./organizar.js";
 import { atenderTickets, leerRecompensas } from "./recompensas.js";
 import { leerAnuncio, leerNovedades } from "./novedades.js";
 
@@ -63,6 +64,7 @@ const CON_ACCIONES = [
   ["/api/arena/conexiones", atenderConexiones],
   ["/api/arena/difusion", atenderDifusion],
   ["/api/arena/logros", atenderLogros],
+  ["/api/arena/organizar", atenderOrganizar],
   ["/api/arena/planes", atenderPlanes],
   ["/api/arena/soporte", atenderSoporte],
 ];

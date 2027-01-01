@@ -20,10 +20,18 @@ export const ESTADO = {
   finished: ['Finalizado', 'fin'],
 };
 export const INSCRIPCION = { pendiente: 'Pendiente de revisión', confirmado: 'Confirmada', rechazado: 'Rechazada' };
+// Un equipo visto por quien organiza (organizar.js).
+export const ESTADO_EQUIPO = { pendiente: 'Pide plaza', confirmado: 'Confirmada', rechazado: 'Rechazada' };
+export const RONDAS = {
+  q: 'Cuartos de final', s: 'Semifinales', f: 'Final',
+  l1: 'Repechaje, ronda 1', l2: 'Repechaje, ronda 2', lf: 'Final del repechaje',
+};
 export const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
+// La imagen de un torneo que no trae la suya: las de VALORANT son de VANTS, no de Riot.
+export const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/val-entrada.webp' };
 // La ficha de un torneo dentro de Arena. Estas palabras son las otras páginas de la sección: #torneos?mios, etc. «proponer» ya no
 // existe, pero sigue en enlaces guardados: abre la lista.
-export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer', 'crear'];
+export const RESERVADAS = ['descubrir', 'mios', 'finalizados', 'proponer', 'crear', 'organizar'];
 export const fichaDe = (slug) => '#torneos?' + slug;
 
 const numero = (n) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });

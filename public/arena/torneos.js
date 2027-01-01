@@ -6,8 +6,9 @@
 import { montarCopas } from './copas.js';
 import { entrarYVolver, esc } from './base.js';
 import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
+import { abrirTorneo } from './organizar.js';
 import { torneo } from './torneo.js';
-import { dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
+import { ARTE, dinero, ESTADO, fichaDe, ICONOS, INSCRIPCION, RESERVADAS, SLUG, trazo, vacio } from './torneos-piezas.js';
 
 const PESTANAS = [
   ['descubrir', 'Descubrir'],
@@ -19,7 +20,6 @@ const JUEGOS = [
   ['valorant', 'VALORANT'],
   ['cs2', 'CS2'],
 ];
-const ARTE = { cs2: '/ui/cs2.webp', valorant: '/ui/valorant.webp' };
 const CORTO = { cs2: 'CS2', valorant: 'VALORANT' };
 function fecha(iso) {
   const d = new Date(iso ?? '');
@@ -84,6 +84,8 @@ export function torneos(page, usuario, signal) {
   const pedida = location.hash.split('?')[1];
   const [apartado, elegido] = [pedida?.split('&')[0], new URLSearchParams(pedida?.split('&').slice(1).join('&'))];
   if (SLUG.test(pedida ?? '') && !RESERVADAS.includes(pedida)) return torneo(page, usuario, signal, pedida);
+  const organiza = usuario.datos?.organiza === true;
+  if (pedida === 'organizar' && organiza) return abrirTorneo(page, signal);
   let actual = PESTANAS.some(([id]) => id === pedida) ? pedida : 'descubrir';
   let juego = '';
   let estado = 'cargando';
@@ -92,6 +94,7 @@ export function torneos(page, usuario, signal) {
 
   page.innerHTML = `<section class="va-tn">
     <div class="va-title"><h1>Torneos de VANTS</h1>
+      ${organiza ? '<a class="va-rk-secundario" href="#torneos?organizar">Abrir torneo oficial</a>' : ''}
       ${usuario.conSesion ? '<button type="button" class="va-rk-cta" data-crear-copa>Crear torneo</button>' : '<a class="va-rk-cta" data-crear-copa href="' + entrarYVolver(apartado === 'crear' ? 'torneos?' + pedida : 'torneos?crear') + '">Crear torneo</a>'}
     </div>
     <dialog class="va-copa-dialogo" aria-labelledby="titulo-copa"></dialog>

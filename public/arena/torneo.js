@@ -1,23 +1,27 @@
 // La ficha de un torneo dentro de Arena (#torneos?<slug>): datos, equipos, cuadro y partidos (/api/arena/torneos/<slug>) e
-// inscripción (/api/arena/competir). La abre torneos.js. Se comparte como /torneos/<slug>, que lleva aquí.
+// inscripción y el check-in (/api/arena/competir). Quien organiza tiene además su pestaña (organizar.js). La abre torneos.js. Se comparte como /torneos/<slug>, que lleva aquí.
 import { pedirArena } from './api.js';
 import { entrarYVolver, esc, icono, mensajes } from './base.js';
 import { gestos, plazaReservada } from './gestos.js';
+import { DISCORD } from './ciudad.js';
 import { arteJuego, nombreJuego } from './juegos.js';
+import { panelOrganizar } from './organizar.js';
 import { logoRed } from './redes.js';
-import { dinero, ESTADO, INSCRIPCION, trazo, vacio } from './torneos-piezas.js';
+import { ARTE, dinero, ESTADO, INSCRIPCION, ICONOS, RONDAS, trazo, vacio } from './torneos-piezas.js';
 
 const PESTANAS = [
   ['resumen', 'Resumen'],
   ['cuadro', 'Cuadro'],
   ['partidos', 'Partidos'],
 ];
-const RONDAS = {
-  q: 'Cuartos de final', s: 'Semifinales', f: 'Final',
-  l1: 'Repechaje, ronda 1', l2: 'Repechaje, ronda 2', lf: 'Final del repechaje',
-};
+// Los pasos de un torneo. El check-in abre una hora antes de empezar (src/organizar.js).
+const FASES = ['Inscripción', 'Check-in', 'Cuadro', 'Campeón'];
+const HORA_MS = 36e5;
+const checkinAbierto = (t) => t.estado === 'upcoming' && Date.parse(t.empieza) - HORA_MS <= Date.now();
+const faseDe = (t) => (['archive', 'finished'].includes(t.estado) ? 3 : t.estado !== 'upcoming' ? 2 : checkinAbierto(t) ? 1 : 0);
 const EN_PARTIDO = { live: 'En directo', upcoming: 'Por jugar', finished: 'Terminado' };
 const CUANDO = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+const HORA = new Intl.DateTimeFormat('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
 const CORTO = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const mensaje = mensajes({
   equipo_invalido: 'Escribe el nombre del equipo: de 3 a 32 letras, sin < ni >.',
@@ -26,6 +30,9 @@ const mensaje = mensajes({
   equipo_ya_inscrito: 'Ya hay un equipo con ese nombre en este torneo.',
   ya_inscrito: 'Ya tienes un equipo inscrito en este torneo.',
   inscripciones_cerradas: 'Las inscripciones de este torneo ya están cerradas.',
+  asistencia_cerrada: 'El check-in todavía no está abierto.',
+  torneo_empezado: 'El cuadro ya está sorteado.',
+  sin_plaza: 'Tu equipo no tiene plaza en este torneo.',
   torneo_lleno: 'No quedan plazas en este torneo.',
   torneo_no_existe: 'Este torneo ya no está publicado.',
   torneo_en_revision: 'Este torneo todavía no está publicado.',
@@ -35,6 +42,24 @@ const mensaje = mensajes({
 });
 
 const equipoCon = ({ equipo, tag }) => esc(equipo ?? 'Tu equipo') + (tag ? ` [${esc(tag)}]` : '');
+
+// Con un paso ya hecho, el de ahora y los que faltan.
+const fases = (t) => `<ol class="va-td-fases" aria-label="Pasos del torneo">${FASES.map((nombre, i) => {
+  const ahora = faseDe(t);
+  return `<li ${i < ahora ? 'data-hecho' : i === ahora ? 'aria-current="step"' : ''}><b>${i + 1}</b> ${nombre}${i < ahora ? '<span class="va-rk-oculto"> (hecho)</span>' : ''}</li>`;
+}).join('')}</ol>`;
+function campeon({ cuadro: llaves }) {
+  const final = llaves?.find((l) => l.ronda === 'f' && l.ganador);
+  return final ? `<div class="va-td-campeon">${trazo(ICONOS.trofeo)}<p><small>Campeón</small><strong>${esc(final[final.ganador])}</strong></p></div>` : '';
+}
+
+// Las reglas se escriben en texto corrido: un bloque por apartado, con su título y una línea por regla que empieza con «•».
+const reglas = (texto) => texto.split(/\n\s*\n/).map((bloque) => {
+  const lineas = bloque.split('\n').map((l) => l.trim()).filter(Boolean);
+  const puntos = lineas.filter((l) => l.startsWith('•'));
+  const sueltas = lineas.filter((l) => !l.startsWith('•')).map((l) => (puntos.length ? `<h3>${esc(l)}</h3>` : `<p>${esc(l)}</p>`));
+  return sueltas.join('') + (puntos.length ? `<ul>${puntos.map((l) => `<li>${esc(l.slice(1).trim())}</li>`).join('')}</ul>` : '');
+}).join('');
 
 function datos({ torneo: t, equipos }) {
   const lista = [
@@ -64,9 +89,10 @@ function resumen(d) {
       ${d.torneo.descripcion ? `<h2>Sobre el torneo</h2><p class="va-td-texto">${esc(d.torneo.descripcion)}</p>` : ''}
       <h2>Equipos confirmados</h2>
       ${d.equipos.length
-        ? `<ul class="va-td-equipos">${d.equipos.map((e) => `<li>${e.tag ? `<span>${esc(e.tag)}</span>` : ''} <b>${esc(e.nombre)}</b></li>`).join('')}</ul>`
+        ? `<ul class="va-td-equipos">${d.equipos.map((e) => `<li>${e.tag ? `<span>${esc(e.tag)}</span>` : ''} <b>${esc(e.nombre)}</b>${e.listo ? '<em>Listo</em>' : ''}</li>`).join('')}</ul>`
         : '<p class="va-td-nota">Todavía no hay ningún equipo confirmado.</p>'}
       ${d.pendientes ? `<p class="va-td-nota">${d.pendientes === 1 ? '1 equipo espera' : d.pendientes + ' equipos esperan'} la confirmación de la organización.</p>` : ''}
+      ${d.torneo.reglas ? `<h2>Reglas</h2><div class="va-td-reglas">${reglas(d.torneo.reglas)}</div>` : ''}
     </div>
     <aside><h2>Inscripción</h2><div class="va-td-caja" data-inscripcion></div></aside></div>`;
 }
@@ -111,31 +137,21 @@ export function torneo(page, usuario, signal, slug) {
   const abierto = () => d.torneo.estado === 'upcoming';
   const lleno = () => d.torneo.plazas && d.equipos.length >= d.torneo.plazas;
 
-  function pintar() {
+  const organiza = usuario.datos?.organiza === true;
+  const pestanas = organiza ? [...PESTANAS, ['organizar', 'Organizar']] : PESTANAS;
+
+  // La portada y los pasos: cambian con el torneo sin tocar lo que se está haciendo debajo.
+  function cabecera() {
     const t = d.torneo;
-    const arte = t.logo || arteJuego(t.juego);
+    const arte = t.logo || (ARTE[t.juego] ?? arteJuego(t.juego));
     const [estado, clase] = ESTADO[t.estado] ?? ['', ''];
     document.title = 'VANTS · ' + t.nombre;
-    ficha.innerHTML = `<div class="va-td-portada">${arte ? `<img src="${esc(arte)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ''}
+    ficha.querySelector('[data-cabecera]').innerHTML = `<div class="va-td-portada">${arte ? `<img src="${esc(arte)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ''}
         <div><p>${[estado && `<span class="va-tn-estado" data-estado="${clase}">${estado}</span>`, t.major && '<span class="va-tn-major">Major</span>', `<span>${esc(t.nombreJuego ?? nombreJuego(t.juego ?? 'VANTS'))}</span>`].filter(Boolean).join('')}</p>
           <h1>${esc(t.nombre)}</h1>
           <div class="va-td-botones">${abierto() ? '<button type="button" class="va-btn va-accent" data-apuntarse>Participar</button>' : ''}
             <button type="button" class="va-btn" data-compartir>${icono('link')}Compartir</button><span role="status"></span></div></div></div>
-      <div class="va-tn-tabs" role="tablist" aria-label="${esc(t.nombre)}">${PESTANAS.map(
-        ([id, texto]) => `<button type="button" role="tab" id="va-td-tab-${id}" aria-controls="va-td-panel"><span>${texto}</span></button>`,
-      ).join('')}</div>
-      <div id="va-td-panel" class="va-td-panel" role="tabpanel"></div>`;
-    const botones = [...ficha.querySelectorAll('[role="tab"]')];
-    botones.forEach((b, i) => {
-      b.onclick = () => elegir(PESTANAS[i][0]);
-      b.onkeydown = (e) => {
-        const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: PESTANAS.length - 1 }[e.key];
-        if (destino === undefined) return;
-        e.preventDefault();
-        elegir(PESTANAS[(destino + PESTANAS.length) % PESTANAS.length][0]);
-        ficha.querySelector('[aria-selected="true"]').focus();
-      };
-    });
+      ${fases(t)}${campeon(d)}`;
     ficha.querySelector('[data-compartir]').onclick = compartir;
     ficha.querySelector('[data-apuntarse]')?.addEventListener('click', () => {
       elegir('resumen');
@@ -143,18 +159,55 @@ export function torneo(page, usuario, signal, slug) {
       caja.scrollIntoView({ block: 'center' });
       caja.querySelector('select, input, a, button')?.focus({ preventScroll: true });
     });
+  }
+
+  function pintar() {
+    ficha.innerHTML = `<div data-cabecera></div>
+      <div class="va-tn-tabs" role="tablist" aria-label="${esc(d.torneo.nombre)}">${pestanas.map(
+        ([id, texto]) => `<button type="button" role="tab" id="va-td-tab-${id}" aria-controls="va-td-panel"><span>${texto}</span></button>`,
+      ).join('')}</div>
+      <div id="va-td-panel" class="va-td-panel" role="tabpanel"></div>`;
+    cabecera();
+    const botones = [...ficha.querySelectorAll('[role="tab"]')];
+    botones.forEach((b, i) => {
+      b.onclick = () => elegir(pestanas[i][0]);
+      b.onkeydown = (e) => {
+        const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: pestanas.length - 1 }[e.key];
+        if (destino === undefined) return;
+        e.preventDefault();
+        elegir(pestanas[(destino + pestanas.length) % pestanas.length][0]);
+        ficha.querySelector('[aria-selected="true"]').focus();
+      };
+    });
     elegir(actual);
+  }
+
+  // Lo que acaba de hacer quien organiza, sin esperar a que la ficha pública (en caché un minuto) se entere.
+  function alOrganizar(x) {
+    if (x.estado === 'cancelled') return void (location.hash = '#torneos');
+    d.torneo.estado = x.estado;
+    d.torneo.empieza = x.empieza;
+    d.equipos = x.equipos.filter((e) => e.estado === 'confirmado').map(({ nombre, tag, listo }) => ({ nombre, tag, listo }));
+    d.pendientes = x.equipos.filter((e) => e.estado === 'pendiente').length;
+    d.cuadro = x.cuadro.map((c) => ({ ...c, estado: c.ganador ? 'final' : 'pendiente' }));
+    cabecera();
   }
 
   function elegir(id) {
     actual = id;
-    for (const [otra] of PESTANAS) {
+    for (const [otra] of pestanas) {
       const b = ficha.querySelector('#va-td-tab-' + otra);
       b.setAttribute('aria-selected', String(otra === id));
       b.tabIndex = otra === id ? 0 : -1;
     }
     const panel = ficha.querySelector('#va-td-panel');
     panel.setAttribute('aria-labelledby', 'va-td-tab-' + id);
+    if (id === 'organizar') {
+      const caja = document.createElement('div');
+      caja.className = 'va-or';
+      panel.replaceChildren(caja);
+      return panelOrganizar(caja, slug, signal, alOrganizar);
+    }
     panel.innerHTML = { resumen, cuadro, partidos }[id](d);
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     if (id === 'resumen') inscripcion();
@@ -178,6 +231,7 @@ export function torneo(page, usuario, signal, slug) {
     if (mia) {
       caja.innerHTML = `<p><b>${equipoCon(mia)}</b></p><p><span class="va-tn-chip" data-estado="${esc(mia.estado)}">${INSCRIPCION[mia.estado] ?? 'Enviada'}</span></p>
         <p class="va-td-nota">${mia.estado === 'pendiente' ? 'La organización confirma cada plaza. Verás aquí y en «Mis torneos» si la aceptan.' : mia.estado === 'confirmado' ? 'Tu equipo tiene plaza.' : 'La organización no ha aceptado esta inscripción.'}</p>`;
+      if (mia.estado === 'confirmado' && abierto()) return asistencia(caja, mia);
       if (mia.estado !== 'rechazado' || !abierto() || lleno()) return;
       caja.insertAdjacentHTML('beforeend', '<button type="button" class="va-btn">Inscribir otro equipo</button>');
       caja.querySelector('button').onclick = () => formulario(caja);
@@ -192,6 +246,30 @@ export function torneo(page, usuario, signal, slug) {
       caja.innerHTML = '<p role="alert">No se ha podido comprobar si ya estás inscrito.</p><button type="button" class="va-btn">Reintentar</button>';
       caja.querySelector('button').onclick = pedirCompetir;
     } else formulario(caja);
+  }
+
+  // El capitán dice que su equipo está y va a jugar.
+  function asistencia(caja, mia) {
+    const equipo = d.equipos.find((e) => e.nombre === mia.equipo);
+    if (equipo?.listo) return caja.insertAdjacentHTML('beforeend', '<p class="va-td-listo">Tu equipo está listo</p><p class="va-td-nota">El cuadro sale en esta página cuando se sorteen los cruces. Nos vemos en el <a href="' + DISCORD + '" target="_blank" rel="noopener">Discord de VANTS</a>.</p>');
+    if (!checkinAbierto(d.torneo)) {
+      if (d.torneo.empieza) caja.insertAdjacentHTML('beforeend', `<p class="va-td-nota">El check-in abre el ${HORA.format(new Date(Date.parse(d.torneo.empieza) - HORA_MS))}, una hora antes de empezar.</p>`);
+      return;
+    }
+    caja.insertAdjacentHTML('beforeend', '<button type="button" class="va-btn va-accent">Confirmar asistencia</button><p class="va-td-nota">Sin confirmar, tu equipo no entra en el cuadro.</p><p class="va-aj-error" role="alert"></p>');
+    const boton = caja.querySelector('button');
+    boton.onclick = async () => {
+      boton.disabled = true;
+      try {
+        await pedirArena('competir/asistencia', { cuerpo: { torneo: slug } });
+        if (equipo) equipo.listo = true;
+        else d.equipos.push({ nombre: mia.equipo, tag: mia.tag, listo: true });
+        if (!signal.aborted && actual === 'resumen') elegir('resumen');
+      } catch (fallo) {
+        caja.querySelector('[role="alert"]').textContent = mensaje(fallo.codigo);
+        boton.disabled = false;
+      }
+    };
   }
 
   function formulario(caja) {
