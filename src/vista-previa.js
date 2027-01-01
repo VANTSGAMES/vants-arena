@@ -20,8 +20,8 @@ const galleta = (valor, segundos) => ({ "set-cookie": `${COOKIE}=${valor}; Path=
 const ir = (url, destino, cabeceras = {}) => new Response(null, { status: 302, headers: { location: new URL(destino, url).href, "cache-control": "no-store", ...cabeceras } });
 const pagina = (html) => new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
-// Se queda al pie de la primera pantalla y se va al bajar: fija tapaba los cruces del cuadro en el móvil.
-const etiqueta = (muestra) => `<div data-previa style="position:absolute;left:10px;top:calc(100svh - 112px);z-index:90;display:flex;gap:12px;padding:9px 12px;background:#fff;color:#0a0a0a;font:600 13px/1.2 Archivo,Arial,sans-serif">Vista previa · solo lectura <a style="color:#c00722;text-decoration:underline" href="/previa/${muestra ? "sin" : "con"}-sesion">${muestra ? "Ver sin sesión" : "Ver con un jugador de ejemplo"}</a></div>`;
+// Entre la cabecera y la vista, en el flujo de la página: nunca tapa un enlace, el rango ni los cruces.
+const etiqueta = (muestra) => `<div data-previa style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:7px 8px;background:#17171a;color:#c6cad2;font:600 12px/1.4 Archivo,Arial,sans-serif">Vista previa · solo lectura${muestra ? ' · Jugador de ejemplo' : ''} <a style="color:#fff;text-decoration:underline;text-underline-offset:3px" href="/previa/${muestra ? "sin" : "con"}-sesion">${muestra ? "Ver sin sesión" : "Ver con un jugador de ejemplo"}</a></div>`;
 
 const ENTRAR = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vista previa · VANTS</title>
 <link rel="stylesheet" href="/arena/base.css"></head><body style="display:grid;place-content:center;min-height:100vh;padding:24px;background:#0a0a0a;color:#fff">
@@ -32,8 +32,9 @@ const ENTRAR = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
 async function portada(request, env) {
   const res = await env.ASSETS.fetch(request);
   if (res.status !== 200) return res;
-  const html = (await res.text()).replace("</head>", SCRIPT_SESION + "\n</head>").replace("</body>", etiqueta(conMuestra(request)) + "\n</body>");
-  return pagina(html);
+  const html = (await res.text()).replace("</head>", SCRIPT_SESION + "\n</head>");
+  const aviso = etiqueta(conMuestra(request));
+  return pagina(html.includes("</header>") ? html.replace("</header>", "</header>" + aviso) : html.replace("</body>", aviso + "</body>"));
 }
 
 async function atender(request, env) {

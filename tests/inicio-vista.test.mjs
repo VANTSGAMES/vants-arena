@@ -100,6 +100,8 @@ test('Inicio presenta al equipo y sus torneos de VALORANT con datos reales, sin 
   assert.equal(await page.title(), 'VANTS · Equipo y torneos de VALORANT');
   assert.equal(await vista.locator('.va-in-entrada').getByRole('link', { name: 'Entrar con Discord' }).getAttribute('href'), DISCORD);
 
+  assert.deepEqual(await bloque(vista, 'casa').getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['#ranking?valorant', '#plantilla?prueba', '#torneos?crear&juego=valorant']);
   const cifras = bloque(vista, 'cifras');
   await cifras.locator('[data-cifra="torneos"]').waitFor();
   await cifras.locator('[data-cifra="jugadores"]').waitFor();
@@ -208,5 +210,42 @@ test('en el móvil la portada cabe sin desbordar', async (t) => {
   assert.ok(ancho <= 390, 'sin desbordes: ' + ancho);
   const [a, b] = await bloque(vista, 'competir').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
   assert.ok(b > a, 'los carteles se apilan en el móvil');
+  assert.deepEqual(errores, []);
+});
+
+test('Inicio enlaza la casa del jugador y muestra el rango de su ficha, sin adivinarlo por el nick', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  await page.route('**/api/arena/ficha', (r) => r.fulfill({ json: {
+    ok: true, jugador: { valorant: { rango: 'Oro 2', pos: 37 } },
+  } }));
+  await page.reload();
+  const casa = bloque(vista, 'casa');
+  await casa.getByText('Oro 2', { exact: true }).waitFor();
+  assert.match(await texto(casa), /37.*Discord/);
+  assert.deepEqual(await casa.getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['#ranking?valorant', '#equipos?mios', '#torneos?mios']);
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde a ' + width);
+    assert.ok(await casa.getByRole('link').evaluateAll(as => as.every(a => a.getBoundingClientRect().height >= 44)));
+  }
+  assert.deepEqual(errores, []);
+});
+
+test('Inicio separa un fallo de lectura de una ficha sin rango y permite reintentar', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  let falla = true;
+  await page.route('**/api/arena/ficha', (r) => falla
+    ? r.fulfill({ status: 503, body: '' })
+    : r.fulfill({ json: { ok: true, jugador: {} } }));
+  await page.reload();
+  const casa = bloque(vista, 'casa');
+  const boton = casa.getByRole('button', { name: 'Reintentar' });
+  await boton.waitFor();
+  falla = false;
+  await boton.click();
+  await casa.locator('a[href="#configuracion/conexiones"]').waitFor();
+  assert.match(await texto(casa), /Sin rango/);
   assert.deepEqual(errores, []);
 });

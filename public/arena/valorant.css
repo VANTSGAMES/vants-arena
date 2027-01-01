@@ -2,11 +2,291 @@
    identidad.css y usa sus colores. */
 
 /* ── Portada ── */
+/* La portada usa las dos capas del cartel Equipo. La palabra queda entre el público y los jugadores. */
+#va-page .va-in-entrada {
+  isolation: isolate;
+  container-type: inline-size;
+  height: auto;
+  min-height: 0;
+  background: radial-gradient(ellipse at 60% 22%, #25030b, transparent 56%), #030203;
+}
+#va-page .va-in-entrada::after {
+  background: linear-gradient(0deg, #000 0%, transparent 27%);
+  z-index: -1;
+}
+#va-page .va-in-entrada > .va-ancho {
+  position: static;
+  z-index: auto;
+  padding-block: clamp(58px, 6.4cqw, 105px) clamp(46px, 5.3cqw, 84px);
+}
 #va-page .va-in-entrada h1 {
-  max-width: 4.6em;
-  font-size: clamp(56px, 7.7vw, 124px);
+  max-width: none;
+  margin-top: 22px;
+  font-size: clamp(64px, 8.45cqw, 124px);
+  font-stretch: 72%;
+  line-height: .95;
+  letter-spacing: -.016em;
   overflow-wrap: normal;
 }
+.va-in-escena {
+  position: absolute;
+  z-index: -2;
+  top: max(-4.5cqw, -64px);
+  right: max(0px, (100% - 1690px) / 2);
+  width: min(60%, 890px);
+  aspect-ratio: 1229 / 1536;
+  container-type: inline-size;
+  background: var(--grana);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 96%, transparent);
+  pointer-events: none;
+}
+.va-in-escena .va-in-cielo {
+  height: 100%;
+  object-position: center;
+}
+.va-in-escena > span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+  padding-top: 20.7%;
+  color: white;
+  text-align: center;
+  font-size: 33cqw;
+  letter-spacing: -.02em;
+  background: linear-gradient(#0003, #1000099c 62%, transparent);
+}
+.va-in-cinco {
+  position: absolute;
+  left: 2.52%;
+  top: 34.375%;
+  width: 92.35%;
+  height: auto;
+}
+.va-in-origen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #eeeef0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.va-in-grito,
+.va-in-grito span {
+  display: block;
+}
+.va-in-grito::first-letter {
+  text-transform: uppercase;
+}
+.va-in-grito span {
+  color: #ff334c;
+}
+#va-page .va-in-entrada p:not(.va-in-cifras) {
+  max-width: min(36ch, 40%);
+  font-size: clamp(17px, 1.5cqw, 20px);
+  color: #e4e5e8;
+  overflow-wrap: anywhere;
+}
+#va-page .va-in-entrada .va-in-acciones .va-btn {
+  min-height: 52px;
+  padding: 0 clamp(16px, 1.7cqw, 28px);
+}
+#va-page .va-in-entrada .va-in-cifras {
+  max-width: 46%;
+  margin-top: 18px;
+}
+.va-in-entrada .va-in-cifras:empty {
+  min-height: 0;
+}
+
+/* Los tres accesos usan la ficha de quien inició sesión. El resto de la portada no espera por ella. */
+#va-page .va-in-casa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: #000;
+}
+#va-page .va-in-casa :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 23px clamp(16px, 1.9vw, 32px);
+  text-align: left;
+  background: var(--carbon);
+  color: white;
+}
+#va-page .va-in-casa [data-rango-inicio] > * {
+  background: linear-gradient(115deg, #470514, #190a10 70%);
+}
+#va-page .va-in-casa :is(a, button):is(:hover, :focus-visible) {
+  background: var(--alta);
+  outline: 2px solid var(--vivo);
+  outline-offset: -2px;
+}
+#va-page .va-in-casa svg:first-child {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.5;
+  color: var(--vivo);
+}
+#va-page .va-in-casa svg:last-child {
+  margin-left: auto;
+}
+.va-in-casa :is(button, a) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#va-page .va-in-casa small,
+#va-page .va-in-casa span span {
+  display: block;
+  color: var(--acero);
+  font-size: 14px;
+  line-height: 1.35;
+}
+#va-page .va-in-casa strong {
+  display: block;
+  margin-block: 4px;
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-stretch: 76%;
+  font-weight: 820;
+  line-height: 1;
+  letter-spacing: -.015em;
+}
+
+/* Carteles de competición. Se mantienen los cortes y la apertura originales de VANTS. */
+#va-page .va-in-modos {
+  margin-top: 0;
+  padding-top: clamp(52px, 5.5vw, 90px);
+}
+#va-page .va-in-modo[data-cartel='torneos'] img {
+  object-position: 78% 45%;
+}
+@media (min-width: 641px) {
+  #va-page .va-in-modo::after {
+    background: linear-gradient(180deg, transparent 25%, #000a 55%, #000 100%);
+  }
+}
+#va-page .va-in-modo[data-cartel='sala'] img {
+  object-position: center 42%;
+}
+#va-page .va-in-modo[data-cartel='equipos'] img {
+  width: 89%;
+  height: 130%;
+  left: 12%;
+  object-position: 50% 0%;
+}
+#va-page .va-in-modo[data-cartel='equipos'] {
+  background: linear-gradient(90deg, var(--carbon) 0 35%, var(--rojo) 35%);
+}
+#va-page .va-in-modo > span {
+  left: max(32px, var(--corte) * .66);
+}
+#va-page .va-in-modo:first-child > span {
+  left: 30px;
+}
+#va-page .va-in-modo:last-child > span {
+  right: 22px;
+}
+@media (max-width: 1023px) {
+  #va-page .va-in-entrada > .va-ancho {
+    padding-block: 48px 28px;
+  }
+  #va-page .va-in-entrada h1 {
+    font-size: 8.9cqw;
+  }
+  #va-page .va-in-entrada .va-in-acciones .va-btn {
+    min-height: 46px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  #va-page .va-in-casa :is(a, button) {
+    padding: 18px 14px;
+    gap: 10px;
+  }
+  #va-page .va-in-casa svg:first-child {
+    width: 24px;
+    height: 24px;
+  }
+  #va-page .va-in-casa svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  #va-page .va-in-entrada > .va-ancho {
+    padding-block: min(73cqw, 365px) 26px;
+  }
+  .va-in-escena {
+    width: min(100%, 520px);
+    top: -4cqw;
+    right: 50%;
+    transform: translateX(50%);
+    mask-image: linear-gradient(180deg, #000 48%, transparent 74%);
+  }
+  #va-page .va-in-entrada::after {
+    background: linear-gradient(transparent 35%, #000 72%);
+  }
+  #va-page .va-in-entrada h1 {
+    margin-top: 12px;
+    font-size: min(12.3cqw, 76px);
+  }
+  .va-in-grito span {
+    display: inline;
+  }
+  #va-page .va-in-entrada p:not(.va-in-cifras) {
+    max-width: 38ch;
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .va-in-origen {
+    font-size: 14px;
+  }
+  #va-page .va-in-entrada .va-in-acciones {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  #va-page .va-in-entrada .va-in-acciones .va-btn {
+    padding-inline: 12px;
+    flex: 1 0 auto;
+  }
+  #va-page .va-in-entrada .va-in-cifras {
+    margin-top: 14px;
+    max-width: none;
+    font-size: 13px;
+    gap: 5px 14px;
+    min-height: 0;
+  }
+  #va-page .va-in-casa {
+    grid-template-columns: 1fr;
+  }
+  #va-page .va-in-casa svg:last-child {
+    display: block;
+  }
+  #va-page .va-in-casa :is(a, button) {
+    gap: 16px;
+    padding: 14px 18px;
+  }
+  #va-page .va-in-casa strong {
+    margin-block: 2px;
+  }
+  #va-page .va-in-casa small,
+  #va-page .va-in-casa span span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  #va-page .va-in-modos .va-in-modo > span {
+    left: 16px;
+    right: 25%;
+  }
+  #va-page .va-in-modo[data-cartel='equipos'] img {
+    left: 36%;
+    width: 70%;
+    height: 155%;
+  }
+}
+
 #va-page .va-in-plantilla {
   padding: 120px 0 104px;
 }
@@ -802,9 +1082,6 @@
 }
 
 @media (max-width: 1023px) {
-  #va-page .va-in-entrada h1 {
-    max-width: none;
-  }
   #va-page .va-in-plantilla {
     padding: 72px 0;
   }
