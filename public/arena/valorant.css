@@ -750,7 +750,8 @@
   font-stretch: 74%;
   line-height: 1;
 }
-.va-sl-mapas small {
+#va-page .va-sl-mapas small {
+  color: inherit;
   min-height: 2.7em;
   margin-top: 6px;
   font-size: 13px;
