@@ -972,6 +972,28 @@
   gap: 6px;
   margin-top: 16px;
 }
+/* La luz de un gesto (gestos.js): cruza su caja una vez y se quita. */
+.va-luz {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #ff4a5f59 55%, #ffffff66 92%, transparent);
+  pointer-events: none;
+}
+.va-luz:is(.va-luz-a, .va-luz-b) {
+  width: 100%;
+  background: #fff;
+}
+.va-luz.va-luz-b {
+  background: var(--rojo);
+}
+#va-page :has(> .va-luz) {
+  position: relative;
+  overflow: clip;
+}
+#va-page [data-inscripcion] p:focus {
+  outline: 0;
+}
 #va-page .va-sl-turno {
   margin-bottom: 18px;
   color: #fff;
@@ -979,6 +1001,7 @@
   line-height: 1.25;
 }
 .va-sl-turno b[data-lado] {
+  display: inline-block;
   padding: 2px 10px;
   background: #fff;
   color: #000;
