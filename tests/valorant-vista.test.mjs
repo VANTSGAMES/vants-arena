@@ -208,3 +208,43 @@ test('la sala funciona con invitados si la plantilla falla, y de un toque con di
   assert.ok(await sinDesborde(page));
   assert.deepEqual(errores, []);
 });
+
+test('la lista busca nombres y rangos, abre el perfil correcto y se puede volver a la ciudad', async (t) => {
+  const { page, errores } = await preparar(t, '#plantilla', { ancho: 360 });
+  const dir = page.locator('[data-filtros]');
+  await dir.getByRole('searchbox').fill('UNO');
+  const perfil = dir.getByRole('link');
+  await perfil.waitFor();
+  assert.equal(await perfil.getAttribute('href'), '#u/a501bcf3d4e67890');
+  assert.equal(await perfil.locator('b b').count(), 0, 'el nombre se escapa');
+  await dir.locator('[data-rango]').selectOption('Bronce');
+  assert.match(await texto(dir.getByRole('status')), /Sin resultados/);
+  await dir.getByRole('searchbox').fill('');
+  assert.equal(await dir.locator('li').count(), 4);
+  await dir.locator('[data-orden]').selectOption('asc');
+  assert.match(await texto(dir.locator('li').first()), /Jugador 12/);
+  assert.ok(await sinDesborde(page));
+  await dir.locator('[data-ciudad-btn]').click();
+  await page.locator('[data-torre]').first().waitFor();
+  assert.equal(await dir.getByRole('searchbox').inputValue(), '');
+  assert.deepEqual(errores, []);
+});
+
+test('el organizador marca asistencia local y puede corregir el veto sin perder la lista al recargar', async (t) => {
+  const { page, errores } = await preparar(t, '#sala?prueba', { ancho: 390 });
+  const confirmacion = page.locator('[data-listo]').first();
+  await confirmacion.click();
+  await page.getByRole('button', { name: 'Lanzar la moneda' }).click();
+  await page.locator('[data-mapa="Bind"]').click();
+  const pasos = page.locator('.va-sl-historial li');
+  assert.match(await texto(pasos.first()), /vetó.*Bind/);
+  await page.reload();
+  await pasos.first().waitFor();
+  assert.equal(await page.locator('[data-listo][aria-pressed="true"]').count(), 1);
+  await page.locator('[data-deshacer]').click();
+  assert.equal(await pasos.count(), 0);
+  assert.ok(await sinDesborde(page));
+  await page.locator('[data-vaciar]').click();
+  assert.equal(await page.locator('[data-listo]').count(), 0);
+  assert.deepEqual(errores, []);
+});

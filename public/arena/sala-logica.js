@@ -77,3 +77,11 @@ export function textoDiscord({ nombres, equipos, formato, juegan }) {
   });
   return [`**VANTS · VALORANT**${juegan.length ? ` · Al mejor de ${formato}` : ''}`, equipo('a'), equipo('b'), ...(mapas.length ? ['**Mapas**\n' + mapas.join('\n')] : [])].join('\n\n');
 }
+
+// Reconstruir los turnos desde las jugadas evita tener dos historiales que se contradigan al deshacer.
+export function bitacora(formato, mapas, empieza, jugadas) {
+  return jugadas.map((accion, i) => {
+    const { turno } = dictado(formato, mapas, empieza, jugadas.slice(0, i));
+    return { ...turno, ...accion };
+  });
+}

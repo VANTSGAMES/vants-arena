@@ -8,13 +8,13 @@ import { gestos, turnoNuevo } from './gestos.js';
 import { cartel } from './cartel.js';
 import { leerPlantilla } from './ciudad.js';
 import { RANGOS, fuerza } from './rangos.js';
-import { LADOS, MAPAS, OTROS, dictado, repartir, textoDiscord } from './sala-logica.js';
+import { LADOS, MAPAS, OTROS, bitacora, dictado, repartir, textoDiscord } from './sala-logica.js';
 
 const CLAVE = 'va-sala';
 const MAXIMO = 10;
 const NOMBRES = { a: 'Ávila', b: 'Caribe' };
 const otro = (lado) => (lado === 'a' ? 'b' : 'a');
-const nuevo = () => ({ elegidos: [], invitados: [], vuelta: 0, equipos: null, nombres: { ...NOMBRES }, formato: 1, mapas: [...MAPAS], empieza: null, jugadas: [] });
+const nuevo = () => ({ elegidos: [], listos: [], invitados: [], vuelta: 0, equipos: null, nombres: { ...NOMBRES }, formato: 1, mapas: [...MAPAS], empieza: null, jugadas: [] });
 
 function guardado() {
   try {
@@ -37,18 +37,42 @@ function barajar(lista) {
 const foto = (j) =>
   j.avatar ? `<img src="${esc(j.avatar)}" alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<i aria-hidden="true">${esc([...j.nombre][0].toUpperCase())}</i>`;
 const rango = (j) => esc(j.rango ?? 'Sin rango');
-// Cada mapa lleva su propio dibujo de barras, sacado de su nombre: ni capturas ni planos del juego.
-function barras(mapa) {
-  let s = [...mapa].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
-  let x = 0;
-  const trozos = [];
-  while (x < 100) {
-    s = (s * 1103515245 + 12345) >>> 0;
-    const ancho = 2 + (s >>> 16) % 9;
-    trozos.push(`<path d="M${x} 0h${ancho}v60h-${ancho}z" opacity="${(0.05 + ((s >>> 8) % 5) * 0.06).toFixed(2)}"/>`);
-    x += ancho + 1 + (s >>> 20) % 5;
+// Relieves originales de VANTS. Cada carta recibe una maqueta isométrica a partir del nombre, no el plano de juego.
+function relieve(mapa) {
+  let semilla = [...mapa].reduce((s, c) => Math.imul(s, 31) + c.charCodeAt(0), 11);
+  const numero = n => ((semilla = Math.imul(1664525, semilla) + 1013904223 >>> 0) >>> 16) % n;
+  let piezas = '';
+  const cruce = numero(4) + 1;
+  for (let i = 0; i < 6; i++) {
+    for (let j = 0; j < 6; j++) {
+      const x = 70 + (i - j) * 17;
+      const y = 49 + (i + j) * 9;
+      const calle = i === cruce || j === (i < cruce ? 2 : 4);
+      const h = calle ? 0 : 7 + numero(5) * 8;
+      const encendido = !calle && numero(9) === 0;
+      const techo = calle ? '#15161a' : encendido ? '#ff3652' : `hsl(225 5% ${30 + numero(32)}%)`;
+      piezas += `<g transform="translate(${x} ${y - h})">
+        <path d="M-16 0 0 8V${h + 14}L-16 ${h + 6}Z" fill="${encendido ? '#93051e' : '#303038'}"/>
+        <path d="M16 0 0 8V${h + 14}L16 ${h + 6}Z" fill="${encendido ? '#460416' : '#101015'}"/>
+        <path d="M-16 0 0-8 16 0 0 8Z" fill="${techo}"/>
+        ${h > 23 ? '<path d="M-14 4 -3 9m-11 0 11 5" stroke="#fff" stroke-opacity=".24"/>' : ''}
+      </g>`;
+    }
   }
-  return `<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true" fill="#fff"><g transform="skewX(-14) translate(12 0)">${trozos.join('')}</g></svg>`;
+  return `<svg viewBox="0 0 140 155" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${piezas}</svg>`;
+}
+
+function historial(estado, d) {
+  const { formato, mapas, empieza, jugadas, nombres } = estado;
+  const pasos = bitacora(formato, mapas, empieza, jugadas);
+  const ultima = d.juegan.at(-1)?.mapa;
+  const filas = pasos.map(({ equipo, mapa, tipo, lado }, i) => {
+    const verbo = tipo === 'lado' ? `empieza de ${LADOS[lado].toLowerCase()} en` : tipo === 'quita' ? 'vetó' : 'eligió';
+    return `<li data-equipo="${equipo}"><span>${String(i + 1).padStart(2, '0')}</span><b>${esc(nombres[equipo])}</b> ${verbo} <strong>${esc(mapa)}</strong></li>`;
+  });
+  return `<div class="va-sl-historial"><h3>Historial del veto</h3>
+    ${pasos.length ? `<ol>${filas.join('')}</ol>` : '<p>Aquí aparecerá cada decisión de los equipos.</p>'}
+    ${d.turno ? '' : `<p>Mapa decisivo · <strong>${esc(ultima)}</strong></p>`}</div>`;
 }
 
 export function sala(page, usuario, signal) {
@@ -60,8 +84,9 @@ export function sala(page, usuario, signal) {
 
   page.innerHTML = `<section class="va-sl va-lleno" aria-label="Sala 5v5">
     <div class="va-portadilla va-sl-portada"><div class="va-ancho"><h1>Sala 5v5</h1>
-      <p>Elige quién juega, saca dos equipos parejos, decidan los mapas y comparte el cartel. Sin cuenta y sin guardar nada.</p></div></div>
+      <p>Elige quién juega, saca dos equipos parejos, decidan los mapas y comparte el cartel. Esta sala privada se guarda en esta pestaña.</p></div></div>
     <div class="va-ancho va-sl-cuerpo">
+      <div data-etapas role="group" aria-label="Pasos de la sala"></div>
       <section data-parte="jugadores"></section><section data-parte="equipos"></section>
       <section data-parte="mapas"></section><section data-parte="cartel"></section>
       <p class="va-rk-oculto" role="status" data-voz></p>
@@ -93,6 +118,36 @@ export function sala(page, usuario, signal) {
     caja.innerHTML = html;
     caja.hidden = !html;
     if (foco) caja.querySelector(`[data-foco="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
+  }
+
+  const etapas = page.querySelector('[data-etapas]');
+  function progreso() {
+    const n = estado.elegidos.length;
+    const listo = equipos();
+    const veto = listo && estado.empieza && dictado(estado.formato, estado.mapas, estado.empieza, estado.jugadas);
+    const actual = !listo ? 0 : !veto ? 1 : veto.turno ? 2 : 3;
+    const pasos = [['jugadores', 'Sala', `${n}/10`], ['equipos', 'Equipos', listo ? `${estado.listos.length}/${n} listos` : 'Por armar'],
+      ['mapas', 'Veto', veto ? veto.turno ? `Turno ${estado.jugadas.length + 1}` : 'Terminado' : `Bo${estado.formato}`],
+      ['cartel', 'Cartel', listo ? 'Compartir' : 'Sin equipos']];
+    if (!etapas.childElementCount) etapas.innerHTML = pasos.map(([id, nombre], i) =>
+      `<button type="button" data-ir="${id}"><b>0${i + 1}</b><span>${nombre}<small></small></span></button>`).join('');
+    pasos.forEach(([, , nota], i) => {
+      const b = etapas.children[i];
+      b.disabled = i > 0 && !listo;
+      if (i === actual) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.querySelector('small').textContent = nota;
+    });
+  }
+
+  function asistencia(e) {
+    const gente = [...e.a, ...e.b];
+    return `<div class="va-sl-presentes">
+      <div><h3>¿Quién está listo?</h3><span data-listos role="status">${estado.listos.length === gente.length ? 'Todos listos' : estado.listos.length + ' de ' + gente.length}</span></div>
+      <p>Marca a quienes ya confirmaron contigo. Esta lista solo la ves tú en esta pestaña.</p>
+      <div class="va-sl-confirmar">${gente.map(j => `<button type="button" data-listo="${esc(j.id)}" aria-pressed="${estado.listos.includes(j.id)}"><i aria-hidden="true"></i>${esc(j.nombre)}</button>`).join('')}</div>
+      <button type="button" data-ir="mapas" class="va-btn va-hueco">Ir al veto de mapas</button>
+    </div>`;
   }
 
   function jugadores() {
@@ -131,7 +186,7 @@ export function sala(page, usuario, signal) {
     poner('equipos', `<header class="va-sl-cabeza"><h2>Dos equipos parejos</h2><button type="button" class="va-btn" data-mezcla data-foco="mezcla">Otra mezcla</button></header>
       <div class="va-sl-duelo">${columna('a')}${columna('b')}</div>
       <div class="va-sl-balanza" style="--a:${parte}%"><i></i><p><b>${parte} %</b><span>${Math.abs(parte - 50) <= 2 ? 'Fuerzas igualadas, según el rango' : 'Un lado va más fuerte, según el rango'}</span><b>${100 - parte} %</b></p></div>
-      <p class="va-sl-nota">Para cambiar a dos jugadores de equipo, toca a uno de cada lado.</p>`);
+      <p class="va-sl-nota">Para cambiar a dos jugadores de equipo, toca a uno de cada lado.</p>${asistencia(e)}`);
   }
 
   function mapas() {
@@ -158,11 +213,11 @@ export function sala(page, usuario, signal) {
       const x = d.juegan[n];
       const f = d.fuera.find((y) => y.mapa === m);
       const pie = f ? `Lo quitó ${esc(nombres[f.equipo])}` : x ? [x.elige ? `Lo eligió ${esc(nombres[x.elige])}` : 'El que quedaba', x.lado && `${esc(nombres[x.lado.equipo])}: ${LADOS[x.lado.cual].toLowerCase()}`].filter(Boolean).join('<br>') : '';
-      return `<li><button type="button" data-mapa="${m}" data-foco="m${m}"${f ? ' data-fuera' : x ? ` data-juega="${n + 1}"` : ''}${f || x || turno?.tipo === 'lado' || !turno ? ' disabled' : ''}>${barras(m)}<b>${m}</b><small>${pie}</small></button></li>`;
+      return `<li><button type="button" data-mapa="${m}" data-foco="m${m}"${f ? ' data-fuera' : x ? ` data-juega="${n + 1}"` : ''}${f || x || turno?.tipo === 'lado' || !turno ? ' disabled' : ''}>${relieve(m)}<b>${m}</b><small>${pie}</small></button></li>`;
     };
-    poner('mapas', `${cabeza}<p class="va-sl-turno">${orden}</p>
+    poner('mapas', `${cabeza}<div class="va-sl-estado">Bo${formato} · ${turno ? `Turno ${jugadas.length + 1} de ${estado.mapas.length + formato - 2}` : "Veto terminado"}</div><p class="va-sl-turno">${orden}</p>
       ${turno?.tipo === 'lado' ? `<div class="va-sl-lados">${Object.entries(LADOS).map(([id, t]) => `<button type="button" class="va-btn" data-elige-lado="${id}" data-foco="l${id}">${t}</button>`).join('')}</div>` : ''}
-      <ul class="va-sl-mapas" data-tipo="${turno?.tipo ?? 'fin'}">${estado.mapas.map(carta).join('')}</ul>`);
+      <ul class="va-sl-mapas" data-tipo="${turno?.tipo ?? 'fin'}">${estado.mapas.map(carta).join('')}</ul>${historial(estado, d)}`);
   }
 
   const resumen = () => {
@@ -187,6 +242,7 @@ export function sala(page, usuario, signal) {
   }
   function pintar(...partes) {
     guardar();
+    progreso();
     const hay = { jugadores, equipos: dosEquipos, mapas, cartel: elCartel };
     for (const p of partes.length ? partes : Object.keys(hay)) hay[p]();
   }
@@ -194,7 +250,12 @@ export function sala(page, usuario, signal) {
   /* ---------------------------------------------------------------- acciones */
 
   const sinMapas = () => Object.assign(estado, { empieza: null, jugadas: [] });
-  const irA = (nombre) => parte(nombre).scrollIntoView({ block: 'start', behavior: quieto() ? 'auto' : 'smooth' });
+  const irA = (nombre) => {
+    const destino = parte(nombre);
+    const titulo = destino.querySelector('h2');
+    if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
+    destino.scrollIntoView({ block: 'start', behavior: quieto() ? 'auto' : 'smooth' });
+  };
   function armar(vuelta) {
     const r = repartir(dentro(), vuelta);
     if (!r) return;
@@ -208,12 +269,25 @@ export function sala(page, usuario, signal) {
   function elegir(ids) {
     estado.elegidos = ids.slice(0, MAXIMO);
     estado.equipos = null;
+    estado.listos = estado.listos.filter(id => estado.elegidos.includes(id));
     sinMapas();
     pintar();
   }
   const deLaPlantilla = () => barajar(plantilla ?? []).slice(0, Math.min(MAXIMO, (plantilla?.length ?? 0) & ~1)).map((j) => j.id);
 
   const alPulsar = {
+    ir: irA,
+    listo(id) {
+      const lista = new Set(estado.listos);
+      if (lista.has(id)) lista.delete(id);
+      else lista.add(id);
+      estado.listos = [...lista];
+      const zona = parte('equipos');
+      zona.querySelector(`[data-listo="${CSS.escape(id)}"]`).setAttribute('aria-pressed', String(lista.has(id)));
+      zona.querySelector('[data-listos]').textContent = lista.size === estado.elegidos.length ? 'Todos listos' : `${lista.size} de ${estado.elegidos.length}`;
+      guardar();
+      progreso();
+    },
     jugadorSala: (id) => elegir(estado.elegidos.includes(id) ? estado.elegidos.filter((x) => x !== id) : [...estado.elegidos, id]),
     azar: () => elegir(deLaPlantilla()),
     vaciar: () => elegir([]),
@@ -242,7 +316,8 @@ export function sala(page, usuario, signal) {
       estado.empieza = azar(2) ? 'a' : 'b';
       estado.jugadas = [];
       pintar('mapas', 'cartel');
-      decir(`La moneda dice ${estado.nombres[estado.empieza]}. Empieza a quitar.`);
+      parte('mapas').scrollIntoView({ block: 'start', behavior: 'instant' });
+      decir(`La moneda dice ${estado.nombres[estado.empieza]}. ${parte('mapas').querySelector('.va-sl-turno').textContent}`);
       gesto(turnoNuevo(parte('mapas')));
     },
     mapa: (m) => jugar({ mapa: m }),
@@ -321,6 +396,7 @@ export function sala(page, usuario, signal) {
   async function cargar() {
     plantilla = undefined;
     jugadores();
+    progreso();
     try {
       // Sin pid, su nombre: el puesto cambia con el ranking y, al volver, señalaría a otra persona.
       const iguales = {};
@@ -330,6 +406,7 @@ export function sala(page, usuario, signal) {
       if (signal.aborted) return;
       plantilla = null;
     }
+    if (signal.aborted) return;
     if (plantilla && location.hash === '#sala?prueba') {
       history.replaceState(history.state, '', '#sala');
       estado = { ...nuevo(), elegidos: deLaPlantilla() };

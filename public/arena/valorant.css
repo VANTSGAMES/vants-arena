@@ -1244,3 +1244,112 @@
     animation: none !important;
   }
 }
+
+/* Plantilla, asistencia y cuadro de competición. Los controles conservan su tamaño al pasar a móvil. */
+#va-page :is(.va-dir, .va-td-buscar, .va-cu-control) :is(input:not([type=checkbox]),select,textarea) {
+  width: 100%; min-width: 0; min-height: 48px; padding: 12px 15px; background: #1c1c20;
+  color: #fff; border: 1px solid #37373d; font: 500 16px/1.4 Archivo, Arial, sans-serif;
+}
+#va-page :is(.va-dir,.va-td-buscar,.va-cu-control) :is(input,select,textarea):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#va-page :is(.va-dir,.va-ci,.va-td-cuadro,.va-td-ronda,.va-in-arma) [hidden],
+#va-page :is(.va-ci,.va-td-cuadro,.va-td-ronda)[hidden] { display: none; }
+.va-dir:empty { display: none; }
+.va-dir-barra, .va-td-buscar { display: grid; gap: 8px; align-items: end; margin-block: 16px 24px; }
+.va-dir-barra { grid-template-columns: auto minmax(150px, 1fr) minmax(180px, .6fr) minmax(156px, .5fr); }
+.va-dir-vistas { display: flex; gap: 2px; }
+#va-page .va-dir-vistas button { flex: 1; height: 48px; padding-inline: 21px; font-weight: 700; background: #19191c; border: 0; color: #fff; }
+#va-page .va-dir-vistas button[aria-pressed=true] { background: #fff; color: #080809; }
+.va-dir-info, .va-sl-presentes > div:first-child, .va-cu-contar, .va-cu-usar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+#va-page .va-dir-info button { min-height: 44px; background: none; color: #fff; border: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.va-dir-jugadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr)); gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
+.va-dir-jugadores li { min-width: 0; }
+#va-page .va-dir-jugadores :is(a,li > div) {
+  display: flex; align-items: center; gap: 12px; height: 100%; padding: 16px 14px; background: #141417; color: #fff; text-decoration: none;
+}
+#va-page .va-dir-jugadores a:is(:hover,:focus-visible) { background: #27272c; box-shadow: inset 3px 0 var(--rojo); }
+.va-dir-avatar { position: relative; display: grid; place-items: center; background: #3a3a3e; width: 46px; height: 46px; flex-shrink: 0; font-size: 24px; font-weight: 820; }
+.va-dir-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.va-dir-nick { min-width: 0; flex: 1; }
+.va-dir-nick b, .va-dir-nick small { display: block; overflow-wrap: anywhere; }
+.va-dir-nick b { font-size: 18px; }
+.va-dir-nick small, .va-dir-pos { color: #c5c5cb; font-size: 14px; font-variant-numeric: tabular-nums; }
+.va-dir-nick small { margin-top: 4px; }
+.va-dir-pos { min-width: 3ch; }
+.va-dir-jugadores i { font-style: normal; }
+.va-td-buscar { grid-template-columns: minmax(170px, 2fr) minmax(192px, 1fr) auto; }
+.va-td-buscar label span, .va-cu-control label, .va-cu-contar b { display: block; color: #d9d9de; font-size: 14px; font-weight: 650; }
+.va-td-buscar label span { margin-bottom: 8px; }
+.va-td-buscar [data-recuento] { grid-column: 1/-1; }
+#va-page .va-td-cuadro [data-coincide] { box-shadow: inset 4px 0 #ff2447; background: #3b101b; color: white; }
+.va-cu-asistencia { scroll-margin-top: 88px; background: #111114; border-block: 1px solid #313136; padding: 0 20px; margin-block: 12px; }
+.va-cu-asistencia summary { font-size: 16px; padding: 17px 0; font-weight: 700; cursor: pointer; }
+.va-cu-asistencia summary span { display: inline-block; margin-left: 12px; color: #b8b8c0; font-weight: 500; font-size: 14px; }
+.va-cu-control { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; align-items: start; margin-top: 18px; }
+.va-cu-control > * { min-width: 0; }
+.va-cu-control textarea { display: block; resize: vertical; margin-top: 8px; }
+.va-cu-control [data-asistentes] { display: grid; gap: 4px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); margin-top: 8px; max-height: 240px; overflow: auto; }
+.va-cu-control [data-asistentes] label { display: flex; gap: 8px; padding: 10px; align-items: center; min-height: 44px; background: #222226; overflow-wrap: anywhere; cursor: pointer; }
+.va-cu-control [data-asistentes] label:has(:checked) { background: #43101d; color: #fff; }
+.va-cu-control [type=checkbox] { width: 18px; height: 18px; accent-color: var(--rojo); flex-shrink: 0; }
+.va-cu-usar { justify-content: flex-start; padding-block: 16px; }
+.va-cu-asistencia [data-avisar-lista] { color: #d8d8dd; font-size: 14px; }
+.va-in-arma [data-proximo] { margin: 12px 0; padding: 14px 18px; font-weight: 700; border-left: 4px solid var(--rojo); overflow-wrap: anywhere; background: linear-gradient(100deg,#3e0b17,#151518 66%); }
+#va-page .va-cu-campeon span { overflow-wrap: anywhere; }
+.va-sl-cuerpo [data-etapas] { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin-bottom: -40px; }
+#va-page .va-sl-cuerpo [data-etapas] button {
+  display: flex; gap: clamp(8px,1vw,18px); align-items: center; padding: 16px clamp(12px,1.6vw,26px);
+  text-align: left; color: #fff; background: #17171b; border: 0; border-bottom: 3px solid transparent; min-width: 0;
+}
+#va-page .va-sl-cuerpo [data-etapas] button[aria-current] { border-color: var(--rojo); background: linear-gradient(115deg,#540818,#1b1115); }
+#va-page .va-sl-cuerpo [data-etapas] button:disabled { color: #a0a0a7; opacity: 1; background: #101012; }
+#va-page .va-sl-cuerpo [data-etapas] button:enabled:hover { background: #343438; }
+.va-sl-cuerpo [data-etapas] b { font-size: clamp(22px,3vw,42px); font-stretch: 72%; font-weight: 820; color: #929297; font-variant-numeric: tabular-nums; }
+.va-sl-cuerpo [data-etapas] [aria-current] b { color: #ff3854; }
+.va-sl-cuerpo [data-etapas] span { font-size: 17px; font-weight: 700; }
+.va-sl-cuerpo [data-etapas] small { display: block; font-size: 13px; line-height: 1.3; margin-top: 4px; color: #c1c1c8; font-weight: 500; }
+.va-sl-cuerpo > section { scroll-margin-top: 140px; }
+.va-sl-cuerpo [data-parte] h2:focus { outline: 0; }
+.va-sl-presentes, .va-sl-historial { margin-top: 24px; padding: clamp(16px,2vw,32px); background: #111114; }
+#va-page :is(.va-sl-presentes,.va-sl-historial) h3 { font-size: clamp(24px,2.6vw,34px); font-stretch: 74%; font-weight: 820; }
+#va-page :is(.va-sl-presentes,.va-sl-historial) p { font-size: 15px; color: #c4c4ca; margin-top: 10px; }
+.va-sl-presentes [data-listos] { font-variant-numeric: tabular-nums; font-weight: 700; }
+.va-sl-confirmar { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin-block: 18px; }
+#va-page .va-sl-confirmar button { display: flex; align-items: center; text-align: left; gap: 10px; min-height: 48px; padding: 11px; color: #fff; font-weight: 650; font-size: 15px; overflow-wrap: anywhere; border: 1px solid #39393f; background: #1d1d21; }
+.va-sl-confirmar i { flex: none; height: 18px; width: 18px; border: 1px solid #91919a; font-style: normal; }
+#va-page .va-sl-confirmar button[aria-pressed=true] { background: #fff; color: #070708; }
+.va-sl-confirmar [aria-pressed=true] i { display: grid; place-content: center; border-color: var(--rojo); background: var(--rojo); color: #fff; }
+.va-sl-confirmar [aria-pressed=true] i::after { content: '✓'; }
+.va-sl-estado { color: #c4c4ca; font-weight: 650; font-size: 15px; margin-bottom: 10px; }
+#va-page .va-sl-mapas button svg { height: 78%; opacity: .92; mask-image: linear-gradient(black 50%,transparent 98%); }
+#va-page .va-sl-mapas button[data-fuera] svg { opacity: .23; filter: grayscale(1); }
+#va-page .va-sl-mapas button[data-juega] svg { opacity: .44; }
+#va-page .va-sl-mapas button[data-juega]::before { z-index: 1; }
+.va-sl-historial ol { padding: 0; list-style: none; margin: 14px 0 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); }
+.va-sl-historial li { padding: 13px 16px; font-size: 15px; color: #bebec6; background: #202024; border-left: 3px solid white; overflow-wrap: anywhere; }
+.va-sl-historial li[data-equipo=b] { border-color: var(--rojo); }
+.va-sl-historial li span { color: #afafb8; margin-right: 12px; font-variant-numeric: tabular-nums; }
+.va-sl-historial :is(b,strong) { color: #fff; }
+@media(max-width: 960px) {
+  .va-dir-barra, .va-sl-confirmar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .va-dir-barra > label { min-width: 0; }
+  .va-cu-control { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .va-sl-cuerpo [data-etapas] b { display: none; }
+}
+@media(max-width: 680px) {
+  .va-sl-cuerpo [data-etapas] { gap: 2px; margin-bottom: -30px; }
+  #va-page .va-sl-cuerpo [data-etapas] button { padding: 12px 5px; text-align: center; justify-content: center; }
+  .va-sl-cuerpo [data-etapas] span { font-size: 14px; }
+  .va-sl-cuerpo [data-etapas] small { font-size: 12px; }
+  .va-dir-barra > :is(div,label:first-of-type) { grid-column: 1/-1; }
+  #va-page .va-dir-barra select { font-size: 14px; padding-inline: 5px; }
+  .va-td-buscar { grid-template-columns: minmax(0,1fr); }
+  .va-cu-asistencia { padding-inline: 12px; }
+  .va-cu-asistencia summary span { display: block; margin: 6px 0 0 19px; }
+  .va-cu-usar button { width: 100%; }
+  .va-sl-cuerpo > section { scroll-margin-top: 115px; }
+  #va-page .va-sl-mapas button svg { height: 100%; mask-image: linear-gradient(#000 12%,#0005 55%,transparent); }
+  #va-page .va-sl-mapas button { padding: 12px; }
+  #va-page .va-sl-mapas button[data-juega]::before { font-size: 42px; }
+}

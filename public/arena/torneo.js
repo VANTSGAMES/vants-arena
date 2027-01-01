@@ -1,5 +1,6 @@
 // La ficha de un torneo dentro de Arena (#torneos?<slug>): datos, equipos, cuadro y partidos (/api/arena/torneos/<slug>) e
 // inscripción (/api/arena/competir). La abre torneos.js. Se comparte como /torneos/<slug>, que lleva aquí.
+import { normalizar } from './directorio.js';
 import { pedirArena } from './api.js';
 import { entrarYVolver, esc, icono, mensajes } from './base.js';
 import { gestos, plazaReservada } from './gestos.js';
@@ -72,20 +73,63 @@ function resumen(d) {
 }
 
 const lado = (nombre, puntos, gana) =>
-  `<div ${gana ? 'data-gana' : ''}><span>${nombre ? esc(nombre) : 'Por decidir'}${gana ? '<span class="va-rk-oculto"> (gana)</span>' : ''}</span> <b>${puntos ?? '–'}</b></div>`;
+  `<div data-equipo="${esc(nombre)}" ${gana ? 'data-gana' : ''}><span>${nombre ? esc(nombre) : 'Por decidir'}${gana ? '<span class="va-rk-oculto"> (gana)</span>' : ''}</span> <b>${puntos ?? '–'}</b></div>`;
 
 function cuadro({ cuadro: llaves }) {
   if (!llaves) return vacio('No se pudo cargar el cuadro', 'Vuelve a intentarlo en un momento.', '<button type="button" class="va-rk-secundario" data-reintentar>Reintentar</button>', 'alert');
   if (!llaves.length) return vacio('El cuadro todavía no está hecho', 'Sale cuando se cierran las inscripciones y la organización confirma los equipos.');
   const presentes = Object.keys(RONDAS).filter((r) => llaves.some((l) => l.ronda === r));
-  return `<div class="va-td-cuadro" tabindex="0" role="group" aria-label="Cuadro del torneo">${presentes
+  return `<div class="va-td-buscar">
+    <label><span>Buscar equipo</span><input type="search" maxlength="60" placeholder="Nombre del equipo" autocomplete="off" data-busca-equipo></label>
+    <label><span>Ronda</span><select data-fase><option value="">Todas las rondas</option>${presentes.map(r => `<option value="${r}">${RONDAS[r]}</option>`).join('')}</select></label>
+    <button type="button" data-restaurar class="va-btn va-hueco">Ver todo</button>
+    <p role="status" data-recuento></p>
+  </div><div class="va-td-cuadro" tabindex="0" role="group" aria-label="Cuadro del torneo">${presentes
     .map(
-      (r) => `<div class="va-td-ronda"><h2>${RONDAS[r]}</h2><ul>${llaves
+      (r) => `<div class="va-td-ronda" data-ronda="${r}"><h2>${RONDAS[r]}</h2><ul>${llaves
         .filter((l) => l.ronda === r)
         .map((l) => `<li data-estado="${l.estado}">${l.estado === 'en_curso' ? '<em>En juego</em>' : ''}${lado(l.a, l.puntosA, l.ganador === 'a')}${lado(l.b, l.puntosB, l.ganador === 'b')}</li>`)
         .join('')}</ul></div>`,
     )
     .join('')}</div>`;
+}
+
+function explorarCuadro(panel) {
+  const busca = panel.querySelector('[data-busca-equipo]');
+  if (!busca) return;
+  const fase = panel.querySelector('[data-fase]');
+  const marco = panel.querySelector('.va-td-cuadro');
+  const rondas = [...marco.querySelectorAll('.va-td-ronda')];
+  const cuenta = panel.querySelector('[data-recuento]');
+  const actualizar = () => {
+    const q = normalizar(busca.value);
+    let n = 0;
+    for (const ronda of rondas) {
+      const vale = !fase.value || ronda.dataset.ronda === fase.value;
+      let visibles = 0;
+      for (const cruce of ronda.querySelectorAll('li')) {
+        const aparece = [...cruce.querySelectorAll('[data-equipo]')].map(lado => {
+          const coincide = q && normalizar(lado.dataset.equipo).includes(q);
+          lado.toggleAttribute('data-coincide', !!coincide);
+          return coincide;
+        }).some(Boolean);
+        cruce.hidden = !vale || (!!q && !aparece);
+        if (!cruce.hidden) visibles++;
+      }
+      ronda.hidden = !visibles;
+      n += visibles;
+    }
+    marco.hidden = !n;
+    marco.scrollLeft = 0;
+    cuenta.textContent = n ? `${n} ${n === 1 ? 'cruce' : 'cruces'}` : 'Sin cruces. Cambia la ronda o el nombre.';
+  };
+  busca.oninput = fase.onchange = actualizar;
+  panel.querySelector('[data-restaurar]').onclick = () => {
+    busca.value = fase.value = '';
+    actualizar();
+    busca.focus();
+  };
+  actualizar();
 }
 
 function partidos({ partidos: lista }) {
@@ -158,6 +202,7 @@ export function torneo(page, usuario, signal, slug) {
     panel.innerHTML = { resumen, cuadro, partidos }[id](d);
     panel.querySelector('[data-reintentar]')?.addEventListener('click', cargar);
     if (id === 'resumen') inscripcion();
+    if (id === 'cuadro') explorarCuadro(panel);
   }
 
   async function compartir() {

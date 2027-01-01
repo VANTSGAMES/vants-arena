@@ -5,6 +5,7 @@ import { pedirArena } from './api.js';
 import { entrarYVolver, esc } from './base.js';
 import { DISCORD, ciudad, leerPlantilla } from './ciudad.js';
 import { quieto } from './estadio.js';
+import { directorio } from './directorio.js';
 import { RANGOS } from './rangos.js';
 
 const PUESTOS = [
@@ -41,6 +42,7 @@ export function plantilla(page, usuario, signal) {
     <div class="va-portadilla"><div class="va-ancho"><h1>La plantilla</h1>
       <p data-cuantos>Los que juegan VALORANT con VANTS, por rango.</p>
       <div class="va-ps-botones"><button type="button" class="va-btn va-accent" data-a-prueba>Pedir una prueba</button><a class="va-btn va-hueco" href="${DISCORD}" target="_blank" rel="noopener noreferrer">Entrar en el Discord</a></div></div></div>
+    <div class="va-ancho va-dir" data-filtros></div>
     <div class="va-ancho va-ci" data-ciudad><p class="va-ci-espera" role="status">Cargando la plantilla…</p></div>
     <form class="va-ancho va-pv-prueba" id="va-prueba" novalidate>
       <header class="va-in-cabeza"><div><h2 tabindex="-1">Prueba con el equipo</h2><p>Elige tu puesto y cuéntanos cuándo juegas. El equipo de VANTS te responde en Soporte.</p></div></header>
@@ -60,7 +62,9 @@ export function plantilla(page, usuario, signal) {
     caja.innerHTML = '<p class="va-ci-espera" role="status">Cargando la plantilla…</p>';
     try {
       const gente = await leerPlantilla(signal);
+      if (signal.aborted) return;
       const n = ciudad(caja, gente, signal);
+      directorio(page.querySelector('[data-filtros]'), caja, gente, signal);
       if (n > 1) page.querySelector('[data-cuantos]').textContent = `${n} jugadores de VALORANT, por rango. Cada ventana encendida es uno.`;
     } catch {
       if (signal.aborted) return;
