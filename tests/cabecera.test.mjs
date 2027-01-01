@@ -1,4 +1,4 @@
-// La cáscara de la web es de VANTS: cabecera arriba con tres zonas (Compite, Comunidad y Gana) y, debajo, las
+// La cáscara de la web es de VANTS: cabecera arriba con tres zonas (Equipo, Compite y Gana) y, debajo, las
 // páginas de la zona en la que estás. No queda nada de la maqueta con la que empezó.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,10 +30,10 @@ const enlaces = (nav) => nav.getByRole('link').evaluateAll((as) => as.map((a) =>
 test('tres zonas arriba y las páginas de la tuya debajo, sin columna a la izquierda', async (t) => {
   const { page, ir, errores } = await preparar(t);
   const zonas = page.getByRole('navigation', { name: 'Zonas' });
-  assert.deepEqual(await enlaces(zonas), [['Compite', '#torneos'], ['Comunidad', '#equipos'], ['Gana', '#recompensas']]);
+  assert.deepEqual(await enlaces(zonas), [['Equipo', '#plantilla'], ['Compite', '#torneos'], ['Gana', '#recompensas']]);
   const casos = {
-    ranking: ['Compite', [['Torneos', '#torneos'], ['Ranking', '#ranking'], ['Dónde jugar', '#plataformas']]],
-    novedades: ['Comunidad', [['Equipos', '#equipos'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
+    ranking: ['Compite', [['Torneos', '#torneos'], ['Sala 5v5', '#sala'], ['Ranking', '#ranking'], ['Equipos', '#equipos']]],
+    novedades: ['Equipo', [['Plantilla', '#plantilla'], ['Highlights', '#cs2/clips'], ['Novedades', '#novedades']]],
     planes: ['Gana', [['Recompensas', '#recompensas'], ['Planes', '#planes']]],
   };
   for (const [ruta, [zona, paginas]] of Object.entries(casos)) {
@@ -149,9 +149,9 @@ test('tu comunidad va en una columna a la derecha, debajo de tu nombre y alinead
 
 test('al pulsar una zona no queda ningún recuadro; con el teclado sí se ve dónde estás', async (t) => {
   const { page } = await preparar(t);
-  const zona = page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Comunidad' });
+  const zona = page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Equipo' });
   await zona.click();
-  await page.locator('#va-page[data-route="equipos"]').waitFor();
+  await page.locator('#va-page[data-route="plantilla"]').waitFor();
   await page.keyboard.press('Shift'); // cualquier tecla, como la de hacer una captura, encendía el recuadro
   assert.deepEqual(await zona.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow]), ['none', 'none']);
   await page.getByRole('link', { name: 'VANTS, ir al inicio' }).first().focus();
@@ -161,7 +161,7 @@ test('al pulsar una zona no queda ningún recuadro; con el teclado sí se ve dó
 
 test('en el móvil Torneos va en el centro de la barra y nada se sale de la pantalla', async (t) => {
   const { page, ir, errores } = await preparar(t, { movil: true });
-  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Ranking', '#ranking'], ['Torneos', '#torneos'], ['Dónde jugar', '#plataformas']]);
+  assert.deepEqual(await enlaces(page.locator('#va-barra')), [['Inicio', '#inicio'], ['Plantilla', '#plantilla'], ['Torneos', '#torneos'], ['Sala 5v5', '#sala']]);
   for (const ruta of ['inicio', 'ranking', 'guia', 'configuracion/conexiones', 'plataformas', 'equipos', 'recompensas', 'planes']) {
     await ir(ruta);
     await page.waitForTimeout(150);

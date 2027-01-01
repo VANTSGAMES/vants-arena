@@ -54,6 +54,8 @@
   }
 
   function cargarSesion() {
+    // En Preview, «Ver sin sesión» debe ignorar la cuenta de ejemplo de otras pestañas.
+    if (document.querySelector('[data-previa="visita"]')) return Promise.resolve(null);
     if (window.VantsSesion) return Promise.resolve(window.VantsSesion);
     return new Promise(function (resolver) {
       var s = document.createElement("script");

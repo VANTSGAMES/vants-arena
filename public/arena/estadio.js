@@ -134,7 +134,7 @@ export async function estadio(heroe, signal) {
     gl.uniform4fv(u.marco, marco);
     gl.uniform2f(u.raton, luz.x, luz.y);
     gl.uniform1f(u.t, t);
-    gl.uniform1f(u.baja, Math.min(1, scrollY / heroe.offsetHeight));
+    gl.uniform1f(u.baja, Math.min(1, Math.max(0, -heroe.getBoundingClientRect().top / heroe.offsetHeight)));
     gl.uniform1f(u.entra, 1 - Math.exp(-t * 2.4));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

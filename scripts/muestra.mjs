@@ -33,6 +33,10 @@ for (const recurso of RECURSOS) {
   else console.log('sin muestra:', recurso, d?.error);
 }
 await e.dispose();
+// Solo en la vista previa. La cuenta ficticia no ocupa un puesto en la clasificación real.
+for (const ruta of ['ficha', 'jugador/ejemplo']) {
+  respuestas[ruta].jugador.valorant = { rango: 'Ascendente 2', icono: null, region: 'latam', pos: null, ejemplo: true };
+}
 // Los nombres, las direcciones y las imágenes de las pruebas pasan a ser los del jugador de ejemplo.
 const texto = JSON.stringify({ jugador: { sub: 'muestra', name: 'Ejemplo', picture: null }, respuestas }, null, 1)
   .replace(/https:\/\/img\.test\/[^"]*/g, '/ui/vants-emblema-v.png')

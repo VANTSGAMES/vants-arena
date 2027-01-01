@@ -3,8 +3,8 @@ import { esc, icono } from './base.js';
 
 // [clave, nombre, páginas]. La zona abre su primera página. Una página con `true` al final solo sale con sesión.
 export const ZONAS = [
-  ['compite', 'Compite', [['torneos', 'Torneos'], ['ranking', 'Ranking'], ['plataformas', 'Dónde jugar']]],
-  ['comunidad', 'Comunidad', [['equipos', 'Equipos'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
+  ['equipo', 'Equipo', [['plantilla', 'Plantilla'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
+  ['compite', 'Compite', [['torneos', 'Torneos'], ['sala', 'Sala 5v5'], ['ranking', 'Ranking'], ['equipos', 'Equipos']]],
   ['gana', 'Gana', [['recompensas', 'Recompensas'], ['perfil/logros', 'Logros', true], ['planes', 'Planes']]],
 ];
 // Páginas que cuelgan de otra.

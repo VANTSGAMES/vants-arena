@@ -16,7 +16,9 @@ const REDES = [
   ['VANTS en Twitch', 'https://www.twitch.tv/vantsgg'],
 ];
 const ENLACES = [
+  ['Plantilla', '/#plantilla'],
   ['Torneos', '/#torneos'],
+  ['Sala 5v5', '/#sala'],
   ['Ranking', '/#ranking'],
   ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
@@ -47,10 +49,10 @@ async function preparar(t, { sesion = false, ruta = '/', movil = false } = {}) {
 
 const oculto = async (loc) => (await loc.count()) === 0 || !(await loc.first().isVisible());
 
-test('sin sesión se entra con Steam desde Inicio, y la cabecera solo ofrece buscar y entrar', async (t) => {
+test('sin sesión se entra con Discord desde Inicio, y la cabecera solo ofrece buscar y entrar', async (t) => {
   const { e, page, errores } = await preparar(t);
-  const steam = page.locator('#va-page section.va-in').getByRole('link', { name: 'Entrar con Steam', exact: true });
-  assert.equal(await steam.getAttribute('href'), STEAM);
+  const discord = page.locator('#va-page section.va-in').getByRole('link', { name: 'Entrar con Discord', exact: true });
+  assert.equal(await discord.getAttribute('href'), STEAM.replace('steam', 'discord'));
 
   for (const sel of ['#va-rail', '.va-cab-creditos', 'header button.profile img']) {
     assert.ok(await oculto(page.locator(sel)), sel + ' no se ve sin sesión');
@@ -109,13 +111,13 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
   // La barra lleva cuatro secciones con Torneos en el centro; «Menú», todas las zonas y el buscador.
   assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
-    ['Inicio', '#inicio', 'page'], ['Ranking', '#ranking', null], ['Torneos', '#torneos', null], ['Dónde jugar', '#plataformas', null],
+    ['Inicio', '#inicio', 'page'], ['Plantilla', '#plantilla', null], ['Torneos', '#torneos', null], ['Sala 5v5', '#sala', null],
   ]);
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
   assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), [
-    'Torneos', 'Ranking', 'Dónde jugar', 'Equipos', 'Highlights', 'Novedades', 'Recompensas', 'Planes',
+    'Plantilla', 'Highlights', 'Novedades', 'Torneos', 'Sala 5v5', 'Ranking', 'Equipos', 'Recompensas', 'Planes',
   ]);
   assert.equal(await menu.locator('a[href="#guia"]').count(), 1);
   assert.equal(await menu.locator('a[href="#configuracion"]').count(), 0);

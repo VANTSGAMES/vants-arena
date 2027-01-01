@@ -2,6 +2,7 @@
 // inscripción (/api/arena/competir). La abre torneos.js. Se comparte como /torneos/<slug>, que lleva aquí.
 import { pedirArena } from './api.js';
 import { entrarYVolver, esc, icono, mensajes } from './base.js';
+import { gestos, plazaReservada } from './gestos.js';
 import { arteJuego, nombreJuego } from './juegos.js';
 import { logoRed } from './redes.js';
 import { dinero, ESTADO, INSCRIPCION, trazo, vacio } from './torneos-piezas.js';
@@ -100,6 +101,7 @@ function partidos({ partidos: lista }) {
 }
 
 export function torneo(page, usuario, signal, slug) {
+  const gesto = gestos(signal);
   let d = null;
   let competir = null; // tus inscripciones y tus equipos; null hasta que lleguen
   let actual = 'resumen';
@@ -229,7 +231,14 @@ export function torneo(page, usuario, signal, slug) {
         const { inscripcion: hecha } = await pedirArena('competir/inscribir', { cuerpo: { torneo: slug, ...cuerpo } });
         competir.inscripciones.unshift(hecha);
         if (d.pendientes != null) d.pendientes++;
-        if (!signal.aborted && actual === 'resumen') elegir('resumen');
+        if (signal.aborted || actual !== 'resumen') return;
+        elegir('resumen');
+        // El formulario ya no está: el foco pasa a la confirmación, que es lo que se lee.
+        const plaza = ficha.querySelector('[data-inscripcion]');
+        const nombre = plaza.querySelector('p');
+        nombre.tabIndex = -1;
+        nombre.focus({ preventScroll: true });
+        gesto(plazaReservada(plaza, nombre.firstElementChild, plaza.querySelector('.va-tn-chip')));
       } catch (fallo) {
         const codigo = !fallo.codigo || fallo.codigo === 'fallo' ? 'servicio_no_disponible' : fallo.codigo;
         error.textContent = mensaje(codigo);

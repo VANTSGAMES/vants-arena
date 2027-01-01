@@ -118,7 +118,8 @@ test('Mi perfil dentro de Arena', async (t) => {
     assert.deepEqual(await vista.locator('nav a').allTextContents(), ['Resumen', 'Análisis', 'Historial', 'Highlights', 'Logros', 'Mis equipos']);
     assert.equal(await vista.locator('nav [aria-current="page"]').textContent(), 'Resumen');
 
-    // Dos columnas, cada bloque con su título propio.
+    // Dos columnas, cada bloque con su título propio. El de Fortnite sale cuando llegan los datos del jugador.
+    await bloque(vista, 'fortnite').waitFor();
     assert.deepEqual(await vista.locator('.va-pf-principal > .va-pf-bloque h2').allTextContents(), ['Highlights destacados', 'Logros', 'Tu sello', 'Actividad']);
     assert.deepEqual(await vista.locator('.va-pf-lateral > .va-pf-bloque h2').allTextContents(), ['Tu cuenta', 'Créditos VANTS', 'Rango', 'Fortnite', 'Últimas partidas', 'Equipos', 'Amigos']);
 

@@ -1,6 +1,6 @@
-// La portada (Inicio) con datos reales: de dónde es VANTS, las cifras que dicen algo, dónde se juega la partida (Overskill, sin dar
-// ninguna alianza por hecha), torneos, los rankings de CS2 y VALORANT, jugadas y directos. Lee /api/arena/inicio,
-// /api/arena/torneos y /api/arena/ranking.
+// La portada (Inicio) con datos reales y VALORANT por delante: las cifras que dicen algo, la plantilla por rangos, la prueba para el
+// equipo, los torneos de VALORANT, jugadas y directos. Lo de CS2 sigue a mano. Lee /api/arena/inicio, /api/arena/torneos y
+// /api/arena/ranking.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
@@ -9,7 +9,7 @@ import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
 
 const jugador = { sub: 'google-oauth2|444', name: '<b>Runa</b>' };
-const STEAM = '/auth/steam/start?returnTo=%2Fes';
+const DISCORD = '/auth/discord/start?returnTo=%2Fes';
 
 const torneo = (extra) => ({
   slug: 'copa-cs2-enero', nombre: 'Copa CS2 de enero', game: { slug: 'cs2', nombre: 'Counter-Strike 2' },
@@ -24,8 +24,10 @@ const datosIniciales = () => ({
       url: 'https://www.twitch.tv/vantsgg', desde: '2026-12-21T03:00:00Z' },
     { plataforma: 'kick', canal: 'feis_vants', nombre: 'Feis', en_vivo: false, url: 'https://kick.com/feis_vants' },
   ],
-  clips: [{ url: 'https://vants.cc/int/clips/archivo/' + 'a'.repeat(32), titulo: '<b>Ace</b> en Mirage', autor: 'Runa',
-    juego: 'cs2', miniatura: 'https://vants.cc/int/clips/mini/' + 'a'.repeat(32), creado: '2026-12-20T18:00:00.000Z' }],
+  clips: [{ url: 'https://vants.cc/int/clips/archivo/' + 'a'.repeat(32), titulo: '<b>Ace</b> en Bind', autor: 'Runa',
+    juego: 'valorant', miniatura: 'https://vants.cc/int/clips/mini/' + 'a'.repeat(32), creado: '2026-12-20T18:00:00.000Z' },
+  { url: 'https://vants.cc/int/clips/archivo/' + 'b'.repeat(32), titulo: 'Clutch en Mirage', autor: 'Runa',
+    juego: 'cs2', miniatura: 'https://vants.cc/int/clips/mini/' + 'b'.repeat(32), creado: '2026-12-20T17:00:00.000Z' }],
   videos: [{ id: 'D9e9QhXmWkg', titulo: 'El mejor centinela', fecha: '2026-09-01T13:19:51+00:00' }],
   listas: {
     upcoming: [torneo(), torneo({ slug: 'demo', nombre: 'VANTS Valorant Open', is_demo: true })],
@@ -92,33 +94,32 @@ const bloque = (vista, nombre) => vista.locator(`[data-bloque="${nombre}"]`);
 const listo = (b) => b.locator('[aria-busy="false"]').first().waitFor();
 const texto = async (loc) => (await loc.textContent()).replace(/\s+/g, ' ').trim();
 
-test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejemplo', async (t) => {
+test('Inicio presenta al equipo y sus torneos de VALORANT con datos reales, sin datos de ejemplo', async (t) => {
   const { page, vista, errores, pedidas } = await preparar(t);
-  assert.equal(await texto(vista.locator('h1')), 'Hecho en Venezuela');
-  assert.equal(await page.title(), 'VANTS · Compite en CS2 y VALORANT');
-  assert.equal(await vista.locator('.va-in-heroe').getByRole('link', { name: 'Entrar con Steam' }).getAttribute('href'), STEAM);
+  assert.equal(await texto(vista.locator('h1')), 'VANTS juega VALORANT');
+  assert.equal(await page.title(), 'VANTS · Equipo y torneos de VALORANT');
+  assert.equal(await vista.locator('.va-in-entrada').getByRole('link', { name: 'Entrar con Discord' }).getAttribute('href'), DISCORD);
 
+  assert.deepEqual(await bloque(vista, 'casa').getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['#ranking?valorant', '#plantilla?prueba', '#torneos?crear&juego=valorant']);
   const cifras = bloque(vista, 'cifras');
   await cifras.locator('[data-cifra="torneos"]').waitFor();
-  assert.equal(await texto(cifras.locator('[data-cifra="jugadores"] b')), '2', 'las dos cuentas de datos.sql');
+  await cifras.locator('[data-cifra="jugadores"]').waitFor();
+  assert.equal(await texto(cifras.locator('[data-cifra="jugadores"]')), '1 jugador de VALORANT');
   assert.equal(await texto(cifras.locator('[data-cifra="directos"] b')), '1');
-  assert.equal(await texto(cifras.locator('[data-cifra="torneos"] b')), '2');
+  assert.equal(await texto(cifras.locator('[data-cifra="torneos"]')), '1 torneo abierto', 'el de CS2 no cuenta aquí');
 
-  // Lo primero es lo de VANTS: sus torneos, los que creas tú y tu equipo.
   const carteles = bloque(vista, 'competir').getByRole('link');
   assert.deepEqual(await carteles.evaluateAll((as) => as.map((a) => [a.querySelector('b').textContent, a.getAttribute('href')])),
-    [['Torneos', '#torneos'], ['1v1', '#torneos?crear'], ['Equipos', '#equipos']]);
-  assert.doesNotMatch(await texto(bloque(vista, 'competir')), /Overskill/);
+    [['Torneos', '#torneos'], ['Sala 5v5', '#sala'], ['Equipos', '#equipos']]);
+  assert.equal(await bloque(vista, 'prueba').getByRole('link').getAttribute('href'), '#plantilla?prueba');
+  assert.equal(await bloque(vista, 'cs2').getByRole('link').getAttribute('href'), '#ranking?cs2');
 
-  // La partida suelta se juega fuera, y va al final: avisa antes de salir y dice que no hay acuerdo.
-  const fuera = bloque(vista, 'fuera');
-  assert.match(await texto(fuera), /plataforma independiente.*sin acuerdo con VANTS/i);
-  assert.ok((await fuera.boundingBox()).y > (await bloque(vista, 'directos').boundingBox()).y, 'después de todo lo de VANTS');
-  assert.equal(await vista.locator('[data-salida]').count(), 1);
-  await fuera.getByRole('button', { name: 'Ir a Overskill' }).click();
-  const aviso = page.getByRole('dialog', { name: 'Vas a salir de VANTS' });
-  assert.equal(await aviso.getByRole('link', { name: /abrir Overskill/ }).getAttribute('href'), 'https://app.overskill.gg/es/cs2/play');
-  await aviso.getByRole('button', { name: 'Quedarme en VANTS' }).click();
+  const plantilla = bloque(vista, 'plantilla');
+  await plantilla.locator('[data-torre]').first().waitFor();
+  assert.equal(await plantilla.locator('[data-torre]').count(), 9);
+  assert.equal(await plantilla.locator('[data-torre][aria-pressed="true"]').getAttribute('data-torre'), 'Ascendente');
+  assert.match(await texto(plantilla.locator('.va-ci-gente')), /Ascendente.*xazzyN.*Este puesto es para ti/);
 
   const directos = bloque(vista, 'directos');
   await listo(directos);
@@ -135,43 +136,34 @@ test('Inicio dice de dónde es VANTS y enseña datos reales, sin datos de ejempl
   const tarjetas = copas.locator('ul.va-tn-lista > li a');
   assert.deepEqual(
     await tarjetas.evaluateAll((as) => as.map((a) => a.getAttribute('href'))),
-    ['#torneos?liga-valorant', '#torneos?copa-cs2-enero'],
-    'primero los torneos en curso; nunca los de ejemplo',
+    ['#torneos?liga-valorant'],
+    'solo los de VALORANT; nunca los de ejemplo',
   );
-  assert.equal(await copas.getByRole('link', { name: 'Ver torneos' }).getAttribute('href'), '#torneos');
+  assert.equal(await copas.getByRole('link', { name: 'Ver todos los torneos' }).getAttribute('href'), '#torneos');
 
   const jugadas = bloque(vista, 'jugadas');
   await listo(jugadas);
   const enlaces = jugadas.locator('li a');
-  assert.deepEqual(await enlaces.evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [
+  assert.deepEqual(await enlaces.evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [ // el de CS2 no sale aquí
     'https://vants.cc/int/clips/archivo/' + 'a'.repeat(32),
     'https://www.youtube.com/watch?v=D9e9QhXmWkg',
   ]);
-  assert.match(await texto(enlaces.nth(0)), /<b>Ace<\/b> en Mirage.*Runa/, 'el título se escapa');
+  assert.match(await texto(enlaces.nth(0)), /<b>Ace<\/b> en Bind.*Runa/, 'el título se escapa');
   assert.equal(await enlaces.nth(0).locator('b').filter({ hasText: 'Ace' }).count(), 0);
   assert.match(await texto(enlaces.nth(1)), /YouTube.*El mejor centinela/);
 
-  const cs2 = bloque(vista, 'ranking-cs2');
-  await listo(cs2);
-  assert.match(await texto(cs2.locator('[data-puesto="1"]')), /FE1SS/);
-  assert.match(await texto(cs2.locator('[data-puesto="2"]')), /Kairo/);
-  assert.equal(await cs2.getByRole('link', { name: 'Ver ranking completo' }).getAttribute('href'), '#ranking');
-  const valorant = bloque(vista, 'ranking-valorant');
-  await listo(valorant);
-  assert.match(await texto(valorant.locator('[data-puesto="1"]')), /xazzyN.*Ascendente/);
-
-  assert.doesNotMatch(await texto(vista), /de ejemplo|de prueba|Nexo|VANTS Studio|Valorant Open|USDC|\bxp\b/i);
+  assert.doesNotMatch(await texto(vista), /de ejemplo|de prueba\b|Nexo|VANTS Studio|Valorant Open|USDC|\bxp\b|Overskill/i);
   assert.deepEqual(pedidas.sort(), ['/api/arena/inicio', '/api/arena/ranking', '/api/arena/torneos']);
   assert.deepEqual(errores, []);
 });
 
-test('con sesión saluda al jugador sin pedir Steam y deja la comunidad a la derecha', async (t) => {
+test('con sesión saluda al jugador sin pedirle que entre y deja la comunidad a la derecha', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: true });
-  const heroe = vista.locator('.va-in-heroe');
+  const heroe = vista.locator('.va-in-entrada');
   assert.match(await texto(heroe), /Hola, <b>Runa<\/b>\./);
-  assert.equal(await heroe.getByRole('link', { name: 'Entrar con Steam' }).count(), 0);
+  assert.equal(await heroe.getByRole('link', { name: 'Entrar con Discord' }).count(), 0);
   assert.ok(await page.locator('#va-rail').isVisible());
-  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Ver torneos', '#torneos'], ['Crear un torneo', '#torneos?crear']]);
+  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Abrir una sala 5v5', '#sala'], ['Ver torneos', '#torneos']]);
   assert.deepEqual(errores, []);
 });
 
@@ -193,19 +185,19 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
   assert.match(await texto(jugadas), /Todavía no hay jugadas/);
   const copas = bloque(vista, 'torneos');
   await listo(copas);
-  assert.match(await texto(copas), /No hay torneos abiertos ahora/);
-  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos?crear', 'sin torneos, lo que se puede hacer');
+  assert.match(await texto(copas), /No hay ninguno abierto ahora/);
+  assert.equal(await copas.getByRole('link', { name: 'Crear un torneo' }).getAttribute('href'), '#torneos?crear&juego=valorant', 'sin torneos, lo que se puede hacer');
   assert.doesNotMatch(await texto(copas), /prop[oó]n/i);
   assert.equal(await bloque(vista, 'cifras').locator('[data-cifra="torneos"]').count(), 0, 'un cero no se anuncia');
 
-  const cs2 = bloque(vista, 'ranking-cs2');
-  const aviso = cs2.getByRole('alert');
+  const plantilla = bloque(vista, 'plantilla');
+  const aviso = plantilla.getByRole('alert');
   await aviso.waitFor();
-  assert.match(await texto(aviso), /No se pudo cargar el ranking/);
+  assert.match(await texto(aviso), /No se pudo cargar la plantilla/);
   datos.fallaRanking = false;
-  await cs2.getByRole('button', { name: 'Reintentar' }).click();
-  await cs2.locator('[data-puesto="1"]').waitFor();
-  assert.match(await texto(bloque(vista, 'ranking-valorant').locator('[data-puesto="1"]')), /xazzyN/);
+  await plantilla.getByRole('button', { name: 'Reintentar' }).click();
+  await plantilla.locator('[data-torre]').first().waitFor();
+  assert.match(await texto(plantilla.locator('.va-ci-gente')), /xazzyN/);
   assert.deepEqual(errores, []);
   await page.close();
 });
@@ -213,10 +205,62 @@ test('sin datos se dice con claridad y un fallo se puede reintentar', async (t) 
 test('en el móvil la portada cabe sin desbordar', async (t) => {
   const { page, vista, errores } = await preparar(t, { movil: true });
   await listo(bloque(vista, 'jugadas'));
-  await listo(bloque(vista, 'ranking-cs2'));
+  await bloque(vista, 'plantilla').locator('[data-torre]').first().waitFor();
   const ancho = await page.evaluate(() => document.scrollingElement.scrollWidth);
   assert.ok(ancho <= 390, 'sin desbordes: ' + ancho);
   const [a, b] = await bloque(vista, 'competir').getByRole('link').evaluateAll((as) => as.slice(0, 2).map((x) => x.getBoundingClientRect().top));
   assert.ok(b > a, 'los carteles se apilan en el móvil');
+  assert.deepEqual(errores, []);
+});
+
+test('Inicio enlaza la casa del jugador y muestra el rango de su ficha, sin adivinarlo por el nick', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  await page.route('**/api/arena/ficha', (r) => r.fulfill({ json: {
+    ok: true, jugador: { valorant: { rango: 'Oro 2', pos: 37 } },
+  } }));
+  await page.reload();
+  const casa = bloque(vista, 'casa');
+  await casa.getByText('Oro 2', { exact: true }).waitFor();
+  assert.match(await texto(casa), /37.*Discord/);
+  assert.deepEqual(await casa.getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['#ranking?valorant', '#equipos?mios', '#torneos?mios']);
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde a ' + width);
+    assert.ok(await casa.getByRole('link').evaluateAll(as => as.every(a => a.getBoundingClientRect().height >= 44)));
+  }
+  assert.deepEqual(errores, []);
+});
+
+test('Inicio separa un fallo de lectura de una ficha sin rango y permite reintentar', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  let falla = true;
+  await page.route('**/api/arena/ficha', (r) => falla
+    ? r.fulfill({ status: 503, body: '' })
+    : r.fulfill({ json: { ok: true, jugador: {} } }));
+  await page.reload();
+  const casa = bloque(vista, 'casa');
+  const boton = casa.getByRole('button', { name: 'Reintentar' });
+  await boton.waitFor();
+  falla = false;
+  await boton.click();
+  await casa.locator('a[href="#configuracion/conexiones"]').waitFor();
+  assert.match(await texto(casa), /Sin rango/);
+  assert.deepEqual(errores, []);
+});
+
+test('Ver sin sesión ignora al jugador de ejemplo de otra pestaña en Preview', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  // La respuesta HTML de Preview marca al visitante. Una pestaña con la sesión anterior no debe cambiar esa decisión.
+  await page.route(new URL('/', page.url()).href, async (ruta) => {
+    const respuesta = await ruta.fetch();
+    const html = (await respuesta.text()).replace('</header>', '</header><div data-previa="visita"></div>');
+    await ruta.fulfill({ response: respuesta, body: html });
+  });
+  await page.reload();
+  await bloque(vista, 'casa').getByText('Ranking', { exact: true }).waitFor();
+  assert.equal(await vista.locator('.va-in-entrada').getByRole('link', { name: 'Entrar con Discord' }).count(), 1);
+  assert.equal(await bloque(vista, 'casa').getByText('Mi rango').count(), 0);
   assert.deepEqual(errores, []);
 });

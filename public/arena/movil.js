@@ -5,9 +5,9 @@ import { ENTRAR_CON_STEAM, STEAM_ICONO } from './invitado.js';
 
 const BARRA = [
   ['inicio', 'Inicio', 'casa'],
-  ['ranking', 'Ranking', 'datos'],
+  ['plantilla', 'Plantilla', 'grupo'],
   ['torneos', 'Torneos', 'trofeo'],
-  ['plataformas', 'Dónde jugar', 'diana'],
+  ['sala', 'Sala 5v5', 'diana'],
 ];
 const enlaces = (lista) => lista.map(([ruta, nombre, icon]) => `<a href="#${ruta}">${icono(icon)}<span>${nombre}</span></a>`).join('');
 

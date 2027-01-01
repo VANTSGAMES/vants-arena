@@ -5,7 +5,7 @@ import { entrarYVolver } from './base.js';
 import { quieto } from './estadio.js';
 
 export const TAMANOS = [2, 4, 8, 16, 32];
-const JUEGOS = [['cs2', 'CS2'], ['valorant', 'VALORANT']];
+const JUEGOS = [['valorant', 'VALORANT'], ['cs2', 'CS2']];
 const FASES = ['Final', 'Semifinal', 'Cuartos', 'Octavos', 'Primera ronda'];
 
 /* ---- el cuadro: huecos[ronda][puesto] = número de jugador o null; la última ronda es el campeón ---- */
@@ -57,7 +57,7 @@ const opciones = (nombre, titulo, lista, elegido) => `<fieldset><legend>${titulo
 export const seccionCuadro = () => `<section class="va-in-arma" data-bloque="arma" aria-labelledby="va-in-arma"><div class="va-ancho">
     <header class="va-in-cabeza"><div><h2 id="va-in-arma">Arma tu torneo</h2><p>Elige y mira cómo queda. Toca a quien gana y pasa de ronda.</p></div></header>
     <form class="va-cu-mandos">
-      ${opciones('juego', 'Juego', JUEGOS, 'cs2')}
+      ${opciones('juego', 'Juego', JUEGOS, 'valorant')}
       ${opciones('plazas', 'Jugadores', TAMANOS.map((n) => [n, n]), 16)}
       <label class="va-cu-nombre"><span>Nombre</span><input name="nombre" maxlength="60" placeholder="Copa del viernes" autocomplete="off"></label>
       <div class="va-cu-botones"><button type="button" class="va-btn va-hueco" data-jugar>Jugar la prueba</button><a class="va-btn va-accent" data-crear>Crear este torneo</a></div>
