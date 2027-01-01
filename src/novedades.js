@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-conexiones-sin-contradiccion",
+    fecha: "2027-01-01T01:30:00Z",
+    titulo: "Steam dice su estado una sola vez",
+    resumen: "En Conexiones ya no sale «Pendiente de conexión» si tienes Steam vinculado. Ese texto no tenía que ver con tu cuenta: no tienes que hacer nada.",
+    enlace: "#configuracion/conexiones",
+    arte: "core",
+  },
+  {
     id: "mejora-opciones-conexiones",
     fecha: "2026-12-31T23:35:00Z",
     titulo: "Tus cuentas, juntas en Opciones",

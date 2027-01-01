@@ -325,6 +325,17 @@ test('solo Riot dice «Próximamente»: si a otra plataforma le falla algo, se d
   assert.deepEqual(errores, []);
 });
 
+test('Conexiones no pide una URL de intercambio que no se puede poner: cada cuenta dice su estado una sola vez', async (t) => {
+  for (const sesion of [JHOAN, null]) {
+    const { vista, errores } = await preparar(t, { ruta: 'configuracion/conexiones', sesion });
+    await red(vista, 'steam').waitFor();
+    if (sesion) await accion(vista, 'steam', 'Vincular').waitFor();
+    assert.doesNotMatch(await texto(vista), /intercambio|pendiente de conexión/i);
+    assert.equal(await vista.getByRole('heading', { name: 'Contactos', exact: true }).count(), sesion ? 1 : 0, 'los contactos siguen en su sitio');
+    assert.deepEqual(errores, []);
+  }
+});
+
 test('entre pestañas de Configuración solo se mueve el contenido: sin corte de pantalla y sin perder el sitio ni el foco', async (t) => {
   for (const ancho of [360, 1920]) {
     const { page, vista, errores } = await preparar(t);
