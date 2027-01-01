@@ -35,7 +35,7 @@ import { leerAnuncio, leerNovedades } from "./novedades.js";
 // Estas direcciones con idioma ya se han repartido y la vuelta de entrar con Steam usa una: se conservan. Las propias, en antiguas.js.
 const enlaces = new Map([
   ["/es", "inicio"],
-  ["/es/cs2/play", "plataformas"],
+  ["/es/cs2/play", "torneos"],
   ["/es/cs2/rankings", "ranking"],
   ["/es/cs2/tournaments", "torneos"],
   ["/es/cs2/crews", "equipos"],

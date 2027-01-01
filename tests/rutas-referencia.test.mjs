@@ -6,7 +6,7 @@ import { crearEntorno } from './helpers/entorno.mjs';
 
 const SECCIONES = [
   ['/es', 'inicio'],
-  ['/es/cs2/play', 'plataformas'],
+  ['/es/cs2/play', 'torneos'],
   ['/es/cs2/rankings', 'ranking'],
   ['/es/cs2/tournaments', 'torneos'],
   ['/es/cs2/crews', 'equipos'],

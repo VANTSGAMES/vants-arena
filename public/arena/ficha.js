@@ -210,7 +210,7 @@ function sello(d, propia) {
   const cabezas = d.totales.cabezaMedia;
   return `<ul class="va-pf-sello">
     ${tarjeta('mapa', 'Mapa', mas(d.mapas.map((m) => [nombreMapa(m.mapa), m.jugadas, m.ganadas])))}
-    ${tarjeta('espadas', 'Modo', mas(d.mapas.map((m) => [m.modo === 'faceit' ? 'FACEIT 5v5' : (MODOS[m.modo] ?? 'VANTS'), m.jugadas, m.ganadas])))}
+    ${tarjeta('espadas', 'Modo', mas(d.mapas.map((m) => [m.modo === 'faceit' ? 'FACEIT' : (MODOS[m.modo] ?? 'VANTS'), m.jugadas, m.ganadas])))}
     ${tarjeta('calendario', 'Día', mas(d.partidas.map((p) => [dia(p), 1, p.resultado > 0 ? 1 : 0])))}
     ${cabezas ? `<li>${anillo(Math.round(cabezas))}<small>${icono('diana')}Puntería</small><strong>A la cabeza</strong><span>de sus bajas</span></li>` : ''}</ul>`;
 }

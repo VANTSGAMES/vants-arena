@@ -223,8 +223,8 @@ Pendiente:
     `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: la noche de
     Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
     piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
-    La cáscara es `public/arena/cabecera.js`: arriba, tres zonas (Compite, Comunidad y Gana) y debajo las páginas de
-    la que está abierta; en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
+    La navegación en `public/arena/cabecera.js` tiene tres zonas (Equipo, Jugadores y Torneos) con las páginas de la zona activa
+    debajo. en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
     propias son `/donde-jugar`, `/ranking`, `/torneos`, `/guia`… (`src/antiguas.js`).
@@ -233,19 +233,16 @@ Pendiente:
     diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
     `buscador.js`.
     Opciones abre Configuración en la columna derecha y en el menú móvil. Conexiones es una pestaña de Configuración.
-    Los antiguos enlaces a Ecosistema abren la Guía. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
-    (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende
-    de Overskill** (decisión del propietario): lo de VANTS va siempre delante, y en Inicio Overskill solo sale al final. La página cuenta las dos formas de jugar, el camino hasta el perfil y cómo podría ser la colaboración
-    (lo que hay hoy en una columna y lo que solo es una propuesta en otra). Overskill es independiente: **no hay ningún acuerdo y no
-    se puede dar a entender que lo haya** (`acuerdo: false`) hasta que el propietario lo diga. El enlace avisa antes de salir, no lleva datos de nadie, y no se cargan sus imágenes ni su código. Cada plataforma
-    conserva su marca, sus usuarios, sus datos, sus reglas y sus servicios; vincular cuentas solo sería con una API autorizada y
-    con el permiso de cada jugador.
+    Los antiguos enlaces a Ecosistema abren la Guía. **Decisión del propietario, 01/01/2027**. La web se centra en el equipo de VANTS,
+    los jugadores y los torneos. No ofrecer PvP, salas privadas 5v5, cola, veto para amistosos ni enlaces a buscar partidas externas.
+    Las antiguas invitaciones y Dónde jugar llevan a Torneos. Mantener el ranking, los perfiles, las inscripciones y el cuadro.
+    El chat es independiente. Las partidas históricas no se borran. No presentar acuerdos externos sin confirmar.
     Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
     cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
-    (`public/arena/inicio.js`): cifras, los tres carteles de «Compite en VANTS», directos, torneos,
-    jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
+    (`public/arena/inicio.js`) con cifras, carteles de equipo, jugadores y torneos, directos y jugadas.
+    Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
     crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
     sesión a través de `pedirArena` (`public/arena/api.js`, que renueva el acceso) y preguntan con `dialogoForm`

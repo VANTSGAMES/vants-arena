@@ -18,14 +18,19 @@ import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
 import { montarCabecera } from './cabecera.js';
-import { plataformas } from './plataformas.js';
 import { plantilla } from './plantilla.js';
-import { sala } from './sala.js';
 import { quieto } from './estadio.js';
 
 // Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
-  'cs2/play': 'plataformas', // la cola de partidas se retiró
+  // Los enlaces antiguos a partidas abren el calendario y descartan invitaciones y parámetros.
+  'cs2/play': 'torneos',
+  sala: 'torneos',
+  '5v5': 'torneos',
+  pvp: 'torneos',
+  jugar: 'torneos',
+  play: 'torneos',
+  plataformas: 'torneos',
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
   'equipos/crear': 'equipos?crear',
@@ -83,12 +88,10 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
-    const otras = ruta === 'plataformas';
     const ciudad = ruta === 'plantilla';
-    const mesa = ruta === 'sala';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || otras || ciudad || mesa || !!ficha || rutasCuenta.includes(ruta);
+      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || ciudad || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
@@ -107,9 +110,7 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
-    else if (otras) plataformas(page);
     else if (ciudad) plantilla(page, usuario, anterior.signal);
-    else if (mesa) sala(page, usuario, anterior.signal);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
     const titulo = page.querySelector('h1');

@@ -7,7 +7,7 @@ const BARRA = [
   ['inicio', 'Inicio', 'casa'],
   ['plantilla', 'Plantilla', 'grupo'],
   ['torneos', 'Torneos', 'trofeo'],
-  ['sala', 'Sala 5v5', 'diana'],
+  ['ranking', 'Ranking', 'datos'],
 ];
 const enlaces = (lista) => lista.map(([ruta, nombre, icon]) => `<a href="#${ruta}">${icono(icon)}<span>${nombre}</span></a>`).join('');
 

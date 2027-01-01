@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nuevo, avanza, siguiente, conAsistencia } from '../public/arena/cuadro.js';
-import { bitacora, dictado, MAPAS } from '../public/arena/sala-logica.js';
 import { filtrarGente, normalizar } from '../public/arena/directorio.js';
 
 test('de dos a treinta y dos asistentes, cada pase directo es válido y solo se juegan las partidas necesarias', () => {
@@ -31,22 +30,4 @@ test('la plantilla admite tildes, rangos con división y homónimos sin cambiar 
   assert.equal(filtrarGente(datos, 'Zafiro', 'Plata', 'az').length, 0);
   assert.equal(normalizar('  Ávila  '), 'avila');
   assert.equal(datos[0].pos, 4);
-});
-
-test('el historial del veto sigue cada turno, lado, corrección y último mapa en Bo1, Bo3 y Bo5', () => {
-  for (const formato of [1, 3, 5]) {
-    const jugadas = [];
-    for (let i = 0; i < 16; i++) {
-      const { turno } = dictado(formato, MAPAS, 'b', jugadas);
-      if (!turno) break;
-      jugadas.push(turno.tipo === 'lado' ? { lado: 'ataca' } : { mapa: MAPAS.find(m => !jugadas.some(j => j.mapa === m)) });
-      const pasos = bitacora(formato, MAPAS, 'b', jugadas);
-      assert.equal(pasos.at(-1).equipo, turno.equipo);
-      assert.equal(pasos.at(-1).tipo, turno.tipo);
-      assert.equal(pasos.at(-1).mapa, turno.mapa ?? jugadas.at(-1).mapa);
-    }
-    assert.equal(jugadas.length, MAPAS.length + formato - 2);
-    jugadas.pop();
-    assert.equal(bitacora(formato, MAPAS, 'b', jugadas).length, jugadas.length);
-  }
 });

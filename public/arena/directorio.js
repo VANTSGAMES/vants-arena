@@ -39,7 +39,7 @@ export function directorio(caja, ciudad, gente, signal) {
   <div data-directorio hidden>
     <div class="va-dir-info"><p role="status"></p><button type="button" data-limpiar>Limpiar filtros</button></div>
     <ul class="va-dir-jugadores"></ul>
-    <p class="va-sl-nota">El rango corresponde al rol de Discord. El número indica el puesto en VANTS.</p>
+    <p class="va-dir-nota">El rango corresponde al rol de Discord. El número indica el puesto en VANTS.</p>
   </div>`;
   const busca = caja.querySelector('input');
   const rango = caja.querySelector('[data-rango]');

@@ -18,9 +18,7 @@ const REDES = [
 const ENLACES = [
   ['Plantilla', '/#plantilla'],
   ['Torneos', '/#torneos'],
-  ['Sala 5v5', '/#sala'],
   ['Ranking', '/#ranking'],
-  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],
@@ -61,11 +59,12 @@ test('sin sesión se entra con Discord desde Inicio, y la cabecera solo ofrece b
   assert.ok(await entrar.isVisible());
   assert.match(await entrar.innerText(), /^\s*Entrar\s*$/);
 
-  // Las direcciones de la cola que se repartieron, también las invitaciones a una sala, abren Dónde jugar.
-  for (const ruta of ['cs2/play', 'cs2/play?sala=ABC234', 'cs2/play?modo=duelo']) {
+  // Las direcciones de la cola que se repartieron, también las invitaciones a una sala, abren Torneos.
+  for (const ruta of ['cs2/play', 'cs2/play?sala=ABC234', 'cs2/play?modo=duelo', 'sala', 'sala?prueba', 'pvp', '5v5', 'plataformas']) {
     await page.goto('about:blank');
     await page.goto(baseNavegador(e) + '/#' + ruta);
-    await page.locator('#va-page[data-route="plataformas"]').waitFor();
+    await page.locator('#va-page[data-route="torneos"]').waitFor();
+    assert.equal(new URL(page.url()).hash, '#torneos', ruta);
   }
   assert.deepEqual(errores, []);
 });
@@ -111,13 +110,13 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   assert.ok(ultimo.y + ultimo.height <= (await barra.boundingBox()).y, 'la barra inferior no tapa el pie');
   // La barra lleva cuatro secciones con Torneos en el centro; «Menú», todas las zonas y el buscador.
   assert.deepEqual(await barra.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')])), [
-    ['Inicio', '#inicio', 'page'], ['Plantilla', '#plantilla', null], ['Torneos', '#torneos', null], ['Sala 5v5', '#sala', null],
+    ['Inicio', '#inicio', 'page'], ['Plantilla', '#plantilla', null], ['Torneos', '#torneos', null], ['Ranking', '#ranking', null],
   ]);
   const menu = page.getByRole('dialog', { name: 'Menú' });
   await barra.getByRole('button', { name: 'Menú' }).click();
   assert.equal(await menu.getByRole('link', { name: 'Continuar con Steam' }).getAttribute('href'), STEAM);
   assert.deepEqual(await menu.getByRole('navigation').getByRole('link').allTextContents(), [
-    'Plantilla', 'Highlights', 'Novedades', 'Torneos', 'Sala 5v5', 'Ranking', 'Equipos', 'Recompensas', 'Planes',
+    'Plantilla', 'Highlights', 'Novedades', 'Ranking', 'Torneos', 'Equipos',
   ]);
   assert.equal(await menu.locator('a[href="#guia"]').count(), 1);
   assert.equal(await menu.locator('a[href="#configuracion"]').count(), 0);
@@ -132,4 +131,3 @@ test('en el móvil sin sesión la cabecera ofrece entrar y el pie no queda tapad
   assert.equal(await barra.locator('[aria-current]').count(), 0);
   assert.deepEqual(errores, []);
 });
-

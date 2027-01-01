@@ -1,8 +1,6 @@
-// VALORANT en el navegador: la plantilla (la ciudad por rangos y la prueba para el equipo) y la sala 5v5 entera, de elegir a los
-// jugadores al cartel. Los jugadores son inventados.
+// VALORANT en el navegador. La plantilla, las pruebas para el equipo y el directorio usan jugadores inventados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
@@ -94,121 +92,6 @@ test('la prueba para el equipo llega a VANTS como una consulta, con el puesto, e
   assert.deepEqual(errores, []);
 });
 
-test('la sala: de elegir a los jugadores al cartel, con equipos parejos y los mapas por turnos', async (t) => {
-  const { page, errores } = await preparar(t, '#sala');
-  const armar = page.getByRole('button', { name: 'Armar los equipos' });
-  await page.locator('[data-jugador-sala]').first().waitFor();
-  assert.ok(await armar.isDisabled());
-  for (const i of [0, 1, 2]) await page.locator('[data-jugador-sala]').nth(i).click();
-  assert.match(await texto(page.locator('.va-sl-sigue').first()), /Falta uno/);
-  await page.getByLabel('Invitado').fill('Prima');
-  await page.getByLabel('Rango').selectOption('Inmortal');
-  await page.getByRole('button', { name: 'Añadir' }).click();
-  assert.equal(await page.locator('[data-jugador-sala][aria-pressed="true"]').count(), 4);
-  await armar.click();
-  const lado = (l) => page.locator(`.va-sl-equipo[data-lado="${l}"] li b`).allTextContents();
-  assert.deepEqual([...(await lado('a')), ...(await lado('b'))].sort(), ['<b>Uno</b>', 'Jugador 2', 'Jugador 3', 'Prima'].sort());
-  // Uno de cada lado cambia de equipo.
-  const [a, b] = [(await lado('a'))[0], (await lado('b'))[0]];
-  await page.locator('.va-sl-equipo[data-lado="a"] button').first().click();
-  await page.locator('.va-sl-equipo[data-lado="b"] button').first().click();
-  assert.ok((await lado('a')).includes(b) && (await lado('b')).includes(a));
-  await page.getByLabel('Nombre del equipo blanco').fill('Guaicaipuro');
-
-  // Mapas: al mejor de 3.
-  await page.getByRole('radio', { name: 'Al mejor de 3' }).check({ force: true });
-  await page.getByRole('button', { name: 'Lanzar la moneda' }).click();
-  const turno = page.locator('.va-sl-turno');
-  assert.match(await texto(turno), /(Guaicaipuro|Caribe) quita un mapa/);
-  const mapa = (n) => page.locator(`[data-mapa="${n}"]`);
-  await mapa('Abyss').click();
-  await mapa('Bind').click();
-  assert.match(await texto(turno), /elige un mapa para jugar/);
-  await mapa('Haven').click();
-  assert.match(await texto(turno), /elige de qué lado empieza en Haven/);
-  assert.ok(await mapa('Lotus').isDisabled(), 'antes se decide el lado');
-  await page.getByRole('button', { name: 'Atacante' }).click();
-  await page.getByRole('button', { name: 'Deshacer' }).click();
-  assert.match(await texto(turno), /elige de qué lado empieza en Haven/);
-  await page.getByRole('button', { name: 'Defensor' }).click();
-  await mapa('Lotus').click();
-  await page.getByRole('button', { name: 'Atacante' }).click();
-  await mapa('Corrode').click();
-  await mapa('Sunset').click();
-  assert.match(await texto(turno), /^Mapas listos/);
-  assert.deepEqual(await page.locator('[data-juega]').evaluateAll((bs) => bs.map((x) => [x.dataset.mapa, x.dataset.juega])), [['Haven', '1'], ['Lotus', '2'], ['Summit', '3']]);
-  assert.equal(await mapa('Haven').evaluate((x) => getComputedStyle(x).filter), 'none', 'el que se juega queda en rojo, no en gris');
-
-  // Cartel: una imagen de verdad, y el texto para Discord.
-  const [bajada] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar imagen' }).click()]);
-  assert.equal(bajada.suggestedFilename(), 'vants-valorant-5v5.png');
-  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x) => (window.copiado = x) }, configurable: true }));
-  await page.getByRole('button', { name: 'Copiar para Discord' }).click();
-  await page.getByText('Copiado. Pégalo en el Discord.').waitFor();
-  const copiado = await page.evaluate(() => window.copiado);
-  assert.match(copiado, /Guaicaipuro[\s\S]*Caribe[\s\S]*Haven[\s\S]*Lotus[\s\S]*Summit/);
-
-  // Al recargar sigue donde estaba; si cambia quién juega, se empieza otra vez.
-  await page.reload();
-  await page.getByText('Mapas listos.').waitFor();
-  await page.locator('[data-jugador-sala][aria-pressed="true"]').first().click();
-  assert.equal(await page.locator('.va-sl-duelo').count(), 0);
-  assert.deepEqual(errores, []);
-});
-
-test('la sala guarda a las personas, no su puesto: si cambia el ranking, siguen siendo las mismas', async (t) => {
-  const { page, estado } = await preparar(t, '#sala');
-  for (const n of ['Jugador 2', 'Jugador 3']) await page.locator('[data-jugador-sala]', { hasText: n }).first().click();
-  estado.gente = gente().reverse().map((j, i) => ({ ...j, pos: i + 1 }));
-  await page.reload();
-  const elegidos = page.locator('[data-jugador-sala][aria-pressed="true"] b');
-  await elegidos.first().waitFor();
-  assert.deepEqual((await elegidos.allTextContents()).sort(), ['Jugador 2', 'Jugador 3']);
-});
-
-test('el cartel descargado nunca sale vacío, aunque sus imágenes tarden', async (t) => {
-  const { e, page } = await preparar(t, 'legal');
-  let soltar;
-  const llega = new Promise((si) => (soltar = si));
-  await page.route('**/ui/val-sala.webp', async (r) => (await llega, r.continue()));
-  await page.goto(baseNavegador(e) + '/#sala?prueba');
-  const boton = page.getByRole('button', { name: 'Descargar imagen' });
-  await boton.waitFor();
-  const bajada = page.waitForEvent('download');
-  await boton.click();
-  await page.waitForTimeout(300);
-  soltar();
-  const datos = (await readFile(await (await bajada).path())).toString('base64');
-  const pinta = await page.evaluate(async (b64) => {
-    const i = new Image();
-    i.src = 'data:image/png;base64,' + b64;
-    await i.decode();
-    const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d');
-    c.drawImage(i, 0, 0);
-    return [c.getImageData(20, 420, 1, 1).data, c.getImageData(1060, 420, 1, 1).data].map((d) => [...d]);
-  }, datos);
-  assert.deepEqual(pinta, [[255, 255, 255, 255], [229, 9, 43, 255]], 'los dos equipos, en blanco y en rojo');
-});
-
-test('la sala funciona con invitados si la plantilla falla, y de un toque con diez al azar; cabe en el móvil', async (t) => {
-  const { e, page, errores, estado } = await preparar(t, '#sala', { falla: true, ancho: 360 });
-  await page.getByRole('alert').getByText('No se pudo cargar la plantilla').waitFor();
-  for (const n of ['Ana', 'Leo']) {
-    await page.getByLabel('Invitado').fill(n);
-    await page.keyboard.press('Enter');
-  }
-  await page.getByRole('button', { name: 'Armar los equipos' }).click();
-  assert.equal(await page.locator('.va-sl-equipo li').count(), 2);
-  estado.falla = false;
-  await page.goto('about:blank');
-  await page.goto(baseNavegador(e) + '/#sala?prueba');
-  await page.locator('.va-sl-equipo').first().waitFor();
-  assert.equal(await page.locator('.va-sl-equipo li').count(), 10);
-  assert.equal(await page.locator('[data-jugador-sala]:not([aria-pressed="true"]):not(:disabled)').count(), 0, 'con diez no cabe nadie más');
-  assert.ok(await sinDesborde(page));
-  assert.deepEqual(errores, []);
-});
-
 test('la lista busca nombres y rangos, abre el perfil correcto y se puede volver a la ciudad', async (t) => {
   const { page, errores } = await preparar(t, '#plantilla', { ancho: 360 });
   const dir = page.locator('[data-filtros]');
@@ -227,24 +110,5 @@ test('la lista busca nombres y rangos, abre el perfil correcto y se puede volver
   await dir.locator('[data-ciudad-btn]').click();
   await page.locator('[data-torre]').first().waitFor();
   assert.equal(await dir.getByRole('searchbox').inputValue(), '');
-  assert.deepEqual(errores, []);
-});
-
-test('el organizador marca asistencia local y puede corregir el veto sin perder la lista al recargar', async (t) => {
-  const { page, errores } = await preparar(t, '#sala?prueba', { ancho: 390 });
-  const confirmacion = page.locator('[data-listo]').first();
-  await confirmacion.click();
-  await page.getByRole('button', { name: 'Lanzar la moneda' }).click();
-  await page.locator('[data-mapa="Bind"]').click();
-  const pasos = page.locator('.va-sl-historial li');
-  assert.match(await texto(pasos.first()), /vetó.*Bind/);
-  await page.reload();
-  await pasos.first().waitFor();
-  assert.equal(await page.locator('[data-listo][aria-pressed="true"]').count(), 1);
-  await page.locator('[data-deshacer]').click();
-  assert.equal(await pasos.count(), 0);
-  assert.ok(await sinDesborde(page));
-  await page.locator('[data-vaciar]').click();
-  assert.equal(await page.locator('[data-listo]').count(), 0);
   assert.deepEqual(errores, []);
 });

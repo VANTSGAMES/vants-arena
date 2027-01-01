@@ -111,9 +111,10 @@ test('Inicio presenta al equipo y sus torneos de VALORANT con datos reales, sin 
 
   const carteles = bloque(vista, 'competir').getByRole('link');
   assert.deepEqual(await carteles.evaluateAll((as) => as.map((a) => [a.querySelector('b').textContent, a.getAttribute('href')])),
-    [['Torneos', '#torneos'], ['Sala 5v5', '#sala'], ['Equipos', '#equipos']]);
+    [['Equipo VANTS', '#plantilla'], ['Jugadores', '#ranking?valorant'], ['Torneos', '#torneos']]);
   assert.equal(await bloque(vista, 'prueba').getByRole('link').getAttribute('href'), '#plantilla?prueba');
-  assert.equal(await bloque(vista, 'cs2').getByRole('link').getAttribute('href'), '#ranking?cs2');
+  assert.doesNotMatch(await texto(vista), /5v5|\bpvp\b|abrir una sala|partida suelta/i);
+  assert.equal(await vista.locator('[href="#sala"],[href="#plataformas"],.va-in-eco,.va-in-otras').count(), 0);
 
   const plantilla = bloque(vista, 'plantilla');
   await plantilla.locator('[data-torre]').first().waitFor();
@@ -163,7 +164,7 @@ test('con sesión saluda al jugador sin pedirle que entre y deja la comunidad a 
   assert.match(await texto(heroe), /Hola, <b>Runa<\/b>\./);
   assert.equal(await heroe.getByRole('link', { name: 'Entrar con Discord' }).count(), 0);
   assert.ok(await page.locator('#va-rail').isVisible());
-  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Abrir una sala 5v5', '#sala'], ['Ver torneos', '#torneos']]);
+  assert.deepEqual(await heroe.getByRole('link').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href')])), [['Ver plantilla', '#plantilla'], ['Ver torneos', '#torneos']]);
   assert.deepEqual(errores, []);
 });
 
