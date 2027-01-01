@@ -257,7 +257,9 @@ export function sala(page, usuario, signal) {
       pintar('mapas', 'cartel');
     },
     async descargar() {
-      const blob = await new Promise((r) => parte('cartel').querySelector('canvas').toBlob(r, 'image/png'));
+      // Se dibuja para bajarlo: el que se ve puede estar esperando a sus imágenes.
+      const lienzo = await cartel(resumen());
+      const blob = await new Promise((r) => lienzo.toBlob(r, 'image/png'));
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'vants-valorant-5v5.png' });
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -320,7 +322,10 @@ export function sala(page, usuario, signal) {
     plantilla = undefined;
     jugadores();
     try {
-      plantilla = (await leerPlantilla(signal)).map((j, i) => ({ id: j.pid ?? 'v' + i, nombre: j.nombre, avatar: j.avatar, rango: j.rango }));
+      // Sin pid, su nombre: el puesto cambia con el ranking y, al volver, señalaría a otra persona.
+      const iguales = {};
+      const suId = (nombre) => `v${nombre}:${(iguales['v' + nombre] = (iguales['v' + nombre] ?? 0) + 1)}`;
+      plantilla = (await leerPlantilla(signal)).map((j) => ({ id: j.pid ?? suId(j.nombre), nombre: j.nombre, avatar: j.avatar, rango: j.rango }));
     } catch {
       if (signal.aborted) return;
       plantilla = null;

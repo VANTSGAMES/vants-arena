@@ -250,6 +250,23 @@ test('Inicio separa un fallo de lectura de una ficha sin rango y permite reinten
   assert.deepEqual(errores, []);
 });
 
+test('si solo falla el rango, no se dice «Sin rango»: se reintenta y la ficha guardada no lo impide', async (t) => {
+  const { page, vista, errores } = await preparar(t, { sesion: true });
+  let falla = true;
+  await page.route('**/api/arena/ficha', (r) => r.fulfill({ json: falla
+    ? { ok: true, jugador: {}, rangoSinRespuesta: true }
+    : { ok: true, jugador: { valorant: { rango: 'Oro', pos: 3 } } } }));
+  await page.reload();
+  const casa = bloque(vista, 'casa');
+  const boton = casa.getByRole('button', { name: 'Reintentar' });
+  await boton.waitFor();
+  assert.doesNotMatch(await texto(casa), /Sin rango/);
+  falla = false;
+  await boton.click();
+  await casa.getByText('Oro', { exact: true }).waitFor();
+  assert.deepEqual(errores, []);
+});
+
 test('Ver sin sesión ignora al jugador de ejemplo de otra pestaña en Preview', async (t) => {
   const { page, vista, errores } = await preparar(t, { sesion: true });
   // La respuesta HTML de Preview marca al visitante. Una pestaña con la sesión anterior no debe cambiar esa decisión.

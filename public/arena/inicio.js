@@ -115,8 +115,9 @@ function mostrarRango(page, signal) {
     const boton = caja.querySelector('button');
     if (boton) boton.disabled = true;
     try {
-      await seguirMia(null, ({ jugador }) => {
+      await seguirMia(null, ({ jugador, rangoSinRespuesta }) => {
         if (signal.aborted) return;
+        if (rangoSinRespuesta) throw new Error('rango');
         const { rango, pos } = jugador?.valorant ?? {};
         const puesto = Number.isInteger(pos) && pos > 0 ? `Puesto ${pos} · ` : '';
         const html = rango

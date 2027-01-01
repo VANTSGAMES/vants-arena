@@ -2,6 +2,7 @@
 // jugadores al cartel. Los jugadores son inventados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { crearEntorno } from './helpers/entorno.mjs';
 import { crearIntFalso } from './helpers/int-falso.mjs';
 import { abrir, baseNavegador } from './helpers/navegador.mjs';
@@ -23,7 +24,7 @@ async function preparar(t, ruta, { sesion = false, ancho = 1440, falla = false }
   const errores = [];
   page.on('pageerror', (err) => errores.push(err.message));
   await page.route('**/api/arena/ranking', (r) => (estado.falla ? r.fulfill({ status: 502, body: '' })
-    : r.fulfill({ json: { ok: true, cs2: { jugadores: [] }, valorant: { jugadores: gente() } } })));
+    : r.fulfill({ json: { ok: true, cs2: { jugadores: [] }, valorant: { jugadores: estado.gente ?? gente() } } })));
   await page.setViewportSize({ width: ancho, height: 900 });
   await page.goto(baseNavegador(e) + '/' + ruta);
   return { e, page, errores, estado };
@@ -153,6 +154,40 @@ test('la sala: de elegir a los jugadores al cartel, con equipos parejos y los ma
   await page.locator('[data-jugador-sala][aria-pressed="true"]').first().click();
   assert.equal(await page.locator('.va-sl-duelo').count(), 0);
   assert.deepEqual(errores, []);
+});
+
+test('la sala guarda a las personas, no su puesto: si cambia el ranking, siguen siendo las mismas', async (t) => {
+  const { page, estado } = await preparar(t, '#sala');
+  for (const n of ['Jugador 2', 'Jugador 3']) await page.locator('[data-jugador-sala]', { hasText: n }).first().click();
+  estado.gente = gente().reverse().map((j, i) => ({ ...j, pos: i + 1 }));
+  await page.reload();
+  const elegidos = page.locator('[data-jugador-sala][aria-pressed="true"] b');
+  await elegidos.first().waitFor();
+  assert.deepEqual((await elegidos.allTextContents()).sort(), ['Jugador 2', 'Jugador 3']);
+});
+
+test('el cartel descargado nunca sale vacío, aunque sus imágenes tarden', async (t) => {
+  const { e, page } = await preparar(t, 'legal');
+  let soltar;
+  const llega = new Promise((si) => (soltar = si));
+  await page.route('**/ui/val-sala.webp', async (r) => (await llega, r.continue()));
+  await page.goto(baseNavegador(e) + '/#sala?prueba');
+  const boton = page.getByRole('button', { name: 'Descargar imagen' });
+  await boton.waitFor();
+  const bajada = page.waitForEvent('download');
+  await boton.click();
+  await page.waitForTimeout(300);
+  soltar();
+  const datos = (await readFile(await (await bajada).path())).toString('base64');
+  const pinta = await page.evaluate(async (b64) => {
+    const i = new Image();
+    i.src = 'data:image/png;base64,' + b64;
+    await i.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d');
+    c.drawImage(i, 0, 0);
+    return [c.getImageData(20, 420, 1, 1).data, c.getImageData(1060, 420, 1, 1).data].map((d) => [...d]);
+  }, datos);
+  assert.deepEqual(pinta, [[255, 255, 255, 255], [229, 9, 43, 255]], 'los dos equipos, en blanco y en rojo');
 });
 
 test('la sala funciona con invitados si la plantilla falla, y de un toque con diez al azar; cabe en el móvil', async (t) => {

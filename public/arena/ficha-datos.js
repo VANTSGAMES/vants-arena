@@ -60,6 +60,7 @@ export async function seguirMia(alias, pintar, signal) {
     if (await publica) return;
     throw error;
   }
-  if (suya === vuelta) guardar(null, d);
+  // Sin saber su rango no se guarda: «Reintentar» tiene que volver a preguntar.
+  if (suya === vuelta && !d.rangoSinRespuesta) guardar(null, d);
   if (!signal.aborted) pintar(d);
 }
