@@ -4,6 +4,7 @@
 // Con #sala?prueba entra con diez de la plantilla elegidos al azar.
 import { esc } from './base.js';
 import { quieto } from './estadio.js';
+import { gestos, turnoNuevo } from './gestos.js';
 import { cartel } from './cartel.js';
 import { leerPlantilla } from './ciudad.js';
 import { RANGOS, fuerza } from './rangos.js';
@@ -55,6 +56,7 @@ export function sala(page, usuario, signal) {
   let estado = guardado();
   let cambio = null; // jugador tocado para cambiarlo de equipo
   let busca = '';
+  const gesto = gestos(signal);
 
   page.innerHTML = `<section class="va-sl va-lleno" aria-label="Sala 5v5">
     <div class="va-portadilla va-sl-portada"><div class="va-ancho"><h1>Sala 5v5</h1>
@@ -241,12 +243,14 @@ export function sala(page, usuario, signal) {
       estado.jugadas = [];
       pintar('mapas', 'cartel');
       decir(`La moneda dice ${estado.nombres[estado.empieza]}. Empieza a quitar.`);
+      gesto(turnoNuevo(parte('mapas')));
     },
     mapa: (m) => jugar({ mapa: m }),
     eligeLado: (lado) => jugar({ lado }),
     deshacer() {
       estado.jugadas.pop();
       pintar('mapas', 'cartel');
+      gesto(turnoNuevo(parte('mapas')));
     },
     reiniciar() {
       sinMapas();
@@ -269,9 +273,11 @@ export function sala(page, usuario, signal) {
     },
   };
   function jugar(jugada) {
+    const quien = parte('mapas').querySelector('.va-sl-turno b').dataset.lado;
     estado.jugadas.push(jugada);
     pintar('mapas', 'cartel');
     decir(parte('mapas').querySelector('.va-sl-turno').textContent);
+    gesto(turnoNuevo(parte('mapas'), jugada.mapa, quien));
   }
 
   page.addEventListener('click', (e) => {

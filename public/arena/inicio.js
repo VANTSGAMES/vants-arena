@@ -10,6 +10,7 @@ import { seguirMia } from './ficha-datos.js';
 import { DISCORD, ciudad } from './ciudad.js';
 import { tarjeta } from './torneos.js';
 import { estadio } from './estadio.js';
+import { gestos, rangoRecibido } from './gestos.js';
 import { montarCuadro, seccionCuadro } from './cuadro.js';
 
 const trazo = (d) =>
@@ -104,8 +105,11 @@ function casa(usuario) {
   </div>`;
 }
 
+let rangoVisto = null; // el último que enseñó esta pestaña: volver a Inicio no lo celebra otra vez
 function mostrarRango(page, signal) {
   const caja = page.querySelector('[data-rango-inicio]');
+  const gesto = gestos(signal);
+  let pintado = '';
   const cargar = async () => {
     caja.setAttribute('aria-busy', 'true');
     const boton = caja.querySelector('button');
@@ -115,13 +119,19 @@ function mostrarRango(page, signal) {
         if (signal.aborted) return;
         const { rango, pos } = jugador?.valorant ?? {};
         const puesto = Number.isInteger(pos) && pos > 0 ? `Puesto ${pos} · ` : '';
-        caja.innerHTML = rango
+        const html = rango
           ? acceso('rango', 'Mi rango', rango, jugador.valorant.ejemplo ? 'Rango de ejemplo' : puesto + 'Rol de Discord', '#ranking?valorant')
           : acceso('rango', 'Mi rango', 'Sin rango', 'Revisar conexión de Discord', '#configuracion/conexiones');
+        // La ficha puede llegar dos veces con lo mismo: repintarla cortaría el gesto.
+        if (html === pintado) return;
+        caja.innerHTML = pintado = html;
         if (boton) caja.querySelector('a').focus({ preventScroll: true });
+        if (rango && rango !== rangoVisto) gesto(rangoRecibido(caja));
+        rangoVisto = rango ?? null;
       }, signal);
     } catch {
       if (signal.aborted) return;
+      pintado = '';
       caja.innerHTML = `<button type="button" aria-label="Reintentar">${trazo(SIMBOLOS.rango)}<span><small>Mi rango</small><strong>Reintentar</strong><span>No se pudo consultar</span></span></button>`;
       caja.querySelector('button').addEventListener('click', cargar, { once: true, signal });
     } finally {
