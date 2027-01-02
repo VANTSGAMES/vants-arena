@@ -49,7 +49,7 @@ const FUNCIONES = [
     ['Plantilla de VALORANT', 'Todos los que juegan con VANTS, por rango. Entra al Discord, ponte tu rango y sales ahí. También puedes pedir una prueba para el equipo.', '#plantilla'],
     ['Sala 5v5', 'Elige quién juega, saca dos equipos parejos por rango, decidan los mapas por turnos y comparte el cartel. Sin cuenta.', '#sala'],
     ['Torneos', 'Crea una copa 1v1 de CS2 o VALORANT, únete a otra o sigue torneos oficiales. Gratis incluye una copa al mes para 4 jugadores y PRO ofrece 8 de hasta 32.', '#torneos'],
-    ['Dónde jugar', 'En los torneos de VANTS y en los que crean los jugadores. Para una partida suelta de CS2 también enlazamos a Overskill, una plataforma independiente con su cuenta y sus condiciones.', '#plataformas'],
+    ['Dónde jugar', 'Juega un torneo por equipos en VANTS o crea tu propia copa 1v1 de CS2 o VALORANT.', '#plataformas'],
     ['Equipos', 'Crea el tuyo, invita con un código o un enlace y ponle logo.', '#equipos?mios'],
     ['Ranking', 'En FACEIT y VALORANT, pasa el cursor sobre un jugador para ver su tarjeta o pulsa su fila para abrir el perfil de VANTS.', '#ranking'],
     ['Perfil de VALORANT', 'Si tienes rango en el Discord de VANTS, tu ficha ya aparece en el ranking. Entra con ese Discord o vincúlalo en Conexiones si usas Steam o Google. La ficha abrirá tu perfil automáticamente.', '#ranking?valorant'],
