@@ -132,6 +132,8 @@ test('los datos dudosos se descartan y las listas tienen tope', async (t) => {
     },
   ]);
 
+  await e.db.batch(Array.from({ length: 30 }, (_, i) =>
+    e.db.prepare('INSERT INTO integ_canales (auth0_sub, twitch) VALUES (?, ?)').bind('prueba|canal' + i, 'canal' + i)));
   s.directos.directos = Array.from({ length: 30 }, (_, i) => canal({ canal: 'canal' + i }));
   s.clips.clips = Array.from({ length: 20 }, () => clip());
   s.youtube.videos = Array.from({ length: 20 }, () => video());
@@ -171,4 +173,44 @@ test('la entrada de producción lo sirve en vants.cc y arena.vants.cc', async (t
     assert.equal(r.status, 200, host);
     assert.equal((await r.json()).jugadores, 2);
   }
+});
+
+test('Inicio agrupa por cuenta, conserva ambas redes y descarta canales antiguos antes del límite', async (t) => {
+  const { e, s } = await entorno(t);
+  s.directos.directos = [
+    ...Array.from({ length: 15 }, (_, i) => canal({ canal: 'retirado' + i })),
+    canal({ canal: 'anterior' }),
+    canal({ canal: 'amanecer', nombre: 'Amanecer', en_vivo: false }),
+    canal({ plataforma: 'kick', canal: 'noche', nombre: 'Noche', en_vivo: true }),
+    canal({ plataforma: 'kick', canal: 'NOCHE', en_vivo: false }),
+    canal({ plataforma: 'kick', canal: 'amanecer', nombre: 'Amanecer', en_vivo: false }),
+  ];
+  const datos = await (await fetch(e.url + '/api/arena/inicio')).json();
+  assert.deepEqual(datos.directos.map((d) => d.url), ['https://kick.com/noche', 'https://kick.com/amanecer']);
+  assert.equal(datos.directos[0].enVivo, true);
+  assert.deepEqual(datos.directos[0].otroCanal, {
+    plataforma: 'twitch', canal: 'amanecer', enVivo: false, url: 'https://www.twitch.tv/amanecer',
+  });
+  assert.ok(!datos.directos[1].otroCanal, 'el mismo alias en otra cuenta no mezcla perfiles');
+  assert.doesNotMatch(JSON.stringify(datos.directos), /prueba\||auth0_sub|anterior|retirado/);
+
+  await e.db.prepare("DELETE FROM integ_canales WHERE auth0_sub = 'prueba|doble'").run();
+  s.directos.directos = [canal({ canal: 'amanecer' }), canal({ plataforma: 'kick', canal: 'noche' })];
+  assert.deepEqual((await (await fetch(e.url + '/api/arena/inicio')).json()).directos, []);
+  await e.db.prepare('DROP TABLE integ_canales').run();
+  const parcial = await (await fetch(e.url + '/api/arena/inicio')).json();
+  assert.equal(parcial.directos, null, 'si falla la consulta, se puede reintentar sin mostrar históricos');
+  assert.ok(parcial.jugadas.length);
+});
+
+test('un canal compartido por dos perfiles aparece una vez sin asociarle otras redes', async (t) => {
+  const { e, s } = await entorno(t);
+  await e.db.prepare("INSERT INTO integ_canales VALUES ('prueba|compartido', 'amanecer', NULL)").run();
+  s.directos.directos = [
+    canal({ canal: 'amanecer' }), canal({ canal: 'Amanecer' }),
+    canal({ plataforma: 'kick', canal: 'noche' }),
+  ];
+  const datos = await (await fetch(e.url + '/api/arena/inicio')).json();
+  assert.deepEqual(datos.directos.map((d) => d.canal), ['amanecer', 'noche']);
+  assert.ok(datos.directos.every((d) => !d.otroCanal));
 });

@@ -1037,11 +1037,62 @@ html[data-va-sesion='si'] .va-cab-util .profile img {
   background: var(--carbon);
   text-align: left;
 }
-#va-page .va-in-canal:hover {
+#va-page a.va-in-canal:hover {
   background: var(--alta);
 }
 #va-page .va-in-canal[data-vivo] {
   background: linear-gradient(90deg, var(--grana), var(--carbon) 70%);
+}
+.va-in-canales > .va-in-doble:only-child {
+  grid-column: 1 / -1;
+}
+#va-page .va-in-doble {
+  flex-wrap: wrap;
+  align-items: center;
+  padding-block: 16px;
+}
+.va-in-doble .va-in-canal-texto {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+.va-in-doble .va-in-canal-texto > * {
+  display: block;
+}
+.va-in-doble .va-in-canal-texto small {
+  margin-top: 5px;
+}
+.va-in-redes {
+  display: flex;
+  flex: 1 1 208px;
+  gap: 8px;
+}
+@media (min-width: 540px) {
+  .va-in-doble:only-child .va-in-redes {
+    flex-grow: 0;
+  }
+}
+#va-page .va-in-redes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 44px;
+  padding-inline: 10px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--alta);
+}
+#va-page .va-in-redes a[data-vivo] {
+  background: var(--grana);
+}
+#va-page .va-in-redes a:is(:hover, :focus-visible) {
+  background: white;
+  color: black;
+}
+.va-in-redes svg {
+  width: 16px;
+  height: 16px;
 }
 .va-in-canal-foto {
   flex: none;

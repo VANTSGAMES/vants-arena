@@ -282,3 +282,29 @@ test('Ver sin sesión ignora al jugador de ejemplo de otra pestaña en Preview',
   assert.equal(await bloque(vista, 'casa').getByText('Mi rango').count(), 0);
   assert.deepEqual(errores, []);
 });
+
+test('un creador con dos redes tiene una tarjeta, dos destinos y cuenta una vez en directo', async (t) => {
+  const { vista, page } = await preparar(t, {
+    movil: true,
+    cambiar(d) {
+      d.directos = [
+        { plataforma: 'twitch', canal: 'amanecer', en_vivo: true, espectadores: 6 },
+        { plataforma: 'kick', canal: 'noche', en_vivo: true, espectadores: 12 },
+        { plataforma: 'twitch', canal: 'retirado', en_vivo: false },
+      ];
+    },
+  });
+  const zona = bloque(vista, 'directos');
+  await listo(zona);
+  assert.equal(await zona.locator('li').count(), 1);
+  assert.equal(await texto(vista.locator('[data-cifra="directos"] b')), '1');
+  const enlaces = zona.locator('li a');
+  assert.equal(await enlaces.count(), 2);
+  assert.equal(await zona.getByRole('link', { name: /Twitch/ }).getAttribute('href'), 'https://www.twitch.tv/amanecer');
+  assert.equal(await zona.getByRole('link', { name: /Kick/ }).getAttribute('href'), 'https://kick.com/noche');
+  for (const enlace of await enlaces.all()) {
+    assert.equal(await enlace.getAttribute('target'), '_blank');
+    assert.match(await enlace.getAttribute('rel'), /noopener/);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});

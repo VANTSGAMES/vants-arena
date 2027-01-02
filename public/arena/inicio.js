@@ -184,17 +184,36 @@ function cifras({ inicio, torneos, ranking }) {
   ].map(([clave, n, uno, varios]) => (n ? `<span data-cifra="${clave}"><b>${numero(n)}</b> ${n === 1 ? uno : varios}</span>` : '')).join('');
 }
 
+function enlaceCanal(d) {
+  const red = PLATAFORMA[d.plataforma];
+  const etiqueta = `${red} · ${esc(d.canal)}${d.enVivo ? ' en directo' : ''}`;
+  return `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" aria-label="${etiqueta}"${d.enVivo ? ' data-vivo' : ''}>
+    ${red}${trazo(ICONOS.flecha)}
+  </a>`;
+}
+
 function canal(d) {
   const plataforma = PLATAFORMA[d.plataforma] ?? '';
+  const simultaneo = d.otroCanal?.enVivo;
   const detalle = d.enVivo
-    ? [`En directo en ${plataforma}`, d.espectadores != null ? `${numero(d.espectadores)} espectadores` : '', d.titulo ? esc(d.titulo) : '']
-    : ['Sin directo ahora', plataforma];
+    ? [simultaneo ? 'En directo en Twitch y Kick' : `En directo en ${plataforma}`,
+      !simultaneo && d.espectadores != null ? `${numero(d.espectadores)} espectadores` : '', d.titulo ? esc(d.titulo) : '']
+    : ['Sin directo ahora', d.otroCanal ? '' : plataforma];
   const foto = d.enVivo && d.miniatura
     ? imagen(d.miniatura, 'va-in-canal-foto', 96, 54)
     : `<span class="va-in-canal-foto va-in-inicial" aria-hidden="true">${primera(d.nombre)}</span>`;
-  return `<li><a class="va-in-canal" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"${d.enVivo ? ' data-vivo' : ''}>
-    ${foto}
-    <span class="va-in-canal-texto"><strong>${esc(d.nombre)}</strong><small>${detalle.filter(Boolean).join(' · ')}</small></span>
+  const perfil = `${foto}
+    <span class="va-in-canal-texto"><strong>${esc(d.nombre)}</strong><small>${detalle.filter(Boolean).join(' · ')}</small></span>`;
+  const vivo = d.enVivo ? ' data-vivo' : '';
+  if (d.otroCanal) {
+    const redes = d.plataforma === 'twitch' ? [d, d.otroCanal] : [d.otroCanal, d];
+    return `<li class="va-in-canal va-in-doble"${vivo}>
+      ${perfil}
+      <span class="va-in-redes">${redes.map(enlaceCanal).join('')}</span>
+    </li>`;
+  }
+  return `<li><a class="va-in-canal" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"${vivo}>
+    ${perfil}
     <span class="va-in-ir">${trazo(ICONOS.flecha)}</span>
   </a></li>`;
 }
