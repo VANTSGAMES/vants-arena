@@ -13,6 +13,24 @@ export function nuevo(n) {
   const rondas = Math.log2(n);
   return Array.from({ length: rondas + 1 }, (_, r) => Array.from({ length: n / 2 ** r }, (_, i) => (r ? null : i)));
 }
+// Los asistentes se colocan por orden de lista, con un máximo de un pase libre por pareja.
+// Un hueco de primera ronda sin rival se resuelve aquí y no vuelve a entrar en el sorteo.
+export function conAsistencia(cantidad) {
+  if (!Number.isInteger(cantidad) || cantidad < 2 || cantidad > 32) throw new RangeError('Se necesitan de 2 a 32 participantes.');
+  const n = TAMANOS.find(x => x >= cantidad);
+  const cuadro = nuevo(n);
+  const libres = n - cantidad;
+  let jugador = 0;
+  for (let i = 0; i < n / 2; i++) {
+    cuadro[0][2 * i] = jugador++;
+    if (Math.floor((i + 1) * libres * 2 / n) !== Math.floor(i * libres * 2 / n)) {
+      cuadro[0][2 * i + 1] = null;
+      cuadro[1][i] = cuadro[0][2 * i];
+    } else cuadro[0][2 * i + 1] = jugador++;
+  }
+  return cuadro;
+}
+
 // Quien está en ese hueco gana su cruce y pasa. Si el cruce ya tenía otro ganador, se borra lo que ese ganó después.
 export function avanza(huecos, r, i) {
   const quien = huecos[r]?.[i];
@@ -62,6 +80,21 @@ export const seccionCuadro = () => `<section class="va-in-arma" data-bloque="arm
       <label class="va-cu-nombre"><span>Nombre</span><input name="nombre" maxlength="60" placeholder="Copa del viernes" autocomplete="off"></label>
       <div class="va-cu-botones"><button type="button" class="va-btn va-hueco" data-jugar>Jugar la prueba</button><a class="va-btn va-accent" data-crear>Crear este torneo</a></div>
     </form>
+    <details class="va-cu-asistencia">
+      <summary>Usar mi lista de jugadores <span data-total-lista>Solo para esta prueba</span></summary>
+      <p>Escribe un nombre por línea y marca quién llegó. El cuadro incluye solo a los presentes. Los nombres se borran al salir. Crear el torneo solo usa el nombre de la copa, el juego y las plazas.</p>
+      <div class="va-cu-control">
+        <label>Jugadores <textarea rows="5" maxlength="1200" data-nicks placeholder="Un nombre por línea, de 2 a 32" spellcheck="false"></textarea></label>
+        <div>
+          <div class="va-cu-contar"><b data-presentes>Asistencia</b><button class="va-btn va-hueco" type="button" data-todos disabled>Marcar todos</button></div>
+          <div data-asistentes></div>
+        </div>
+      </div>
+      <div class="va-cu-usar"><button type="button" class="va-btn va-accent" data-aplicar disabled>Usar confirmados</button>
+        <button type="button" class="va-btn va-hueco" data-borrar-lista>Quitar lista</button>
+        <span data-avisar-lista aria-live="polite"></span></div>
+    </details>
+    <div data-proximo hidden></div>
     <div class="va-cu-mesa"></div>
     <p class="va-cu-pie"><span data-resumen></span><span data-plan></span></p>
     <p class="va-rk-oculto" role="status" data-anuncio></p>
@@ -72,11 +105,84 @@ export function montarCuadro(page, usuario, signal) {
   const form = caja.querySelector('form');
   const mesa = caja.querySelector('.va-cu-mesa');
   const jugar = caja.querySelector('[data-jugar]');
-  const nombres = (k) => (k === 0 ? (usuario.conSesion ? usuario.nick : 'Tú') : `Jugador ${k + 1}`);
+  let propios = null;
+  const inicial = () => propios ? conAsistencia(propios.length) : nuevo(n);
+  const nombres = (k) => propios ? propios[k] : (k === 0 ? (usuario.conSesion ? usuario.nick : 'Tú') : `Jugador ${k + 1}`);
   let n = 16;
   let huecos = nuevo(n);
   let reloj = 0;
   let efectos = [];
+  const asistencia = caja.querySelector('.va-cu-asistencia');
+  const entrada = asistencia.querySelector('[data-nicks]');
+  const asistentes = asistencia.querySelector('[data-asistentes]');
+  const avisoLista = asistencia.querySelector('[data-avisar-lista]');
+  const aplicar = asistencia.querySelector('[data-aplicar]');
+  const marcar = asistencia.querySelector('[data-todos]');
+  const total = asistencia.querySelector('[data-total-lista]');
+  const proximo = caja.querySelector('[data-proximo]');
+  const confirmados = () => [...asistentes.querySelectorAll('input:checked')].map(x => x.value);
+  function contar() {
+    const m = confirmados().length;
+    const todos = asistentes.childElementCount;
+    asistencia.querySelector('[data-presentes]').textContent = `${m} de ${todos} presentes`;
+    aplicar.disabled = m < 2;
+    marcar.disabled = !todos;
+    marcar.textContent = todos && m === todos ? 'Desmarcar todos' : 'Marcar todos';
+    const pases = TAMANOS.find(x => x >= m) - m;
+    avisoLista.textContent = m < 2 ? 'Marca al menos dos asistentes.' :
+      `${m - 1} ${m === 2 ? 'partida' : 'partidas'}${pases ? ` · ${pases} ${pases === 1 ? 'pase directo' : 'pases directos'}` : ''}. Al aplicar se reinicia el cuadro.`;
+  }
+  entrada.oninput = () => {
+    const lista = entrada.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const antes = new Set(confirmados());
+    asistentes.replaceChildren();
+    if (lista.length > 32 || lista.some(x => [...x].length > 24) ||
+      new Set(lista.map(x => x.normalize().toLocaleLowerCase('es'))).size !== lista.length) {
+      contar();
+      avisoLista.textContent = 'Usa hasta 32 nombres distintos, de 24 caracteres como máximo.';
+      return;
+    }
+    for (const nombre of lista) {
+      const label = document.createElement('label');
+      label.append(Object.assign(document.createElement('input'), { type: 'checkbox', value: nombre, checked: antes.has(nombre) }), nombre);
+      asistentes.append(label);
+    }
+    contar();
+  };
+  asistentes.onchange = contar;
+  marcar.onclick = () => {
+    const todos = confirmados().length === asistentes.childElementCount;
+    for (const x of asistentes.querySelectorAll('input')) x.checked = !todos;
+    contar();
+  };
+  function usar(lista) {
+    propios = lista;
+    if (lista) form.elements.plazas.value = String(TAMANOS.find(x => x >= lista.length));
+    n = Number(form.elements.plazas.value);
+    huecos = inicial();
+    cortar();
+    trazar();
+    parar();
+    detalles();
+    total.textContent = lista ? `${lista.length} presentes` : 'Solo para esta prueba';
+    proximo.hidden = !lista;
+  }
+  aplicar.onclick = () => {
+    if (aplicar.disabled) return;
+    usar(confirmados());
+    asistencia.open = false;
+    asistencia.querySelector('summary').focus({ preventScroll: true });
+    asistencia.scrollIntoView({ block: 'start', behavior: 'instant' });
+    avisoLista.textContent = 'Lista aplicada. Si vuelves a aplicar, el cuadro se reinicia.';
+  };
+  asistencia.querySelector('[data-borrar-lista]').onclick = () => {
+    entrada.value = '';
+    entrada.oninput();
+    if (propios) usar(null);
+    avisoLista.textContent = 'Lista eliminada.';
+    entrada.focus();
+  };
+
 
   // Todo lo que se mueve pasa por aquí: se corta de golpe al corregir, repetir o salir, y con «reducir movimiento», bajo consumo o
   // ahorro de datos no empieza. El resultado ya está pintado debajo: ningún efecto lo retrasa.
@@ -163,18 +269,27 @@ export function montarCuadro(page, usuario, signal) {
       const [r, i] = b.dataset.hueco.split('-').map(Number);
       const quien = huecos[r][i];
       const paso = huecos[r + 1][i >> 1];
-      b.textContent = quien == null ? '' : nombres(quien);
-      b.dataset.corto = quien == null ? '' : quien + 1;
-      b.toggleAttribute('data-tu', quien === 0);
+      const libre = r === 0 && quien == null;
+      b.textContent = quien == null ? (libre ? 'Pase libre' : '') : nombres(quien);
+      b.dataset.corto = quien == null ? (libre ? '–' : '') : quien + 1;
+      b.toggleAttribute('data-tu', !propios && quien === 0);
       b.toggleAttribute('data-gana', quien != null && paso === quien);
       b.toggleAttribute('data-oro', campeon != null && quien === campeon);
       b.toggleAttribute('data-fuera', quien != null && paso != null && paso !== quien);
       b.disabled = quien == null || huecos[r][i ^ 1] == null;
-      b.setAttribute('aria-label', quien == null ? `${fase(r)}: por decidir` : `${fase(r)}: gana ${nombres(quien)}`);
+      b.setAttribute('aria-label', libre ? 'Pase libre' : quien == null ? `${fase(r)}: por decidir` : `${fase(r)}: gana ${nombres(quien)}`);
       for (const l of mesa.querySelectorAll(`[data-linea="${r}-${i}"]`)) {
         l.toggleAttribute('data-gana', quien != null && paso === quien);
         l.toggleAttribute('data-oro', campeon != null && quien === campeon);
       }
+    }
+    if (propios) {
+      const turno = siguiente(huecos);
+      if (turno) {
+        const [r, i] = turno;
+        const a = huecos[r][i], b = huecos[r][i + 1];
+        proximo.textContent = `${fase(r)} · ${a + 1}. ${nombres(a)} contra ${b + 1}. ${nombres(b)}`;
+      } else proximo.textContent = `Campeón de la prueba · ${nombres(campeon)}`;
     }
     mesa.toggleAttribute('data-campeon', campeon != null);
     mesa.querySelector('.va-cu-campeon span').textContent = campeon == null ? '' : nombres(campeon);
@@ -190,7 +305,8 @@ export function montarCuadro(page, usuario, signal) {
     const ruta = 'torneos?crear&' + new URLSearchParams({ juego, plazas, ...(usuario.conSesion && nombre.trim() ? { nombre: nombre.trim() } : {}) });
     caja.querySelector('[data-crear]').setAttribute('href', usuario.conSesion ? '#' + ruta : entrarYVolver(ruta));
     const rondas = Math.log2(n);
-    caja.querySelector('[data-resumen]').textContent = `${n} jugadores, ${rondas} ${rondas === 1 ? 'ronda' : 'rondas'} y ${n - 1} ${n === 2 ? 'partida' : 'partidas'}.`;
+    const pases = propios ? n - propios.length : 0;
+    caja.querySelector('[data-resumen]').textContent = propios ? `${propios.length} presentes · ${pases} ${pases === 1 ? 'pase directo' : 'pases directos'} · ${propios.length - 1} ${propios.length === 2 ? 'partida' : 'partidas'}` : `${n} jugadores, ${rondas} ${rondas === 1 ? 'ronda' : 'rondas'} y ${n - 1} ${n === 2 ? 'partida' : 'partidas'}.`;
     caja.querySelector('[data-plan]').innerHTML = n > 4 ? 'Más de 4 jugadores, con <a href="#planes">PRO</a>.' : 'Gratis: un torneo al mes.';
   }
   function paso() {
@@ -225,7 +341,7 @@ export function montarCuadro(page, usuario, signal) {
   });
   jugar.addEventListener('click', () => {
     if (reloj) return parar();
-    if (huecos.at(-1)[0] != null) huecos = nuevo(n);
+    if (huecos.at(-1)[0] != null) huecos = inicial();
     cortar();
     pintar();
     if (quieto()) return paso();
@@ -238,11 +354,9 @@ export function montarCuadro(page, usuario, signal) {
   });
   form.addEventListener('input', (e) => {
     if (e.target.name === 'plazas') {
-      n = Number(e.target.value);
-      huecos = nuevo(n);
-      cortar();
-      trazar();
-      parar();
+      usar(null);
+      if (entrada.value) contar();
+      return;
     }
     if (e.target.name === 'juego') presentar(e.target.value);
     detalles();

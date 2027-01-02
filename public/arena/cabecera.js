@@ -4,8 +4,8 @@ import { esc, icono } from './base.js';
 // [clave, nombre, páginas]. La zona abre su primera página. Una página con `true` al final solo sale con sesión.
 export const ZONAS = [
   ['equipo', 'Equipo', [['plantilla', 'Plantilla'], ['cs2/clips', 'Highlights'], ['novedades', 'Novedades']]],
-  ['compite', 'Compite', [['torneos', 'Torneos'], ['sala', 'Sala 5v5'], ['ranking', 'Ranking'], ['equipos', 'Equipos']]],
-  ['gana', 'Gana', [['recompensas', 'Recompensas'], ['perfil/logros', 'Logros', true], ['planes', 'Planes']]],
+  ['jugadores', 'Jugadores', [['ranking', 'Ranking'], ['perfil', 'Mi perfil', true], ['perfil/logros', 'Logros', true]]],
+  ['torneos', 'Torneos', [['torneos', 'Torneos'], ['equipos', 'Equipos']]],
 ];
 // Páginas que cuelgan de otra.
 const DENTRO = { 'cs2/clips/manage': 'cs2/clips' };
@@ -20,6 +20,7 @@ export function montarCabecera(root) {
       ${marca}
       <nav class="va-cab-zonas" aria-label="Zonas">${ZONAS.map(([clave, nombre, paginas]) => `<a href="#${paginas[0][0]}" data-zona="${clave}">${nombre}</a>`).join('')}</nav>
       <div class="va-cab-util tools">
+        <a class="va-marca-copa" href="#marcas">Para marcas</a>
         <button type="button" class="va-cab-buscar" data-buscar aria-label="Buscar" title="Buscar (Ctrl K)">${icono('buscar')}</button>
         <a class="va-cab-creditos" href="#perfil?movimientos" hidden></a>
         <button type="button" class="profile" aria-label="Entrar"><img src="/ui/vants-emblema-v.png" alt="" width="30" height="30"><span>Entrar</span></button>

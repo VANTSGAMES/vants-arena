@@ -111,7 +111,7 @@ test('las novedades juntan mejoras, anuncios, torneos y eventos, de más recient
   }
   assert.ok(mejoras.some((m) => m.id === 'mejora-rango-vants' && m.enlace === '#perfil'));
   assert.ok(mejoras.some((m) => m.id === 'mejora-logros-perfil' && m.enlace === '#perfil/logros'));
-  assert.doesNotMatch(JSON.stringify(mejoras), /simula una victoria/i);
+  assert.doesNotMatch(JSON.stringify(mejoras), /simula una victoria|5v5|#cs2\/play|#sala|Dónde jugar/i);
   assert.ok(mejoras.some((m) => m.enlace === '#recompensas'));
 
   // Orden: de más reciente a más antigua, sin repetir.

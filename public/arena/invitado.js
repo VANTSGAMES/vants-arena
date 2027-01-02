@@ -25,9 +25,7 @@ const REDES = [
 const ENLACES = [
   ['Plantilla', '/#plantilla'],
   ['Torneos', '/#torneos'],
-  ['Sala 5v5', '/#sala'],
   ['Ranking', '/#ranking'],
-  ['Dónde jugar', '/#plataformas'],
   ['VANTS PC', '/descargas'],
   ['Guía', '/#guia'],
   ['Soporte', '/#soporte'],

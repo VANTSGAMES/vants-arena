@@ -17,6 +17,23 @@ const error = form.querySelector('[role="alert"]');
 const hecho = document.querySelector('[role="status"]');
 const abierto = Date.now(); // el servicio descarta lo que se envía nada más abrir la página
 
+// Traslado local de un solo uso. Nunca se envía una consulta por abrir la página.
+try {
+  const clave = 'vants:open-cup:borrador';
+  const borrador = sessionStorage.getItem(clave);
+  if (borrador) {
+    sessionStorage.removeItem(clave);
+    const { fecha, texto } = JSON.parse(borrador);
+    if (location.hash === '#contacto' && !form.elements.mensaje.value &&
+        Number.isFinite(fecha) && fecha <= abierto && abierto - fecha < 120000 &&
+        typeof texto === 'string' && texto.startsWith('Open Cup CS2 · Paquete ') && texto.length <= 2000) {
+      form.elements.tipo.value = 'Patrocinio';
+      form.elements.nivel.value = 'Aún no lo sé';
+      form.elements.mensaje.value = texto;
+    }
+  }
+} catch { /* El formulario también funciona sin almacenamiento local. */ }
+
 for (const enlace of document.querySelectorAll('[data-nivel]')) {
   enlace.addEventListener('click', () => (form.elements.nivel.value = enlace.dataset.nivel));
 }

@@ -91,7 +91,7 @@ test('tu sesión en la cabecera', async (t) => {
     try {
       await page.goto(baseNavegador(e) + '/');
       await perfil(page).filter({ hasText: 'Entrar' }).waitFor();
-      await page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Compite' }).click();
+      await page.getByRole('navigation', { name: 'Zonas' }).getByRole('link', { name: 'Torneos', exact: true }).click();
       await page.waitForFunction(() => location.hash === '#torneos');
       assert.deepEqual(errores, []);
     } finally {

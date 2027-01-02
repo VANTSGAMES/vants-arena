@@ -151,6 +151,14 @@ Lo que pasa el filtro lo atiende la Arena de `src/worker.js`:
 Base de datos: D1 `vantsgg-data-v1` (binding `DB`, tablas `arena_*`). Bindings de servicio: `VANTS_FN`, `VANTS_INT`
 y `VANTS_BOT` (ver `wrangler.toml`).
 
+## El club y la Open Cup
+
+- Inicio usa la portada del club para visitantes y la portada personal cuando hay sesión. Los perfiles y los rangos vienen de la plantilla real.
+- `public/arena/club.js` y `club.css` muestran la copa en preparación (`#copa`, `#horarios`, `#cuadro`) y el patrocinio de una edición (`#marcas`, `#propuesta`, `#consulta`).
+  La consulta de capitanes prepara un texto para Discord. No abre inscripciones ni envía mensajes. La propuesta comercial pasa al formulario de
+  `/marcas#contacto` como borrador de un solo uso en la pestaña. Solo se registra al enviar ese formulario.
+- Las secciones de juego y la Guía se centran en VANTS. No promocionar partidas de otras plataformas ni colaboraciones sin confirmar.
+
 ## Comandos
 
 - Preparar el entorno (dependencias y Chromium): `bash scripts/preparar-entorno.sh`
@@ -223,8 +231,8 @@ Pendiente:
     `docs/identidad.md` y en `public/arena/identidad.css`: léelo antes de tocar una vista. En una frase: la noche de
     Caracas. Imagen propia a todo lo ancho fundida en negro, letra Archivo alta y apretada, el corte inclinado de la V para separar
     piezas y paneles oscuros. El propietario rechazó la versión de las líneas verticales y la letra ancha: no la recuperes. No se copia nada de otra plataforma: ni recursos, ni código, ni textos, ni forma.
-    La cáscara es `public/arena/cabecera.js`: arriba, tres zonas (Compite, Comunidad y Gana) y debajo las páginas de
-    la que está abierta; en el móvil, la barra de abajo con Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
+    La navegación en `public/arena/cabecera.js` tiene tres zonas (Equipo, Jugadores y Torneos) con las páginas de la zona activa
+    debajo. En el móvil, la barra inferior lleva Torneos en el centro (`movil.js`) y un menú con las mismas zonas. Una
     sección nueva se añade a `ZONAS`, al buscador (`buscador.js`) y a la Guía. `public/index.html` es una página corta, sin maqueta.
     Las direcciones con idioma (`/es/cs2/play`…) se conservan porque ya se han repartido y porque Steam vuelve a una de ellas; las
     propias son `/donde-jugar`, `/ranking`, `/torneos`, `/guia`… (`src/antiguas.js`).
@@ -233,15 +241,16 @@ Pendiente:
     diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
     `buscador.js`.
     Opciones abre Configuración en la columna derecha y en el menú móvil. Conexiones es una pestaña de Configuración.
-    Los antiguos enlaces a Ecosistema abren la Guía. **Dónde jugar** (`#plataformas`, `plataformas.js`) presenta los torneos de
-    VANTS y las copas que crean los jugadores (`#torneos?crear` abre el diálogo). Por decisión del propietario, aquí y en la Guía
-    no se promocionan plataformas de terceros ni se anuncian colaboraciones sin confirmar.
+    Los antiguos enlaces a Ecosistema abren la Guía. **Decisión del propietario, 01/01/2027**. La web se centra en el equipo de VANTS,
+    los jugadores y los torneos. No ofrecer PvP, salas privadas 5v5, cola, veto para amistosos ni enlaces a buscar partidas externas.
+    Las antiguas invitaciones y Dónde jugar llevan a Torneos. Mantener el ranking, los perfiles, las inscripciones y el cuadro.
+    El chat es independiente. Las partidas históricas no se borran. No presentar acuerdos externos sin confirmar.
     Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su
     cuadro y la inscripción en `#torneos?<slug>` (`torneo.js`). Inicio con datos reales
-    (`public/arena/inicio.js`): cifras, los tres carteles de «Compite en VANTS», directos, torneos,
-    jugadas recientes y los dos rankings; sin sorteos porque VANTS no los tiene. Equipos con datos reales (`public/arena/equipos.js`):
+    (`public/arena/inicio.js`) con cifras, carteles de equipo, jugadores y torneos, directos y jugadas.
+    Equipos con datos reales (`public/arena/equipos.js`):
     tarjetas con plantilla y países, jugadores de los equipos y, con sesión, Mis equipos (`public/arena/mis-equipos.js`):
     crear, invitar con código o enlace, logo, retirar jugadores y salir, sin pasar por `vants`. Las vistas piden con la
     sesión a través de `pedirArena` (`public/arena/api.js`, que renueva el acceso) y preguntan con `dialogoForm`

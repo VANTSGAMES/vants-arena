@@ -1,4 +1,4 @@
-// Los gestos cortos (gestos.js): el rango que llega, la plaza que se reserva y el turno de mapas que cambia. Reglas de
+// Los gestos cortos (gestos.js) del rango que llega y la plaza reservada. Reglas de
 // docs/casa-vants.md: el dato va antes que el efecto, de 160 a 360 ms, una sola vez, se corta al siguiente toque y no se mueve nada con
 // «reducir movimiento», bajo consumo, ahorro de datos o la pestaña oculta. Los jugadores son inventados.
 import test from 'node:test';
@@ -10,7 +10,7 @@ import { montarTorneos } from './helpers/torneo-falso.mjs';
 
 const RUNA = { sub: 'google-oauth2|333', name: 'Runa' };
 const RUNAS = { slug: 'runas', nombre: 'Runas del Sur', tag: 'RUN', juego: 'cs2', region: 'LATAM Sur', capitan: true, codigo: 'ABCD2345', miembros: [{ id: RUNA.sub, nick: 'Runa_7', rol: 'capitan', yo: true }] };
-const ZONAS = { rango: '[data-rango-inicio]', torneo: '[data-inscripcion]', copa: '[data-copas]', mapas: '[data-parte="mapas"]' };
+const ZONAS = { rango: '[data-rango-inicio]', torneo: '[data-inscripcion]', copa: '[data-copas]' };
 const gente = ['Radiante', 'Inmortal', 'Oro', 'Plata'].map((rango, i) => ({ pos: i + 1, nombre: 'Jugador ' + (i + 1), rango, avatar: null }));
 
 async function preparar(t, ruta, { sesion = true, antes } = {}) {
@@ -51,22 +51,14 @@ function cumple(lista, dato) {
   assert.ok(Math.max(...lista.map((g) => g.fin)) >= 160, 'se llega a ver');
 }
 const ficha = (valorant) => (page) => page.route('**/api/arena/ficha', (r) => r.fulfill({ json: { ok: true, jugador: { valorant } } }));
-// Diez invitados no hacen falta: con cuatro de la plantilla ya hay equipos y mapas.
-async function abrirMapas(page) {
-  await page.getByRole('button', { name: 'Elegir al azar' }).click();
-  await page.getByRole('button', { name: 'Armar los equipos' }).click();
-  await page.getByRole('button', { name: 'Lanzar la moneda' }).waitFor();
-}
-const libre = '[data-mapa]:not(:disabled)';
-
 test('al recibir el rango se enciende su emblema una vez; volver a Inicio no lo repite', async (t) => {
   const { page, errores } = await preparar(t, '', { antes: ficha({ rango: 'Oro 2', pos: 37 }) });
   const caja = page.locator('[data-rango-inicio]');
   await caja.getByText('Oro 2', { exact: true }).waitFor();
   cumple(await hechos(page, 'rango'), /Oro 2.*Puesto 37/);
   await olvidar(page);
-  await page.evaluate(() => (location.hash = '#sala'));
-  await page.locator('[data-parte="jugadores"] h2').waitFor();
+  await page.evaluate(() => (location.hash = '#plantilla'));
+  await page.locator('#va-page[data-route="plantilla"]').waitFor();
   await page.evaluate(() => (location.hash = '#inicio'));
   await caja.getByText('Oro 2', { exact: true }).waitFor();
   assert.deepEqual(await hechos(page, 'rango'), [], 'ya lo tenía');
@@ -120,51 +112,20 @@ test('apuntarse a una copa de la comunidad también se confirma, y se dice con p
   assert.deepEqual(errores, []);
 });
 
-test('el turno de mapas cambia con un gesto que se corta al siguiente toque y al salir', async (t) => {
-  const { page, errores } = await preparar(t, '#sala', { sesion: false });
-  await abrirMapas(page);
-  await page.getByRole('button', { name: 'Lanzar la moneda' }).click();
-  cumple(await hechos(page, 'mapas'), /quita un mapa/);
-  await olvidar(page);
-  // Dos toques en la misma tarea: los dos cuentan y solo queda vivo el segundo gesto.
-  const r = await page.evaluate((libre) => {
-    const turno = () => document.querySelector('.va-sl-turno').textContent;
-    const antes = turno();
-    document.querySelector(libre).click();
-    const primero = window.gestos.length;
-    const medio = turno();
-    document.querySelector(libre).click();
-    return { turnos: [antes, medio, turno()], fuera: document.querySelectorAll('[data-fuera]').length, vivos: window.gestos.map((g) => g.a.playState !== 'idle'), primero };
-  }, libre);
-  assert.equal(r.fuera, 2);
-  assert.equal(r.turnos[0], r.turnos[2]);
-  assert.notEqual(r.turnos[0], r.turnos[1]);
-  assert.ok(r.primero > 0 && r.vivos.length > r.primero);
-  assert.deepEqual(r.vivos, r.vivos.map((_, i) => i >= r.primero), 'el primero se corta entero');
-  cumple(await hechos(page, 'mapas'), /quita un mapa/);
-  // Salir a mitad no deja nada en marcha ni piezas sueltas.
-  const quedan = await page.evaluate(async (libre) => {
-    document.querySelector(libre).click();
-    const estos = window.gestos.slice(-2);
-    location.hash = '#torneos';
-    await new Promise((listo) => addEventListener('hashchange', () => setTimeout(listo, 700), { once: true }));
-    return { vivos: estos.filter((g) => g.a.playState === 'running').length, luces: document.querySelectorAll('.va-luz').length };
-  }, libre);
-  assert.deepEqual(quedan, { vivos: 0, luces: 0 });
-  assert.deepEqual(errores, []);
-});
-
 test('con movimiento reducido, bajo consumo, ahorro de datos o la pestaña oculta no se mueve nada y se lee lo mismo', async (t) => {
-  const { page, errores } = await preparar(t, '#sala', { sesion: false });
-  await abrirMapas(page);
+  const { page, errores } = await preparar(t, '', { antes: ficha({ rango: 'Oro 2', pos: 37 }) });
+  const rango = page.locator('[data-rango-inicio]');
+  await rango.getByText('Oro 2', { exact: true }).waitFor();
   const jugar = async () => {
-    await page.getByRole('button', { name: 'Lanzar la moneda' }).click();
-    await page.locator(libre).first().click();
-    const lee = [await page.locator('[data-fuera]').count(), /quita un mapa/.test(await page.locator('.va-sl-turno').textContent())];
-    const n = (await hechos(page, 'mapas')).length;
-    await page.getByRole('button', { name: 'Empezar de nuevo' }).click();
     await olvidar(page);
-    return [n, lee];
+    const lee = await rango.evaluate(async caja => {
+      const { gestos, rangoRecibido } = await import('/arena/gestos.js');
+      const salida = new AbortController();
+      gestos(salida.signal)(rangoRecibido(caja));
+      salida.abort();
+      return caja.textContent;
+    });
+    return [(await hechos(page, 'rango')).length, lee];
   };
   const [normal, seLee] = await jugar();
   assert.ok(normal > 0);

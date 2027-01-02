@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import { crearEntorno } from './helpers/entorno.mjs';
 
 const CON_SECCION = {
-  '/#torneos': ['/torneos', '/torneos/competir', '/torneos/crear', '/torneos/crear?juego=cs2', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
+  '/#torneos': ['/torneos', '/sala', '/sala?prueba', '/5v5', '/pvp', '/plataformas', '/donde-jugar', '/jugar', '/play', '/torneos/competir', '/torneos/crear', '/torneos/crear?juego=cs2', '/juegos', '/juegos/valorant', '/copas', '/agenda', '/partidos', '/bracket', '/llaves', '/ligas',
     '/es/tournaments/cs2/upcoming', '/en/tournaments/valorant/archive', '/pt/tournaments', '/torneos/No%20vale'],
   '/#torneos?copa-cs2-enero': ['/torneos/copa-cs2-enero'],
   '/#torneos?finalizados': ['/resultados'],
   '/#torneos?mios': ['/mi-calendario', '/perfil/torneos'],
   '/#ranking': ['/clasificacion', '/ranking', '/rankings', '/rangos', '/ranked', '/rankeds', '/jugadores', '/jugadores/feiss'],
-  '/#equipos': ['/equipos', '/equipos/meta-sports', '/equipo-vants', '/sala', '/comunidad/lfg'],
+  '/#equipos': ['/equipos', '/equipos/meta-sports', '/equipo-vants', '/comunidad/lfg'],
   '/#equipos?mios': ['/mi-equipo', '/mi-equipo/plantilla'],
   '/#novedades': ['/noticias', '/novedades', '/eventos', '/comunidad/eventos', '/noticias/No%20vale'],
   '/#novedades?temporada-4': ['/noticias/temporada-4'],
@@ -31,7 +31,6 @@ const CON_SECCION = {
   '/#perfil/historial': ['/perfil/partidas'],
   '/#guia': ['/guia', '/ecosistema'],
   // Las direcciones cortas de las secciones nuevas, para compartirlas.
-  '/#plataformas': ['/plataformas'],
   '/#configuracion': ['/perfil/ajustes', '/configuracion'],
   '/#configuracion/conexiones': ['/perfil/cuentas', '/cuentas', '/es/settings/connections'],
   // La vuelta de vincular una cuenta: Conexiones dice si salió bien o por qué no.
