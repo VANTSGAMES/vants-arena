@@ -35,7 +35,7 @@ async function leer(binding, url) {
 }
 
 function directo(d) {
-  const enlace = d && PLATAFORMAS[d.plataforma];
+  const enlace = d && Object.hasOwn(PLATAFORMAS, d.plataforma) && PLATAFORMAS[d.plataforma];
   const canal = d && typeof d.canal === "string" && /^[A-Za-z0-9_-]{2,40}$/.test(d.canal) ? d.canal : null;
   if (!enlace || !canal) return null;
   const enVivo = d.en_vivo === true || d.en_vivo === 1;
@@ -55,6 +55,52 @@ function directo(d) {
     url: enlace(canal),
     desde: enVivo ? fecha(d.desde) : null,
   });
+}
+
+/* /directos también conserva los canales que dejaron de vigilarse. Nos quedamos con
+   las conexiones actuales, con la misma prioridad de Twitch que en /yo. El identificador
+   de la cuenta se usa solo en la unión de D1, nunca sale en la respuesta pública. */
+async function perfilesDeCanales(db) {
+  try {
+    const { results } = await db.prepare(`
+      SELECT lower(coalesce(nullif(c.twitch, ''), l.handle)) AS twitch, lower(c.kick) AS kick
+      FROM integ_canales c
+      FULL JOIN (SELECT auth0_sub, handle FROM vants_links WHERE platform = 'twitch') l
+        ON l.auth0_sub = c.auth0_sub
+      WHERE c.twitch != '' OR c.kick != '' OR l.handle != ''`).all();
+    const perfiles = new Map();
+    for (const fila of results) {
+      for (const red of ["twitch", "kick"]) {
+        if (!fila[red]) continue;
+        const clave = red + "/" + fila[red];
+        // Si más de una cuenta declara el canal, no se le atribuye la otra red de nadie.
+        perfiles.set(clave, perfiles.has(clave) ? null : fila);
+      }
+    }
+    return perfiles;
+  } catch {
+    return null;
+  }
+}
+
+function porCreador(datos, perfiles) {
+  if (!perfiles || !Array.isArray(datos?.directos)) return null;
+  const canales = datos.directos.map(directo).filter(Boolean);
+  canales.sort((a, b) => b.enVivo - a.enVivo || (b.espectadores ?? 0) - (a.espectadores ?? 0));
+  const creadores = new Map();
+  for (const d of canales) {
+    const clave = d.plataforma + "/" + d.canal.toLowerCase();
+    if (!perfiles.has(clave)) continue;
+    const perfil = perfiles.get(clave) ?? clave;
+    const principal = creadores.get(perfil);
+    if (!principal) {
+      creadores.set(perfil, d);
+    } else if (principal.plataforma !== d.plataforma && !principal.otroCanal) {
+      const { plataforma, canal, enVivo, url } = d;
+      principal.otroCanal = { plataforma, canal, enVivo, url };
+    }
+  }
+  return [...creadores.values()].slice(0, MAXIMO);
 }
 
 function clip(c) {
@@ -97,11 +143,12 @@ async function contarCuentas(db) {
 }
 
 export async function leerInicio(env) {
-  const [jugadores, directos, clips, youtube] = await Promise.all([
+  const [jugadores, directos, clips, youtube, perfiles] = await Promise.all([
     contarCuentas(env.DB),
     leer(env.VANTS_INT, "https://int.vants.cc/directos"),
     leer(env.VANTS_INT, "https://int.vants.cc/clips/comunidad"),
     leer(env.VANTS_INT, "https://vants.cc/api/youtube/ultimos"),
+    perfilesDeCanales(env.DB),
   ]);
   if (jugadores === null && !directos && !clips && !youtube) {
     return json({ ok: false, error: "servicio_no_disponible" }, 503);
@@ -112,7 +159,7 @@ export async function leerInicio(env) {
   const cuerpo = {
     ok: true,
     jugadores,
-    directos: directos && Array.isArray(directos.directos) ? lista(directos.directos, directo) : null,
+    directos: porCreador(directos, perfiles),
     jugadas,
   };
   return new Response(JSON.stringify(cuerpo), {

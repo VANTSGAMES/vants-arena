@@ -67,3 +67,15 @@ INSERT INTO arena_migration_rows (dataset, entity, source_key, payload) VALUES (
 INSERT INTO arena_migration_rows (dataset, entity, source_key, payload) VALUES ('main', 'perfiles_publicos', 'google-oauth2|222', '{"auth0_sub": "google-oauth2|222", "nickname": "OtroPublico", "redes": null, "updated_at": "2026-11-01", "banner": null, "vitrina": null}');
 INSERT INTO arena_migration_rows (dataset, entity, source_key, payload) VALUES ('main', 'integ_auth_identities', 'google|111', '{"provider": "google", "provider_sub": "111", "canonical_sub": "google-oauth2|111", "email": "jhoan@correo.test", "name": "Jhoan", "avatar_url": null, "creado": "2026-11-01", "ultimo_acceso": "2026-12-01"}');
 INSERT INTO arena_migration_rows (dataset, entity, source_key, payload) VALUES ('ach', 'logros', 'google-oauth2|111|medalla', '{"auth0_sub": "google-oauth2|111", "logro": "medalla-secreta"}');
+
+-- Conexiones de los creadores de prueba de Inicio. No basta con figurar en el historial de directos.
+CREATE TABLE integ_canales (auth0_sub TEXT PRIMARY KEY, twitch TEXT, kick TEXT);
+CREATE TABLE vants_links (auth0_sub TEXT, platform TEXT, handle TEXT, PRIMARY KEY(auth0_sub, platform));
+INSERT INTO integ_canales (auth0_sub, twitch, kick) VALUES
+  ('prueba|uno', 'vantsgg', NULL),
+  ('prueba|dos', NULL, 'feis_vants'),
+  ('prueba|doble', 'Amanecer', 'noche'),
+  ('prueba|otra', NULL, 'amanecer');
+INSERT INTO vants_links (auth0_sub, platform, handle) VALUES
+  ('prueba|doble', 'twitch', 'anterior'),
+  ('prueba|enlace', 'twitch', 'raro');
