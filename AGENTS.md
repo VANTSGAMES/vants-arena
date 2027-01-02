@@ -233,13 +233,9 @@ Pendiente:
     diálogo (`#torneos?crear&juego=…&plazas=…&nombre=…`). El corte entre secciones está en `principal.js`; las acciones de Ctrl K, en
     `buscador.js`.
     Opciones abre Configuración en la columna derecha y en el menú móvil. Conexiones es una pestaña de Configuración.
-    Los antiguos enlaces a Ecosistema abren la Guía. **Dónde jugar** (`#plataformas`, `plataformas.js`): primero los torneos de VANTS y los que crean los jugadores
-    (`#torneos?crear` abre el diálogo); para una partida suelta de CS2, y solo como otra opción, Overskill. **VANTS no puede parecer que depende
-    de Overskill** (decisión del propietario): lo de VANTS va siempre delante, y en Inicio Overskill solo sale al final. La página cuenta las dos formas de jugar, el camino hasta el perfil y cómo podría ser la colaboración
-    (lo que hay hoy en una columna y lo que solo es una propuesta en otra). Overskill es independiente: **no hay ningún acuerdo y no
-    se puede dar a entender que lo haya** (`acuerdo: false`) hasta que el propietario lo diga. El enlace avisa antes de salir, no lleva datos de nadie, y no se cargan sus imágenes ni su código. Cada plataforma
-    conserva su marca, sus usuarios, sus datos, sus reglas y sus servicios; vincular cuentas solo sería con una API autorizada y
-    con el permiso de cada jugador.
+    Los antiguos enlaces a Ecosistema abren la Guía. **Dónde jugar** (`#plataformas`, `plataformas.js`) presenta los torneos de
+    VANTS y las copas que crean los jugadores (`#torneos?crear` abre el diálogo). Por decisión del propietario, aquí y en la Guía
+    no se promocionan plataformas de terceros ni se anuncian colaboraciones sin confirmar.
     Ranking con datos reales (`public/arena/ranking.js`): FACEIT de
     CS2 y rango de VALORANT. Torneos con datos reales
     (`public/arena/torneos.js`): Descubrir, Mis torneos (recurso de cuenta `inscripciones`) y Finalizados; la ficha con su

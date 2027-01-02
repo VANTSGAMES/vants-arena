@@ -92,15 +92,10 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad** y **Gana**, siempre arriba. Debajo,
 las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas. La Guía sigue en el menú y al pie. Para vincular cuentas, abre Opciones → Configuración → Conexiones desde la columna derecha o el menú móvil.
 
-## VANTS y Overskill
+## Dónde jugar
 
-VANTS organiza sus torneos y cada jugador puede crear los suyos: eso va siempre primero, en Inicio, en el menú y en Dónde jugar. No busca
-partidas sueltas; para eso, y solo como otra opción, se enlaza a Overskill. VANTS no depende de esa plataforma: funciona igual con acuerdo o sin él.
-
-- Lo que pasa en VANTS va lleno; lo que pasa fuera, en contorno. Así se distingue de un vistazo de quién es cada cosa.
-- Overskill sale con su nombre en texto, con nuestra letra y nuestras imágenes: ni su logotipo, ni sus colores, ni sus capturas.
-- Siempre se dice que es independiente y que no hay acuerdo. Lo que se propone va en su propia columna, «Con un acuerdo».
-- Todo botón que sale avisa antes (`alSalir`, en `plataformas.js`) y dice que su web es para mayores de 18 años.
+La página presenta los torneos de VANTS y las copas que crean los jugadores. La Guía ofrece los mismos dos caminos.
+No se promocionan partidas externas ni se presentan propuestas de colaboración.
 
 ## La columna de la derecha
 

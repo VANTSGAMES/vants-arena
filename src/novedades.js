@@ -15,6 +15,14 @@ import { leerLista } from "./torneos.js";
 
 const MEJORAS = [
   {
+    id: "mejora-donde-jugar-vants",
+    fecha: "2027-01-02T04:52:00Z",
+    titulo: "Dónde jugar en VANTS",
+    resumen: "Desde Dónde jugar puedes ver los torneos por equipos o crear una copa 1v1 de CS2 o VALORANT sin salir de VANTS.",
+    enlace: "#plataformas",
+    arte: "arena",
+  },
+  {
     id: "mejora-casa-valorant",
     fecha: "2027-01-01T02:18:00Z",
     titulo: "VANTS, tu casa para jugar VALORANT",
