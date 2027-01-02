@@ -1,3 +1,4 @@
+import { cartelCopa } from './club.js';
 // Torneos de Arena con datos reales (GET /api/arena/torneos y, con sesión, la lectura de cuenta
 // «inscripciones»): cabecera, pestañas, filtro por juego y tarjetas.
 // Los torneos de la comunidad se gestionan en copas.js.
@@ -107,6 +108,7 @@ export function torneos(page, usuario, signal) {
     <div data-aviso-copas role="status"></div>
     <div data-copas></div>
     <div class="va-tn-panel" id="va-tn-panel" role="tabpanel" aria-labelledby="va-tn-tab-${actual}"></div>
+    ${cartelCopa}
   </section>`;
   const panel = page.querySelector('#va-tn-panel');
   const botones = [...page.querySelectorAll('[role="tab"]')];

@@ -6,6 +6,7 @@ import { biblioteca } from './clips.js';
 import { pie } from './invitado.js';
 import { ranking } from './ranking.js';
 import { torneos } from './torneos.js';
+import { abrirClub, enfocarClub, seccionClub } from './club.js';
 import { inicio } from './inicio.js';
 import { equipos } from './equipos.js';
 import { highlights } from './highlights.js';
@@ -18,14 +19,19 @@ import { guia } from './guia.js';
 import { activarProgreso } from './progreso.js';
 import { barraMovil } from './movil.js';
 import { montarCabecera } from './cabecera.js';
-import { plataformas } from './plataformas.js';
 import { plantilla } from './plantilla.js';
-import { sala } from './sala.js';
 import { quieto } from './estadio.js';
 
 // Direcciones de secciones que ya no existen: van a la que hace lo mismo. Cualquier otra desconocida lleva a Inicio.
 const MUDADAS = {
-  'cs2/play': 'plataformas', // la cola de partidas se retiró
+  // Los enlaces antiguos a partidas abren el calendario y descartan invitaciones y parámetros.
+  'cs2/play': 'torneos',
+  sala: 'torneos',
+  '5v5': 'torneos',
+  pvp: 'torneos',
+  jugar: 'torneos',
+  play: 'torneos',
+  plataformas: 'torneos',
   premios: 'recompensas?historial',
   'premios/codigo': 'recompensas?codigo',
   'equipos/crear': 'equipos?crear',
@@ -35,6 +41,7 @@ const MUDADAS = {
   pases: 'planes',
   tienda: 'planes',
   ecosistema: 'guia',
+  jugadores: 'plantilla?lista',
 };
 
 const root = document.getElementById('root');
@@ -68,14 +75,26 @@ export function iniciar(datos) {
 
   let anterior;
   function rutaActual() {
+    const ruta = location.hash.slice(1).split('?')[0];
+    const club = seccionClub(ruta);
+    // Conservar el paquete y los campos al pasar de una sección a otra de la misma página.
+    if (club && club === seccionClub(page.dataset.route)) {
+      page.dataset.route = ruta;
+      enfocarClub(page, ruta);
+      return;
+    }
+    if (ruta === 'equipo' && page.querySelector('#equipo[data-bloque]')) {
+      page.dataset.route = ruta;
+      enfocarClub(page, ruta);
+      return;
+    }
     anterior?.abort();
     anterior = new AbortController();
-    const ruta = location.hash.slice(1).split('?')[0];
     if (Object.hasOwn(MUDADAS, ruta)) return location.replace('#' + MUDADAS[ruta]);
     const clips = ruta === 'cs2/clips/manage';
     const tabla = ruta === 'ranking';
     const copas = ruta === 'torneos';
-    const portada = ruta === '' || ruta === 'inicio';
+    const portada = ruta === '' || ruta === 'inicio' || ruta === 'equipo';
     const plantillas = ruta === 'equipos';
     const muro = ruta === 'cs2/clips';
     const premios = ruta === 'recompensas';
@@ -83,20 +102,20 @@ export function iniciar(datos) {
     const noticias = ruta === 'novedades';
     const ayuda = ruta === 'soporte';
     const manual = ruta === 'guia';
-    const otras = ruta === 'plataformas';
     const ciudad = ruta === 'plantilla';
-    const mesa = ruta === 'sala';
     const ficha = rutaJugador(ruta);
     const propia =
-      clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || otras || ciudad || mesa || !!ficha || rutasCuenta.includes(ruta);
+      club || clips || tabla || copas || portada || plantillas || muro || premios || tarifas || noticias || ayuda || manual || ciudad || !!ficha || rutasCuenta.includes(ruta);
     if (!propia) return location.replace('#inicio');
     if (page.dataset.route !== undefined && page.dataset.route !== ruta) window.scrollTo(0, 0);
     page.replaceChildren();
     page.hidden = false;
     page.dataset.route = ruta;
-    marcarBarra(ruta);
-    arriba.marcar(ruta);
-    if (clips) biblioteca(page, id, usuario, anterior.signal);
+    const activa = club === 'copa' ? 'torneos' : ruta === 'equipo' ? 'inicio' : ruta;
+    marcarBarra(activa);
+    arriba.marcar(activa);
+    if (club) abrirClub(page, club, ruta);
+    else if (clips) biblioteca(page, id, usuario, anterior.signal);
     else if (tabla) ranking(page, usuario, anterior.signal);
     else if (copas) torneos(page, usuario, anterior.signal);
     else if (portada) inicio(page, usuario, anterior.signal);
@@ -107,11 +126,10 @@ export function iniciar(datos) {
     else if (noticias) novedades(page, usuario, anterior.signal);
     else if (ayuda) soporte(page, usuario, anterior.signal);
     else if (manual) guia(page, usuario, anterior.signal);
-    else if (otras) plataformas(page);
     else if (ciudad) plantilla(page, usuario, anterior.signal);
-    else if (mesa) sala(page, usuario, anterior.signal);
     else if (ficha) jugador(page, ficha, usuario, anterior.signal);
     else cuenta(page, ruta, usuario, id, prefs, anterior.signal);
+    if (ruta === 'equipo') enfocarClub(page, ruta);
     const titulo = page.querySelector('h1');
     document.title = 'VANTS · ' + (titulo.dataset.titulo ?? titulo.textContent);
   }

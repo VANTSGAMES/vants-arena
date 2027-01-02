@@ -39,7 +39,7 @@ function tarjeta(c, yo) {
     return `<li><span>Ronda ${p.ronda} · ${nick(p.a)} vs. ${nick(p.b)}</span><div>${resultado}</div></li>`;
   };
   return `<article data-id="${c.id}">
-    <small>${c.juego.toUpperCase()} · 1v1 · ${estados[c.estado]}</small>
+    <small>${c.juego.toUpperCase()} · Individual · ${estados[c.estado]}</small>
     <h3>${esc(c.nombre)}</h3>
     <p>${c.jugadores.length} de ${c.plazas} plazas ocupadas${c.autor === yo ? ' · Organizas tú' : ''}</p>
     <div>${acciones}</div>
@@ -122,7 +122,7 @@ export function montarCopas(page, usuario, signal, alCrear, elegido = new URLSea
     const pedidas = Number(elegido.get('plazas'));
     const plazas = [2,4,8,16,32].includes(pedidas) ? Math.min(pedidas, limite.plazas) : 4;
     dialogo.innerHTML = `<form>
-      <small>COMUNIDAD · 1v1</small>
+      <small>COMUNIDAD · Individual</small>
       <h2 id="titulo-copa">Crear torneo</h2>
       <p>Eliminación directa. Al completar las plazas, podrás iniciar el cuadro desde Mis torneos.</p>
       <label>Nombre del torneo<input required minlength="3" maxlength="60" name="nombre" placeholder="Copa del viernes" value="${esc((elegido.get('nombre') ?? '').slice(0, 60))}"></label>

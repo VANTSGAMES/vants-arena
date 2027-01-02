@@ -99,7 +99,7 @@ test('la portada avisa de que es una vista previa y lo demás son los archivos d
   assert.equal(r.headers.get('content-length'), null);
   assert.match(await (await pedir('/', { headers: { cookie: 'va_previa=1' } })).text(), /href="\/previa\/sin-sesion"/);
   assert.match(await (await pedir('/descargas')).text(), /VANTS PC/);
-  assert.equal((await pedir('/jugar')).headers.get('location'), BASE + '/#plataformas');
+  assert.equal((await pedir('/jugar')).headers.get('location'), BASE + '/#torneos');
   assert.equal(await (await pedir('/robots.txt')).text(), 'User-agent: *\nDisallow: /\n');
   assert.equal((await pedir('/no-existe')).status, 404);
   // El vídeo y la foto de un clip público se ven en vants.cc.

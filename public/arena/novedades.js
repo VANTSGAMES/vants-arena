@@ -196,7 +196,17 @@ export function novedades(page, usuario, signal) {
       const r = await fetch('/api/arena/novedades', { headers: { Accept: 'application/json' }, signal });
       const j = r.ok ? await r.json() : null;
       if (!j?.ok || !Array.isArray(j.novedades)) throw new Error('novedades');
-      datos = j;
+      // Preview y las cachés pueden traer aún las notas de las funciones retiradas.
+      // No se altera el contenido de anuncios, eventos ni torneos.
+      const antiguas = new Set(['mejora-partidas-acuerdo', 'mejora-invitar', 'mejora-jugar-cola', 'mejora-invitados', 'mejora-carrera', 'mejora-rachas-rivales', 'mejora-premios']);
+      datos = { ...j, novedades: j.novedades.filter(n => n.tipo !== 'mejora' || !antiguas.has(n.id))
+        .map(n => {
+          if (n.tipo !== 'mejora') return n;
+          if (n.id === 'mejora-casa-valorant' && /5v5/i.test(n.resumen)) return { ...n, resumen: 'Conoce a los jugadores de VANTS, consulta tu rango y pide una prueba para entrar al equipo. Sigue las inscripciones y el cuadro de cada torneo.' };
+          if (n.id === 'mejora-identidad-propia' && /Dónde jugar/i.test(n.resumen)) return { ...n, resumen: 'En la portada puedes ver el estadio en movimiento, armar un cuadro de torneo y probarlo antes de crearlo.' };
+          if (n.id === 'mejora-copas-comunidad') return { ...n, resumen: n.resumen.replace('1v1', 'individual') };
+          return n;
+        }) };
       estado = 'listo';
     } catch {
       if (signal.aborted) return;

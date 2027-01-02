@@ -1,14 +1,13 @@
-// Los gestos cortos de VANTS: el rango que llega, la plaza que se reserva y el turno de mapas que cambia. Quien los pide ya ha pintado el
+// Los gestos cortos de VANTS anuncian el rango y la plaza reservada. Quien los pide ya ha pintado el
 // dato; el gesto pasa por encima y se va. Duran entre 160 y 360 ms, no se repiten y no tapan los botones. Uno nuevo corta al anterior,
 // y salir de la sección los corta todos. Con «reducir movimiento», bajo consumo, ahorro de datos o la pestaña oculta no empiezan:
 // queda lo pintado, que es lo mismo. Son animaciones del navegador, sin lienzo ni tarjeta gráfica.
 import { quieto } from './estadio.js';
 
 const RITMO = 'cubic-bezier(.45,.05,.4,1)';
-// Descubre con la inclinación de la V, desde la izquierda o desde la derecha. El margen de arriba y abajo deja sitio a la «g» y a la tilde.
+// La inclinación de la V deja margen a las letras y los acentos.
 const TODO = 'polygon(-14% -14%, 130% -14%, 116% 114%, -28% 114%)';
 const IZQUIERDA = 'polygon(-14% -14%, -14% -14%, -28% 114%, -28% 114%)';
-const DERECHA = 'polygon(130% -14%, 130% -14%, 116% 114%, 116% 114%)';
 const descubre = (desde = IZQUIERDA) => [{ clipPath: desde }, { clipPath: TODO }];
 
 // Uno por sección. Cada paso: [elemento, fotogramas, ms, espera].
@@ -60,14 +59,3 @@ export const plazaReservada = (caja, nombre, estado) => () => [
   [estado, [{ backgroundColor: '#e5092b', color: '#fff' }, { backgroundColor: '#e5092b', color: '#fff', offset: 0.55 }, {}], 360],
   luz(caja, 340),
 ];
-
-// El turno: el nombre de quien juega se descubre desde su lado. El mapa tocado llega tapado con el color de quien lo tocó, y el color se retira
-// hacia el lado contrario: debajo ya está el resultado, que se lee entero en cuanto asoma.
-export const turnoNuevo = (caja, mapa, quien) => () => {
-  const turno = caja.querySelector('.va-sl-turno b');
-  const carta = mapa && caja.querySelector(`[data-mapa="${CSS.escape(mapa)}"]`);
-  return [
-    [turno, descubre(turno.dataset.lado === 'b' ? DERECHA : IZQUIERDA), 260, carta ? 100 : 0],
-    carta ? [capa(carta, 'va-luz-' + quien), [{ clipPath: TODO }, { clipPath: quien === 'a' ? DERECHA : IZQUIERDA }], 340] : [],
-  ];
-};

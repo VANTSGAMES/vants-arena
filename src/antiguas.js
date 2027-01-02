@@ -6,11 +6,11 @@
 
 const EXACTAS = new Map(
   Object.entries({
-    "/#torneos": ["/torneos", "/torneos/competir", "/torneos/crear", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
+    "/#torneos": ["/torneos", "/sala", "/pvp", "/5v5", "/plataformas", "/donde-jugar", "/jugar", "/play", "/es/cs2/play", "/torneos/competir", "/torneos/crear", "/juegos", "/copas", "/agenda", "/partidos", "/bracket", "/llaves", "/ligas"],
     "/#torneos?finalizados": ["/resultados"],
     "/#torneos?mios": ["/mi-calendario", "/perfil/torneos"],
     "/#ranking": ["/clasificacion", "/ranking", "/rankings", "/rangos", "/ranked", "/rankeds", "/jugadores"],
-    "/#equipos": ["/equipos", "/equipo-vants", "/sala", "/comunidad/lfg"],
+    "/#equipos": ["/equipos", "/equipo-vants", "/comunidad/lfg"],
     "/#equipos?mios": ["/mi-equipo", "/mi-equipo/plantilla"],
     "/#novedades": ["/noticias", "/novedades", "/eventos", "/comunidad/eventos"],
     "/#inicio": ["/comunidad", "/comunidad/foro", "/comunidad/votaciones", "/en-vivo", "/streams", "/creadores", "/historia", "/arena-3d"],
@@ -25,7 +25,6 @@ const EXACTAS = new Map(
     "/#configuracion": ["/perfil/ajustes", "/configuracion"],
     "/#soporte": ["/soporte", "/perfil/soporte", "/ayuda", "/servicios"],
     "/#guia": ["/guia", "/ecosistema"],
-    "/#plataformas": ["/plataformas", "/donde-jugar", "/jugar", "/play"],
     "/#cs2/clips": ["/highlights"],
     "/descargas": ["/descargar", "/apps", "/clipper", "/VANTSMovil.apk"],
     "/#cs2/clips/manage": ["/clips/publicar", "/clips/biblioteca"],

@@ -327,3 +327,24 @@ test('el aviso del campeón se vacía en cuanto deja de haberlo y vuelve a decir
   await page.waitForFunction(() => /^Campeón de la prueba: /.test(document.querySelector('[data-anuncio]').textContent));
   assert.deepEqual(errores, []);
 });
+
+test('asistencia de la prueba, con nombres propios y pases libres, sin inscripciones ni nombres en el enlace', async (t) => {
+  const { arma, errores } = await preparar(t, { ancho: 390 });
+  await arma.locator('summary').click();
+  const nombres = arma.locator('[data-nicks]');
+  await nombres.fill('Leo\nleo');
+  assert.ok(await arma.locator('[data-aplicar]').isDisabled());
+  await nombres.fill('Leo\nSol\nMario\nJosé\nIris\nAusente');
+  await arma.locator('[data-todos]').click();
+  await arma.getByRole('checkbox', { name: 'Ausente' }).uncheck();
+  await arma.locator('[data-aplicar]').click();
+  assert.equal(await arma.locator('[aria-label="Pase libre"]').count(), 3);
+  assert.doesNotMatch(await arma.locator('[data-crear]').getAttribute('href'), /Mario|Iris|Ausente/);
+  for (const id of ['0-1', '1-1', '1-3', '2-0']) await arma.locator('[data-hueco="' + id + '"]').click();
+  assert.match(await arma.locator('[data-proximo]').textContent(), /Campeón.*Mario/);
+  await arma.locator('summary').click();
+  await arma.locator('[data-borrar-lista]').click();
+  assert.equal(await nombres.inputValue(), '');
+  assert.equal(await arma.locator('[aria-label="Pase libre"]').count(), 0);
+  assert.deepEqual(errores, []);
+});

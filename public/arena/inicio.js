@@ -1,9 +1,11 @@
 // La portada de VANTS, con VALORANT por delante: el equipo (la plantilla como ciudad, ciudad.js, y la prueba para entrar) y los
-// torneos que organiza (la sala 5v5, el cuadro que se arma y se prueba, cuadro.js, y los abiertos, con el estadio vivo de estadio.js).
-// Después, jugadas, directos, VANTS PC y lo de CS2, que sigue en sus secciones. Lee la ficha propia si hay sesión y tres rutas públicas en paralelo:
+// torneos que organiza, con el cuadro interactivo de cuadro.js y el estadio vivo de estadio.js.
+// Después, las jugadas y los directos de los jugadores. Lee la ficha propia si hay sesión y tres rutas públicas en paralelo:
 // /api/arena/inicio (jugadores, directos y jugadas), /api/arena/torneos y /api/arena/ranking.
 // Cada bloque se pinta cuando llega su fuente; si una falla, ese bloque ofrece «Reintentar». Las cifras solo salen si dicen algo:
 // un cero no se anuncia.
+import { activarClub, anuncioCopa, camiseta, patrocinio, portadaClub } from './club.js';
+import { directorio } from './directorio.js';
 import { esc } from './base.js';
 import { bandera } from './paises.js';
 import { seguirMia } from './ficha-datos.js';
@@ -25,9 +27,9 @@ const ICONOS = {
 
 // [título, qué es, botón, adónde lleva, dibujo]. Todo es de VANTS.
 const COMPETIR = [
-  ['Torneos', 'Compite por la copa con tu equipo.', 'Ver torneos', 'torneos', 'masters'],
-  ['Sala 5v5', 'Equilibra equipos y elige mapas por turnos.', 'Abrir la sala', 'sala', 'cartel-sala'],
-  ['Equipos', 'Encuentra rivales o reúne a tus cinco.', 'Ver equipos', 'equipos', 'cartel-jugador-b'],
+  ['Equipo VANTS', 'Conoce la plantilla y pide una prueba.', 'Ver plantilla', 'plantilla', 'cartel-equipo'],
+  ['Jugadores', 'Consulta los rangos y el puesto de cada jugador.', 'Ver ranking', 'ranking?valorant', 'cartel-jugador-b'],
+  ['Torneos', 'Sigue las inscripciones y el camino a la final.', 'Ver torneos', 'torneos', 'masters'],
 ];
 const PLATAFORMA = { twitch: 'Twitch', kick: 'Kick' };
 const FUENTES = { inicio: '/api/arena/inicio', torneos: '/api/arena/torneos', ranking: '/api/arena/ranking' };
@@ -55,11 +57,9 @@ const fallo = (titulo, fuente) =>
     <button type="button" class="va-btn" data-reintentar="${fuente}">Reintentar</button></div>`;
 
 // El rango de VALORANT llega por el Discord de VANTS: quien entra con él ya sale en la plantilla.
-const ENTRAR_CON_DISCORD = '/auth/discord/start?returnTo=' + encodeURIComponent('/es');
 function heroe(usuario) {
-  const acciones = usuario.conSesion
-    ? '<a class="va-btn va-accent" href="#sala">Abrir una sala 5v5</a>'
-    : `<a class="va-btn va-accent" href="${ENTRAR_CON_DISCORD}">Entrar con Discord</a>`;
+  if (!usuario.conSesion) return portadaClub;
+  const acciones = '<a class="va-btn va-accent" href="#plantilla">Ver plantilla</a>';
   return `<div class="va-in-heroe va-in-entrada">
     <div class="va-ancho">
       <div class="va-in-origen">${bandera('VE')} Hecho en Venezuela</div>
@@ -71,7 +71,7 @@ function heroe(usuario) {
         </span>
         <span class="va-in-grito">juega <span>VALORANT</span></span>
       </h1>
-      <p>${usuario.conSesion ? `Hola, ${esc(usuario.nick)}. ` : ''}Compite en torneos de VANTS o arma un 5v5 con tus amigos.</p>
+      <p>Hola, ${esc(usuario.nick)}. Conoce al equipo de VANTS, consulta tu rango y compite en nuestros torneos.</p>
       <div class="va-in-acciones">${acciones}<a class="va-btn va-hueco" href="#torneos">Ver torneos${trazo(ICONOS.flecha)}</a></div>
       <p class="va-in-cifras" data-bloque="cifras"></p>
     </div>
@@ -143,21 +143,10 @@ function mostrarRango(page, signal) {
 }
 
 const competir = () => `<section class="va-in-modos" data-bloque="competir" aria-labelledby="va-in-competir"><div class="va-ancho">
-    <header class="va-in-cabeza"><h2 id="va-in-competir">Compite en VALORANT</h2></header>
+    <header class="va-in-cabeza"><h2 id="va-in-competir">VANTS por dentro</h2></header>
     <div class="va-in-carteles">${COMPETIR.map(([titulo, texto, boton, ruta, arte]) => `<a class="va-in-modo" data-cartel="${ruta}" href="#${ruta}"><img src="/ui/${arte}.webp" alt="" loading="lazy" decoding="async"><span><b>${titulo}</b><span>${texto}</span><i>${boton}</i></span></a>`).join('')}</div>
   </div></section>`;
 
-const vantsPC = () => `<section class="va-in-eco"><img src="/ui/core.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
-    <h2>La jugada no se pierde</h2>
-    <p>VANTS PC guarda tus mejores momentos mientras juegas. Con una tecla, diciendo «saca clip» o solo, en CS2 y VALORANT.</p>
-    <div class="va-in-acciones"><a class="va-btn va-accent" href="/descargas">Descargar VANTS PC</a><a class="va-btn va-hueco" href="#guia">Cómo guardar clips</a></div>
-  </div></section>`;
-// Un puesto sin dueño: la prueba para el equipo.
-const prueba = () => `<section class="va-in-puesto" data-bloque="prueba"><img src="/ui/val-camiseta.webp" alt="" loading="lazy" decoding="async"><div class="va-ancho">
-    <h2>Esta camiseta no tiene dueño</h2>
-    <p>¿Quieres jugar con VANTS? Elige tu puesto, dinos tu rango y cuándo juegas. El equipo te responde.</p>
-    <div class="va-in-acciones"><a class="va-btn va-accent" href="#plantilla?prueba">Pedir una prueba</a></div>
-  </div></section>`;
 // El estadio de VANTS, vivo, con los torneos abiertos o la invitación a crear el primero.
 const sede = () => `<section class="va-in-heroe va-in-sede" data-bloque="torneos" aria-labelledby="va-in-sede"><img class="va-in-cielo" src="/ui/venue.webp" alt="" width="2172" height="724" loading="lazy" decoding="async">
     <div class="va-ancho"><h2 id="va-in-sede">Torneos de VALORANT</h2><div data-cuerpo>${cargando(1, 120)}</div></div></section>`;
@@ -166,22 +155,19 @@ function plantilla(usuario) {
   const bloque = (nombre, cabeza, cuerpo) => `<section data-bloque="${nombre}">${cabeza}<div data-cuerpo>${cuerpo}</div></section>`;
   return `<section class="va-in va-lleno" aria-label="Inicio">
     ${heroe(usuario)}
-    ${casa(usuario)}
+    ${usuario.conSesion ? casa(usuario) + anuncioCopa : anuncioCopa + casa(usuario)}
+    ${camiseta}
     ${competir()}
     <section class="va-ancho va-in-plantilla" data-bloque="plantilla">${cabecera('La plantilla', 'Elige un rango para ver a los jugadores de la comunidad. Cada ventana encendida representa a uno.', ver('#plantilla', 'Ver la plantilla'))}
+      <div class="va-dir" data-filtros></div>
       <div class="va-ci" data-cuerpo>${cargando(1, 420)}</div></section>
-    ${prueba()}
     ${seccionCuadro()}
     ${sede()}
+    ${patrocinio}
     <div class="va-ancho va-in-cuerpo">
       ${bloque('jugadas', cabecera('Jugadas', 'De la comunidad y del canal de VANTS.', ver('#cs2/clips', 'Ver todas')), cargando(1, 300))}
       ${bloque('directos', cabecera('Directos', 'Quien emite desde VANTS sale aquí.'), cargando(2, 74))}
     </div>
-    ${vantsPC()}
-    <div class="va-in-otras"><div class="va-ancho">
-      <section data-bloque="cs2"><h2>¿También juegas CS2?</h2><p>Tu ranking de FACEIT, tus clips y los torneos de CS2 siguen aquí.</p><a class="va-btn" href="#ranking?cs2">Ver el ranking de CS2</a></section>
-      <section><h2>¿Llevas una marca o una liga?</h2><p>Sumemos jugadores en los dos lados.</p><a class="va-btn" href="/marcas#contacto">Escribir a VANTS</a></section>
-    </div></div>
   </section>`;
 }
 
@@ -283,6 +269,7 @@ async function leer(url, signal) {
 
 export function inicio(page, usuario, signal) {
   page.innerHTML = plantilla(usuario);
+  activarClub(page);
   if (usuario.conSesion) mostrarRango(page, signal);
   estadio(page.querySelector('.va-in-sede'), signal);
   montarCuadro(page, usuario, signal);
@@ -293,7 +280,11 @@ export function inicio(page, usuario, signal) {
     const destino = caja?.querySelector('[data-cuerpo]') ?? caja;
     if (!destino) return;
     const gente = bloque === 'plantilla' && estado.ranking?.valorant?.jugadores;
-    if (gente) return ciudad(destino, gente, signal);
+    if (gente) {
+      ciudad(destino, gente, signal);
+      directorio(caja.querySelector('[data-filtros]'), destino, gente, signal);
+      return;
+    }
     destino.innerHTML = bloque === 'plantilla' ? (estado.ranking === undefined ? cargando(1, 420) : fallo('No se pudo cargar la plantilla', 'ranking')) : BLOQUES[bloque](estado);
   };
   const cargar = (fuente) => {

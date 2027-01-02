@@ -138,3 +138,19 @@ test('en el móvil todo cabe a lo ancho', async (t) => {
   await cabe('cuadro');
   assert.deepEqual(errores, []);
 });
+
+test('el cuadro se puede recorrer por equipo y ronda sin perder los resultados', async (t) => {
+  const { vista, errores } = await preparar(t, { sesion: false, movil: true, equipos: [equipo(1), equipo(2), equipo(4)], cuadro: cuadro() });
+  await vista.getByRole('tab', { name: 'Cuadro' }).click();
+  const panel = vista.getByRole('tabpanel');
+  await panel.getByRole('searchbox').fill('eQUIPO 1');
+  assert.equal(await panel.locator('.va-td-ronda li:visible').count(), 3);
+  await panel.locator('[data-fase]').selectOption('f');
+  assert.equal(await panel.locator('.va-td-ronda li:visible').count(), 1);
+  await panel.getByRole('searchbox').fill('no inscrito');
+  assert.match(await texto(panel.locator('[data-recuento]')), /Sin cruces/);
+  await panel.locator('[data-restaurar]').click();
+  assert.equal(await panel.locator('.va-td-ronda:visible').count(), 3);
+  assert.equal(await panel.locator('[data-coincide]').count(), 0);
+  assert.deepEqual(errores, []);
+});

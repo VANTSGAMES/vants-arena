@@ -22,7 +22,7 @@ No la recuperes.
 | Sección | Imagen |
 | --- | --- |
 | Inicio y Entrar | `venue.webp`, el estadio |
-| Dónde jugar y Planes | `arena.webp`, dos rivales y la copa |
+| Planes | `arena.webp`, dos rivales y la copa |
 | Torneos | `masters.webp`, la copa |
 | Ranking | `crown.webp`, la corona |
 | Equipos / Novedades | `team.webp` / `duo.webp` |
@@ -82,20 +82,17 @@ Archivo (variable, licencia OFL en `public/ui/archivo-OFL.txt`).
 - Gestos cortos (`gestos.js`), de 0,16 a 0,36 s y una sola vez. El dato se pinta antes; el siguiente toque o salir de la sección los corta.
   - Llega tu rango a Inicio: el emblema se dibuja como un neón, una luz cruza la casilla y el rango se descubre. Volver a Inicio no lo repite.
   - Te inscribes, en un torneo o en una copa de la comunidad: la luz cruza la ficha y tu estado llega en rojo. También se dice con palabras.
-  - Cambia el turno de mapas en la Sala 5v5: el color de quien tocó el mapa se retira con la inclinación de la V, y el nombre de quien juega se
-    descubre desde su lado.
 - El cartel que se mira se abre y los demás se estrechan. Los cambios duran entre 0,16 y 0,45 s.
 - Con «reducir movimiento» o ahorro de datos, todo se queda quieto y se ve igual.
 
 ## Navegación
 
-Se organiza por lo que quieres hacer, no por juegos: **Compite**, **Comunidad** y **Gana**, siempre arriba. Debajo,
+Las tres zonas principales son **Equipo**, **Jugadores** y **Torneos**. Debajo se muestran
 las páginas de la zona abierta. En el móvil, una barra con Torneos en el centro y un menú con las mismas zonas. La Guía sigue en el menú y al pie. Para vincular cuentas, abre Opciones → Configuración → Conexiones desde la columna derecha o el menú móvil.
 
-## Dónde jugar
+## Competición
 
-La página presenta los torneos de VANTS y las copas que crean los jugadores. La Guía ofrece los mismos dos caminos.
-No se promocionan partidas externas ni se presentan propuestas de colaboración.
+La web presenta a VANTS, su plantilla, el ranking y los torneos. Los enlaces de partidas sueltas y salas retiradas llevan a Torneos. No hay acceso a servicios externos de PvP.
 
 ## La columna de la derecha
 
@@ -122,7 +119,6 @@ móvil, un botón. Las zonas de arriba no llevan raya ni recuadro: la elegida va
 VANTS se presenta como equipo de VALORANT y organizador de torneos. CS2 sigue en sus secciones (`#ranking?cs2`, su filtro en Torneos), pero no abre la portada.
 
 - **La plantilla es una ciudad.** Una torre por rango, de Hierro a Radiante; cada ventana encendida es un jugador real del ranking y siempre queda una libre: «Este puesto es para ti». Roja, la torre abierta. Se enciende una vez, al llegar.
-- **Dos lados: blanco contra rojo**, partidos por la inclinación de la V. En la sala 5v5, en el cartel y en la foto del escenario.
+- El blanco y el rojo se encuentran en la inclinación de la V en los carteles del equipo y los torneos.
 - **La equipación es negra, con una franja roja y la V.** Las personas de las fotos son inventadas: no se presentan como jugadores de VANTS. Cuando haya fotos del equipo de verdad, van en su sitio.
-- **De Riot no se usa nada:** ni logo, ni agentes, ni planos de mapas, ni nombres de sus torneos («Masters», «Champions»). Los mapas llevan un dibujo de barras propio, y el pie dice que Riot no avala a VANTS.
-- La rotación de mapas está en `public/arena/sala-logica.js`, con la fecha en que se miró. Si Riot la cambia, se cambia ahí y en el texto de `sala.js`.
+- **De Riot no se usa nada:** ni logo, ni agentes, ni planos de mapas, ni nombres de sus torneos («Masters», «Champions»). El pie dice que Riot no avala a VANTS.
